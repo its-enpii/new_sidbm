@@ -67,6 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test-and-build]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
 
     steps:
       - name: Deploy via SSH
@@ -90,7 +92,63 @@ jobs:
             OLD_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "")
             
             echo "Pulling latest code from Git..."
-            git pull origin main
+            # Authenticated pull without persisting credentials:
+            # the Authorization header is passed per-command via -c, so it never
+            # lands in .git/config and is never echoed to the log.
+            DEPLOY_SHA="${{ github.sha }}"
+            PULL_OK=false
+
+            ORIGIN_URL=$(git remote get-url origin 2>/dev/null || echo "")
+            echo "Origin remote: $(git remote -v | sed -E 's#//[^@]+@#//***@#' | head -n1)"
+
+            case "$ORIGIN_URL" in
+              git@*|ssh://*)
+                echo "Remote origin is SSH-based; pulling without token..."
+                if git pull origin main || false; then
+                  PULL_OK=true
+                fi
+                ;;
+              *)
+                echo "Remote origin is HTTPS-based; pulling with ephemeral token header..."
+                GIT_PULL_TOKEN="${{ secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT || github.token }}"
+                if [ -z "$GIT_PULL_TOKEN" ]; then
+                  echo "::error::git pull via HTTPS gagal: tidak ada token (GH_PAT/ENPII_ASSISTANT_PAT/github.token) tersedia."
+                else
+                  GIT_AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GIT_PULL_TOKEN" | base64 -w0)"
+                  if git -c http.extraheader="$GIT_AUTH_HEADER" pull origin main || false; then
+                    PULL_OK=true
+                  fi
+                fi
+                unset GIT_AUTH_HEADER GIT_PULL_TOKEN
+                ;;
+            esac
+
+            if [ "$PULL_OK" != "true" ]; then
+              echo "git pull utama gagal; mencoba fallback via SSH..."
+              if [ -n "${{ secrets.SERVER_SSH_KEY }}" ] && [ -f "$HOME/.ssh/id_rsa" ]; then
+                echo "Deploy key SSH tersedia; mencoba git pull via SSH..."
+                if GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+                   git pull "git@github.com:its-enpii/new_sidbm.git" main || false; then
+                  PULL_OK=true
+                fi
+              else
+                echo "::error::git pull via HTTPS gagal dan tidak ada deploy key SSH tersedia (remote origin tidak dapat di-pull tanpa kredensial)."
+                exit 1
+              fi
+            fi
+
+            if [ "$PULL_OK" != "true" ]; then
+              echo "::error::git pull via HTTPS gagal dan fallback via SSH juga gagal; periksa remote origin dan kredensial deploy key."
+              exit 1
+            fi
+
+            DEPLOYED_HEAD=$(git rev-parse HEAD)
+            echo "Deployed HEAD: $DEPLOYED_HEAD"
+            echo "Triggered SHA: $DEPLOY_SHA"
+            if [ -n "$DEPLOY_SHA" ] && [ "$DEPLOYED_HEAD" != "$DEPLOY_SHA" ]; then
+              echo "::error::HEAD hasil pull ($DEPLOYED_HEAD) tidak sama dengan commit yang memicu deploy ($DEPLOY_SHA). Deploy dibatalkan."
+              exit 1
+            fi
             
             NEEDS_BUILD=false
             if [ -n "$OLD_HEAD" ]; then
