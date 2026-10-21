@@ -97,6 +97,7 @@ jobs:
             # lands in .git/config and is never echoed to the log.
             DEPLOY_SHA="${{ github.sha }}"
             PULL_OK=false
+            PULL_TRIED_NAMES=""
 
             ORIGIN_URL=$(git remote get-url origin 2>/dev/null || echo "")
             echo "Origin remote: $(git remote -v | sed -E 's#//[^@]+@#//***@#' | head -n1)"
@@ -109,17 +110,46 @@ jobs:
                 fi
                 ;;
               *)
-                echo "Remote origin is HTTPS-based; pulling with ephemeral token header..."
-                GIT_PULL_TOKEN="${{ secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT || github.token }}"
-                if [ -z "$GIT_PULL_TOKEN" ]; then
-                  echo "::error::git pull via HTTPS gagal: tidak ada token (GH_PAT/ENPII_ASSISTANT_PAT/github.token) tersedia."
-                else
+                echo "Remote origin is HTTPS-based; trying token candidates sequentially (GITHUB_TOKEN first)..."
+                # Candidates are tried in order; names only are logged, never values.
+                # github.token always has access to the repo running this workflow.
+                GIT_PULL_CANDIDATE_NAMES="github.token GH_PAT ENPII_ASSISTANT_PAT"
+                for GIT_PULL_CANDIDATE in $GIT_PULL_CANDIDATE_NAMES; do
+                  if [ "$PULL_OK" = "true" ]; then
+                    break
+                  fi
+                  case "$GIT_PULL_CANDIDATE" in
+                    github.token)
+                      GIT_PULL_TOKEN="${{ github.token }}"
+                      ;;
+                    GH_PAT)
+                      GIT_PULL_TOKEN="${{ secrets.GH_PAT }}"
+                      ;;
+                    ENPII_ASSISTANT_PAT)
+                      GIT_PULL_TOKEN="${{ secrets.ENPII_ASSISTANT_PAT }}"
+                      ;;
+                    *)
+                      GIT_PULL_TOKEN=""
+                      ;;
+                  esac
+                  if [ -z "$GIT_PULL_TOKEN" ]; then
+                    echo "Kandidat token tidak tersedia, dilewati: $GIT_PULL_CANDIDATE"
+                    unset GIT_PULL_TOKEN
+                    continue
+                  fi
+                  echo "mencoba kandidat token: $GIT_PULL_CANDIDATE"
+                  PULL_TRIED_NAMES="$PULL_TRIED_NAMES $GIT_PULL_CANDIDATE"
                   GIT_AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GIT_PULL_TOKEN" | base64 -w0)"
+                  unset GIT_PULL_TOKEN
                   if git -c http.extraheader="$GIT_AUTH_HEADER" pull origin main || false; then
                     PULL_OK=true
+                    echo "git pull berhasil dengan kandidat token: $GIT_PULL_CANDIDATE"
+                  else
+                    echo "kandidat token gagal, lanjut ke kandidat berikutnya: $GIT_PULL_CANDIDATE"
                   fi
-                fi
-                unset GIT_AUTH_HEADER GIT_PULL_TOKEN
+                  unset GIT_AUTH_HEADER
+                done
+                unset GIT_PULL_CANDIDATE GIT_PULL_TOKEN GIT_AUTH_HEADER
                 ;;
             esac
 
@@ -132,13 +162,13 @@ jobs:
                   PULL_OK=true
                 fi
               else
-                echo "::error::git pull via HTTPS gagal dan tidak ada deploy key SSH tersedia (remote origin tidak dapat di-pull tanpa kredensial)."
+                echo "::error::git pull via HTTPS gagal untuk semua kandidat token (${PULL_TRIED_NAMES# }) dan tidak ada deploy key SSH tersedia (remote origin tidak dapat di-pull tanpa kredensial)."
                 exit 1
               fi
             fi
 
             if [ "$PULL_OK" != "true" ]; then
-              echo "::error::git pull via HTTPS gagal dan fallback via SSH juga gagal; periksa remote origin dan kredensial deploy key."
+              echo "::error::git pull via HTTPS gagal untuk semua kandidat token (${PULL_TRIED_NAMES# }) dan fallback via SSH juga gagal; periksa remote origin dan kredensial deploy key."
               exit 1
             fi
 
