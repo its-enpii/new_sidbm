@@ -552,6 +552,10 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::get('/billing-notice/pdf', [LoanReportController::class, 'billingNoticePdf'])->name('billing-notice.pdf');
         Route::get('/tidak-layak', [LoanReportController::class, 'tidakLayak'])->name('tidak-layak');
         Route::get('/tidak-layak/pdf', [LoanReportController::class, 'tidakLayakPdf'])->name('tidak-layak.pdf');
+        Route::get('/tunggakan', [LoanReportController::class, 'tunggakan'])->name('tunggakan');
+        Route::get('/tunggakan/pdf', [LoanReportController::class, 'tunggakanPdf'])->name('tunggakan.pdf');
+        Route::get('/jatuh-tempo', [LoanReportController::class, 'jatuhTempo'])->name('jatuh-tempo');
+        Route::get('/jatuh-tempo/pdf', [LoanReportController::class, 'jatuhTempoPdf'])->name('jatuh-tempo.pdf');
     });
 
     // Accounting
@@ -649,6 +653,7 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
             Route::get('/annual-pack/surat-pengantar/pdf', [ReportController::class, 'annualSuratPengantarPdf'])->name('annual-pack.surat-pengantar.pdf');
             Route::get('/annual-pack/ba-pergantian/pdf', [ReportController::class, 'annualBaPergantianPdf'])->name('annual-pack.ba-pergantian.pdf');
             Route::get('/annual-pack/mou/pdf', [ReportController::class, 'annualMouPdf'])->name('annual-pack.mou.pdf');
+            Route::get('/annual-pack/ba-migrasi/pdf', [ReportController::class, 'annualBaMigrasiPdf'])->name('annual-pack.ba-migrasi.pdf');
             Route::get('/bundle/pdf', [ReportController::class, 'bundlePdf'])->name('bundle.pdf');
             Route::get('/bundle/xlsx', [ReportController::class, 'bundleXlsx'])->name('bundle-xlsx');
         });

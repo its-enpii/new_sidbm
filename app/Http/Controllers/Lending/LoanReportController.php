@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Lending;
 
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Lending\Services\Reports\CollectibilityReportService;
+use App\Domain\Lending\Services\Reports\LoanArrearsReportService;
 use App\Domain\Lending\Services\Reports\LoanBillingNoticeReportService;
+use App\Domain\Lending\Services\Reports\LoanDueBillingReportService;
 use App\Domain\Lending\Services\Reports\LoanPortfolioReportService;
 use App\Domain\Lending\Services\Reports\LoanScheduleVsActualService;
 use App\Domain\Lending\Services\Reports\LppReportService;
@@ -31,6 +33,8 @@ final class LoanReportController
         private readonly CollectibilityReportService $collectibility,
         private readonly LoanBillingNoticeReportService $billingNoticeService,
         private readonly UnfeasibleLoanReportService $unfeasibleService,
+        private readonly LoanArrearsReportService $arrearsService,
+        private readonly LoanDueBillingReportService $dueBillingService,
         private readonly ReportPdf $pdf,
     ) {}
 
@@ -277,6 +281,77 @@ final class LoanReportController
             'reports.pdf.lending.tidak_layak',
             $data,
             sprintf('pinjaman-tidak-layak-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function tunggakan(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $product = $request->query('product', 'all');
+
+        return Inertia::render('Lending/Reports/Tunggakan', [
+            ...$this->arrearsService->build($year, $month, is_string($product) ? $product : null),
+            'filters' => ['year' => $year, 'month' => $month, 'product' => $product],
+        ]);
+    }
+
+    public function tunggakanPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $product = $request->query('product', 'all');
+        $data = $this->arrearsService->build($year, $month, is_string($product) ? $product : null);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.tunggakan',
+            $data,
+            sprintf('daftar-tunggakan-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function jatuhTempo(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $day = $request->filled('day') ? (int) $request->query('day') : null;
+        $villageRowId = $request->filled('village_row_id') ? (int) $request->query('village_row_id') : null;
+
+        $villages = OrganizationUnit::query()
+            ->villages()
+            ->active()
+            ->orderBy('name')
+            ->get(['row_id', 'name'])
+            ->map(fn ($v): array => ['value' => (string) $v->row_id, 'label' => (string) $v->name])
+            ->values()
+            ->all();
+
+        return Inertia::render('Lending/Reports/JatuhTempo', [
+            ...$this->dueBillingService->build($year, $month, $day, $villageRowId),
+            'villages' => $villages,
+            'filters' => [
+                'year' => $year,
+                'month' => $month,
+                'day' => $day,
+                'village_row_id' => $villageRowId ? (string) $villageRowId : null,
+            ],
+        ]);
+    }
+
+    public function jatuhTempoPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $day = $request->filled('day') ? (int) $request->query('day') : null;
+        $villageRowId = $request->filled('village_row_id') ? (int) $request->query('village_row_id') : null;
+        $data = $this->dueBillingService->build($year, $month, $day, $villageRowId);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.jatuh_tempo',
+            $data,
+            sprintf('daftar-tagihan-jatuh-tempo-%04d-%02d.pdf', $year, $month),
             'landscape',
         );
     }

@@ -40,10 +40,13 @@ final class AnnualReportPackService
         $asOfDate = CarbonImmutable::createFromDate($year, $month, 1)->endOfMonth();
 
         return [
+            'type' => $type,
             'year' => $year,
             'month' => $month,
             'period_label' => ($monthNames[$month] ?? "Bulan {$month}")." {$year}",
             'date_formatted' => $asOfDate->locale('id')->translatedFormat('d F Y'),
+            'date_latin' => $asOfDate->locale('id')->translatedFormat('d F Y'),
+            'ba_migrasi' => $this->baMigrasiContext($asOfDate),
             'identity' => [
                 'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
                 'short_name' => $profile?->short_name,
@@ -67,6 +70,36 @@ final class AnnualReportPackService
                 'code' => (string) $v->code,
                 'head_name' => (string) ($v->head_name ?? 'Kepala Desa'),
             ])->all(),
+        ];
+    }
+
+    /**
+     * Konteks naskah Berita Acara Perubahan Format Pelaporan & Migrasi Data Keuangan
+     * (Kepmendesa PDTT 136/2022). Menggantikan data legacy `ba_pergantian_laporan.blade.php`
+     * yang bergantung pada tabel kom_saldo/rekening eks PNPM.
+     *
+     * @return array<string, mixed>
+     */
+    private function baMigrasiContext(CarbonImmutable $date): array
+    {
+        return [
+            'regulation' => 'Keputusan Menteri Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi Republik Indonesia Nomor 136 Tahun 2022 tentang Panduan Pelaporan Keuangan BUMDes, BUMDesa, dan BUMDesma LKD',
+            'effective_date' => $date->toDateString(),
+            'inventory_classification' => [
+                'Tanah dengan umur ekonomis selamanya',
+                'Gedung dengan umur ekonomis 20 tahun',
+                'Kendaraan dengan umur ekonomis 10 tahun',
+                'Komputer dan pendukungnya dengan umur ekonomis 4 tahun',
+                'Peralatan umum dengan umur ekonomis 5 tahun.',
+            ],
+            'reklasifikasi_points' => [
+                'Dilakukan pemisahan, penggantian nama akun (reklasifikasi) dan koreksi beban penyusutan (revaluasi aset) berdasarkan norma penyusutan terkait dengan akun Biaya dibayar dimuka, Inventaris dan aktiva tetap.',
+                'Memisahkan nominal Cadangan Resiko Pinjaman dari Surplus ditahan dan/atau memperhitungkan ulang nilai resiko berdasarkan kolektibilitas.',
+                'Hasil perhitungan ulang (revaluasi) aset disajikan pada lampiran Laporan Posisi Keuangan sesuai pola penyajian eks PNPM Mandiri Perdesaan menjadi format Kepmendesa PDTT Nomor 136 Tahun 2022.',
+            ],
+            'bendahara_name' => 'Bendahara',
+            'bp_label' => 'Badan Pengawas',
+            'bkad_label' => 'BKAD',
         ];
     }
 }

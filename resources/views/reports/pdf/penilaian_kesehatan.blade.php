@@ -1,78 +1,186 @@
 @extends('reports.pdf.layout')
 
 @section('content')
-    <style>
-        .num { text-align: right; white-space: nowrap; }
-    </style>
+    @php
+        $fd = $financial_data ?? [];
+        $tunggakan = (float) ($fd['tunggakan_pokok'] ?? 0);
+        $saldoPokok = (float) ($fd['saldo_pokok'] ?? 0);
+        $ckp = (float) ($fd['ckpn'] ?? 0);
+        $biaya = (float) ($fd['biaya'] ?? 0);
+        $pendapatan = (float) ($fd['pendapatan'] ?? 0);
+        $surplus = (float) ($fd['surplus'] ?? 0);
+        $asetEkonomi = (float) ($fd['total_aset'] ?? 0);
+        $modalAwal = (float) ($fd['total_ekuitas'] ?? 0) - $surplus;
 
-    <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; margin-bottom: 12px;">
+        // Ambang batas klasifikasi tiap rasio (persis mengikuti format legacy).
+        $grid = [
+            [
+                'rasio' => 'Rasio Saldo Piutang Berisiko',
+                'params' => [
+                    ['label' => 'a. Tunggakan', 'value' => $tunggakan],
+                    ['label' => 'b. Saldo piutang', 'value' => $saldoPokok],
+                ],
+                'pct_label' => 'Persentase (a/bx100%)',
+                'sehat' => ['R < 5% skor 40', 'R < 10% skor 35'],
+                'cukup' => ['R < 12.5% skor 30', 'R < 15% skor 25'],
+                'kurang' => ['R < 17.5% skor 20', 'R < 20% skor 15'],
+                'tidak' => ['R < 25% skor 10', 'R >= 25% skor 0'],
+            ],
+            [
+                'rasio' => 'Rasio Cadangan Kerugian Piutang',
+                'params' => [
+                    ['label' => 'a. CKP yang dimiliki', 'value' => $ckp],
+                    ['label' => 'b. Risiko kolektibilitas', 'value' => $saldoPokok],
+                ],
+                'pct_label' => 'Persentase (a/bx100%)',
+                'sehat' => ['R >= 100% skor 20'],
+                'cukup' => ['R > 90% skor 15', 'R > 80% skor 12.5'],
+                'kurang' => ['R > 70% skor 10', 'R > 60% skor 7.5'],
+                'tidak' => ['R > 50% skor 5', 'R <= 50% skor 0'],
+            ],
+            [
+                'rasio' => 'Rasio Laba Bersih Terhadap Kekayaan Bumdesma',
+                'params' => [
+                    ['label' => 'a. Laba berjalan', 'value' => $surplus],
+                    ['label' => 'b. Risiko kolektibilitas', 'value' => $saldoPokok],
+                    ['label' => 'c. CKP yang dimiliki', 'value' => $ckp],
+                    ['label' => 'd. Aset produktif', 'value' => $asetEkonomi],
+                ],
+                'pct_label' => 'Persentase (a-(b-c)/dx100%)',
+                'sehat' => ['R > 1% skor 10', 'R > 0.75% skor 8.75'],
+                'cukup' => ['R > 0.6% skor 7.5', 'R > 0.45% skor 6.25'],
+                'kurang' => ['R > 0.3% skor 5', 'R > 0.15% skor 3.75'],
+                'tidak' => ['R > 0% skor 2.5', 'R <= 0% skor 0'],
+            ],
+            [
+                'rasio' => 'Rasio Beban Operasi',
+                'params' => [
+                    ['label' => 'a. Akumulasi beban', 'value' => $biaya],
+                    ['label' => 'b. Akumulasi pendapatan', 'value' => $pendapatan],
+                ],
+                'pct_label' => 'Persentase (a/bx100%)',
+                'sehat' => ['R < 60% skor 10', 'R < 65% skor 8.75'],
+                'cukup' => ['R < 70% skor 6.25', 'R < 75% skor 5.25'],
+                'kurang' => ['R < 80% skor 5', 'R < 85% skor 3.75'],
+                'tidak' => ['R < 95% skor 2.5', 'R >= 95% skor 0'],
+            ],
+            [
+                'rasio' => 'Rasio Saldo Piutang Terhadap Kekayaan Bumdesma Non Investasi',
+                'params' => [
+                    ['label' => 'a. Saldo piutang usaha', 'value' => $saldoPokok],
+                    ['label' => 'b. Aset produktif non investasi', 'value' => $asetEkonomi],
+                ],
+                'pct_label' => 'Persentase (a/bx100%)',
+                'sehat' => ['R >= 85% skor 10'],
+                'cukup' => ['R > 80% skor 7.5', 'R > 75% skor 6.5'],
+                'kurang' => ['R > 70% skor 5', 'R > 60% skor 3.75'],
+                'tidak' => ['R > 60% skor 2.5', 'R <= 60% skor 0'],
+            ],
+            [
+                'rasio' => 'Rasio Kekayaan Bersih Budesma',
+                'params' => [
+                    ['label' => 'a. Aset produktif non investasi', 'value' => $asetEkonomi],
+                    ['label' => 'b. Risiko kolektibilitas', 'value' => $saldoPokok],
+                    ['label' => 'c. Modal disetor bumdesma', 'value' => $modalAwal],
+                ],
+                'pct_label' => 'Persentase ((a-b)/cx100%)',
+                'sehat' => ['R > 110% skor 10', 'R > 107.5% skor 8.75'],
+                'cukup' => ['R > 105% skor 7.5', 'R > 102% skor 6.25'],
+                'kurang' => ['R > 100% skor 5', 'R > 97.5% skor 3.75'],
+                'tidak' => ['R > 95% skor 2.5', 'R < 95% skor 0'],
+            ],
+        ];
+    @endphp
+
+    <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px;">
         <tr>
-            <td align="center">
-                <div style="font-size: 15px; font-weight: bold;">
-                    PENILAIAN TINGKAT KESEHATAN KEUANGAN
-                </div>
-                <div style="font-size: 12px; font-weight: bold; color: #444;">
-                    PERIODE: {{ strtoupper($period_label) }}
-                </div>
+            <td colspan="3" align="center">
+                <div style="font-size: 18px; font-weight: bold;">PENILAIAN KESEHATAN</div>
+                <div style="font-size: 16px; font-weight: bold;">{{ strtoupper($identity['legal_name'] ?? $identity['short_name'] ?? '') }}</div>
+                <div style="font-size: 16px; font-weight: bold;">{{ strtoupper($period_label) }}</div>
             </td>
+        </tr>
+        <tr>
+            <td colspan="3" height="5"></td>
         </tr>
     </table>
 
-    <!-- Ringkasan Predikat -->
-    <table border="0" width="100%" cellspacing="0" cellpadding="6" style="margin-bottom: 12px; border: 1px solid rgb(232,232,232); background: rgb(232,232,232);">
-        <tr>
-            <td width="30%" align="center" style="border-right: 1px solid rgb(232,232,232);">
-                <div style="font-size: 10px; color: #718096; font-weight: bold;">SKOR TINGKAT KESEHATAN</div>
-                <div style="font-size: 26px; font-weight: bold; color: #2b6cb0;">{{ $total_score }} <span style="font-size: 12px; color: #718096;">/ 100</span></div>
-            </td>
-            <td width="70%" style="padding-left: 15px;">
-                <div style="font-size: 10px; color: #718096; font-weight: bold;">PREDIKAT KELAYAKAN USAHA</div>
-                <div style="font-size: 18px; font-weight: bold; color: {{ $total_score >= 80 ? '#276749' : ($total_score >= 66 ? '#d69e2e' : '#c53030') }};">
-                    {{ $predicate }}
-                </div>
-                <div style="font-size: 9px; color: #718096; margin-top: 2px;">
-                    Standar evaluasi kesehatan keuangan mengacu pada ketentuan Permendesa / Kepmendesa No. 136/2022 tentang Tata Kelola Keuangan BUMDesma LKD.
-                </div>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Rincian Indikator Rasio Finansial -->
-    <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 9px; table-layout: fixed;">
+    <table width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed;">
         <thead>
-            <tr style="background: rgb(232,232,232); font-weight: bold; text-align: center;">
-                <th class="t l b" width="4%">No</th>
-                <th class="t l b" width="28%" align="left">Indikator Kinerja Keuangan</th>
-                <th class="t l b" width="22%" align="left">Formula / Rasio</th>
-                <th class="t l b" width="12%">Nilai Rasio</th>
-                <th class="t l b" width="8%">Bobot</th>
-                <th class="t l b" width="10%">Skor Perolehan</th>
-                <th class="t l b r" width="16%">Status / Kategori</th>
+            <tr style="background: rgb(232, 232, 232)">
+                <th class="t l b" rowspan="2" width="3%">No</th>
+                <th class="t l b" rowspan="2" width="22%">Rasio</th>
+                <th class="t l b" rowspan="2" width="25%">Parameter</th>
+                <th class="t l b" colspan="4" width="40%">Klasifikasi Tingkat Kesehatan</th>
+                <th class="t l b" rowspan="2" width="5%">Skor</th>
+                <th class="t l b r" rowspan="2" width="5%">Status</th>
+            </tr>
+            <tr style="background: rgb(232, 232, 232)">
+                <th class="t l b" width="10%">Sehat</th>
+                <th class="t l b" width="10%">Cukup Sehat</th>
+                <th class="t l b" width="10%">Kurang Sehat</th>
+                <th class="t l b" width="10%">Tidak Sehat</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($indicators as $idx => $ind)
+            @foreach ($grid as $i => $row)
+                @php $ind = $indicators[$i] ?? ['value' => 0, 'score' => 0, 'status' => '—']; @endphp
                 <tr>
-                    <td class="l b" align="center">{{ $idx + 1 }}</td>
-                    <td class="l b" style="font-weight: bold;">
-                        {{ $ind['name'] }}
-                        <div style="font-size: 7.5px; font-weight: normal; color: #718096;">{{ $ind['desc'] }}</div>
+                    <td class="t l b" align="center" rowspan="2">{{ $i + 1 }}</td>
+                    <td class="t l b" rowspan="2" align="center">{{ $row['rasio'] }}</td>
+                    <td class="t l b">
+                        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px;">
+                            @foreach ($row['params'] as $param)
+                                <tr>
+                                    <td>{{ $param['label'] }}</td>
+                                    <td align="right">{{ number_format($param['value'], 2) }}</td>
+                                </tr>
+                            @endforeach
+                        </table>
                     </td>
-                    <td class="l b" style="color: #4a5568;">{{ $ind['formula'] }}</td>
-                    <td class="l b" align="center" style="font-weight: bold;">{{ number_format($ind['value'], 2, ',', '.') }}{{ $ind['unit'] }}</td>
-                    <td class="l b" align="center">{{ $ind['weight'] }}</td>
-                    <td class="l b" align="center" style="font-weight: bold;">{{ number_format($ind['score'], 1, ',', '.') }}</td>
-                    <td class="l b r" align="center" style="font-weight: bold; color: {{ $ind['status'] === 'Sehat' ? '#276749' : ($ind['status'] === 'Cukup Sehat' ? '#d69e2e' : '#c53030') }};">
-                        {{ $ind['status'] }}
+                    <td class="t l b" rowspan="2">
+                        @foreach ($row['sehat'] as $line)
+                            <div>{{ $line }}</div>
+                        @endforeach
+                    </td>
+                    <td class="t l b" rowspan="2">
+                        @foreach ($row['cukup'] as $line)
+                            <div>{{ $line }}</div>
+                        @endforeach
+                    </td>
+                    <td class="t l b" rowspan="2">
+                        @foreach ($row['kurang'] as $line)
+                            <div>{{ $line }}</div>
+                        @endforeach
+                    </td>
+                    <td class="t l b" rowspan="2">
+                        @foreach ($row['tidak'] as $line)
+                            <div>{{ $line }}</div>
+                        @endforeach
+                    </td>
+                    <td class="t l b" rowspan="2" align="center">{{ $ind['score'] }}</td>
+                    <td class="t l b r" rowspan="2" align="center">{{ $ind['status'] }}</td>
+                </tr>
+                <tr>
+                    <td class="t l b" height="8">
+                        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px;">
+                            <tr>
+                                <td>{{ $row['pct_label'] }}</td>
+                                <td align="right">{{ number_format((float) $ind['value'], 2) }}%</td>
+                            </tr>
+                        </table>
                     </td>
                 </tr>
             @endforeach
         </tbody>
         <tfoot>
-            <tr style="background: rgb(232,232,232); font-weight: bold;">
-                <th class="t l b" colspan="4" align="left">TOTAL SKOR PENILAIAN</th>
-                <th class="t l b" align="center">100</th>
-                <th class="t l b" align="center">{{ number_format($total_score, 1, ',', '.') }}</th>
+            <tr style="background: rgb(232, 232, 232); font-weight: bold;">
+                <th class="t l b" colspan="4" align="left" width="50%">Komulatif skor dalam parameter Bumdesma dengan usaha utama DBM</th>
+                <th class="t l b" align="center">&gt; 87.5 - 100</th>
+                <th class="t l b" align="center">&gt; 62.5 - 87.5</th>
+                <th class="t l b" align="center">&gt; 37.5 - 62.5</th>
+                <th class="t l b" align="center">&lt;= 37.5</th>
+                <th class="t l b" align="center">{{ $total_score }}</th>
                 <th class="t l b r" align="center">{{ $predicate }}</th>
             </tr>
         </tfoot>

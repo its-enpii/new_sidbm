@@ -57,6 +57,12 @@ const docs = computed(() => [
         icon: 'fact_check',
     },
     {
+        title: 'Berita Acara Migrasi Data Keuangan',
+        desc: 'Naskah perubahan format pelaporan & migrasi data keuangan eks PNPM ke format laporan baku',
+        href: `/accounting/reports/annual-pack/ba-migrasi/pdf?year=${selectedYear.value}`,
+        icon: 'swap_horiz',
+    },
+    {
         title: 'Naskah Kerjasama Antar Desa (MoU)',
         desc: 'Kesepakatan bersama Kepala Desa se-Kecamatan atas pengelolaan usaha dana bergulir',
         href: `/accounting/reports/annual-pack/mou/pdf?year=${selectedYear.value}`,

@@ -14,9 +14,9 @@
             <tr>
                 <td align="center">
                     <div style="font-size: 14px; font-weight: bold;">
-                        DAFTAR REKAPITULASI INVENTARIS / ASET TETAP — {{ strtoupper($cat['category_name']) }}
+                        DAFTAR REKAPITULASI INVENTARIS / ASET TAK BERWUJUD — {{ strtoupper($cat['category_name']) }}
                     </div>
-                    <div style="font-size: 12px; font-weight: bold; color: #444;">
+                    <div style="font-size: 12px; font-weight: bold; color: rgb(68, 68, 68);">
                         PERIODE: {{ strtoupper($period_label) }}
                     </div>
                 </td>
@@ -29,22 +29,22 @@
                     <th class="t l b" rowspan="2" width="3%">No</th>
                     <th class="t l b" rowspan="2" width="7%">Tgl Beli</th>
                     <th class="t l b" rowspan="2" width="18%">Nama Barang</th>
-                    <th class="t l b" rowspan="2" width="7%">Kode/ID</th>
+                    <th class="t l b" rowspan="2" width="7%">Id</th>
                     <th class="t l b" rowspan="2" width="6%">Kondisi</th>
                     <th class="t l b" rowspan="2" width="4%">Unit</th>
                     <th class="t l b" rowspan="2" width="8%">Harga Satuan</th>
                     <th class="t l b" rowspan="2" width="9%">Harga Perolehan</th>
-                    <th class="t l b" rowspan="2" width="5%">Umur (Bln)</th>
-                    <th class="t l b" rowspan="2" width="8%">Susut/Bln</th>
+                    <th class="t l b" rowspan="2" width="5%">Umur Eko.</th>
+                    <th class="t l b" rowspan="2" width="8%">Amortisasi</th>
                     <th class="t l b" colspan="2" width="12%">Tahun Ini</th>
                     <th class="t l b" colspan="2" width="12%">s.d. Tahun Ini</th>
                     <th class="t l b r" rowspan="2" width="9%">Nilai Buku</th>
                 </tr>
                 <tr style="background: rgb(242,242,242); font-weight: bold; text-align: center;">
-                    <th class="t l b">Bln</th>
+                    <th class="t l b">Umur</th>
                     <th class="t l b">Biaya</th>
-                    <th class="t l b">Bln</th>
-                    <th class="t l b">Akumulasi</th>
+                    <th class="t l b">Umur</th>
+                    <th class="t l b r">Biaya</th>
                 </tr>
             </thead>
             <tbody>
@@ -64,7 +64,7 @@
                         <td class="l b num">{{ number_format($a['depreciation_year'], 0, ',', '.') }}</td>
                         <td class="l b" align="center">{{ $a['useful_life_months'] > 0 ? min($a['useful_life_months'], $a['months_this_year']) : '—' }}</td>
                         <td class="l b num">{{ number_format($a['accumulated_depreciation'], 0, ',', '.') }}</td>
-                        <td class="l b r num" style="font-weight: bold; color: #2b6cb0;">{{ number_format($a['book_value'], 0, ',', '.') }}</td>
+                        <td class="l b r num" style="font-weight: bold;">{{ number_format($a['book_value'], 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
             </tbody>

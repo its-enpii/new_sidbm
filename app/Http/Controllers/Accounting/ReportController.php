@@ -465,6 +465,20 @@ final class ReportController
         );
     }
 
+    public function annualBaMigrasiPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        $year = (int) $request->query('year', date('Y'));
+        $month = (int) $request->query('month', 12);
+        $data = $this->annualReportPack->build($year, $month, 'ba_migrasi');
+
+        return $this->pdf->stream(
+            'reports.pdf.annual.ba_migrasi',
+            $data,
+            sprintf('berita-acara-migrasi-%04d.pdf', $year),
+        );
+    }
+
     public function bundlePdf(Request $request): BinaryFileResponse|StreamedResponse
     {
         $this->authorize($request);

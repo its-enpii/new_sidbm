@@ -278,6 +278,27 @@ final class LppReportService
                 $tunggakanPokok = max(0.0, round($targetPokok - $realKumulatifPokok, 2));
                 $tunggakanJasa = max(0.0, round($targetJasa - $realKumulatifJasa, 2));
 
+                // Rincian per pinjaman (baris per-loan pada LPP Rekap Desa).
+                $villagesMap[$vKey]['loans'][] = [
+                    'loan_id' => (int) $loan->id,
+                    'loan_number' => (string) $loan->loan_number,
+                    'group_name' => (string) ($loan->group_name ?? 'Individu'),
+                    'ketua' => filled($loan->ketua_name ?? null) ? (string) $loan->ketua_name : '-',
+                    'alokasi' => $alokasi,
+                    'target_pokok' => $targetPokok,
+                    'target_jasa' => $targetJasa,
+                    'real_lalu_pokok' => $realLaluPokok,
+                    'real_lalu_jasa' => $realLaluJasa,
+                    'real_ini_pokok' => $realIniPokok,
+                    'real_ini_jasa' => $realIniJasa,
+                    'real_kumulatif_pokok' => $realKumulatifPokok,
+                    'real_kumulatif_jasa' => $realKumulatifJasa,
+                    'saldo_pokok' => $saldoPokok,
+                    'saldo_jasa' => $saldoJasa,
+                    'tunggakan_pokok' => $tunggakanPokok,
+                    'tunggakan_jasa' => $tunggakanJasa,
+                ];
+
                 // Akumulasi ke Desa
                 $villagesMap[$vKey]['alokasi'] += $alokasi;
                 $villagesMap[$vKey]['target_pokok'] += $targetPokok;
@@ -335,11 +356,18 @@ final class LppReportService
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ];
 
+        $periodLabel = ($monthNames[$month] ?? "Bulan {$month}")." {$year}";
+        $prevMonthName = $monthNames[$month === 1 ? 12 : $month - 1] ?? 'Bulan Lalu';
+        $prevYear = $month === 1 ? $year - 1 : $year;
+
         return [
             'year' => $year,
             'month' => $month,
-            'period_label' => ($monthNames[$month] ?? "Bulan {$month}")." {$year}",
+            'period_label' => $periodLabel,
             'period_end' => $endOfMonth,
+            'period_prev_label' => "s.d. {$prevMonthName} {$prevYear} Lalu",
+            'period_current_label' => "{$monthNames[$month]} {$year} Ini",
+            'period_cumulative_label' => "s.d. {$periodLabel} Ini",
             'identity' => [
                 'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
                 'short_name' => $profile?->short_name,
