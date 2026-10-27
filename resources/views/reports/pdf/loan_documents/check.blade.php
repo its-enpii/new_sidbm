@@ -80,6 +80,15 @@
     .b {
         border-bottom: 1px solid #000;
     }
+
+    table.gp {
+        border-collapse: collapse;
+    }
+
+    table.gp th,
+    table.gp td {
+        border: 1.5px solid #000;
+    }
 </style>
 
 <title>{{ $documentTitle }}</title>
@@ -139,7 +148,7 @@
     </tr>
 </table>
 
-<table border="1" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; margin-top: 12px;">
+<table class="gp" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; margin-top: 12px;">
     <tr style="background: rgb(232,232,232);">
         <th rowspan="2" width="10">No</th>
         <th rowspan="2">Nama Dokumen</th>
