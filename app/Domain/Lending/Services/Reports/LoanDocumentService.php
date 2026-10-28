@@ -9,9 +9,10 @@ use App\Domain\Documents\Services\SignatureTemplateService;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Membership\Models\GroupOfficer;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
+use App\Support\UploadsDisk;
 use Carbon\CarbonImmutable;
 use DomainException;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Cetak dokumen pinjaman (PDF) — referensi alur `sidbm/perguliran/dokumen`,
@@ -32,6 +33,7 @@ final class LoanDocumentService
         ['key' => 'profil_kelompok',              'label' => 'Profil Kelompok',                 'stage' => 'proposal',     'view' => 'reports.pdf.loan_documents.profil_kelompok',              'signature' => null,                'orientation' => 'portrait',  'icon' => 'groups'],
         ['key' => 'susunan_pengurus',             'label' => 'Susunan Pengurus Kelompok',       'stage' => 'proposal',     'view' => 'reports.pdf.loan_documents.susunan_pengurus',             'signature' => null,                'orientation' => 'portrait',  'icon' => 'badge'],
         ['key' => 'daftar_pemanfaat',             'label' => 'Daftar Pemanfaat & Alokasi',      'stage' => 'proposal',     'view' => 'reports.pdf.loan_documents.daftar_pemanfaat',             'signature' => 'proposal',          'orientation' => 'landscape', 'icon' => 'list_alt'],
+        ['key' => 'daftar_pemanfaat_v2',          'label' => 'Daftar Pemanfaat V2',             'stage' => 'proposal',     'view' => 'reports.pdf.loan_documents.daftar_pemanfaat',             'signature' => 'proposal',          'orientation' => 'landscape', 'icon' => 'list_alt'],
         ['key' => 'pernyataan_tanggung_renteng',  'label' => 'Pernyataan Tanggung Renteng',     'stage' => 'proposal',     'view' => 'reports.pdf.loan_documents.pernyataan_tanggung_renteng',  'signature' => 'default',           'orientation' => 'portrait',  'icon' => 'handshake'],
         ['key' => 'rekomendasi_kredit',           'label' => 'Surat Rekomendasi Kredit',        'stage' => 'verification', 'view' => 'reports.pdf.loan_documents.rekomendasi_kredit',           'signature' => 'proposal',          'orientation' => 'portrait',  'icon' => 'verified'],
         ['key' => 'spk',                          'label' => 'Surat Perjanjian Kredit (SPK)',   'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.spk',                          'signature' => 'perjanjian_kredit', 'orientation' => 'portrait',  'icon' => 'gavel'],
@@ -69,6 +71,9 @@ final class LoanDocumentService
         ['key' => 'rekening_koran',               'label' => 'Rekening Koran Pinjaman',       'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.rekening_koran',               'signature' => null,                'orientation' => 'portrait',  'icon' => 'account_balance'],
         ['key' => 'pernyataan_peminjam',          'label' => 'Surat Pengakuan Utang Peminjam', 'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.pernyataan_peminjam',          'signature' => 'default',           'orientation' => 'portrait',  'icon' => 'history_edu'],
         ['key' => 'daftar_hadir_pencairan',       'label' => 'Daftar Hadir Pencairan',        'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.daftar_hadir_pencairan',       'signature' => null,                'orientation' => 'portrait',  'icon' => 'event_available'],
+
+        // Iterasi 5 — Restrukturisasi (alur reschedule)
+        ['key' => 'spk_restrukturisasi',          'label' => 'Surat Perjanjian Pinjaman Restrukturisasi', 'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.spk_restrukturisasi', 'signature' => 'perjanjian_kredit', 'orientation' => 'portrait',  'icon' => 'sync_alt'],
     ];
 
     /**
@@ -82,9 +87,25 @@ final class LoanDocumentService
         'disbursement' => ['waiting', 'approved', 'active', 'disbursed', 'completed'],
     ];
 
+    public static function disbursementStageStatuses(): array
+    {
+        return self::STAGE_ALLOWED_STATUS['disbursement'];
+    }
+
+    public function isStageStatusAllowed(string $stage, string $status): bool
+    {
+        return in_array($status, self::STAGE_ALLOWED_STATUS[$stage] ?? [], true);
+    }
+
+    public function isDisbursementStageStatus(string $status): bool
+    {
+        return in_array($status, self::STAGE_ALLOWED_STATUS['disbursement'] ?? [], true);
+    }
+
     public function __construct(
         private readonly SignatureTemplateService $signatures,
         private readonly SignatureImageService $signatureImages,
+        private readonly ReportSignatureService $reportSignatures,
     ) {}
 
     /**
@@ -101,35 +122,6 @@ final class LoanDocumentService
         }
 
         return $out;
-    }
-
-    /**
-     * Daftar status loan yang boleh menampilkan catatan kaki tahap pencairan.
-     *
-     * Single source of truth: dibaca dari {@see self::STAGE_ALLOWED_STATUS}
-     * agar partial footer tidak menduplikasi daftar status literal.
-     *
-     * @return list<string>
-     */
-    public static function disbursementStageStatuses(): array
-    {
-        return self::STAGE_ALLOWED_STATUS['disbursement'];
-    }
-
-    /**
-     * Apakah status loan berada pada tahap pencairan (sudah/pernah berputar)?
-     */
-    public function isDisbursementStageStatus(string $status): bool
-    {
-        return in_array($status, self::STAGE_ALLOWED_STATUS['disbursement'], true);
-    }
-
-    /**
-     * Apakah status loan diizinkan untuk stage dokumen tertentu.
-     */
-    public function isStageStatusAllowed(string $stage, string $status): bool
-    {
-        return in_array($status, self::STAGE_ALLOWED_STATUS[$stage] ?? [], true);
     }
 
     /**
@@ -158,17 +150,20 @@ final class LoanDocumentService
         $loan->loadMissing([
             'product:row_id,code,name,default_interest_rate,default_term_months',
             'borrower.group:row_id,name,code,address,organization_unit_row_id',
-            'borrower.group.village:row_id,name',
+            'borrower.group.village:row_id,name,village_head_nip',
             'borrower.group.village.parent:row_id,name',
             'committee',
+            'borrower.group.businessType:row_id,name',
             'beneficiaries.member.person',
             'beneficiaries.member.guarantor.person',
+            'beneficiaries.member.business.businessType:row_id,name',
             'installments',
         ]);
 
         $meta = $this->resolve($documentKey);
         $tokens = $this->tokenReplacer($loan);
         $signature = $this->renderSignatureForDocument($meta, $loan);
+        $reschedule = $this->rescheduleBlock($loan);
 
         return [
             'identity' => $this->identityBlock(),
@@ -177,9 +172,19 @@ final class LoanDocumentService
             'committee' => $this->committeeBlock($loan),
             'beneficiaries' => $this->beneficiariesBlock($loan),
             'installments' => $this->installmentsBlock($loan),
+            'reschedule' => $reschedule,
             'document' => $meta,
             'tokens' => $tokens,
             'signature' => $signature,
+            'variant' => $this->pemanfaatVariant($documentKey),
+            'premium_rate' => (float) config('lending.insurance_premium_rate', 0),
+            'insurance_mode' => (int) config('lending.insurance_mode', 1),
+            'tanggung_renteng_custom_clauses' => array_values(array_map(
+                static fn ($clause): string => (string) $clause,
+                (array) config('lending.tanggung_renteng_custom_clauses', []),
+            )),
+            'skip_knowing_block' => (bool) config('lending.skip_knowing_block', false),
+            'stage' => (string) $meta['stage'],
             'today' => CarbonImmutable::now()->toDateString(),
             'today_label' => $this->formatDateIndo(CarbonImmutable::now()->toDateString()),
         ];
@@ -253,6 +258,7 @@ final class LoanDocumentService
     public function renderSignature(string $reportKey, Loan $loan): string
     {
         $tokens = $this->tokenReplacer($loan);
+        $tokens += $this->reportSignatures->documentTokenReplacements($loan);
         $html = $this->signatures->get($reportKey);
         if ($html === '') {
             return '';
@@ -291,6 +297,10 @@ final class LoanDocumentService
             'installments' => [],
             'document' => [],
             'tokens' => [],
+            'variant' => '',
+            'premium_rate' => 0.0,
+            'insurance_mode' => 1,
+            'stage' => '',
             'signature' => '',
             'today' => '',
             'today_label' => '',
@@ -354,6 +364,7 @@ final class LoanDocumentService
             'address' => (string) ($group?->address ?? ''),
             'village' => $group?->village?->name,
             'district' => $group?->village?->parent?->name,
+            'district_official_nip' => (string) ($group?->village?->village_head_nip ?? ''),
         ];
     }
 
@@ -392,24 +403,39 @@ final class LoanDocumentService
      */
     private function beneficiariesBlock(Loan $loan): array
     {
+        $groupBusinessType = $loan->borrower?->group?->businessType?->name;
         $rows = [];
         foreach ($loan->beneficiaries as $i => $b) {
             $person = $b->member?->person;
             $guarantor = $b->member?->guarantor?->person;
+            $memberBusiness = $b->member?->business;
+            $businessType = $memberBusiness?->businessType?->name ?? $groupBusinessType;
+            $jenisUsaha = $businessType ?: ($memberBusiness?->name ?? '');
             $rows[] = [
                 'no' => $i + 1,
                 'member_row_id' => $b->member_row_id,
                 'name' => (string) ($person?->full_name ?? '—'),
                 'nik' => (string) ($person?->national_identity_number ?? ''),
+                'gender' => (string) ($person?->gender ?? ''),
+                'age' => $person?->birth_date?->age,
                 'proposed_amount' => (float) ($b->proposed_amount ?? 0),
                 'verified_amount' => (float) ($b->verified_amount ?? 0),
                 'allocated_amount' => (float) ($b->allocated_amount ?? 0),
                 'guarantor' => (string) ($guarantor?->full_name ?? ''),
+                'jenis_usaha' => (string) $jenisUsaha,
                 'identity_photo_data' => $this->identityPhotoData($person?->identity_photo_path),
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * Varian daftar pemanfaat: `daftar_pemanfaat` (v1, default) atau `daftar_pemanfaat_v2`.
+     */
+    private function pemanfaatVariant(string $documentKey): string
+    {
+        return $documentKey === 'daftar_pemanfaat_v2' ? 'v2' : 'v1';
     }
 
     private function identityPhotoData(?string $path): ?string
@@ -418,8 +444,7 @@ final class LoanDocumentService
             return null;
         }
 
-        $uploadDisk = (string) config('filesystems.upload_disk', 'public');
-        $disk = Storage::disk($uploadDisk);
+        $disk = UploadsDisk::disk();
 
         if (! $disk->exists($path)) {
             return null;
@@ -438,6 +463,53 @@ final class LoanDocumentService
         };
 
         return 'data:'.$mimeType.';base64,'.base64_encode($contents);
+    }
+
+    /**
+     * Riwayat restrukturisasi (reschedule) pinjaman.
+     *
+     * @return array{
+     *     has_history: bool,
+     *     is_rescheduled_result: bool,
+     *     rescheduled_at: ?string,
+     *     rescheduled_at_label: string,
+     *     source_loan: ?array{id: int, loan_number: ?string, principal_amount: float, term_months: int},
+     *     result_loan: ?array{id: int, loan_number: ?string, principal_amount: float, term_months: int}
+     * }
+     */
+    public function rescheduleBlock(Loan $loan): array
+    {
+        $loan->loadMissing(['statusHistories', 'rescheduledFrom']);
+
+        // Pinjaman asal: history "… → rescheduled"; pinjaman hasil: history pembukaan "… → active" ber-note Reschedule.
+        $history = $loan->rescheduled_from_loan_row_id === null
+            ? $loan->statusHistories->first(static fn ($row): bool => (string) $row->to_status === 'rescheduled')
+            : $loan->statusHistories->first(static fn ($row): bool => str_contains((string) ($row->notes ?? ''), 'Reschedule'));
+
+        $source = $loan->rescheduled_from_loan_row_id !== null ? $loan->rescheduledFrom : null;
+        $result = Loan::query()->with('statusHistories')->where('rescheduled_from_loan_row_id', $loan->row_id)->orderBy('row_id')->first();
+        if ($history === null && $result !== null) {
+            $history = $result->statusHistories->first(static fn ($row): bool => str_contains((string) ($row->notes ?? ''), 'Reschedule'));
+        }
+        $rescheduledAt = $history?->changed_at?->toDateString()
+            ?? $result?->proposed_at?->toDateString()
+            ?? $loan->proposed_at?->toDateString();
+
+        $summary = static fn (?Loan $row): ?array => $row === null ? null : [
+            'id' => (int) $row->id,
+            'loan_number' => $row->loan_number,
+            'principal_amount' => (float) $row->principal_amount,
+            'term_months' => (int) $row->term_months,
+        ];
+
+        return [
+            'has_history' => $history !== null || $source !== null,
+            'is_rescheduled_result' => $loan->rescheduled_from_loan_row_id !== null,
+            'rescheduled_at' => $rescheduledAt,
+            'rescheduled_at_label' => $this->formatDateIndo($rescheduledAt),
+            'source_loan' => $summary($source),
+            'result_loan' => $summary($result),
+        ];
     }
 
     /**

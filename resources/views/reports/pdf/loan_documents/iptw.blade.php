@@ -7,6 +7,8 @@
     $proposal = 0;
     $jasa = 0;
     $iptw = 0;
+    $stage = (string) ($stage ?? $document['stage'] ?? '');
+    $allocationLabel = in_array($stage, ['disbursement', 'active'], true) ? 'Alokasi' : 'Pengajuan';
 @endphp
 
 <style>
@@ -124,7 +126,7 @@
     <tr style="background: rgb(232,232,232)">
         <th height="20" width="10" align="center">No</th>
         <th align="center">Nama Anggota</th>
-        <th width="80" align="center">Alokasi</th>
+        <th width="80" align="center">{{ $allocationLabel }}</th>
         <th width="80" align="center">Total Jasa</th>
         <th width="80" align="center">Jumlah IPTW</th>
         <th width="70" align="center">Tanda Tangan</th>

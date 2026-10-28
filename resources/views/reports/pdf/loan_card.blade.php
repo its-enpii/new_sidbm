@@ -55,6 +55,9 @@
                         @if (! empty($logoUrl))
                             <img src="{{ $logoUrl }}" height="40" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
                         @endif
+                        @if (! empty($barcode))
+                            <img src="data:image/png;base64,{{ $barcode }}" height="40" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
+                        @endif
                     </div>
                     <div style="font-size: 14px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
                 </td>
@@ -252,7 +255,7 @@
             </tr>
             <tr style="font-weight: bold; font-size: 12px; text-transform: uppercase;">
                 <td width="350" align="center">
-                    <div>{{ $identity['legal_name'] ?? 'PIMPINAN' }}</div>
+                    <div>{{ $identity['leader_name'] ?: 'PIMPINAN' }}</div>
                 </td>
                 <td width="350" align="center">
                     {{ $chairPerson ?: ($loan['group_name'] ?? 'KETUA') }}
@@ -271,7 +274,13 @@
                         <li>Jika lembar ini tidak mencukupi, cetak pada lembar baliknya dengan dibubuhi stempel {{ $legalName }}</li>
                     </ol>
                 </td>
-                <td>&nbsp;</td>
+                <td>
+                    <div style="display: flex; height: 100%; justify-content: center; align-items: center;">
+                        @if (! empty($qr_code))
+                            <img src="data:image/png;base64,{{ $qr_code }}" width="48" height="48" alt="QR {{ $loan['id'] }}">
+                        @endif
+                    </div>
+                </td>
             </tr>
         </table>
     </main>

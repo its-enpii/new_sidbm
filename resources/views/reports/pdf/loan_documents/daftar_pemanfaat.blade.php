@@ -7,6 +7,7 @@
     $signatureHtml = $signature ?? '';
     $proposedAmount = number_format((float) $loan['principal_amount'], 0, ',', '.');
     $proposalTotal = 0;
+    $variant = in_array(($variant ?? 'v1'), ['v1', 'v2'], true) ? ($variant ?? 'v1') : 'v1';
 @endphp
 
 <style>
@@ -122,9 +123,15 @@
         <th class="t l b" height="20" width="5%">No</th>
         <th class="t l b" width="20%">Nik</th>
         <th class="t l b" width="15%">Nama Anggota</th>
-        <th class="t l b" width="5%">JK</th>
+        @if ($variant === 'v1')
+            <th class="t l b" width="5%">JK</th>
+        @endif
         <th class="t l b" width="5%">Usia</th>
-        <th class="t l b" width="15%">Penjamin</th>
+        @if ($variant === 'v1')
+            <th class="t l b" width="15%">Penjamin</th>
+        @else
+            <th class="t l b" width="20%">Jenis Usaha</th>
+        @endif
         <th class="t l b" width="15%">Pengajuan</th>
         <th class="t l b r" width="10%">Ttd</th>
     </tr>
@@ -134,9 +141,15 @@
             <td class="t l b" height="15" align="center">{{ $loop->iteration }}</td>
             <td class="t l b">{{ $b['nik'] }}</td>
             <td class="t l b">{{ $b['name'] }}</td>
-            <td class="t l b" align="center">{{ '' }}</td>
-            <td class="t l b">{{ '' }}</td>
-            <td class="t l b">{{ $b['guarantor'] }}</td>
+            @if ($variant === 'v1')
+                <td class="t l b" align="center">{{ $b['gender'] ?? '' }}</td>
+            @endif
+            <td class="t l b">{{ $b['age'] ?? '' }}</td>
+            @if ($variant === 'v1')
+                <td class="t l b">{{ $b['guarantor'] }}</td>
+            @else
+                <td class="t l b">{{ $b['jenis_usaha'] ?? '' }}</td>
+            @endif
             <td class="t l b" align="right">{{ number_format((float) $b['proposed_amount'], 0, ',', '.') }}</td>
             <td class="t l b r">&nbsp;</td>
         </tr>
@@ -146,7 +159,7 @@
     @endforeach
 
     <tr style="font-weight: bold;">
-        <td class="t l b" height="15" align="center" colspan="6">JUMLAH</td>
+        <td class="t l b" height="15" align="center" colspan="{{ $variant === 'v1' ? 6 : 5 }}">JUMLAH</td>
         <td class="t l b" align="right">{{ number_format((float) $proposalTotal, 0, ',', '.') }}</td>
         <td class="t l b r">&nbsp;</td>
     </tr>

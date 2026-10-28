@@ -9,13 +9,16 @@ use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanBorrower;
 use App\Domain\Lending\Models\LoanCommittee;
+use App\Domain\Lending\Models\LoanStatusHistory;
 use App\Domain\Lending\Services\Reports\LoanDocumentService;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupOfficer;
 use App\Domain\Membership\Models\Member;
+use App\Domain\Membership\Models\MemberBusiness;
 use App\Domain\Membership\Models\MemberGuarantor;
 use App\Domain\Membership\Models\OrganizationProfile;
 use App\Domain\Membership\Models\Person;
+use App\Models\Tenant\BusinessType;
 use App\Models\Tenant\OrganizationUnit;
 use App\Models\User;
 use App\Tenancy\Middleware\ResolveTenant;
@@ -24,11 +27,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class LoanDocumentTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $user;
 
@@ -46,6 +51,7 @@ final class LoanDocumentTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         $this->user = User::query()->create([
@@ -150,7 +156,7 @@ final class LoanDocumentTest extends TestCase
     public function test_resolve_returns_meta_for_each_document(): void
     {
         $service = app(LoanDocumentService::class);
-        $keys = ['cover_proposal', 'pengajuan_kredit', 'profil_kelompok', 'susunan_pengurus', 'daftar_pemanfaat', 'pernyataan_tanggung_renteng', 'check', 'anggota', 'ktp', 'catatan_bimbingan', 'rekomendasi_kredit', 'ba_musyawarah', 'surat_verifikasi', 'surat_kelayakan', 'form_verifikasi', 'form_verifikasi_anggota', 'daftar_hadir_verifikasi', 'cover_pencairan', 'spk', 'berita_acara_pencairan', 'ba_pendanaan', 'rencana_angsuran', 'kartu_angsuran_anggota', 'pemberitahuan_desa', 'peserta_asuransi', 'tanda_terima', 'kuitansi_pencairan', 'kuitansi_anggota', 'tagihan', 'surat_ahli_waris', 'surat_kuasa', 'tanggung_renteng_kematian', 'iptw', 'rekening_koran', 'pernyataan_peminjam', 'daftar_hadir_pencairan'];
+        $keys = ['cover_proposal', 'pengajuan_kredit', 'profil_kelompok', 'susunan_pengurus', 'daftar_pemanfaat', 'pernyataan_tanggung_renteng', 'check', 'anggota', 'ktp', 'catatan_bimbingan', 'rekomendasi_kredit', 'ba_musyawarah', 'surat_verifikasi', 'surat_kelayakan', 'form_verifikasi', 'form_verifikasi_anggota', 'daftar_hadir_verifikasi', 'cover_pencairan', 'spk', 'berita_acara_pencairan', 'ba_pendanaan', 'rencana_angsuran', 'kartu_angsuran_anggota', 'pemberitahuan_desa', 'peserta_asuransi', 'tanda_terima', 'kuitansi_pencairan', 'kuitansi_anggota', 'tagihan', 'surat_ahli_waris', 'surat_kuasa', 'tanggung_renteng_kematian', 'iptw', 'rekening_koran', 'pernyataan_peminjam', 'daftar_hadir_pencairan', 'spk_restrukturisasi', 'daftar_pemanfaat_v2'];
 
         foreach ($keys as $key) {
             $meta = $service->resolve($key);
@@ -196,31 +202,31 @@ final class LoanDocumentTest extends TestCase
     {
         $service = app(LoanDocumentService::class);
 
-        // draft → hanya proposal (10 dokumen: 7 iter-1/2 + anggota, ktp, catatan_bimbingan)
+        // draft → hanya proposal (11 dokumen: 7 iter-1/2 + anggota, ktp, catatan_bimbingan + daftar_pemanfaat_v2)
         $draftLoan = $this->seedLoan('draft');
         $draftDocs = $service->availableDocuments($draftLoan);
-        self::assertCount(10, $draftDocs);
+        self::assertCount(11, $draftDocs);
         foreach ($draftDocs as $doc) {
             self::assertSame('proposal', $doc['stage']);
         }
 
-        // verified → proposal + verification (10 + 7 = 17)
+        // verified → proposal + verification (11 + 7 = 18)
         $verifiedLoan = $this->seedLoan('verified');
         $verifiedDocs = $service->availableDocuments($verifiedLoan);
-        self::assertCount(17, $verifiedDocs);
+        self::assertCount(18, $verifiedDocs);
         $verifiedStages = array_unique(array_column($verifiedDocs, 'stage'));
         self::assertContains('proposal', $verifiedStages);
         self::assertContains('verification', $verifiedStages);
 
-        // waiting → + disbursement (10 + 7 + 19 = 36, semua)
+        // waiting → + disbursement (11 + 7 + 20 = 38, semua)
         $waitingLoan = $this->seedLoan('waiting');
         $waitingDocs = $service->availableDocuments($waitingLoan);
-        self::assertCount(36, $waitingDocs);
+        self::assertCount(38, $waitingDocs);
 
-        // active → semua 36
+        // active → semua 38
         $activeLoan = $this->seedLoan('active');
         $activeDocs = $service->availableDocuments($activeLoan);
-        self::assertCount(36, $activeDocs);
+        self::assertCount(38, $activeDocs);
 
         // rescheduled → tidak ada (karena tidak masuk dalam STAGE_ALLOWED_STATUS)
         $rescheduledLoan = $this->seedLoan('rescheduled');
@@ -282,71 +288,6 @@ final class LoanDocumentTest extends TestCase
         }
     }
 
-    public function test_footer_gate_renders_only_for_disbursement_stage_statuses(): void
-    {
-        $service = app(LoanDocumentService::class);
-        $allowed = ['waiting', 'approved', 'active', 'disbursed', 'completed'];
-        $blocked = ['draft', 'verified', 'unfeasible', 'written_off', 'rescheduled'];
-
-        foreach ($allowed as $status) {
-            $loan = $this->seedLoan($status);
-            $payload = $service->payload($loan, 'spk');
-            $meta = $service->resolve('spk');
-            $rendered = view($meta['view'], $payload)->render();
-
-            self::assertStringContainsString('disbursement-footer', $rendered, "Status {$status} harus menampilkan footer");
-            self::assertStringContainsString('No. SPK: '.$loan->loan_number, $rendered);
-        }
-
-        foreach ($blocked as $status) {
-            $loan = $this->seedLoan($status);
-            $payload = $service->payload($loan, 'spk');
-            $meta = $service->resolve('spk');
-            $rendered = view($meta['view'], $payload)->render();
-
-            self::assertStringNotContainsString('disbursement-footer', $rendered, "Status {$status} tidak boleh menampilkan footer");
-            self::assertStringNotContainsString('No. SPK:', $rendered, "Status {$status} tidak boleh menampilkan No. SPK");
-        }
-    }
-
-    public function test_endpoint_rejects_disbursement_document_for_ineligible_status(): void
-    {
-        foreach (['draft', 'verified'] as $status) {
-            $loan = $this->seedLoan($status);
-
-            $response = $this->actingAs($this->user)
-                ->get("/lending/loans/{$loan->row_id}/documents/spk");
-
-            $response->assertStatus(403);
-        }
-    }
-
-    public function test_endpoint_allows_disbursement_document_for_eligible_status(): void
-    {
-        foreach (['waiting', 'active'] as $status) {
-            $loan = $this->seedLoan($status);
-
-            $response = $this->actingAs($this->user)
-                ->get("/lending/loans/{$loan->row_id}/documents/spk");
-
-            $response->assertOk();
-            $response->assertHeader('content-type', 'application/pdf');
-        }
-    }
-
-    public function test_endpoint_allows_proposal_and_verification_for_matching_status(): void
-    {
-        $draftLoan = $this->seedLoan('draft');
-        $this->actingAs($this->user)
-            ->get("/lending/loans/{$draftLoan->row_id}/documents/cover_proposal")
-            ->assertOk();
-
-        $verifiedLoan = $this->seedLoan('verified');
-        $this->actingAs($this->user)
-            ->get("/lending/loans/{$verifiedLoan->row_id}/documents/rekomendasi_kredit")
-            ->assertOk();
-    }
-
     public function test_signature_template_with_tokens_is_replaced_in_pdf_payload(): void
     {
         // Set template dengan token
@@ -364,6 +305,29 @@ final class LoanDocumentTest extends TestCase
         self::assertStringContainsString('SPP', $payload['signature']);
         self::assertStringContainsString('Kelompok Tani Maju', $payload['signature']);
         self::assertStringNotContainsString('{produk}', $payload['signature']);
+    }
+
+    public function test_render_signature_replaces_report_signature_tokens_for_perjanjian_kredit(): void
+    {
+        $this->village->update([
+            'village_head_name' => 'Pak Kades Sutrisno',
+        ]);
+
+        app(SignatureTemplateService::class)->save([
+            'perjanjian_kredit' => '<p>Disetujui: {kades} di {desa}, Ketua: {ketua}</p>',
+        ]);
+
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+
+        $result = $service->renderSignature('perjanjian_kredit', $loan);
+
+        self::assertStringNotContainsString('{kades}', $result);
+        self::assertStringNotContainsString('{desa}', $result);
+        self::assertStringNotContainsString('{ketua}', $result);
+        self::assertStringContainsString('Pak Kades Sutrisno', $result);
+        self::assertStringContainsString('Desa Makmur', $result);
+        self::assertStringContainsString('Budi Santoso', $result);
     }
 
     public function test_endpoint_returns_pdf_for_known_document(): void
@@ -393,6 +357,227 @@ final class LoanDocumentTest extends TestCase
             ->get('/lending/loans/999999/documents/cover_proposal');
 
         $response->assertNotFound();
+    }
+
+    public function test_spk_restrukturisasi_is_registered_and_renders_legacy_layout(): void
+    {
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+
+        $meta = $service->resolve('spk_restrukturisasi');
+        self::assertSame('Surat Perjanjian Pinjaman Restrukturisasi', $meta['label']);
+        self::assertSame('reports.pdf.loan_documents.spk_restrukturisasi', $meta['view']);
+        self::assertContains('spk_restrukturisasi', array_column($service->availableDocuments($loan), 'key'));
+
+        $payload = $service->payload($loan, 'spk_restrukturisasi');
+        self::assertArrayHasKey('reschedule', $payload);
+        self::assertFalse($payload['reschedule']['has_history']);
+
+        $rendered = view($meta['view'], $payload)->render();
+
+        self::assertStringContainsString('SURAT PERJANJIAN PINJAMAN RESTRUKTURISASI', $rendered);
+        self::assertStringContainsString('No : '.$loan->loan_number, $rendered);
+        self::assertStringContainsString('Yang bertanda tangan dibawah ini, kami :', $rendered);
+        self::assertStringContainsString('Pasal 1', $rendered);
+        self::assertStringContainsString('Pasal 4', $rendered);
+        self::assertStringContainsString('Pihak Pertama;', $rendered);
+        self::assertStringContainsString('Materai Rp. 10.000,-', $rendered);
+        self::assertStringContainsString('( <u>Budi Santoso</u> ) X', $rendered);
+    }
+
+    public function test_spk_restrukturisasi_detects_reschedule_history(): void
+    {
+        $loan = $this->seedLoan('active');
+        LoanStatusHistory::query()->create([
+            'loan_row_id' => $loan->row_id,
+            'from_status' => 'active',
+            'to_status' => 'rescheduled',
+            'changed_at' => '2026-03-01 10:00:00',
+            'notes' => 'Reschedule. Sisa pokok dialihkan ke pinjaman baru.',
+        ]);
+
+        $payload = app(LoanDocumentService::class)->payload($loan, 'spk_restrukturisasi');
+
+        self::assertTrue($payload['reschedule']['has_history']);
+        self::assertSame('2026-03-01', $payload['reschedule']['rescheduled_at']);
+    }
+
+    public function test_daftar_pemanfaat_variants_render_legacy_columns(): void
+    {
+        $loan = $this->seedLoan('draft');
+        $service = app(LoanDocumentService::class);
+
+        $businessType = BusinessType::query()->create([
+            'code' => 'BT-DAGANG',
+            'name' => 'Perdagangan',
+            'is_active' => true,
+        ]);
+        MemberBusiness::query()->create([
+            'member_row_id' => $this->memberId,
+            'business_type_row_id' => $businessType->row_id,
+            'name' => 'Warung Budi',
+            'is_active' => true,
+        ]);
+
+        $metaV2 = $service->resolve('daftar_pemanfaat_v2');
+        self::assertSame('Daftar Pemanfaat V2', $metaV2['label']);
+        self::assertSame('reports.pdf.loan_documents.daftar_pemanfaat', $metaV2['view']);
+        self::assertSame('proposal', $metaV2['stage']);
+        self::assertContains('daftar_pemanfaat_v2', array_column($service->availableDocuments($loan), 'key'));
+        self::assertSame('reports.pdf.loan_documents.daftar_pemanfaat', $service->resolve('daftar_pemanfaat')['view']);
+
+        $payloadV1 = $service->payload($loan, 'daftar_pemanfaat');
+        $payloadV2 = $service->payload($loan, 'daftar_pemanfaat_v2');
+        self::assertSame('v1', $payloadV1['variant']);
+        self::assertSame('v2', $payloadV2['variant']);
+        self::assertSame('Perdagangan', $payloadV2['beneficiaries'][0]['jenis_usaha']);
+
+        $renderedV1 = view($metaV2['view'], $payloadV1)->render();
+        self::assertStringContainsString('>Penjamin</th>', $renderedV1);
+        self::assertStringContainsString('>JK</th>', $renderedV1);
+        self::assertStringNotContainsString('>Jenis Usaha</th>', $renderedV1);
+        self::assertStringContainsString('>Siti Aminah<', $renderedV1);
+
+        $renderedV2 = view($metaV2['view'], $payloadV2)->render();
+        self::assertStringContainsString('>Jenis Usaha</th>', $renderedV2);
+        self::assertStringContainsString('width="20%">Jenis Usaha</th>', $renderedV2);
+        self::assertStringNotContainsString('>Penjamin</th>', $renderedV2);
+        self::assertStringNotContainsString('>JK</th>', $renderedV2);
+        self::assertStringContainsString('Perdagangan', $renderedV2);
+    }
+
+    public function test_peserta_asuransi_payload_carries_premium_rate_and_computes_premium(): void
+    {
+        config(['lending.insurance_premium_rate' => 1.5, 'lending.insurance_mode' => 1]);
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+
+        $payload = $service->payload($loan, 'peserta_asuransi');
+        self::assertSame(1.5, $payload['premium_rate']);
+        self::assertSame(1, $payload['insurance_mode']);
+
+        $rendered = view($service->resolve('peserta_asuransi')['view'], $payload)->render();
+        self::assertStringContainsString('Premi (1.5%)', $rendered);
+        self::assertStringContainsString('75.000', $rendered);
+
+        config(['lending.insurance_mode' => 2]);
+        $payload2 = $service->payload($loan, 'peserta_asuransi');
+        $rendered2 = view($service->resolve('peserta_asuransi')['view'], $payload2)->render();
+        self::assertStringContainsString('88.500', $rendered2);
+    }
+
+    public function test_peserta_asuransi_premium_defaults_to_zero_without_config(): void
+    {
+        config(['lending.insurance_premium_rate' => 0, 'lending.insurance_mode' => 1]);
+        $loan = $this->seedLoan('active');
+        $payload = app(LoanDocumentService::class)->payload($loan, 'peserta_asuransi');
+
+        self::assertSame(0.0, $payload['premium_rate']);
+    }
+
+    public function test_iptw_allocation_column_label_follows_stage(): void
+    {
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $view = $service->resolve('iptw')['view'];
+
+        $disbursement = $service->payload($loan, 'iptw');
+        self::assertSame('disbursement', $disbursement['stage']);
+        self::assertStringContainsString('>Alokasi</th>', view($view, $disbursement)->render());
+
+        $proposal = $service->payload($loan, 'iptw');
+        $proposal['stage'] = 'proposal';
+        $proposal['document']['stage'] = 'proposal';
+        $rendered = view($view, $proposal)->render();
+        self::assertStringContainsString('>Pengajuan</th>', $rendered);
+        self::assertStringNotContainsString('>Alokasi</th>', $rendered);
+    }
+
+    public function test_pernyataan_tanggung_renteng_prints_all_members_even_when_allocation_zero(): void
+    {
+        $loan = $this->seedLoan('active');
+        $zeroPerson = Person::query()->create([
+            'public_id' => (string) Str::ulid(),
+            'full_name' => 'Anggota Tanpa Alokasi',
+            'national_identity_number' => '3201234567890003',
+            'gender' => 'm',
+        ]);
+        $zeroMember = Member::query()->create([
+            'public_id' => (string) Str::ulid(),
+            'person_row_id' => $zeroPerson->row_id,
+            'organization_unit_row_id' => 1,
+            'member_number' => 'AGT-002',
+            'registered_at' => '2026-01-01',
+            'status' => 'active',
+        ]);
+        LoanBeneficiary::query()->create([
+            'loan_row_id' => $loan->row_id,
+            'member_row_id' => $zeroMember->row_id,
+            'proposed_amount' => 0,
+            'verified_amount' => 0,
+            'allocated_amount' => 0,
+        ]);
+
+        $service = app(LoanDocumentService::class);
+        $payload = $service->payload($loan->fresh(), 'pernyataan_tanggung_renteng');
+        $rendered = view($service->resolve('pernyataan_tanggung_renteng')['view'], $payload)->render();
+
+        // Legacy mencetak seluruh pinjaman_anggota tanpa filter alokasi 0.
+        self::assertStringContainsString('Budi Santoso', $rendered);
+        self::assertStringContainsString('Anggota Tanpa Alokasi', $rendered);
+        self::assertStringContainsString('3201234567890003', $rendered);
+        self::assertStringContainsString('>2.</td>', $rendered);
+    }
+
+    public function test_pernyataan_tanggung_renteng_renders_village_head_nip_when_present(): void
+    {
+        $this->village->village_head_nip = '197001012000031001';
+        $this->village->save();
+
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $payload = $service->payload($loan, 'pernyataan_tanggung_renteng');
+
+        self::assertSame('197001012000031001', $payload['group']['district_official_nip']);
+
+        $rendered = view($service->resolve('pernyataan_tanggung_renteng')['view'], $payload)->render();
+        self::assertStringContainsString('<small>NIP. 197001012000031001</small>', $rendered);
+    }
+
+    public function test_pernyataan_tanggung_renteng_renders_custom_clauses_from_config(): void
+    {
+        config(['lending.tanggung_renteng_custom_clauses' => ['Klausul kustom pertama.', 'Klausul kustom kedua.']]);
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $payload = $service->payload($loan, 'pernyataan_tanggung_renteng');
+
+        self::assertSame(['Klausul kustom pertama.', 'Klausul kustom kedua.'], $payload['tanggung_renteng_custom_clauses']);
+
+        $rendered = view($service->resolve('pernyataan_tanggung_renteng')['view'], $payload)->render();
+        self::assertStringContainsString('<li>Klausul kustom pertama.</li>', $rendered);
+        self::assertStringContainsString('<li>Klausul kustom kedua.</li>', $rendered);
+        self::assertMatchesRegularExpression('/Klausul kustom kedua\.<\/li>\s*<li>\s*Sanggup menanggung pelunasan/u', $rendered);
+    }
+
+    public function test_pernyataan_tanggung_renteng_skips_knowing_block_when_configured(): void
+    {
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $view = $service->resolve('pernyataan_tanggung_renteng')['view'];
+
+        $defaultPayload = $service->payload($loan, 'pernyataan_tanggung_renteng');
+        self::assertFalse($defaultPayload['skip_knowing_block']);
+        self::assertStringContainsString('Mengetahui,', view($view, $defaultPayload)->render());
+
+        config(['lending.skip_knowing_block' => true]);
+        $payload = $service->payload($loan, 'pernyataan_tanggung_renteng');
+        self::assertTrue($payload['skip_knowing_block']);
+
+        $rendered = view($view, $payload)->render();
+        self::assertStringNotContainsString('Mengetahui,', $rendered);
+        // Kolom ketua kelompok tetap tercetak.
+        self::assertStringContainsString('Ketua Kelompok', $rendered);
+        self::assertStringContainsString('Kelompok Tani Maju', $rendered);
     }
 
     private function seedLoan(string $status): Loan

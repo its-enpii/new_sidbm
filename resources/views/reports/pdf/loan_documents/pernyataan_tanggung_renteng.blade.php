@@ -85,8 +85,8 @@
     <table border="1" width="100%" cellspacing="0" cellpadding="0" style="font-size: 14px;">
         <tr style="background: rgb(233,233,233);">
             <th width="10">No</th>
-            <th width="80">NIK</th>
-            <th width="100">Nama Anggota</th>
+            <th width="60">NIK</th>
+            <th width="130">Nama Anggota</th>
             <th width="10">JK</th>
             <th width="70">Tanda Tangan</th>
         </tr>
@@ -95,9 +95,6 @@
             $nomor = 1;
         @endphp
         @foreach ($beneficiaries as $b)
-            @if ((float) $b['allocated_amount'] == 0)
-                @continue
-            @endif
             <tr>
                 <td align="center">{{ $nomor }}.</td>
                 <td align="center">{{ $b['nik'] }}</td>
@@ -124,6 +121,11 @@
     kelompok, secara sadar dan penuh tanggung jawab menyatakan :
 
     <ol style="font-size: 14px;">
+        @if (! empty($tanggung_renteng_custom_clauses))
+            @foreach ($tanggung_renteng_custom_clauses as $clause)
+                <li>{!! $clause !!}</li>
+            @endforeach
+        @endif
         <li>
             Sanggup menanggung pelunasan sisa angsuran dengan sistem tanggung renteng yang pelaksanaannya dikoordinir
             oleh ketua kelompok demi kelancaran penyetoran angsuran dengan batas waktu yang telah disepakati dengan
@@ -164,14 +166,18 @@
                     </tr>
                     <tr>
                         <td align="center" width="50%">
-                            Mengetahui,
+                            {{ $skip_knowing_block ? ' ' : 'Mengetahui,' }}
                         </td>
                         <td align="center" width="50%">Ketua Kelompok</td>
                     </tr>
                     <tr>
                         <td align="center">
-                            {{ '' }}
-                            {{ $group['village'] }}
+                            @if (! $skip_knowing_block)
+                                {{ '' }}
+                                {{ $group['village'] }}
+                            @else
+                                &nbsp;
+                            @endif
                         </td>
                         <td align="center">{{ $group['name'] }}</td>
                     </tr>
@@ -180,7 +186,14 @@
                     </tr>
                     <tr>
                         <td align="center">
-                            <b>{{ '' }}</b>
+                            @if (! $skip_knowing_block)
+                                <b>{{ '' }}</b>
+                                @if (! empty($group['district_official_nip']))
+                                    <div><small>NIP. {{ $group['district_official_nip'] }}</small></div>
+                                @endif
+                            @else
+                                &nbsp;
+                            @endif
                         </td>
                         <td align="center">
                             <b>{{ $committeeChair }}</b>

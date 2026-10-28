@@ -23,6 +23,7 @@ use App\Http\Requests\Lending\LoanUpdateRequest;
 use App\Http\Requests\Lending\LoanVerifyRequest;
 use App\Http\Requests\Lending\LoanWriteOffRequest;
 use App\Support\ReportPdf;
+use App\Support\UploadsDisk;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -458,6 +459,16 @@ final class LoanController
             'card_url' => $loan->installments->isNotEmpty()
                 ? route('lending.loans.card', ['loan' => $loan->row_id])
                 : null,
+            'card_member_urls' => $loan->installments->isNotEmpty()
+                ? $loan->beneficiaries
+                    ->map(fn ($b): array => [
+                        'member_row_id' => (int) $b->member_row_id,
+                        'name' => (string) ($b->member?->person?->full_name ?? ''),
+                        'url' => route('lending.loans.card.member', ['loan' => $loan->row_id, 'member' => $b->member_row_id]),
+                    ])
+                    ->values()
+                    ->all()
+                : [],
             'disbursement_account' => $disbursementAccount?->only(['row_id', 'id', 'code', 'name', 'account_type']),
             'disbursementAccounts' => Account::query()
                 ->where('is_active', true)
@@ -503,6 +514,23 @@ final class LoanController
             'reports.pdf.loan_card',
             $data,
             'kartu-angsuran-'.$loan->id.'.pdf',
+            'landscape',
+        );
+    }
+
+    public function cardMember(Loan $loan, int $member, LoanCardService $cards, ReportPdf $pdf): HttpResponse|StreamedResponse
+    {
+        $loan->load(['installments']);
+        try {
+            $data = $cards->buildForMember($loan, $member);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return $pdf->stream(
+            'reports.pdf.loan_card_member',
+            $data,
+            'kartu-angsuran-anggota-'.$loan->id.'-'.$member.'.pdf',
             'landscape',
         );
     }
@@ -1028,7 +1056,7 @@ final class LoanController
             'address' => $profile?->address ?? '',
             'phone' => $profile?->phone ?? '',
             'registration_number' => $profile?->registration_number ?? '',
-            'logo_url' => $profile?->logo_path ? asset('storage/'.ltrim($profile->logo_path, '/')) : null,
+            'logo_url' => $profile?->logo_path ? UploadsDisk::url($profile->logo_path) : null,
         ];
 
         $signatures = [

@@ -11,9 +11,12 @@ use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\SandboxSqliteTestDatabase;
 
 trait BuildsTenantTestDatabase
 {
+    use IssuesTenantLicense;
+
     protected Tenant $testTenant;
 
     protected DatabaseShard $testShard;
@@ -36,6 +39,11 @@ trait BuildsTenantTestDatabase
 
         DB::connection('platform')->disconnect();
         DB::connection('tenant')->disconnect();
+
+        // Lingkungan sandbox: file sqlite test kadang "malformed"/"readonly" setelah run
+        // sebelumnya. Reset file test (hanya file *_test.sqlite di database/) lalu buat kosong.
+        SandboxSqliteTestDatabase::reset();
+        SandboxSqliteTestDatabase::createEmptyIfMissing();
 
         Artisan::call('migrate:fresh', [
             '--database' => 'platform',
@@ -87,6 +95,10 @@ trait BuildsTenantTestDatabase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        // BRIEF-f17-w4a: gerbang lisensi fail-closed → tenant uji wajib punya
+        // lisensi aktif (idempoten: `licenses.tenant_id` UNIQUE).
+        $this->issueActiveLicenseFor($this->testTenant);
 
         app(TenantContext::class)->initialize(
             $this->testTenant,

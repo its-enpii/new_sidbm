@@ -11,6 +11,8 @@
     $jasaPersen = (float) $tokens['{jasa_persen}'];
     $termMonths = (int) $loan['term_months'];
     $alokasiTotal = 0;
+    $premiumRate = (float) ($premium_rate ?? 0);
+    $insuranceMode = (int) ($insurance_mode ?? 1);
 @endphp
 
 <style>
@@ -146,7 +148,7 @@
         <th rowspan="2" width="20%">TTL</th>
         <th colspan="2" width="20%">Piutang</th>
         <th rowspan="2" width="10%">Jumlah</th>
-        <th rowspan="2" width="10%">Premi</th>
+        <th rowspan="2" width="10%">Premi ({{ $premiumRate }}%)</th>
         <th rowspan="2" width="10%">Ket.</th>
         <th rowspan="2" width="10%">TTD</th>
     </tr>
@@ -165,7 +167,10 @@
         @php
             $pokok = (float) $b['allocated_amount'];
             $jasa = $pokok * ($jasaPersen / 100);
-            $asuransi = 0;
+            $asuransi = $pokok * ($premiumRate / 100);
+            if ($insuranceMode === 2) {
+                $asuransi = ($pokok + $jasa) * ($premiumRate / 100);
+            }
             $tJasa += $jasa;
             $tPokok += $pokok;
             $tAsuransi += $asuransi;
