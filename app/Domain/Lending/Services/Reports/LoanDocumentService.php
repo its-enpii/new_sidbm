@@ -150,6 +150,7 @@ final class LoanDocumentService
         $loan->loadMissing([
             'product:row_id,code,name,default_interest_rate,default_term_months',
             'borrower.group:row_id,name,code,address,organization_unit_row_id',
+            'borrower.group.organizationUnit',
             'borrower.group.village:row_id,name,village_head_nip',
             'borrower.group.village.parent:row_id,name',
             'committee',
@@ -184,6 +185,7 @@ final class LoanDocumentService
                 (array) config('lending.tanggung_renteng_custom_clauses', []),
             )),
             'skip_knowing_block' => (bool) config('lending.skip_knowing_block', false),
+            'borrower_kind' => $this->borrowerKind($loan),
             'stage' => (string) $meta['stage'],
             'today' => CarbonImmutable::now()->toDateString(),
             'today_label' => $this->formatDateIndo(CarbonImmutable::now()->toDateString()),
@@ -199,6 +201,8 @@ final class LoanDocumentService
     {
         $profile = OrganizationProfile::query()->first();
         $group = $loan->borrower?->group;
+        $unit = $group?->organizationUnit;
+        $isInstitution = $unit?->type === 'other_institution';
         $village = $group?->village;
         $district = $village?->parent;
         $committeeByPos = $this->committeeByPosition($loan);
@@ -222,8 +226,12 @@ final class LoanDocumentService
             '{kecamatan}' => (string) ($district?->name ?? ''),
 
             // Pengurus kelompok aktif
-            '{nama_ketua}' => $this->activeOfficerName($group?->row_id, 'chair'),
-            '{nama_sekretaris}' => $this->activeOfficerName($group?->row_id, 'secretary'),
+            '{nama_ketua}' => $isInstitution
+                ? (string) ($unit->leader_name ?? '')
+                : $this->activeOfficerName($group?->row_id, 'chair'),
+            '{nama_sekretaris}' => $isInstitution
+                ? (string) ($unit->responsible_name ?? '')
+                : $this->activeOfficerName($group?->row_id, 'secretary'),
             '{nama_bendahara}' => $this->activeOfficerName($group?->row_id, 'treasurer'),
 
             // Pinjaman
@@ -302,6 +310,7 @@ final class LoanDocumentService
             'insurance_mode' => 1,
             'stage' => '',
             'signature' => '',
+            'borrower_kind' => 'group',
             'today' => '',
             'today_label' => '',
         ];
@@ -587,6 +596,16 @@ final class LoanDocumentService
         }
 
         return $this->renderSignature($meta['signature'], $loan);
+    }
+
+    /**
+     * Jenis pemohon: `institution` untuk lembaga lain, selain itu `group`.
+     */
+    private function borrowerKind(Loan $loan): string
+    {
+        $unit = $loan->borrower?->group?->organizationUnit;
+
+        return $unit?->type === 'other_institution' ? 'institution' : 'group';
     }
 
     private function activeOfficerName(?int $groupRowId, string $position): string

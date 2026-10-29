@@ -580,6 +580,55 @@ final class LoanDocumentTest extends TestCase
         self::assertStringContainsString('Kelompok Tani Maju', $rendered);
     }
 
+    public function test_pengajuan_kredit_uses_other_institution_leader_and_responsible_names(): void
+    {
+        $institution = OrganizationUnit::query()->create([
+            'id' => 10,
+            'code' => 'LL-001',
+            'name' => 'Koperasi Lembaga Lain',
+            'type' => 'other_institution',
+            'leader_name' => 'Hadi Pimpinan',
+            'responsible_name' => 'Rina Penanggung Jawab',
+            'is_active' => true,
+        ]);
+
+        $this->group->update(['organization_unit_row_id' => $institution->row_id]);
+
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $payload = $service->payload($loan, 'pengajuan_kredit');
+
+        self::assertSame('institution', $payload['borrower_kind']);
+        self::assertSame('Hadi Pimpinan', $payload['tokens']['{nama_ketua}']);
+        self::assertSame('Rina Penanggung Jawab', $payload['tokens']['{nama_sekretaris}']);
+
+        $rendered = view($service->resolve('pengajuan_kredit')['view'], $payload)->render();
+
+        self::assertStringContainsString('Pimpinan Lembaga', $rendered);
+        self::assertStringContainsString('Penanggung Jawab', $rendered);
+        self::assertStringContainsString('Hadi Pimpinan', $rendered);
+        self::assertStringContainsString('Rina Penanggung Jawab', $rendered);
+        self::assertStringNotContainsString('Ketua Kelompok', $rendered);
+        self::assertStringNotContainsString('Sekretaris Kelompok', $rendered);
+    }
+
+    public function test_pengajuan_kredit_regular_group_keeps_group_officer_tokens(): void
+    {
+        $loan = $this->seedLoan('active');
+        $service = app(LoanDocumentService::class);
+        $payload = $service->payload($loan, 'pengajuan_kredit');
+
+        self::assertSame('group', $payload['borrower_kind']);
+        self::assertSame('Budi Santoso', $payload['tokens']['{nama_ketua}']);
+        self::assertSame('', $payload['tokens']['{nama_sekretaris}']);
+
+        $rendered = view($service->resolve('pengajuan_kredit')['view'], $payload)->render();
+
+        self::assertStringContainsString('Ketua Kelompok', $rendered);
+        self::assertStringContainsString('Sekretaris Kelompok', $rendered);
+        self::assertStringNotContainsString('Pimpinan Lembaga', $rendered);
+    }
+
     private function seedLoan(string $status): Loan
     {
         $loan = Loan::query()->create([

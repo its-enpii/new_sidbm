@@ -40,6 +40,11 @@ final class Group extends TenantModel
         return $this->belongsTo(OrganizationUnit::class, 'organization_unit_row_id', 'row_id');
     }
 
+    public function organizationUnit(): BelongsTo
+    {
+        return $this->belongsTo(OrganizationUnit::class, 'organization_unit_row_id', 'row_id');
+    }
+
     public function businessType(): BelongsTo
     {
         return $this->belongsTo(BusinessType::class, 'business_type_row_id', 'row_id');

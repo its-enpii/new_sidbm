@@ -8,6 +8,9 @@
     $beneficiaryCount = count($beneficiaries);
     $alokasi = $tokens['{alokasi}'] ?? '';
     $termMonths = (int) $loan['term_months'];
+    $borrowerKind = $borrower_kind ?? 'group';
+    $chairLabel = $borrowerKind === 'institution' ? 'Pimpinan Lembaga' : 'Ketua Kelompok';
+    $secretaryLabel = $borrowerKind === 'institution' ? 'Penanggung Jawab' : 'Sekretaris Kelompok';
 @endphp
 
 <style>
@@ -150,7 +153,7 @@
         <td width="30">&nbsp;</td>
         <td>Jabatan</td>
         <td width="5" align="right">:</td>
-        <td style="font-weight: bold;">{{ 'Ketua Kelompok' }}</td>
+        <td style="font-weight: bold;">{{ $chairLabel }}</td>
     </tr>
     <tr>
         <td width="30">&nbsp;</td>
@@ -169,7 +172,7 @@
         <td>Jabatan</td>
         <td width="5" align="right">:</td>
         <td style="font-weight: bold;">
-            {{ 'Sekretaris Kelompok' }}
+            {{ $secretaryLabel }}
         </td>
     </tr>
     <tr>
@@ -216,8 +219,8 @@
                         <td align="center">{{ $identity['district_name'] }}, {{ $proposalDate }}</td>
                     </tr>
                     <tr>
-                        <td align="center" width="50%">Ketua Kelompok,</td>
-                        <td align="center" width="50%">Sekretaris Kelompok,</td>
+                        <td align="center" width="50%">{{ $chairLabel }},</td>
+                        <td align="center" width="50%">{{ $secretaryLabel }},</td>
                     </tr>
                     <tr>
                         <td colspan="2" height="30"></td>
