@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
+use App\Services\Auth\PasswordSessionRevoker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,13 @@ use Inertia\Response;
 
 final class AuthController
 {
+    /**
+     * Two tabs on the same host share one session cookie. A login posted while
+     * this session already belongs to another account is never applied
+     * silently: the form must opt in with `switch_user=1`.
+     */
+    public const SWITCH_ACCOUNT_MESSAGE = 'Sesi di peramban ini masih aktif. Centang "Ganti akun" untuk mengakhiri sesi tersebut dan masuk sebagai akun lain.';
+
     public function showLogin(): Response|RedirectResponse
     {
         if (Auth::check()) {
@@ -30,7 +38,9 @@ final class AuthController
             return redirect()->route('dashboard');
         }
 
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', [
+            'activeSession' => $this->activeSession(),
+        ]);
     }
 
     public function login(LoginRequest $request): RedirectResponse
@@ -38,14 +48,23 @@ final class AuthController
         $identifier = (string) $request->validated('identifier');
         $password = (string) $request->validated('password');
         $remember = (bool) $request->boolean('remember');
+        $switchUser = $request->boolean('switch_user');
 
-        $user = User::query()
-            ->where(function ($query) use ($identifier): void {
-                $query->where('username', $identifier)
-                    ->orWhere('email', $identifier);
-            })
-            ->where('status', 'active')
-            ->first();
+        $user = $this->findActiveUser($identifier);
+
+        // Refuse to hijack a session that belongs to another user unless the
+        // visitor explicitly confirmed the account switch. The current user is
+        // kept signed in (no logout) so their other tab keeps working. The same
+        // account re-authenticating in another tab is not a takeover.
+        $activeUser = Auth::guard('web')->user();
+        if ($activeUser !== null
+            && ! $switchUser
+            && ($user === null || (int) $user->getAuthIdentifier() !== (int) $activeUser->getAuthIdentifier())) {
+            return redirect()
+                ->route('login')
+                ->withInput($request->only('identifier', 'remember'))
+                ->with('error', self::SWITCH_ACCOUNT_MESSAGE);
+        }
 
         if ($user === null || ! Hash::check($password, (string) $user->password)) {
             throw ValidationException::withMessages([
@@ -59,18 +78,18 @@ final class AuthController
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
-        Auth::login($user, $remember);
-        Auth::logoutOtherDevices($password);
-        $request->session()->regenerate();
 
-        $guard = Auth::guard();
-        $passwordHash = $user->fresh()?->getAuthPassword();
-        if ($passwordHash !== null) {
-            if (method_exists($guard, 'hashPasswordForCookie')) {
-                $passwordHash = $guard->hashPasswordForCookie($passwordHash);
-            }
-            $request->session()->put('password_hash_'.Auth::getDefaultDriver(), $passwordHash);
-        }
+        // Deliberately no invalidate() here: staying signed in, then logging in
+        // as the new user, is what lets DetectSessionTakeover end the old tab
+        // on its next request — an explicit signal, never a silent identity swap.
+        Auth::login($user, $remember);
+
+        // Rotate the session and keep this device signed in with the fresh
+        // password hash; every other device of this user is terminated.
+        PasswordSessionRevoker::revokeOtherSessions($password, $request);
+
+        self::markLoginSession($request, $user);
+        self::storePasswordHashInSession($request, $user);
 
         // Superadmin always lands on platform admin ? ignore intended(/admin)
         // left by a prior guest hit (would 403 non-superadmin, confuse superadmin flows).
@@ -108,5 +127,71 @@ final class AuthController
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    /**
+     * Mark the session as belonging to this user so DetectSessionTakeover can
+     * spot a cross-tab identity change. Reused by SSO and Google login paths.
+     */
+    public static function markLoginSession(Request $request, User $user): void
+    {
+        $request->session()->put([
+            'login_user_id' => (int) $user->getAuthIdentifier(),
+            'login_at' => now()->timestamp,
+        ]);
+    }
+
+    /**
+     * Bind the current password hash to the session so the fresh login passes
+     * VerifySessionPasswordHash (HMAC via `hashPasswordForCookie` if the guard
+     * supports it).
+     */
+    public static function storePasswordHashInSession(Request $request, User $user): void
+    {
+        if (! $request->hasSession()) {
+            return;
+        }
+
+        $guard = Auth::guard('web');
+        $passwordHash = $user->fresh()?->getAuthPassword();
+        if ($passwordHash === null) {
+            return;
+        }
+
+        if (method_exists($guard, 'hashPasswordForCookie')) {
+            $passwordHash = $guard->hashPasswordForCookie($passwordHash);
+        }
+
+        // `getName()` is the session guard key ('login_web_<sha1>'), not the
+        // guard name; AuthenticateSession reads 'password_hash_'.$defaultGuard.
+        $request->session()->put('password_hash_'.Auth::getDefaultDriver(), $passwordHash);
+    }
+
+    private function findActiveUser(string $identifier): ?User
+    {
+        return User::query()
+            ->where(function ($query) use ($identifier): void {
+                $query->where('username', $identifier)
+                    ->orWhere('email', $identifier);
+            })
+            ->where('status', 'active')
+            ->first();
+    }
+
+    /**
+     * @return array{id: int, name: string}|null
+     */
+    private function activeSession(): ?array
+    {
+        $user = Auth::guard('web')->user();
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $user->getAuthIdentifier(),
+            'name' => (string) ($user->name ?: $user->username),
+        ];
     }
 }

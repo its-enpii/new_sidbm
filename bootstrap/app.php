@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\BlockOfflineMutations;
+use App\Http\Middleware\DetectSessionTakeover;
 use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureProvinceSupervisor;
@@ -13,16 +14,17 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveAssistantActor;
 use App\Http\Middleware\ResolvePublicSite;
 use App\Http\Middleware\ServeBotFriendlyHtml;
+use App\Http\Middleware\StartDesktopSession;
 use App\Http\Middleware\VerifyDesktopApiToken;
 use App\Http\Middleware\VerifyHoldingApiToken;
 use App\Http\Middleware\VerifyOrchestratorSignature;
+use App\Http\Middleware\VerifySessionPasswordHash;
 use App\Tenancy\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -40,7 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->web(append: [
-            AuthenticateSession::class,
+            // Explains password-hash mismatches instead of silently logging out.
+            VerifySessionPasswordHash::class,
+            // Ends the session when another tab on this host logged in as a different user.
+            DetectSessionTakeover::class,
             HandleInertiaRequests::class,
             BlockOfflineMutations::class,
         ]);
@@ -90,6 +95,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'assistant.actor' => ResolveAssistantActor::class,
             'holding.auth' => VerifyHoldingApiToken::class,
             'desktop.auth' => VerifyDesktopApiToken::class,
+            'desktop.session' => StartDesktopSession::class,
             'offline.guard' => BlockOfflineMutations::class,
         ]);
 

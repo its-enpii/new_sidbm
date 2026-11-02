@@ -10,6 +10,7 @@ use App\Domain\Membership\Models\MemberUserLink;
 use App\Domain\Membership\Models\OrganizationProfile;
 use App\Services\OfflineAccessService;
 use App\Services\PlatformSettingService;
+use App\Support\Session\FlashBag;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -210,6 +211,18 @@ final class HandleInertiaRequests extends Middleware
             $value = $session->get($key);
             if ($value !== null) {
                 $flash[$key] = $value;
+            }
+        }
+
+        // Messages flashed by App\Support\Session\FlashBag after the session
+        // was invalidated (session-takeover / password-change logout) live in a
+        // namespaced bag so reading them here cannot age them away.
+        $bag = $session->get(FlashBag::SESSION_KEY, []);
+        if (is_array($bag)) {
+            foreach (['success', 'error', 'warning', 'info'] as $key) {
+                if (! isset($flash[$key]) && isset($bag[$key]) && is_string($bag[$key])) {
+                    $flash[$key] = $bag[$key];
+                }
             }
         }
 

@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import gsap from 'gsap';
 import AppButton from '../../Components/AppButton.vue';
 import AppCheckbox from '../../Components/AppCheckbox.vue';
@@ -8,8 +8,24 @@ import AppIcon from '../../Components/AppIcon.vue';
 import AppIconButton from '../../Components/AppIconButton.vue';
 import AppInput from '../../Components/AppInput.vue';
 
+const props = defineProps({
+    // Present only when this browser session is already signed in as someone
+    // else (another tab on the same host). Never take that session over silently.
+    activeSession: { type: Object, default: null },
+});
+
 const showPassword = ref(false);
-const form = useForm({ identifier: '', password: '', remember: false });
+const form = useForm({ identifier: '', password: '', remember: false, switch_user: false });
+
+watch(
+    () => props.activeSession?.id,
+    (id) => {
+        if (id == null) {
+            form.switch_user = false;
+        }
+    },
+);
+
 const formContainerRef = ref(null);
 const leftPanelRef = ref(null);
 const eyeButtonRef = ref(null);
@@ -331,6 +347,17 @@ onMounted(() => {
                                 </div>
                             </template>
                         </AppInput>
+                    </div>
+
+                    <div
+                        v-if="props.activeSession"
+                        class="form-anim-item space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4"
+                    >
+                        <p class="text-sm leading-relaxed text-on-surface-variant">
+                            <span class="font-bold text-primary">Sesi aktif: {{ props.activeSession.name }}.</span>
+                            Masuk sebagai akun lain akan mengakhiri sesi tersebut.
+                        </p>
+                        <AppCheckbox v-model="form.switch_user" variant="inline" label="Ganti akun" />
                     </div>
 
                     <div class="form-anim-item flex items-center justify-between text-sm">

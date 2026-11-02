@@ -602,6 +602,9 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::get('/journal-entries/installment', [JournalEntryController::class, 'installment'])->name('journal-entries.installment');
         Route::post('/journal-entries/installment', [JournalEntryController::class, 'storeInstallment'])->name('journal-entries.installment.store');
         Route::get('/journal-entries/{entry}/installment-receipt', [JournalEntryController::class, 'installmentReceipt'])->name('journal-entries.installment.receipt');
+        Route::get('/journal-entries/{entry}/installment-receipt/{variant}', [JournalEntryController::class, 'installmentReceiptVariant'])
+            ->whereIn('variant', ['thermal', 'matrix', 'lpp'])
+            ->name('journal-entries.installment.receipt.variant');
         Route::get('/loans/{loan}/group-detail', [JournalEntryController::class, 'loanGroupDetail'])->name('loans.group-detail');
         Route::get('/loans/{loan}/installment-history', [JournalEntryController::class, 'loanInstallmentHistory'])->name('loans.installment-history');
         Route::get('/loans/{loan}/member-options', [JournalEntryController::class, 'groupMemberOptions'])->name('loans.member-options');
@@ -669,6 +672,16 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
             Route::get('/assets/fixed/excel', [ReportController::class, 'fixedAssetsExcel'])->name('assets.fixed.excel');
             Route::get('/assets/intangible/pdf', [ReportController::class, 'intangibleAssetsPdf'])->name('assets.intangible.pdf');
             Route::get('/assets/intangible/excel', [ReportController::class, 'intangibleAssetsExcel'])->name('assets.intangible.excel');
+            // Dokumen tutup buku tahunan (legacy pelaporan/view/tutup_buku/*).
+            Route::get('/year-end/{jenis}/pdf', [ReportController::class, 'yearEndDocumentPdf'])
+                ->whereIn('jenis', [
+                    'closing-journal',
+                    'balance-sheet',
+                    'income-statement',
+                    'equity-change',
+                    'profit-allocation',
+                ])
+                ->name('year-end.pdf');
             Route::get('/annual-pack', [ReportController::class, 'annualPack'])->name('annual-pack');
             Route::get('/annual-pack/cover/pdf', [ReportController::class, 'annualCoverPdf'])->name('annual-pack.cover.pdf');
             Route::get('/annual-pack/surat-pengantar/pdf', [ReportController::class, 'annualSuratPengantarPdf'])->name('annual-pack.surat-pengantar.pdf');
@@ -748,6 +761,12 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::delete('/whatsapp/instances/{instance}/delete-session', [WhatsappSettingController::class, 'deleteSession'])->name('whatsapp.instances.delete-session');
         Route::post('/whatsapp/instances/{instance}/test', [WhatsappSettingController::class, 'test'])->name('whatsapp.instances.test');
         Route::put('/whatsapp/global', [WhatsappSettingController::class, 'updateGlobal'])->name('whatsapp.global');
+    });
+
+    // Kanonikal alias WhatsApp Hub (nama route stabil untuk deep-link & menu).
+    Route::middleware(['tenant', 'feature:whatsapp_gateway'])->group(function (): void {
+        Route::get('/whatsapp/messages', [WhatsappSettingController::class, 'messages'])->name('whatsapp.messages');
+        Route::post('/whatsapp/quota/upgrade', [WhatsappSettingController::class, 'upgradeQuota'])->name('whatsapp.quota.upgrade');
     });
 
     // Notifications (Center & Billing Notice)
