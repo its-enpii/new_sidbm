@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Assistant\AiConfiguration;
 use App\Http\Controllers\Controller;
 use App\Services\PlatformSettingService;
 use App\Tenancy\TenantContext;
@@ -19,7 +20,6 @@ use Enpii\Assistant\Services\SseEmitter;
 use Enpii\Assistant\Services\Tools\ToolRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -50,29 +50,11 @@ final class AiAssistantController extends Controller
 
     public function index(ToolRegistry $registry, Request $request, PlatformSettingService $platformSettings): Response
     {
-        $personas = Persona::query()
-            ->with('tools:id,name')
-            ->orderByDesc('is_default')
-            ->orderBy('name')
-            ->get()
-            ->map(fn (Persona $p) => [
-                'id' => $p->id,
-                'slug' => $p->slug,
-                'name' => $p->name,
-                'system_prompt' => $p->system_prompt,
-                'is_default' => (bool) $p->is_default,
-                'is_active' => (bool) $p->is_active,
-                'tools' => $p->tools->map(fn (Tool $t) => [
-                    'id' => $t->id,
-                    'name' => $t->name,
-                ]),
-                'tools_count' => $p->tools->count(),
-                'created_at' => optional($p->created_at)->toIso8601String(),
-            ]);
+        $configuration = $this->configurationPayload(AiConfiguration::persona());
 
         $registeredNames = array_map(static fn ($h): string => $h->name(), $registry->all());
 
-        $tools = Tool::query()
+        $tools = AiConfiguration::toolQuery()
             ->orderBy('name')
             ->get()
             ->map(fn (Tool $t) => [
@@ -93,10 +75,9 @@ final class AiAssistantController extends Controller
         );
 
         $stats = [
-            'total_personas' => Persona::query()->count(),
-            'active_personas' => Persona::query()->where('is_active', true)->count(),
-            'total_tools' => Tool::query()->count(),
-            'active_tools' => Tool::query()->where('is_active', true)->count(),
+            'application_id' => AiConfiguration::applicationId(),
+            'total_tools' => AiConfiguration::toolQuery()->count(),
+            'active_tools' => AiConfiguration::toolQuery()->where('is_active', true)->count(),
             'unregistered_code_tools' => count($unregisteredHandlers),
             'total_documents' => Document::query()->count(),
             'total_conversations' => Conversation::query()->count(),
@@ -105,43 +86,74 @@ final class AiAssistantController extends Controller
         $globalAiEnabled = (bool) $platformSettings->get('ai.enabled', true);
 
         return Inertia::render('Admin/AiAssistant/Index', [
-            'personas' => $personas,
+            'configuration' => $configuration,
             'tools' => $tools,
             'stats' => $stats,
             'global_ai_enabled' => $globalAiEnabled,
         ]);
     }
 
-    public function personas(): JsonResponse
+    /**
+     * @return array<string, mixed>
+     */
+    private function configurationPayload(Persona $persona): array
     {
-        $personas = Persona::query()
-            ->with('tools:id,name')
-            ->orderByDesc('is_default')
-            ->orderBy('name')
-            ->get()
-            ->map(fn (Persona $p) => [
-                'id' => $p->id,
-                'slug' => $p->slug,
-                'name' => $p->name,
-                'system_prompt' => $p->system_prompt,
-                'is_default' => (bool) $p->is_default,
-                'is_active' => (bool) $p->is_active,
-                'tools' => $p->tools->map(fn (Tool $t) => [
-                    'id' => $t->id,
-                    'name' => $t->name,
-                ]),
-                'tools_count' => $p->tools->count(),
-                'created_at' => optional($p->created_at)->toIso8601String(),
-            ]);
+        return [
+            'id' => $persona->id,
+            'application_id' => (string) $persona->application_id,
+            'slug' => $persona->slug,
+            'name' => $persona->name,
+            'system_prompt' => $persona->system_prompt,
+            'is_active' => (bool) $persona->is_active,
+            'tool_ids' => $persona->tools()->pluck('ai_tools.id')->all(),
+            'updated_at' => optional($persona->updated_at)->toIso8601String(),
+        ];
+    }
 
-        return response()->json(['ok' => true, 'personas' => $personas]);
+    public function updateConfiguration(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'system_prompt' => ['required', 'string'],
+            'is_active' => ['sometimes', 'boolean'],
+            'tool_ids' => ['nullable', 'array'],
+            'tool_ids.*' => ['string'],
+        ]);
+
+        $persona = AiConfiguration::persona();
+
+        $toolIds = $data['tool_ids'] ?? null;
+        unset($data['tool_ids']);
+
+        $persona->update([
+            'name' => $data['name'],
+            'system_prompt' => $data['system_prompt'],
+            'is_active' => (bool) ($data['is_active'] ?? $persona->is_active),
+            'is_default' => true,
+            'application_id' => AiConfiguration::applicationId(),
+        ]);
+
+        if ($toolIds !== null) {
+            $allowed = AiConfiguration::toolQuery()
+                ->whereIn('id', $toolIds)
+                ->pluck('id')
+                ->all();
+
+            $persona->tools()->sync($allowed);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Konfigurasi AI disimpan.',
+            'configuration' => $this->configurationPayload($persona->fresh()),
+        ]);
     }
 
     public function tools(ToolRegistry $registry): JsonResponse
     {
         $registeredNames = array_map(static fn ($h): string => $h->name(), $registry->all());
 
-        $tools = Tool::query()
+        $tools = AiConfiguration::toolQuery()
             ->orderBy('name')
             ->get()
             ->map(fn (Tool $t) => [
@@ -158,97 +170,24 @@ final class AiAssistantController extends Controller
         return response()->json(['ok' => true, 'tools' => $tools]);
     }
 
-    public function storePersona(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['nullable', 'string', 'max:50'],
-            'system_prompt' => ['required', 'string'],
-            'is_default' => ['boolean'],
-            'is_active' => ['boolean'],
-            'tool_ids' => ['nullable', 'array'],
-            'tool_ids.*' => ['string'],
-        ]);
-
-        if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
-        }
-
-        if (! empty($data['is_default'])) {
-            Persona::query()->where('is_default', true)->update(['is_default' => false]);
-        }
-
-        $toolIds = $data['tool_ids'] ?? [];
-        unset($data['tool_ids']);
-
-        $persona = Persona::query()->create($data);
-        if (! empty($toolIds)) {
-            $persona->tools()->sync($toolIds);
-        }
-
-        return response()->json(['ok' => true, 'persona' => $persona->load('tools:id,name')]);
-    }
-
-    public function updatePersona(Request $request, string $id): JsonResponse
-    {
-        $persona = Persona::query()->findOrFail($id);
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'slug' => ['nullable', 'string', 'max:50'],
-            'system_prompt' => ['sometimes', 'required', 'string'],
-            'is_default' => ['boolean'],
-            'is_active' => ['boolean'],
-            'tool_ids' => ['nullable', 'array'],
-            'tool_ids.*' => ['string'],
-        ]);
-
-        if (! empty($data['is_default'])) {
-            Persona::query()->where('id', '!=', $id)->where('is_default', true)->update(['is_default' => false]);
-        }
-
-        if (array_key_exists('tool_ids', $data)) {
-            $persona->tools()->sync($data['tool_ids'] ?? []);
-            unset($data['tool_ids']);
-        }
-
-        $persona->update($data);
-
-        return response()->json(['ok' => true, 'persona' => $persona->fresh(['tools:id,name'])]);
-    }
-
-    public function deletePersona(string $id): JsonResponse
-    {
-        $persona = Persona::query()->findOrFail($id);
-        $persona->tools()->detach();
-        $persona->delete();
-
-        return response()->json(['ok' => true]);
-    }
-
-    public function togglePersona(string $id): JsonResponse
-    {
-        $persona = Persona::query()->findOrFail($id);
-        $persona->is_active = ! $persona->is_active;
-        $persona->save();
-
-        return response()->json(['ok' => true, 'is_active' => $persona->is_active]);
-    }
-
     public function syncTools(ToolRegistry $registry): JsonResponse
     {
         $registered = $registry->all();
         $synced = [];
 
         foreach ($registered as $handler) {
-            $tool = Tool::query()->updateOrCreate(
-                ['name' => $handler->name()],
-                [
-                    'description' => $handler->description(),
-                    'json_schema' => $handler->parametersSchema(),
-                    'requires_confirmation' => $handler->requiresConfirmation(),
-                ]
-            );
+            // Registry sync only touches THIS application's tools; another app's
+            // row with the same name is never read or overwritten.
+            $tool = AiConfiguration::toolQuery()->firstOrNew(['name' => $handler->name()]);
+            // Package Tool::$fillable predates application_id, so stamp the
+            // scope explicitly on every synced (new or existing) row.
+            $tool->forceFill([
+                'application_id' => AiConfiguration::applicationId(),
+                'description' => $handler->description(),
+                'json_schema' => $handler->jsonSchema(),
+                'requires_confirmation' => $handler->requiresConfirmation(),
+            ]);
+            $tool->save();
             $synced[] = $tool->name;
         }
 
@@ -257,7 +196,7 @@ final class AiAssistantController extends Controller
 
     public function updateTool(Request $request, string $id): JsonResponse
     {
-        $tool = Tool::query()->findOrFail($id);
+        $tool = AiConfiguration::toolQuery()->findOrFail($id);
 
         $data = $request->validate([
             'is_active' => ['sometimes', 'boolean'],
@@ -343,12 +282,13 @@ final class AiAssistantController extends Controller
         $request->validate([
             'message' => ['required', 'string'],
             'conversation_id' => ['nullable', 'string'],
-            'persona_id' => ['nullable', 'string'],
         ]);
 
         $message = (string) $request->input('message');
         $conversationId = $request->input('conversation_id');
-        $personaId = $request->input('persona_id');
+        // Admin chat always uses the sole configuration of this application;
+        // any client-supplied persona_slug/persona_id is ignored.
+        $personaId = AiConfiguration::persona()->id;
         $tenantId = $this->resolveTenantId($request);
         $userId = (string) ($request->user()?->row_id ?? '1');
 

@@ -283,12 +283,8 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
 
     // AI Assistant
     Route::get('/ai-assistant', [AiAssistantController::class, 'index'])->name('ai-assistant.index');
-    Route::get('/ai-assistant/personas', [AiAssistantController::class, 'personas'])->name('ai-assistant.personas');
-    Route::post('/ai-assistant/personas/store', [AiAssistantController::class, 'storePersona'])->name('ai-assistant.personas.store');
-    Route::post('/ai-assistant/personas', [AiAssistantController::class, 'storePersona']);
-    Route::put('/ai-assistant/personas/{id}', [AiAssistantController::class, 'updatePersona'])->name('ai-assistant.personas.update');
-    Route::delete('/ai-assistant/personas/{id}', [AiAssistantController::class, 'deletePersona'])->name('ai-assistant.personas.delete');
-    Route::post('/ai-assistant/personas/{id}/toggle', [AiAssistantController::class, 'togglePersona'])->name('ai-assistant.personas.toggle');
+    // SIDBM has exactly ONE AI configuration (id-free, application-scoped).
+    Route::put('/ai-assistant/configuration', [AiAssistantController::class, 'updateConfiguration'])->name('ai-assistant.configuration.update');
     Route::get('/ai-assistant/tools', [AiAssistantController::class, 'tools'])->name('ai-assistant.tools');
     Route::post('/ai-assistant/tools/sync', [AiAssistantController::class, 'syncTools'])->name('ai-assistant.tools.sync');
     Route::put('/ai-assistant/tools/{id}', [AiAssistantController::class, 'updateTool'])->name('ai-assistant.tools.update');
@@ -300,11 +296,6 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::get('/ai-assistant/conversations', [AiAssistantController::class, 'conversations'])->name('ai-assistant.conversations');
     Route::get('/ai-assistant/audit-logs', [AiAssistantController::class, 'auditLogs'])->name('ai-assistant.audit-logs');
     // Backward compatibility for Orchestrator AI routes
-    Route::get('/integrations/orchestrator/personas', [AiAssistantController::class, 'personas']);
-    Route::post('/integrations/orchestrator/personas/store', [AiAssistantController::class, 'storePersona']);
-    Route::put('/integrations/orchestrator/personas/{id}', [AiAssistantController::class, 'updatePersona']);
-    Route::delete('/integrations/orchestrator/personas/{id}', [AiAssistantController::class, 'deletePersona']);
-    Route::post('/integrations/orchestrator/personas/{id}/toggle', [AiAssistantController::class, 'togglePersona']);
     Route::get('/integrations/orchestrator/tools', [AiAssistantController::class, 'tools']);
     Route::post('/integrations/orchestrator/tools/sync', [AiAssistantController::class, 'syncTools']);
     Route::put('/integrations/orchestrator/tools/{id}', [AiAssistantController::class, 'updateTool']);

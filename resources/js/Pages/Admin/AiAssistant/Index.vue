@@ -4,8 +4,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
+import AppFileUpload from '../../../Components/AppFileUpload.vue';
 import AppCheckbox from '../../../Components/AppCheckbox.vue';
-import AppEmptyState from '../../../Components/AppEmptyState.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppIconButton from '../../../Components/AppIconButton.vue';
 import AppInput from '../../../Components/AppInput.vue';
@@ -14,7 +14,7 @@ import AppModal from '../../../Components/AppModal.vue';
 import AppSwitch from '../../../Components/AppSwitch.vue';
 import AppTextarea from '../../../Components/AppTextarea.vue';
 import AppTabs from '../../../Components/AppTabs.vue';
-import SmartSelect from '../../../Components/SmartSelect.vue';
+import SmartDataTable from '../../../Components/SmartDataTable.vue';
 import ArtifactCard from '../../../Components/AssistantComponents/ArtifactCard.vue';
 import ArtifactModal from '../../../Components/AssistantComponents/ArtifactModal.vue';
 import ActionButton from '../../../Components/AssistantComponents/ActionButton.vue';
@@ -27,7 +27,7 @@ const props = defineProps({
     duitku: { type: Object, default: () => ({ merchant_code: '', has_api_key: false, mode: 'sandbox', default_method: 'VC' }) },
     tripay: { type: Object, default: () => ({ merchant_code: '', has_api_key: false, has_private_key: false, mode: 'sandbox', default_method: 'QRIS2' }) },
     orchestrator: { type: Object, required: true },
-    personas: { type: Array, default: () => [] },
+    configuration: { type: Object, default: () => ({}) },
     tools: { type: Array, default: () => [] },
     stats: { type: Object, default: () => ({}) },
     global_ai_enabled: { type: Boolean, default: true },
@@ -200,7 +200,7 @@ const testDuitkuConnection = async () => {
 };
 
 // === Tab state ===
-const activeTab = ref('personas');
+const activeTab = ref('configuration');
 
 // === Toast ===
 const toast = ref(null);
@@ -256,96 +256,65 @@ async function testConnection() {
 }
 
 // =====================================================================
-// PERSONAS TAB
+// CONFIGURATION TAB — exactly ONE AI configuration per application
 // =====================================================================
 
-const personas = ref([...props.personas]);
 const tools = ref([...props.tools]);
-watch(() => props.personas, (v) => { personas.value = [...v]; });
+watch(() => props.tools, (v) => { tools.value = [...v]; });
 
-const personaModal = ref({ open: false, mode: 'create', data: null });
-function openCreatePersona() {
-    personaModal.value = {
-        open: true,
-        mode: 'create',
-        data: {
-            name: '', slug: '', system_prompt: '', is_default: false, is_active: true, tool_ids: [],
-        },
-    };
-}
-function openEditPersona(persona) {
-    personaModal.value = {
-        open: true,
-        mode: 'edit',
-        data: {
-            id: persona.id,
-            name: persona.name,
-            slug: persona.slug,
-            system_prompt: persona.system_prompt,
-            is_default: persona.is_default,
-            is_active: persona.is_active,
-            tool_ids: persona.tools.map((t) => t.id),
-        },
-    };
-}
-async function submitPersona() {
-    const payload = personaModal.value.data;
-    const url = personaModal.value.mode === 'create'
-        ? '/admin/ai-assistant/personas/store'
-        : `/admin/ai-assistant/personas/${payload.id}`;
-    const method = personaModal.value.mode === 'create' ? 'POST' : 'PUT';
-    try {
-        const data = await apiCall(url, {
-            method,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-        personaModal.value.open = false;
-        await refreshPersonas();
-        showToast(data.message || 'Persona berhasil disimpan.');
-    } catch (e) {
-        showToast(e.message, 'error');
-    }
-}
-async function deletePersona(persona) {
-    const ok = await askConfirm({
-        title: 'Hapus Persona',
-        message: `Hapus persona "${persona.name}"? Tindakan ini tidak dapat dibatalkan.`,
-    });
-    if (!ok) return;
-    try {
-        const data = await apiCall(`/admin/ai-assistant/personas/${persona.id}`, { method: 'DELETE' });
-        await refreshPersonas();
-        showToast(data.message || 'Persona berhasil dihapus.');
-    } catch (e) {
-        showToast(e.message, 'error');
-    }
-}
-async function togglePersona(persona, field) {
-    try {
-        const data = await apiCall(`/admin/ai-assistant/personas/${persona.id}/toggle`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ field }),
-        });
-        await refreshPersonas();
-        showToast(data.message || 'Status diperbarui.');
-    } catch (e) {
-        showToast(e.message, 'error');
-    }
-}
-async function refreshPersonas() {
-    try {
-        const data = await apiCall('/admin/ai-assistant/personas', { method: 'GET' });
-        personas.value = data.personas;
-    } catch (e) {
-        showToast(e.message, 'error');
-    }
-}
+const configuration = ref({
+    id: props.configuration?.id ?? null,
+    application_id: props.configuration?.application_id ?? '',
+    slug: props.configuration?.slug ?? '',
+    name: props.configuration?.name ?? '',
+    system_prompt: props.configuration?.system_prompt ?? '',
+    is_active: props.configuration?.is_active ?? true,
+    tool_ids: [...(props.configuration?.tool_ids ?? [])],
+    updated_at: props.configuration?.updated_at ?? null,
+});
+const configurationSaving = ref(false);
+const configurationToolIds = ref([...configuration.value.tool_ids]);
 
-const personaToolOptions = computed(() => tools.value.map((t) => ({
-    value: t.id, label: t.name, description: t.description?.slice(0, 60) ?? '',
+const configurationToolOptions = computed(() => tools.value.map((t) => ({
+    value: t.id,
+    label: t.name,
+    description: t.description?.slice(0, 60) ?? '',
 })));
+
+function toggleConfigurationTool(toolId, checked) {
+    const set = new Set(configurationToolIds.value);
+    if (checked) set.add(toolId);
+    else set.delete(toolId);
+    configurationToolIds.value = [...set];
+}
+
+async function saveConfiguration() {
+    configurationSaving.value = true;
+    try {
+        const data = await apiCall('/admin/ai-assistant/configuration', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: configuration.value.name,
+                system_prompt: configuration.value.system_prompt,
+                is_active: configuration.value.is_active,
+                tool_ids: configurationToolIds.value,
+            }),
+        });
+        const saved = data.configuration ?? {};
+        configuration.value = {
+            ...configuration.value,
+            ...saved,
+            tool_ids: [...(saved.tool_ids ?? [])],
+        };
+        configurationToolIds.value = [...configuration.value.tool_ids];
+        showToast(data.message || 'Konfigurasi AI disimpan.');
+    } catch (e) {
+        showToast(e.message, 'error');
+    } finally {
+        configurationSaving.value = false;
+    }
+}
 
 // =====================================================================
 // TOOLS TAB
@@ -398,7 +367,7 @@ function openToolDetail(tool) {
 
 const docs = ref({ loading: false, items: [], error: '' });
 const docModal = ref({ open: false, doc: null });
-const uploadForm = reactive({ title: '', persona_id: '', file: null });
+const uploadForm = reactive({ title: '', file: null });
 const uploadDragOver = ref(false);
 const uploadFileName = ref('');
 const uploadResult = ref(null);
@@ -408,29 +377,16 @@ async function fetchDocuments() {
     docs.value.loading = true;
     docs.value.error = '';
     try {
-        const params = new URLSearchParams();
-        if (uploadForm.persona_id) params.set('persona_id', uploadForm.persona_id);
-        const url = '/admin/ai-assistant/documents'
-            + (params.toString() ? `?${params.toString()}` : '');
-        const data = await apiCall(url, { method: 'GET' });
-        docs.value = { loading: false, items: data.items, error: '' };
+        const data = await apiCall('/admin/ai-assistant/documents', { method: 'GET' });
+        docs.value = { loading: false, items: data.documents.data ?? [], error: '' };
     } catch (e) {
         docs.value = { loading: false, items: [], error: e.message };
     }
 }
 
-const kbPersonaOptions = computed(() => [
-    { value: '', label: '— Semua persona —', description: 'Tampilkan semua' },
-    ...personas.value.map((p) => ({ value: p.id, label: p.name, description: p.slug })),
-]);
-const uploadPersonaOptions = computed(() => [
-    { value: '', label: '— Tanpa persona (global) —', description: 'Dokumen tersedia global' },
-    ...personas.value.map((p) => ({ value: p.id, label: p.name, description: p.slug })),
-]);
-
-function onUploadFile(e) {
-    const f = e.target.files?.[0] ?? null;
-    setUploadFile(f);
+function onUploadModelChange(file) {
+    uploadForm.file = file;
+    uploadFileName = file?.name ?? '';
 }
 function onUploadDrop(e) {
     e.preventDefault();
@@ -459,7 +415,6 @@ async function submitUpload() {
     try {
         const fd = new FormData();
         if (uploadForm.title) fd.append('title', uploadForm.title);
-        if (uploadForm.persona_id) fd.append('persona_id', uploadForm.persona_id);
         fd.append('file', uploadForm.file);
         const data = await apiCall('/admin/ai-assistant/upload', {
             method: 'POST',
@@ -509,15 +464,9 @@ const chatInput = ref('');
 const chatBusy = ref(false);
 const chatTyping = ref(false);
 const chatTypingLabel = ref('Sedang mengetik');
-const chatPersonaId = ref('');
 const chatListEl = ref(null);
 let chatAbort = null;
 let chatSeq = 0;
-
-const chatPersonaOptions = computed(() => [
-    { value: '', label: '— Default persona —', description: 'Gunakan persona default sistem' },
-    ...personas.value.filter((p) => p.is_active).map((p) => ({ value: p.id, label: p.name, description: p.slug })),
-]);
 
 const submittedComponentsTest = reactive(new Map());
 const activeArtifactTest = ref(null);
@@ -652,10 +601,7 @@ async function sendChatTest(content) {
                 'X-CSRF-TOKEN': csrfToken(),
             },
             credentials: 'same-origin',
-            body: JSON.stringify({
-                message: content,
-                persona_slug: chatPersonaId.value ? personas.value.find((p) => p.id === chatPersonaId.value)?.slug : null,
-            }),
+            body: JSON.stringify({ message: content }),
             signal: chatAbort.signal,
         });
         await readSseStream(res, (event, data) => handleChatEvent(event, data, assistantMsg));
@@ -740,10 +686,6 @@ watch(activeTab, (tab) => {
     if (tab === 'chat') nextTick(scrollChatBottom);
 });
 
-watch(() => uploadForm.persona_id, () => {
-    if (activeTab.value === 'knowledge') fetchDocuments();
-});
-
 function formatBytes(n) {
     if (!n) return '0 B';
     const u = ['B', 'KB', 'MB', 'GB'];
@@ -768,8 +710,39 @@ function formatTime(iso) {
     } catch { return iso; }
 }
 
+// SmartDataTable config — every table on this page uses the shared component.
+const toolTableColumns = [
+    { key: 'name', label: 'Tool', sortable: false },
+    { key: 'is_registered', label: 'Registry', class: 'text-center' },
+    { key: 'requires_confirmation', label: 'Konfirmasi', class: 'text-center' },
+    { key: 'is_active', label: 'Aktif', class: 'text-center' },
+];
+const documentTableColumns = [
+    { key: 'title', label: 'Judul' },
+    { key: 'format', label: 'Format' },
+    { key: 'content_length', label: 'Ukuran', class: 'text-right' },
+    { key: 'chunks_count', label: 'Chunks', class: 'text-right' },
+    { key: 'created_at', label: 'Diupload' },
+];
+const conversationTableColumns = [
+    { key: 'channel', label: 'Channel' },
+    { key: 'messages_count', label: 'Pesan', class: 'text-right' },
+    { key: 'started_at', label: 'Mulai' },
+    { key: 'last_activity_at', label: 'Aktivitas' },
+];
+const auditTableColumns = [
+    { key: 'created_at', label: 'Waktu' },
+    { key: 'actor', label: 'Aktor' },
+    { key: 'action', label: 'Action' },
+    { key: 'entity', label: 'Entity' },
+];
+
+function tablePagination(rows) {
+    return { current_page: 1, last_page: 1, from: rows.length ? 1 : 0, to: rows.length, total: rows.length };
+}
+
 const aiTabs = [
-    { key: 'personas', label: 'AI Personas', icon: 'person' },
+    { key: 'configuration', label: 'Konfigurasi AI', icon: 'tune' },
     { key: 'tools', label: 'AI Tools', icon: 'build' },
     { key: 'knowledge', label: 'Knowledge Base (RAG)', icon: 'library_books' },
     { key: 'chat', label: 'Test Chat', icon: 'chat' },
@@ -792,7 +765,7 @@ onBeforeUnmount(() => {
             <header class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-bold text-primary sm:text-3xl">AI Assistant Control Panel</h1>
-                    <p class="mt-1 text-on-surface-variant">Kelola AI Personas, Tools, Knowledge Base (RAG), Live Test Chat, dan Monitor Aktivitas Log In-Process.</p>
+                    <p class="mt-1 text-on-surface-variant">Kelola Konfigurasi AI tunggal, Tools, Knowledge Base (RAG), Live Test Chat, dan Monitor Aktivitas Log In-Process.</p>
                 </div>
                 <div class="flex items-center gap-3">
                     <AppBadge tone="success">In-process</AppBadge>
@@ -840,60 +813,63 @@ onBeforeUnmount(() => {
                 aria-label="Tab AI Assistant"
             />
 
-            <!-- ============= PERSONAS TAB ============= -->
-            <div v-if="activeTab === 'personas'" class="space-y-6">
+            <!-- ============= CONFIGURATION TAB ============= -->
+            <div v-if="activeTab === 'configuration'" class="space-y-6">
                 <AppCard>
-                    <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg font-bold text-primary">Daftar Persona</h2>
-                            <p class="mt-0.5 text-xs text-on-surface-variant">System prompt + tool scope per persona.</p>
-                        </div>
-                        <AppButton icon="add" @click="openCreatePersona">Persona Baru</AppButton>
-                    </header>
+                    <form class="space-y-5" @submit.prevent="saveConfiguration">
+                        <header class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-primary">Konfigurasi AI</h2>
+                                <p class="mt-0.5 text-xs text-on-surface-variant">Satu konfigurasi untuk seluruh aplikasi SIDBM (persona, system prompt, tool aktif).</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <AppBadge tone="primary">Aplikasi: {{ configuration.application_id || 'sidbm' }}</AppBadge>
+                                <AppBadge :tone="configuration.is_active ? 'success' : 'neutral'">{{ configuration.is_active ? 'Aktif' : 'Nonaktif' }}</AppBadge>
+                            </div>
+                        </header>
 
-                    <div v-if="personas.length === 0" class="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-4 py-10 text-center">
-                        <AppIcon name="person" class="text-4xl text-on-surface-variant" />
-                        <p class="mt-2 text-sm text-on-surface-variant">Belum ada persona. Buat satu untuk mulai.</p>
-                    </div>
-                    <div v-else class="overflow-x-auto rounded-xl border border-outline-variant">
-                        <table class="w-full text-sm">
-                            <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
-                                <tr>
-                                    <th class="px-4 py-3 text-left font-semibold">Persona</th>
-                                    <th class="px-4 py-3 text-left font-semibold">Slug</th>
-                                    <th class="px-4 py-3 text-right font-semibold">Tools</th>
-                                    <th class="px-4 py-3 text-center font-semibold">Status</th>
-                                    <th class="px-4 py-3 text-right font-semibold">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant bg-surface">
-                                <tr v-for="p in personas" :key="p.id" class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-3">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-semibold text-primary">{{ p.name }}</span>
-                                            <AppBadge v-if="p.is_default" tone="primary">Default</AppBadge>
-                                        </div>
-                                        <p class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ p.system_prompt }}</p>
-                                    </td>
-                                    <td class="px-4 py-3 font-mono text-xs text-on-surface-variant">{{ p.slug }}</td>
-                                    <td class="px-4 py-3 text-right">
-                                        <AppBadge tone="neutral">{{ p.tools_count }}</AppBadge>
-                                    </td>
-                                    <td class="px-4 py-3 text-center">
-                                        <AppBadge :tone="p.is_active ? 'success' : 'neutral'">{{ p.is_active ? 'Aktif' : 'Nonaktif' }}</AppBadge>
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <AppIconButton name="edit" size="sm" tooltip="Edit" @click="openEditPersona(p)" />
-                                            <AppIconButton v-if="!p.is_default" name="star" size="sm" tooltip="Set as default" @click="togglePersona(p, 'is_default')" />
-                                            <AppIconButton :name="p.is_active ? 'toggle_on' : 'toggle_off'" size="sm" :tooltip="p.is_active ? 'Nonaktifkan' : 'Aktifkan'" @click="togglePersona(p, 'is_active')" />
-                                            <AppIconButton v-if="!p.is_default" name="delete" size="sm" tone="danger" tooltip="Hapus" @click="deletePersona(p)" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                        <AppInput v-model="configuration.name" label="Nama Asisten" placeholder="Contoh: Asisten SIDBM" hint="Nama yang ditampilkan pada widget chat." />
+
+                        <AppTextarea
+                            v-model="configuration.system_prompt"
+                            label="System Prompt"
+                            placeholder="Deskripsikan peran, gaya bahasa, dan batasan asisten SIDBM…"
+                            :rows="10"
+                            hint="Instruksi tetap untuk seluruh pengguna di semua tenant."
+                        />
+
+                        <AppSwitch
+                            v-model="configuration.is_active"
+                            field
+                            label="Status Konfigurasi"
+                            description="Aktif"
+                        />
+
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-primary">Tool Aktif</h3>
+                                <span class="text-xs text-on-surface-variant">{{ configurationToolIds.length }} dari {{ tools.length }} tool dipilih</span>
+                            </div>
+                            <p v-if="tools.length === 0" class="text-xs text-on-surface-variant">Belum ada tool terdaftar. Sinkronkan dari registry pada tab AI Tools.</p>
+                            <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                <div v-for="t in tools" :key="t.id" class="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3">
+                                    <AppCheckbox
+                                        :model-value="configurationToolIds"
+                                        :value="t.id"
+                                        variant="inline"
+                                        :label="t.name"
+                                        :description="t.is_registered ? 'Terdaftar di registry' : 'Tertinggal dari registry'"
+                                        @update:model-value="configurationToolIds = $event"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
+                            <p class="text-xs text-on-surface-variant">Terakhir diperbarui: {{ formatDate(configuration.updated_at) }}</p>
+                            <AppButton type="submit" icon="save" :loading="configurationSaving">Simpan Konfigurasi</AppButton>
+                        </div>
+                    </form>
                 </AppCard>
             </div>
 
@@ -912,55 +888,47 @@ onBeforeUnmount(() => {
                         <AppIcon name="build" class="text-4xl text-on-surface-variant" />
                         <p class="mt-2 text-sm text-on-surface-variant">Belum ada tool di DB. Klik "Sinkronkan" untuk menarik dari registry.</p>
                     </div>
-                    <div v-else class="overflow-x-auto rounded-xl border border-outline-variant">
-                        <table class="w-full text-sm">
-                            <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
-                                <tr>
-                                    <th class="px-4 py-3 text-left font-semibold">Tool</th>
-                                    <th class="px-4 py-3 text-center font-semibold">Registry</th>
-                                    <th class="px-4 py-3 text-center font-semibold">Konfirmasi</th>
-                                    <th class="px-4 py-3 text-center font-semibold">Aktif</th>
-                                    <th class="px-4 py-3 text-right font-semibold">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant bg-surface">
-                                <tr v-for="t in tools" :key="t.id" class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-3">
-                                        <p class="font-mono text-xs font-bold text-primary">{{ t.name }}</p>
-                                        <p class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ t.description }}</p>
-                                    </td>
-                                    <td class="px-4 py-3 text-center">
-                                        <AppBadge :tone="t.is_registered ? 'success' : 'warning'">
-                                            {{ t.is_registered ? 'Terdaftar' : 'Tertinggal' }}
-                                        </AppBadge>
-                                    </td>
-                                    <td class="px-4 py-3 text-center">
-                                        <AppIconButton
-                                            size="sm"
-                                            :tone="t.requires_confirmation ? 'warning' : 'neutral'"
-                                            :name="t.requires_confirmation ? 'lock' : 'lock_open'"
-                                            :tooltip="t.requires_confirmation ? 'Wajib konfirmasi' : 'Tanpa konfirmasi'"
-                                            @click="toggleTool(t, 'requires_confirmation')"
-                                        />
-                                    </td>
-                                    <td class="px-4 py-3 text-center">
-                                        <AppIconButton
-                                            size="sm"
-                                            :tone="t.is_active ? 'success' : 'neutral'"
-                                            :name="t.is_active ? 'toggle_on' : 'toggle_off'"
-                                            :tooltip="t.is_active ? 'Aktif' : 'Nonaktif'"
-                                            @click="toggleTool(t, 'is_active')"
-                                        />
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <AppIconButton size="sm" name="info" tooltip="Detail" @click="openToolDetail(t)" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <template v-else>
+                        <SmartDataTable
+                        :rows="tools"
+                        :columns="toolTableColumns"
+                        :pagination="tablePagination(tools)"
+                        url="/admin/ai-assistant"
+                        search-label="Cari tool"
+                        search-placeholder="Cari nama tool…"
+                        empty-title="Belum ada tool"
+                        empty-description="Klik Sinkronkan untuk menarik tool dari registry."
+                    >
+                        <template #cell-name="{ row }">
+                            <p class="font-mono text-xs font-bold text-primary">{{ row.name }}</p>
+                            <p class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ row.description }}</p>
+                        </template>
+                        <template #cell-is_registered="{ row }">
+                            <AppBadge :tone="row.is_registered ? 'success' : 'warning'">{{ row.is_registered ? 'Terdaftar' : 'Tertinggal' }}</AppBadge>
+                        </template>
+                        <template #cell-requires_confirmation="{ row }">
+                            <AppIconButton
+                                size="sm"
+                                :tone="row.requires_confirmation ? 'warning' : 'neutral'"
+                                :name="row.requires_confirmation ? 'lock' : 'lock_open'"
+                                :tooltip="row.requires_confirmation ? 'Wajib konfirmasi' : 'Tanpa konfirmasi'"
+                                @click="toggleTool(row, 'requires_confirmation')"
+                            />
+                        </template>
+                        <template #cell-is_active="{ row }">
+                            <AppIconButton
+                                size="sm"
+                                :tone="row.is_active ? 'success' : 'neutral'"
+                                :name="row.is_active ? 'toggle_on' : 'toggle_off'"
+                                :tooltip="row.is_active ? 'Aktif' : 'Nonaktif'"
+                                @click="toggleTool(row, 'is_active')"
+                            />
+                        </template>
+                        <template #actions="{ row }">
+                            <AppIconButton size="sm" name="info" tooltip="Detail" @click="openToolDetail(row)" />
+                        </template>
+                        </SmartDataTable>
+                    </template>
                 </AppCard>
             </div>
 
@@ -973,16 +941,6 @@ onBeforeUnmount(() => {
                     </header>
                     <form class="space-y-4" @submit.prevent="submitUpload">
                         <AppInput v-model="uploadForm.title" label="Judul (opsional)" placeholder="Mis. Buku Pedoman Koperasi 2024" />
-                        <div>
-                            <SmartSelect
-                                v-model="uploadForm.persona_id"
-                                label="Persona (opsional)"
-                                :options="uploadPersonaOptions"
-                                placeholder="— Pilih persona —"
-                                hint="Dokumen akan di-scope ke persona ini. Kosongkan untuk global."
-                                :clearable="false"
-                            />
-                        </div>
                         <div>
                             <label class="mb-1 block text-sm font-bold uppercase tracking-wider text-primary">File</label>
                             <label
@@ -997,7 +955,13 @@ onBeforeUnmount(() => {
                                     <span class="font-semibold text-primary">Klik untuk pilih</span> atau drop file di sini
                                 </p>
                                 <p class="text-xs text-on-surface-variant">PDF / DOCX / MD / HTML / TXT — maks 20 MB</p>
-                                <input type="file" class="hidden" accept=".pdf,.docx,.md,.markdown,.html,.htm,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/html" @change="onUploadFile">
+                                <AppFileUpload
+                                    :model-value="uploadForm.file"
+                                    label="Dokumen asisten"
+                                    hide-label
+                                    accept=".pdf,.docx,.md,.markdown,.html,.htm,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/html"
+                                    @update:model-value="onUploadModelChange"
+                                />
                             </label>
                             <p v-if="uploadFileName" class="mt-2 text-xs text-on-surface-variant">
                                 Dipilih: <span class="font-semibold">{{ uploadFileName }}</span>
@@ -1017,7 +981,6 @@ onBeforeUnmount(() => {
                             <p class="mt-0.5 text-xs text-on-surface-variant">Total {{ docs.items.length }} dokumen aktif.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <SmartSelect v-model="uploadForm.persona_id" :options="kbPersonaOptions" placeholder="Semua persona" hide-label class="min-w-44" />
                             <AppButton type="button" variant="secondary" size="compact" icon="refresh" :loading="docs.loading" @click="fetchDocuments">
                                 Refresh
                             </AppButton>
@@ -1026,43 +989,34 @@ onBeforeUnmount(() => {
 
                     <div v-if="docs.loading" class="rounded-xl bg-surface-container-lowest px-4 py-8 text-center text-sm text-on-surface-variant">Memuat…</div>
                     <AppCard v-else-if="docs.error" class="border-tertiary bg-tertiary-fixed/30 text-tertiary">{{ docs.error }}</AppCard>
-                    <AppEmptyState v-else-if="!docs.items.length" icon="library_books" title="Belum ada dokumen" description="Upload file di atas untuk mulai membangun knowledge base." />
-                    <div v-else class="overflow-x-auto rounded-xl border border-outline-variant">
-                        <table class="w-full text-sm">
-                            <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold">Judul</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Persona</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Format</th>
-                                    <th class="px-4 py-2 text-right font-semibold">Ukuran</th>
-                                    <th class="px-4 py-2 text-right font-semibold">Chunks</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Diupload</th>
-                                    <th class="px-4 py-2 text-right font-semibold">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant bg-surface">
-                                <tr v-for="d in docs.items" :key="d.id" class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-2">
-                                        <p class="font-semibold text-primary">{{ d.title }}</p>
-                                        <p v-if="d.preview" class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ d.preview }}</p>
-                                    </td>
-                                    <td class="px-4 py-2 text-xs text-on-surface-variant">{{ d.persona_name ?? 'Global' }}</td>
-                                    <td class="px-4 py-2">
-                                        <span class="rounded bg-surface-container-lowest px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">{{ d.format || '—' }}</span>
-                                    </td>
-                                    <td class="px-4 py-2 text-right tabular-nums">{{ formatBytes(d.content_length) }}</td>
-                                    <td class="px-4 py-2 text-right tabular-nums">{{ d.chunks_count }}</td>
-                                    <td class="px-4 py-2 text-xs text-on-surface-variant">{{ formatDate(d.created_at) }}</td>
-                                    <td class="px-4 py-2">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <AppIconButton size="sm" name="visibility" tooltip="Lihat detail" @click="viewDocument(d)" />
-                                            <AppIconButton size="sm" name="delete" tone="danger" tooltip="Hapus" @click="deleteDocument(d)" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <template v-else>
+                        <SmartDataTable
+                        :key="docs.items.length"
+                        :rows="docs.items"
+                        :columns="documentTableColumns"
+                        :pagination="tablePagination(docs.items)"
+                        url="/admin/ai-assistant"
+                        search-label="Cari dokumen"
+                        search-placeholder="Cari judul dokumen…"
+                        empty-title="Belum ada dokumen"
+                        empty-description="Upload file di atas untuk mulai membangun knowledge base."
+                    >
+                        <template #cell-title="{ row }">
+                            <p class="font-semibold text-primary">{{ row.title }}</p>
+                            <p v-if="row.preview" class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ row.preview }}</p>
+                        </template>
+                        <template #cell-format="{ row }">
+                            <AppBadge tone="neutral">{{ (row.format || '—').toUpperCase() }}</AppBadge>
+                        </template>
+                        <template #cell-content_length="{ row }">{{ formatBytes(row.content_length) }}</template>
+                        <template #cell-chunks_count="{ row }">{{ row.chunks_count ?? '—' }}</template>
+                        <template #cell-created_at="{ row }">{{ formatDate(row.created_at) }}</template>
+                        <template #actions="{ row }">
+                            <AppIconButton size="sm" name="visibility" tooltip="Lihat detail" @click="viewDocument(row)" />
+                            <AppIconButton size="sm" name="delete" tone="danger" tooltip="Hapus" @click="deleteDocument(row)" />
+                        </template>
+                        </SmartDataTable>
+                    </template>
                 </AppCard>
             </div>
 
@@ -1075,7 +1029,6 @@ onBeforeUnmount(() => {
                             <p class="mt-0.5 text-xs text-on-surface-variant">Streaming SSE ke AgentLoop in-process.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <SmartSelect v-model="chatPersonaId" :options="chatPersonaOptions" hide-label placeholder="Pilih persona" class="min-w-56" />
                             <AppButton v-if="chatMessages.length" type="button" variant="secondary" size="compact" icon="delete_sweep" @click="clearChat">
                                 Reset
                             </AppButton>
@@ -1140,113 +1093,65 @@ onBeforeUnmount(() => {
             <!-- ============= ACTIVITY TAB ============= -->
             <div v-else-if="activeTab === 'activity'" class="space-y-6">
                 <AppCard>
-                    <header class="mb-4 flex items-center justify-between gap-3">
+                    <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <h2 class="text-lg font-bold text-primary">Percakapan Terbaru</h2>
                         <AppButton type="button" variant="secondary" size="compact" icon="refresh" :loading="conversations.loading" @click="fetchConversations">
                             Refresh
                         </AppButton>
                     </header>
                     <div v-if="conversations.loading" class="rounded-xl bg-surface-container-lowest px-4 py-8 text-center text-sm text-on-surface-variant">Memuat…</div>
-                    <AppEmptyState v-else-if="!conversations.items.length" icon="forum" title="Belum ada percakapan" />
-                    <div v-else class="overflow-x-auto rounded-xl border border-outline-variant">
-                        <table class="w-full text-sm">
-                            <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold">Persona</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Channel</th>
-                                    <th class="px-4 py-2 text-right font-semibold">Pesan</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Mulai</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Aktivitas</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant bg-surface">
-                                <tr v-for="c in conversations.items" :key="c.id" class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-2">{{ c.persona_name }}</td>
-                                    <td class="px-4 py-2"><AppBadge tone="neutral">{{ c.channel }}</AppBadge></td>
-                                    <td class="px-4 py-2 text-right tabular-nums">{{ c.messages_count }}</td>
-                                    <td class="px-4 py-2 text-xs text-on-surface-variant">{{ formatDate(c.started_at) }}</td>
-                                    <td class="px-4 py-2 text-xs text-on-surface-variant">{{ formatDate(c.last_activity_at) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <template v-else>
+                        <SmartDataTable
+                            :key="`conv-${conversations.items.length}`"
+                            :rows="conversations.items"
+                            :columns="conversationTableColumns"
+                            :pagination="tablePagination(conversations.items)"
+                            url="/admin/ai-assistant"
+                            search-label="Cari percakapan"
+                            search-placeholder="Cari channel…"
+                            empty-title="Belum ada percakapan"
+                            empty-description="Percakapan tenant akan muncul di sini."
+                        >
+                            <template #cell-channel="{ row }"><AppBadge tone="neutral">{{ row.channel || 'web' }}</AppBadge></template>
+                            <template #cell-messages_count="{ row }">{{ row.messages_count ?? '—' }}</template>
+                            <template #cell-started_at="{ row }">{{ formatDate(row.started_at) }}</template>
+                            <template #cell-last_activity_at="{ row }">{{ formatDate(row.last_activity_at) }}</template>
+                        </SmartDataTable>
+                    </template>
                 </AppCard>
 
                 <AppCard>
-                    <header class="mb-4 flex items-center justify-between gap-3">
+                    <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <h2 class="text-lg font-bold text-primary">Audit Log</h2>
                         <AppButton type="button" variant="secondary" size="compact" icon="refresh" :loading="auditLogs.loading" @click="fetchAuditLogs">
                             Refresh
                         </AppButton>
                     </header>
                     <div v-if="auditLogs.loading" class="rounded-xl bg-surface-container-lowest px-4 py-8 text-center text-sm text-on-surface-variant">Memuat…</div>
-                    <AppEmptyState v-else-if="!auditLogs.items.length" icon="history" title="Belum ada audit log" />
-                    <div v-else class="overflow-x-auto rounded-xl border border-outline-variant">
-                        <table class="w-full text-sm">
-                            <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold">Waktu</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Aktor</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Action</th>
-                                    <th class="px-4 py-2 text-left font-semibold">Entity</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant bg-surface">
-                                <tr v-for="log in auditLogs.items" :key="log.id" class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-2 font-mono text-xs text-on-surface-variant">{{ formatTime(log.created_at) }}</td>
-                                    <td class="px-4 py-2 text-xs">{{ log.actor }}</td>
-                                    <td class="px-4 py-2">
-                                        <AppBadge :tone="log.action.includes('failed') || log.action.includes('error') ? 'error' : log.action.includes('executed') ? 'success' : 'neutral'">
-                                            {{ log.action }}
-                                        </AppBadge>
-                                    </td>
-                                    <td class="px-4 py-2 font-mono text-xs text-on-surface-variant">{{ log.entity_type }} #{{ log.entity_id?.slice(0, 8) ?? '—' }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <template v-else>
+                        <SmartDataTable
+                            :key="`audit-${auditLogs.items.length}`"
+                            :rows="auditLogs.items"
+                            :columns="auditTableColumns"
+                            :pagination="tablePagination(auditLogs.items)"
+                            url="/admin/ai-assistant"
+                            search-label="Cari audit log"
+                            search-placeholder="Cari tool atau aksi…"
+                            empty-title="Belum ada audit log"
+                            empty-description="Eksekusi tool akan tercatat di sini."
+                        >
+                            <template #cell-created_at="{ row }">{{ formatTime(row.created_at) }}</template>
+                            <template #cell-actor="{ row }">{{ row.actor ?? row.user_id ?? '—' }}</template>
+                            <template #cell-action="{ row }">
+                                <AppBadge :tone="row.action.includes('failed') || row.action.includes('error') ? 'error' : row.action.includes('executed') ? 'success' : 'neutral'">
+                                    {{ row.action }}
+                                </AppBadge>
+                            </template>
+                            <template #cell-entity="{ row }">{{ row.entity_type ?? '—' }} #{{ row.entity_id?.slice(0, 8) ?? '—' }}</template>
+                        </SmartDataTable>
+                    </template>
                 </AppCard>
             </div>
-
-            <!-- Person modal -->
-            <AppModal v-model="personaModal.open" :title="personaModal.mode === 'create' ? 'Buat Persona' : 'Edit Persona'" size="lg">
-                <div class="space-y-4">
-                    <AppInput v-model="personaModal.data.name" label="Nama" placeholder="Contoh: Koperasi Assistant" />
-                    <AppInput v-model="personaModal.data.slug" label="Slug" placeholder="Contoh: koperasi-assistant (otomatis dari nama jika kosong)" />
-                    <AppTextarea v-model="personaModal.data.system_prompt" label="System Prompt" placeholder="Deskripsikan kepribadian, gaya bahasa, dan batasan persona ini…" :rows="8" />
-                    <div>
-                        <label class="mb-2 block text-sm font-bold uppercase tracking-wider text-primary">Tool Scope (kosongkan = semua tools)</label>
-                        <div class="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-3 sm:grid-cols-2">
-                            <label v-for="t in tools" :key="t.id" class="flex items-start gap-2 rounded-lg p-2 hover:bg-surface-container-low">
-                                <AppCheckbox
-                                    class="mt-1"
-                                    :value="t.id"
-                                    :model-value="personaModal.data.tool_ids.includes(t.id)"
-                                    @update:model-value="(checked) => {
-                                        if (checked && !personaModal.data.tool_ids.includes(t.id)) {
-                                            personaModal.data.tool_ids.push(t.id);
-                                        } else if (!checked) {
-                                            personaModal.data.tool_ids = personaModal.data.tool_ids.filter((id) => id !== t.id);
-                                        }
-                                    }"
-                                />
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate font-mono text-xs font-bold text-primary">{{ t.name }}</p>
-                                    <p class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ t.description }}</p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-6">
-                        <AppSwitch v-model="personaModal.data.is_active" label="Aktif" description="Persona dapat dipilih di chat" />
-                        <AppSwitch v-model="personaModal.data.is_default" label="Default" description="Persona fallback" />
-                    </div>
-                </div>
-                <template #footer>
-                    <AppButton variant="ghost" @click="personaModal.open = false">Batal</AppButton>
-                    <AppButton icon="save" @click="submitPersona">{{ personaModal.mode === 'create' ? 'Buat' : 'Simpan' }}</AppButton>
-                </template>
-            </AppModal>
 
             <!-- Tool detail modal -->
             <AppModal v-if="toolModal.tool" v-model="toolModal.open" :title="toolModal.tool.name" size="lg">
@@ -1282,10 +1187,6 @@ onBeforeUnmount(() => {
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Format</p>
                             <p class="mt-1 font-mono">{{ docModal.doc.format }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Persona</p>
-                            <p class="mt-1">{{ docModal.doc.persona_name ?? 'Global' }}</p>
                         </div>
                     </div>
                     <div>

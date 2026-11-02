@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 return [
     /**
-     * Optional default persona slug when widget does not pass ?persona=.
+     * Stable identifier of this host application. The AI configuration
+     * (persona/system prompt/tool selection) is scoped by this value, while
+     * conversations, messages and tool executions stay scoped by tenant_id.
+     * Exactly ONE persona exists per application_id — never one per tenant.
      */
-    'default_persona_slug' => (string) env('ASSISTANT_PERSONA_SLUG', ''),
+    'application_id' => 'sidbm',
 
     /**
      * System actor fallback — User row_id used when a tool is invoked without

@@ -24,6 +24,8 @@ use App\Assistant\Handlers\SendBillingNoticesHandler;
 use App\Assistant\Handlers\SimulateLoanHandler;
 use App\Domain\Features\Services\FeatureAccessService;
 use App\Domain\Migration\Support\LegacyConnection;
+use App\Domain\Notifications\Contracts\QuotaChecker;
+use App\Domain\Notifications\Services\WhatsappQuotaService;
 use App\Models\Platform\PersonalAccessToken;
 use App\Tenancy\TenantContext;
 use Enpii\Assistant\Contracts\SessionResolver;
@@ -43,6 +45,11 @@ final class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             FeatureAccessService::class,
+        );
+
+        $this->app->bind(
+            QuotaChecker::class,
+            WhatsappQuotaService::class,
         );
 
         // enpii/assistant package bindings
