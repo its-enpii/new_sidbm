@@ -6,6 +6,7 @@ namespace App\Domain\Lending\Services\Reports;
 
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Tenancy\TenantContext;
 
 /**
@@ -26,9 +27,14 @@ final class UnfeasibleLoanReportService
 
     private const HOLDING_STATUSES = ['draft', 'rejected'];
 
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array{
@@ -170,9 +176,14 @@ final class UnfeasibleLoanReportService
             'month' => $month,
             'period_label' => sprintf('%s %04d', $this->monthName($month), $year),
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
                 'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'products' => array_values($productsMap),
             'villages' => array_values($villagesMap),
@@ -182,6 +193,20 @@ final class UnfeasibleLoanReportService
                 'members_count' => $totalMembers,
                 'amount' => round($totalAmount, 2),
             ],
+            'tanda_tangan' => $this->signatures->html('rekap_pinjaman', [
+                'year' => $year,
+                'month' => $month,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 

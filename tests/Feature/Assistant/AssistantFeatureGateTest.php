@@ -17,11 +17,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class AssistantFeatureGateTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $tenantAdmin;
 
@@ -31,6 +33,7 @@ final class AssistantFeatureGateTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         AssistantServiceProvider::$ragConnectionName = null;

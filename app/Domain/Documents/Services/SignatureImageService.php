@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Documents\Services;
 
 use App\Services\TenantSettingService;
+use App\Support\UploadsDisk;
 use App\Tenancy\TenantContext;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 final class SignatureImageService
@@ -24,15 +24,6 @@ final class SignatureImageService
         private readonly TenantSettingService $settings,
         private readonly TenantContext $context,
     ) {}
-
-    /**
-     * Disk holding the signature images. Follows the configured default disk so
-     * FILESYSTEM_DISK=enstorage transparently moves signatures to EnStorage S3.
-     */
-    private function disk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
-    }
 
     /**
      * @return array<string, string|null>
@@ -56,7 +47,7 @@ final class SignatureImageService
     {
         $urls = [];
         foreach ($this->paths() as $key => $path) {
-            $urls[$key] = $path ? asset('storage/'.$path) : null;
+            $urls[$key] = $path ? UploadsDisk::url($path) : null;
         }
 
         return $urls;
@@ -74,7 +65,7 @@ final class SignatureImageService
             return null;
         }
 
-        return asset('storage/'.$path);
+        return UploadsDisk::url($path);
     }
 
     public function store(string $reportKey, string $dataUri): string
@@ -91,7 +82,7 @@ final class SignatureImageService
 
         $tenantId = $this->context->id();
         $path = "tenants/{$tenantId}/signatures/{$reportKey}.{$extension}";
-        Storage::disk($this->disk())->put($path, $binary);
+        UploadsDisk::disk()->put($path, $binary);
 
         $paths = $this->paths();
         $paths[$reportKey] = $path;
@@ -108,7 +99,7 @@ final class SignatureImageService
 
         $path = $this->path($reportKey);
         if ($path !== null) {
-            Storage::disk($this->disk())->delete($path);
+            UploadsDisk::disk()->delete($path);
         }
 
         if (! $persistSetting) {
@@ -130,11 +121,11 @@ final class SignatureImageService
             return null;
         }
 
-        if (! Storage::disk($this->disk())->exists($path)) {
+        if (! UploadsDisk::disk()->exists($path)) {
             return null;
         }
 
-        $binary = Storage::disk($this->disk())->get($path);
+        $binary = UploadsDisk::disk()->get($path);
         if ($binary === null || $binary === '') {
             return null;
         }

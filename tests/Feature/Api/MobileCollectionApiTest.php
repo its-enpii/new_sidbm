@@ -24,11 +24,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class MobileCollectionApiTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $collector;
 
@@ -45,6 +47,7 @@ final class MobileCollectionApiTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(PreventRequestForgery::class);
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
 
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
         app(TenantLoanProductProvisioner::class)->ensureDefaults();

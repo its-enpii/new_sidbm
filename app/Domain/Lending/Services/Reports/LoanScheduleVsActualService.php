@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Lending\Services\Reports;
 
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -17,9 +18,14 @@ final class LoanScheduleVsActualService
 {
     private const ACTIVE_LIKE = ['active', 'disbursed', 'completed', 'written_off', 'rescheduled'];
 
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array<string, mixed>
@@ -117,7 +123,7 @@ final class LoanScheduleVsActualService
             $totals['gap_interest'] = round($totals['gap_interest'] + $gapI, 2);
         }
 
-        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name']);
+        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name', 'logo_path']);
 
         return [
             'year' => $year,
@@ -127,14 +133,35 @@ final class LoanScheduleVsActualService
                 'as_of' => $until->subDay()->toDateString(),
             ],
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?: config('app.name')),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'rows' => $out,
             'totals' => $totals,
             'monthLabels' => $labels,
             // Data format legacy (rencana_realisasi.blade.php) — dipakai oleh PDF.
             ...$this->pencairan($tenantId, $fromStr, $untilStr),
+            'tanda_tangan' => $this->signatures->html('rekap_pinjaman', [
+                'year' => $year,
+                'month' => $month,
+                'as_of' => $until->subDay()->toDateString(),
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 

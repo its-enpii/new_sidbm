@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Domain\Access\Models\Role;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantPlacement;
@@ -15,10 +16,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class HoldingSsoTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected $connectionsToTransact = ['platform', 'tenant'];
 
     protected function setUp(): void
@@ -196,6 +200,72 @@ final class HoldingSsoTest extends TestCase
     }
 
     /**
+     * The launcher (`holding\App\Http\Controllers\LauncherController::roleFor`)
+     * only ever issues `tenant_owner` or `tenant_staff`. A staff handshake must
+     * therefore succeed and become the local tenant administrator — the exact
+     * regression this test locks down (formerly `'tenant_staff' => null`).
+     */
+    public function test_tenant_staff_role_logs_in_and_becomes_admin(): void
+    {
+        $tenant = $this->createTenant();
+        $token = Str::random(64);
+        $payload = $this->payload($tenant, ['role' => 'tenant_staff']);
+        Cache::store('sso')->put('sso:'.hash('sha256', $token), $payload, 60);
+
+        $this->get('/auth/holding?token='.$token)
+            ->assertRedirect(route('dashboard'));
+
+        $user = User::query()->where('email', $payload['email'])->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame($tenant->row_id, $user->tenant_id);
+
+        // The mapped role must be materialized: no null ever reaches syncRole().
+        $this->assertDatabaseHas('roles', ['code' => 'admin'], 'tenant');
+        $this->assertDatabaseHas('user_roles', [
+            'platform_user_id' => $user->row_id,
+            'role_row_id' => Role::query()->where('code', 'admin')->value('row_id'),
+        ], 'tenant');
+    }
+
+    public function test_tenant_owner_role_logs_in_and_becomes_admin(): void
+    {
+        $tenant = $this->createTenant();
+        $token = Str::random(64);
+        $payload = $this->payload($tenant, ['role' => 'tenant_owner', 'email' => 'owner@example.test']);
+        Cache::store('sso')->put('sso:'.hash('sha256', $token), $payload, 60);
+
+        $this->get('/auth/holding?token='.$token)
+            ->assertRedirect(route('dashboard'));
+
+        $user = User::query()->where('email', $payload['email'])->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+
+        $this->assertDatabaseHas('roles', ['code' => 'admin'], 'tenant');
+        $this->assertDatabaseHas('user_roles', [
+            'platform_user_id' => $user->row_id,
+            'role_row_id' => Role::query()->where('code', 'admin')->value('row_id'),
+        ], 'tenant');
+    }
+
+    public function test_expired_staff_token_is_rejected_with_the_right_message(): void
+    {
+        $tenant = $this->createTenant();
+        $token = Str::random(64);
+        $payload = $this->payload($tenant, [
+            'role' => 'tenant_staff',
+            'exp' => now()->subMinute()->timestamp,
+        ]);
+        Cache::store('sso')->put('sso:'.hash('sha256', $token), $payload, 60);
+
+        $this->get('/auth/holding?token='.$token)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', 'Sesi masuk cepat tidak valid atau sudah kedaluwarsa.');
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
@@ -238,6 +308,7 @@ final class HoldingSsoTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,

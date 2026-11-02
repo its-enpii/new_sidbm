@@ -6,8 +6,15 @@ namespace App\Domain\Accounting\Services\Reports;
 
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Models\Tenant\OrganizationUnit;
+use App\Services\TenantSettingService;
 use Carbon\CarbonImmutable;
 use DomainException;
+use Throwable;
+
+if (! class_exists(\App\Domain\Membership\Models\OrganizationUnit::class, false) && class_exists(OrganizationUnit::class)) {
+    class_alias(OrganizationUnit::class, \App\Domain\Membership\Models\OrganizationUnit::class);
+}
 
 /**
  * Build payload Blade untuk cetak Bukti Kas (BKM/BKK/BM) dari JournalEntry modern.
@@ -17,6 +24,7 @@ final class CashEvidenceService
 {
     public function __construct(
         private readonly DocumentKindClassifier $classifier,
+        private readonly ?TenantSettingService $settings = null,
     ) {}
 
     public function build(JournalEntry $entry): array
@@ -49,6 +57,26 @@ final class CashEvidenceService
 
         $profile = OrganizationProfile::query()->first();
 
+        $unit = null;
+        try {
+            $unit = OrganizationUnit::query()->first(['leader_name', 'responsible_name', 'village_secretary_name']);
+        } catch (Throwable) {
+            $unit = null;
+        }
+
+        $preparerName = '';
+        try {
+            $settings = $this->settings ?? (function_exists('app') ? app(TenantSettingService::class) : null);
+            if ($settings !== null) {
+                $raw = $settings->get('documents.prepared_by', '');
+                if (is_string($raw) && trim($raw) !== '') {
+                    $preparerName = trim($raw);
+                }
+            }
+        } catch (Throwable) {
+            $preparerName = '';
+        }
+
         $entryId = (int) $entry->id;
         $journalNumber = (string) ($entry->journal_number ?? '');
         $documentNumber = $journalNumber !== '' ? $journalNumber : (string) $entryId;
@@ -77,9 +105,9 @@ final class CashEvidenceService
                 'approver_role' => 'Ketua',
                 'verifier_role' => 'Sekretaris',
                 'preparer_role' => 'Bendahara',
-                'approver_name' => '',
-                'verifier_name' => '',
-                'preparer_name' => '',
+                'approver_name' => filled($unit?->leader_name) ? (string) $unit->leader_name : '',
+                'verifier_name' => filled($unit?->village_secretary_name) ? (string) $unit->village_secretary_name : '',
+                'preparer_name' => filled($preparerName) ? (string) $preparerName : '',
             ],
             'entry' => [
                 'row_id' => (int) $entry->row_id,
@@ -119,7 +147,7 @@ final class CashEvidenceService
         }
         try {
             return CarbonImmutable::parse($ymd)->format('d/m/Y');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return $ymd;
         }
     }

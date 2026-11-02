@@ -28,11 +28,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use OpenSpout\Reader\XLSX\Reader;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class ExcelBundleTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $user;
 
@@ -46,6 +48,7 @@ final class ExcelBundleTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         $this->user = $this->createUser('auditor@example.test');

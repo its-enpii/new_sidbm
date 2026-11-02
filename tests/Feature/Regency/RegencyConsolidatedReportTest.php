@@ -19,10 +19,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class RegencyConsolidatedReportTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     private DatabaseShard $shard;
 
     private Tenant $kecamatan1;
@@ -215,6 +218,7 @@ final class RegencyConsolidatedReportTest extends TestCase
             'status' => 'active',
             'timezone' => 'Asia/Jakarta',
         ]);
+        $this->issueActiveLicenseFor($this->kecamatan1);
 
         $placement1 = TenantPlacement::query()->create([
             'tenant_id' => $this->kecamatan1->row_id,
@@ -249,6 +253,7 @@ final class RegencyConsolidatedReportTest extends TestCase
             'status' => 'active',
             'timezone' => 'Asia/Jakarta',
         ]);
+        $this->issueActiveLicenseFor($this->kecamatan2);
 
         $placement2 = TenantPlacement::query()->create([
             'tenant_id' => $this->kecamatan2->row_id,

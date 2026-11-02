@@ -10,16 +10,19 @@ use App\Domain\Lending\Services\LoanSimulationService;
 use App\Tenancy\Services\TenantInstallmentSystemProvisioner;
 use DomainException;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class InstallmentSystemsTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
     }
 
     protected function tearDown(): void

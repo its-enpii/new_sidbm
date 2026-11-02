@@ -7,6 +7,7 @@ namespace App\Domain\Accounting\Services\Reports;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Services\AccountBalanceQuery;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -22,10 +23,15 @@ final class CashFlowService
 {
     private const CASH_PREFIX = '1.1.01';
 
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly AccountBalanceQuery $balances,
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array<string, mixed>
@@ -367,7 +373,7 @@ final class CashFlowService
             2,
         );
         $impliedClosing = round($opening + $net, 2);
-        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name']);
+        $profile = OrganizationProfile::query()->first();
 
         $openingLabel = 'Saldo Awal per '.(isset($period['from'])
             ? CarbonImmutable::parse((string) $period['from'])->format('d/m/Y')
@@ -377,8 +383,14 @@ final class CashFlowService
             'period' => $period,
             'opening_label' => $openingLabel,
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?: config('app.name')),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'cash_accounts' => $cashAccounts->map(fn (Account $a) => [
                 'row_id' => (int) $a->row_id,
@@ -391,6 +403,19 @@ final class CashFlowService
             'net_change' => $net,
             'reconciled' => abs($closing - $impliedClosing) < 0.05,
             'sections' => array_values($sections),
+            'tanda_tangan' => $this->signatures->html('laporan_keuangan', [
+                'period' => $period,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 }

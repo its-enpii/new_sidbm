@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Lending\Services\Reports;
 
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -26,9 +27,14 @@ final class LppReportService
     /** Alias kompatibilitas. */
     private const ACTIVE = self::RENDERED_STATUSES;
 
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array{
@@ -369,11 +375,32 @@ final class LppReportService
             'period_current_label' => "{$monthNames[$month]} {$year} Ini",
             'period_cumulative_label' => "s.d. {$periodLabel} Ini",
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'products' => $productBlocks,
             'totals' => $grandTotals,
+            'tanda_tangan' => $this->signatures->html('rekap_pinjaman', [
+                'year' => $year,
+                'month' => $month,
+                'as_of' => $endOfMonth,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 
@@ -728,11 +755,32 @@ final class LppReportService
             'period_label' => ($monthNames[$month] ?? "Bulan {$month}")." {$year}",
             'period_end' => $endOfMonth,
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'products' => $productBlocks,
             'totals' => $grandTotals,
+            'tanda_tangan' => $this->signatures->html('rekap_pinjaman', [
+                'year' => $year,
+                'month' => $month,
+                'as_of' => $endOfMonth,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 

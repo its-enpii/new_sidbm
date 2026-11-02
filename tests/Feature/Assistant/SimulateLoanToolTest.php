@@ -13,11 +13,13 @@ use Enpii\Assistant\Services\Tools\ToolRegistry;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class SimulateLoanToolTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $user;
 
@@ -25,6 +27,7 @@ final class SimulateLoanToolTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         $this->user = User::query()->create([

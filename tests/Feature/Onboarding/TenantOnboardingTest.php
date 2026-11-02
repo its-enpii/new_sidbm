@@ -18,11 +18,13 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class TenantOnboardingTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private TenantOnboardingService $service;
 
@@ -32,6 +34,7 @@ final class TenantOnboardingTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->service = app(TenantOnboardingService::class);
         $this->user = User::query()->create([
             'public_id' => (string) Str::ulid(),

@@ -17,12 +17,14 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 use ZipArchive;
 
 final class ReportBundleTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $user;
 
@@ -38,6 +40,7 @@ final class ReportBundleTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         $this->user = $this->createUser('bundle@example.test');
@@ -66,7 +69,11 @@ final class ReportBundleTest extends TestCase
             ->get('/accounting/reports/bundle/pdf?year=2026&month=07');
 
         if (! $response->isSuccessful()) {
-            fwrite(STDERR, (string) $response->getContent());
+            self::fail(sprintf(
+                'Report bundle download failed with HTTP status %d: %s',
+                $response->getStatusCode(),
+                (string) $response->getContent(),
+            ));
         }
 
         $response->assertOk();

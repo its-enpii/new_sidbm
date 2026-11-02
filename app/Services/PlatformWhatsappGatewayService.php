@@ -59,7 +59,7 @@ final class PlatformWhatsappGatewayService
             ];
         }
 
-        $payload = $this->payload($response);
+        $payload = $this->normalizePayload($this->payload($response));
         $qr = $payload['qr'] ?? $payload['instance']['qr'] ?? null;
         $state = $payload['state'] ?? $payload['instance']['status'] ?? ($response->successful() ? 'connecting' : 'failed');
         $this->updateStatus($name, (string) $state);
@@ -108,7 +108,7 @@ final class PlatformWhatsappGatewayService
             ];
         }
 
-        $payload = $this->payload($response);
+        $payload = $this->normalizePayload($this->payload($response));
         $state = $this->extractState($payload);
         $qr = $payload['qr'] ?? $payload['instance']['qr'] ?? null;
 
@@ -164,7 +164,7 @@ final class PlatformWhatsappGatewayService
 
         try {
             $response = $this->request('delete', '/delete-instance', query: ['instance' => $name]);
-            $payload = $this->payload($response);
+            $payload = $this->normalizePayload($this->payload($response));
             $this->updateStatus($name, 'disconnected');
 
             return [
@@ -212,7 +212,7 @@ final class PlatformWhatsappGatewayService
                 'number' => $normalized,
                 'text' => $message,
             ]);
-            $payload = $this->payload($response);
+            $payload = $this->normalizePayload($this->payload($response));
         } catch (\Throwable $exception) {
             Log::warning('Platform WhatsApp sendText exception', [
                 'instance' => $targetInstance,
@@ -308,6 +308,36 @@ final class PlatformWhatsappGatewayService
         $payload = $response->json();
 
         return is_array($payload) ? $payload : [];
+    }
+
+    /**
+     * Flatten gateway responses that wrap the instance object in a `data` envelope.
+     *
+     * `create-instance` returns `{"success":true,"data":{"instance":{...}}}` while
+     * `instance-state` returns `{"success":true,"instance":{...}}`. Both shapes must
+     * behave the same for every downstream read, so `data.instance` is grafted onto
+     * the top level without overwriting keys that already exist there.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function normalizePayload(array $payload): array
+    {
+        $data = $payload['data'] ?? null;
+
+        if (! is_array($data) || ! array_key_exists('instance', $data)) {
+            return $payload;
+        }
+
+        $normalized = $payload;
+
+        foreach ($data as $key => $value) {
+            if (! array_key_exists($key, $normalized)) {
+                $normalized[$key] = $value;
+            }
+        }
+
+        return $normalized;
     }
 
     private function extractState(array $payload): ?string

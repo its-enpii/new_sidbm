@@ -6,13 +6,26 @@ namespace App\Http\Controllers\Lending;
 
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Lending\Services\Reports\CollectibilityReportService;
+use App\Domain\Lending\Services\Reports\KelompokAktifReportService;
+use App\Domain\Lending\Services\Reports\KolekPerKelompokReportService;
 use App\Domain\Lending\Services\Reports\LoanArrearsReportService;
 use App\Domain\Lending\Services\Reports\LoanBillingNoticeReportService;
 use App\Domain\Lending\Services\Reports\LoanDueBillingReportService;
 use App\Domain\Lending\Services\Reports\LoanPortfolioReportService;
 use App\Domain\Lending\Services\Reports\LoanScheduleVsActualService;
 use App\Domain\Lending\Services\Reports\LppReportService;
+use App\Domain\Lending\Services\Reports\LunasReportService;
+use App\Domain\Lending\Services\Reports\PelunasanReportService;
+use App\Domain\Lending\Services\Reports\PemanfaatAktifReportService;
+use App\Domain\Lending\Services\Reports\PinjamanAnggotaHapusReportService;
+use App\Domain\Lending\Services\Reports\PinjamanHapusReportService;
+use App\Domain\Lending\Services\Reports\PojkHealthReportService;
+use App\Domain\Lending\Services\Reports\ProposalReportService;
+use App\Domain\Lending\Services\Reports\RekapPengajuanProposalReportService;
 use App\Domain\Lending\Services\Reports\UnfeasibleLoanReportService;
+use App\Domain\Lending\Services\Reports\VerificationReportService;
+use App\Domain\Lending\Services\Reports\WaitingListReportService;
+use App\Domain\Lending\Services\Reports\WaitingLoanReportService;
 use App\Domain\Membership\Models\Group;
 use App\Models\Tenant\OrganizationUnit;
 use App\Models\User;
@@ -36,6 +49,19 @@ final class LoanReportController
         private readonly LoanArrearsReportService $arrearsService,
         private readonly LoanDueBillingReportService $dueBillingService,
         private readonly ReportPdf $pdf,
+        private readonly KelompokAktifReportService $kelompokAktif,
+        private readonly PemanfaatAktifReportService $pemanfaatAktif,
+        private readonly ProposalReportService $proposalReport,
+        private readonly WaitingLoanReportService $waitingLoan,
+        private readonly WaitingListReportService $waitingList,
+        private readonly RekapPengajuanProposalReportService $rekapPengajuanProposal,
+        private readonly LunasReportService $lunas,
+        private readonly PelunasanReportService $pelunasan,
+        private readonly PinjamanHapusReportService $pinjamanHapus,
+        private readonly PinjamanAnggotaHapusReportService $pinjamanAnggotaHapus,
+        private readonly KolekPerKelompokReportService $kolekPerKelompok,
+        private readonly PojkHealthReportService $pojkHealth,
+        private readonly VerificationReportService $verification,
     ) {}
 
     public function portfolio(Request $request): InertiaResponse
@@ -353,6 +379,335 @@ final class LoanReportController
             $data,
             sprintf('daftar-tagihan-jatuh-tempo-%04d-%02d.pdf', $year, $month),
             'landscape',
+        );
+    }
+
+    // --- Laporan paritas legacy perkembangan_piutang & POJK ---
+
+    public function kelompokAktif(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/KelompokAktif', [
+            ...$this->kelompokAktif->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function kelompokAktifPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->kelompokAktif->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.kelompok_aktif',
+            $data,
+            sprintf('daftar-kelompok-aktif-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function pemanfaatAktif(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/PemanfaatAktif', [
+            ...$this->pemanfaatAktif->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function pemanfaatAktifPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->pemanfaatAktif->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.pemanfaat_aktif',
+            $data,
+            sprintf('daftar-pemanfaat-aktif-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function proposal(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/ProposalPinjaman', [
+            ...$this->proposalReport->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function proposalPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->proposalReport->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.proposal',
+            $data,
+            sprintf('daftar-proposal-pinjaman-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function verifikasi(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/Verifikasi', [
+            ...$this->verification->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function verifikasiPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->verification->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.verifikasi',
+            $data,
+            sprintf('daftar-verifikasi-pinjaman-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function waiting(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/Waiting', [
+            ...$this->waitingLoan->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function waitingPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->waitingLoan->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.waiting',
+            $data,
+            sprintf('daftar-pinjaman-waiting-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function waitingList(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/WaitingList', [
+            ...$this->waitingList->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function waitingListPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->waitingList->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.waiting_list',
+            $data,
+            sprintf('daftar-tunggu-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function rekapPengajuanProposal(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/RekapPengajuanProposal', [
+            ...$this->rekapPengajuanProposal->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function rekapPengajuanProposalPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->rekapPengajuanProposal->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.rekap_pengajuan_proposal',
+            $data,
+            sprintf('pengajuan-proposal-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function lunas(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/Lunas', [
+            ...$this->lunas->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function lunasPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->lunas->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.lunas',
+            $data,
+            sprintf('rekap-lunas-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function pelunasan(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/Pelunasan', [
+            ...$this->pelunasan->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function pelunasanPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->pelunasan->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.pelunasan',
+            $data,
+            sprintf('daftar-pelunasan-3-bulan-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function pinjamanHapus(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/PinjamanHapus', [
+            ...$this->pinjamanHapus->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function pinjamanHapusPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->pinjamanHapus->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.pinjaman_hapus',
+            $data,
+            sprintf('penghapusan-pinjaman-kelompok-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function pinjamanAnggotaHapus(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/PinjamanAnggotaHapus', [
+            ...$this->pinjamanAnggotaHapus->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function pinjamanAnggotaHapusPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->pinjamanAnggotaHapus->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.pinjaman_anggota_hapus',
+            $data,
+            sprintf('penghapusan-pinjaman-anggota-%04d-%02d.pdf', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function kolekKelompok(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $weekly = $request->boolean('weekly');
+
+        return Inertia::render('Lending/Reports/KolekKelompok', [
+            ...$this->kolekPerKelompok->build($year, $month, null, $weekly),
+            'filters' => ['year' => $year, 'month' => $month, 'weekly' => $weekly],
+        ]);
+    }
+
+    public function kolekKelompokPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $weekly = $request->boolean('weekly');
+        $data = $this->kolekPerKelompok->build($year, $month, null, $weekly);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.kolek_kelompok',
+            $data,
+            sprintf('kolektibilitas-kelompok-%s-%04d-%02d.pdf', $weekly ? 'mingguan' : 'bulanan', $year, $month),
+            'landscape',
+        );
+    }
+
+    public function pojkHealth(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+
+        return Inertia::render('Lending/Reports/PojkHealth', [
+            ...$this->pojkHealth->build($year, $month),
+            'filters' => ['year' => $year, 'month' => $month],
+        ]);
+    }
+
+    public function pojkHealthPdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->yearMonth($request);
+        $data = $this->pojkHealth->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.lending.pojk_health',
+            $data,
+            sprintf('penilaian-tingkat-kesehatan-pojk-%04d-%02d.pdf', $year, $month),
+            'portrait',
         );
     }
 

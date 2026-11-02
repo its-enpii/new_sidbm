@@ -13,6 +13,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 /**
@@ -24,6 +25,8 @@ use Tests\TestCase;
  */
 final class RememberMeTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -170,6 +173,7 @@ final class RememberMeTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,

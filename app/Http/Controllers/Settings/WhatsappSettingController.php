@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Settings;
 
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Notifications\Models\WhatsappInstance;
+use App\Domain\Notifications\Models\WhatsappMessage;
 use App\Domain\Notifications\Services\WhatsappNotificationService;
+use App\Domain\Notifications\Services\WhatsappQuotaService;
 use App\Http\Requests\Settings\WhatsappInstanceRequest;
 use App\Services\TenantSettingService;
 use App\Services\WhatsappGatewayService;
@@ -26,6 +28,7 @@ final class WhatsappSettingController
         private readonly WhatsappGatewayService $gateway,
         private readonly TenantSettingService $settings,
         private readonly TenantContext $context,
+        private readonly WhatsappQuotaService $quota,
     ) {}
 
     public function index(Request $request): Response
@@ -56,7 +59,37 @@ final class WhatsappSettingController
             $payload += $this->resolveBillingPayload($request);
         }
 
+        if ($canManage || $canSend) {
+            $payload['quota'] = $this->quota->summary($this->context->id());
+            $payload['messages'] = $this->resolveMessagesPayload();
+        }
+
         return Inertia::render('Settings/Whatsapp/Hub', $payload);
+    }
+
+    public function messages(Request $request): Response
+    {
+        return $this->index($request);
+    }
+
+    public function upgradeQuota(Request $request): RedirectResponse
+    {
+        $this->authorizeSettings($request);
+
+        $validated = $request->validate([
+            'package' => ['required', 'string', 'in:starter,business,unlimited'],
+        ]);
+
+        $result = $this->quota->upgrade($validated['package'], $this->context->id());
+        $package = $this->quota->findPackage($validated['package']);
+
+        return redirect()
+            ->route('settings.whatsapp.hub', ['tab' => 'messages'])
+            ->with('success', sprintf(
+                'Upgrade kuota "%s" berhasil diajukan. Kuota bulanan kini %s pesan.',
+                $package['label'] ?? $validated['package'],
+                $result['tier'] === 'unlimited' ? 'tak terbatas' : number_format($result['monthly_limit'], 0, ',', '.'),
+            ));
     }
 
     public function store(WhatsappInstanceRequest $request): RedirectResponse
@@ -243,6 +276,42 @@ final class WhatsappSettingController
                 'with_phone' => count(array_filter($items, fn (array $item): bool => $item['can_send'])),
             ],
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function resolveMessagesPayload(int $limit = 100): array
+    {
+        if (! $this->messagesTableExists()) {
+            return [];
+        }
+
+        return WhatsappMessage::query()
+            ->orderByDesc('row_id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (WhatsappMessage $message): array => [
+                'row_id' => (int) $message->row_id,
+                'instance_id' => $message->instance_id !== null ? (int) $message->instance_id : null,
+                'phone_number' => (string) $message->phone_number,
+                'message_type' => (string) $message->message_type,
+                'content' => (string) $message->content,
+                'status' => (string) $message->status,
+                'error_message' => $message->error_message !== null ? (string) $message->error_message : null,
+                'created_at' => $message->created_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    private function messagesTableExists(): bool
+    {
+        try {
+            return DB::connection('tenant')->getSchemaBuilder()->hasTable('whatsapp_messages');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function resolveDueDate(Request $request): CarbonImmutable

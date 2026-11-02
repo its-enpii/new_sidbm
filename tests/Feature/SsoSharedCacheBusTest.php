@@ -43,7 +43,12 @@ final class SsoSharedCacheBusTest extends TestCase
             Redis::connection(self::CONNECTION)->get($cacheKey),
             'The token is not on the bus under the raw contract key, so a prefix is leaking in.'
         );
-        $this->assertSame(60, (int) Redis::connection(self::CONNECTION)->ttl($cacheKey), 'SSO tokens must live for 60 seconds.');
+        // Redis TTL is integer seconds and starts counting from the write, so a
+        // slow run can legitimately see 59 (or 58 on a very loaded suite). Assert
+        // the window instead of an exact tick: >=58 still proves the ~60s life.
+        $ttl = (int) Redis::connection(self::CONNECTION)->ttl($cacheKey);
+        $this->assertGreaterThanOrEqual(58, $ttl, 'SSO tokens must live for 60 seconds (Redis TTL rounding tolerated).');
+        $this->assertLessThanOrEqual(60, $ttl, 'SSO tokens must not live longer than 60 seconds.');
 
         $this->assertSame($payload, Cache::store(self::CONNECTION)->pull($cacheKey));
         $this->assertNull(Redis::connection(self::CONNECTION)->get($cacheKey), 'The token survived its single consumption.');

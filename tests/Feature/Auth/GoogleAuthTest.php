@@ -14,10 +14,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class GoogleAuthTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -272,6 +275,7 @@ final class GoogleAuthTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,
@@ -288,6 +292,13 @@ final class GoogleAuthTest extends TestCase
             'status' => 'active',
             'joined_at' => now(),
         ]);
+
+        Artisan::call('migrate:fresh', [
+            '--database' => 'tenant',
+            '--path' => 'database/migrations/shard',
+            '--force' => true,
+        ]);
+        Artisan::call('tenancy:sync-registry', ['--shard' => 'local']);
 
         config(['tenancy.local_tenant' => 'google']);
 

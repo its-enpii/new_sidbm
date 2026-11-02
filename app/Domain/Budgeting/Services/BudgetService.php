@@ -148,10 +148,21 @@ final class BudgetService
         $budget = $this->ensureForYear($year);
         $budget->assertEditable();
 
+        // Akun yang boleh dianggarkan WAJIB milik tenant aktif: `budgetableAccounts()`
+        // mengembalikan baris tenant-scoped (global scope `BelongsToTenant`), dan
+        // `$budget` pun sudah tersaring tenant lewat `ensureForYear()`.
         $validIds = $this->budgetableAccounts()->pluck('row_id')->map(fn ($id) => (int) $id)->all();
         $validSet = array_fill_keys($validIds, true);
 
-        return DB::connection('tenant')->transaction(function () use ($budget, $month, $amounts, $validSet): array {
+        // Nilai non-nol yang BENAR-BENAR dikirim pengguna — dipakai safety rail.
+        $submittedNonZero = 0;
+        foreach ($amounts as $rawAmount) {
+            if ($this->normalizeAmount($rawAmount) != 0.0) {
+                $submittedNonZero++;
+            }
+        }
+
+        $saved = DB::connection('tenant')->transaction(function () use ($budget, $month, $amounts, $validSet): int {
             BudgetLine::query()
                 ->where('budget_row_id', $budget->row_id)
                 ->where('fiscal_month', $month)
@@ -180,8 +191,21 @@ final class BudgetService
                 $saved++;
             }
 
-            return ['imported' => $saved];
+            return $saved;
         });
+
+        // SAFETY RAIL (Brief #41): input berisi nilai tetapi tidak satu pun baris
+        // tersimpan berarti ada akun yang dikirim bukan milik tenant aktif (atau
+        // akun tidak postable/aktif). Jangan pernah balas "sukses" — ini yang
+        // dulu menyembunyikan bug metode/tenant dan membuat reload tampak kosong.
+        if ($saved === 0 && $submittedNonZero > 0) {
+            throw new DomainException(
+                'Anggaran tidak tersimpan: tidak ada akun yang cocok dengan tenant aktif. '
+                .'Pastikan halaman dimuat ulang lalu simpan kembali.'
+            );
+        }
+
+        return ['imported' => $saved];
     }
 
     public function copyFromPreviousMonth(int $year, int $month): int

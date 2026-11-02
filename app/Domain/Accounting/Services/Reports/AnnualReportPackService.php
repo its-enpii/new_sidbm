@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Accounting\Services\Reports;
 
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Models\Tenant\OrganizationUnit;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -18,9 +19,14 @@ use Carbon\CarbonImmutable;
  */
 final class AnnualReportPackService
 {
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array<string, mixed>
@@ -70,20 +76,42 @@ final class AnnualReportPackService
                 'code' => (string) $v->code,
                 'head_name' => (string) ($v->head_name ?? 'Kepala Desa'),
             ])->all(),
+            'tanda_tangan' => $this->signatures->html('default', [
+                'tanggal' => $asOfDate,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? 'BUMDesma LKD'),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => $profile?->district_name ?? '',
+                    'regency_name' => $profile?->regency_name ?? '',
+                    'province_name' => $profile?->province_name ?? '',
+                    'address' => $profile?->address ?? '',
+                    'phone' => $profile?->phone ?? '',
+                    'email' => $profile?->email ?? '',
+                    'registration_number' => $profile?->registration_number ?? '',
+                    'director_name' => $profile?->director_name ?? 'Direktur Utama',
+                    'director_title' => $profile?->director_title ?? 'Direktur Utama',
+                    'supervisor_name' => $profile?->supervisor_name ?? 'Ketua Badan Pengawas',
+                    'advisor_name' => $profile?->advisor_name ?? 'Penasihat',
+                    'regency_address' => $profile?->regency_address ?? '',
+                    'regency_code' => $profile?->regency_code ?? '',
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 
     /**
      * Konteks naskah Berita Acara Perubahan Format Pelaporan & Migrasi Data Keuangan
-     * (Kepmendesa PDTT 136/2022). Menggantikan data legacy `ba_pergantian_laporan.blade.php`
-     * yang bergantung pada tabel kom_saldo/rekening eks PNPM.
+     * sesuai Sistem Informasi Bumdesma LKD (PP No. 11/2021, Permendesa PDTT No. 15/2021
+     * dan Kepmendesa PDTT No. 136/2022). Menggantikan data legacy
+     * `ba_pergantian_laporan.blade.php` yang bergantung pada tabel kom_saldo/rekening eks PNPM.
      *
      * @return array<string, mixed>
      */
     private function baMigrasiContext(CarbonImmutable $date): array
     {
         return [
-            'regulation' => 'Keputusan Menteri Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi Republik Indonesia Nomor 136 Tahun 2022 tentang Panduan Pelaporan Keuangan BUMDes, BUMDesa, dan BUMDesma LKD',
+            'regulation' => 'Keputusan Menteri Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi Republik Indonesia Nomor 136 tahun 2022 tentang Panduan Pelaporan Keuangan BUMDes, BUMDesa, dan BUMDesma LKD',
             'effective_date' => $date->toDateString(),
             'inventory_classification' => [
                 'Tanah dengan umur ekonomis selamanya',

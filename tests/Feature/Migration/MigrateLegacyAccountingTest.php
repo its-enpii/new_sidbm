@@ -10,16 +10,19 @@ use App\Domain\Migration\Accounting\AccountingMigrationPipeline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class MigrateLegacyAccountingTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->pointLegacyAtTenant();
         $this->createFixtureTables();
         $this->seedAccountsAndPeriod();

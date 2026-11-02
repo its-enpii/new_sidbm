@@ -13,17 +13,23 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\AuthenticatesDesktopClient;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class DesktopPushTest extends TestCase
 {
+    use AuthenticatesDesktopClient;
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
+        $this->configureDesktopClientKey();
     }
 
     protected function tearDown(): void
@@ -169,7 +175,7 @@ final class DesktopPushTest extends TestCase
 
     private function push(array $mutations): TestResponse
     {
-        return $this->postJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
+        return $this->postDesktopJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
             'mutations' => $mutations,
             'last_pulled_at' => '2026-09-01T00:00:00Z',
         ]);

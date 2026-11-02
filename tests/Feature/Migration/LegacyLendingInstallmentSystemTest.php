@@ -10,11 +10,13 @@ use App\Domain\Migration\Support\LegacyAmountParser;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class LegacyLendingInstallmentSystemTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private LegacyLendingNormalizer $normalizer;
 
@@ -22,6 +24,7 @@ final class LegacyLendingInstallmentSystemTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         DB::connection('tenant')->table('loan_products')->insert([
             'tenant_id' => $this->testTenant->row_id,
             'id' => 1,

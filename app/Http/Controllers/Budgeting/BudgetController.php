@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Budgeting;
 
 use App\Domain\Access\Services\PermissionChecker;
+use App\Domain\Budgeting\Services\BudgetingPdfService;
 use App\Domain\Budgeting\Services\BudgetService;
 use App\Http\Requests\Budgeting\SaveBudgetMonthRequest;
+use App\Support\ReportPdf;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class BudgetController
 {
     public function __construct(
         private readonly BudgetService $budgets,
+        private readonly BudgetingPdfService $pdfData,
         private readonly PermissionChecker $permissions,
+        private readonly ReportPdf $pdf,
     ) {}
 
     public function index(Request $request): Response
@@ -37,6 +43,35 @@ final class BudgetController
             'sheet' => $sheet,
             'monthLabels' => $this->monthLabels(),
         ]);
+    }
+
+    /**
+     * Cetak laporan E-Budgeting (legacy EB_1..EB_12). Query `q` = 1..4 atau `rekap`.
+     */
+    public function pdf(Request $request, int $year): HttpResponse|StreamedResponse
+    {
+        $this->permissions->denyUnless($request->user(), 'budgeting.view');
+
+        $quarter = $request->query('q', 'rekap');
+        $quarter = is_string($quarter) ? strtolower(trim($quarter)) : 'rekap';
+        if ($quarter === '') {
+            $quarter = 'rekap';
+        }
+
+        try {
+            $data = $this->pdfData->build($year, $quarter);
+        } catch (DomainException $exception) {
+            abort(422, $exception->getMessage());
+        }
+
+        $suffix = $data['quarter'] === 'rekap' ? 'rekap' : 'triwulan-'.$data['quarter'];
+
+        return $this->pdf->stream(
+            'reports.pdf.budgeting',
+            $data,
+            sprintf('e-budgeting-%d-%s.pdf', $year, $suffix),
+            'landscape',
+        );
     }
 
     public function save(SaveBudgetMonthRequest $request, int $year, int $month): RedirectResponse

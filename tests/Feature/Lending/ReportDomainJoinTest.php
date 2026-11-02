@@ -23,6 +23,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 /**
@@ -34,6 +35,7 @@ use Tests\TestCase;
 final class ReportDomainJoinTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private int $productId;
 
@@ -47,6 +49,7 @@ final class ReportDomainJoinTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         app(TenantLoanProductProvisioner::class)->ensureDefaults();
@@ -110,20 +113,6 @@ final class ReportDomainJoinTest extends TestCase
 
         $c = DB::connection('tenant');
 
-        echo "\n=== RAW DB EVIDENCE ===\n";
-        echo 'group_officers ketua/chair (tenant '.$this->testTenant->row_id.'): '
-            .$c->table('group_officers')
-                ->whereRaw("LOWER(position) IN ('ketua','chief','chair')")->count()."\n";
-        echo 'loan_beneficiaries proposed_amount NOT NULL: '
-            .$c->table('loan_beneficiaries')->whereNotNull('proposed_amount')->count()."\n";
-        echo 'loan_beneficiaries total: '.$c->table('loan_beneficiaries')->count()."\n";
-        echo 'loans.status distribution: '
-            .json_encode($c->table('loans')->selectRaw('status, COUNT(*) c')->groupBy('status')->orderBy('status')->pluck('c', 'status'))."\n";
-        echo 'loan_products borrower_scope: '
-            .json_encode($c->table('loan_products')->select('code', 'borrower_scope')->orderBy('code')->get()->toArray())."\n";
-        echo 'organization_units villages: '
-            .json_encode($c->table('organization_units')->where('type', 'village')->select('code', 'name')->get()->toArray())."\n";
-
         $this->assertGreaterThan(0, $c->table('group_officers')
             ->whereRaw("LOWER(position) IN ('ketua','chief','chair')")->count());
         $this->assertGreaterThan(0, $c->table('loan_beneficiaries')->whereNotNull('proposed_amount')->count());
@@ -167,6 +156,47 @@ final class ReportDomainJoinTest extends TestCase
 
         $pdf = Pdf::loadView('reports.pdf.lending.lpp_desa', $desa + ['tanda_tangan' => ''])->setPaper('a4', 'landscape')->output();
         self::assertStringStartsWith('%PDF', $pdf);
+    }
+
+    public function test_lpp_desa_pdf_matches_legacy_header_rows_and_percent(): void
+    {
+        $loan = $this->seedLoan('2026-02-10', 2000000, 2000000, 2000000, 'active', proposedAt: '2026-01-05');
+
+        $data = app(LppReportService::class)->buildDesa(2026, 9);
+        self::assertArrayHasKey('period_prev_label', $data);
+        self::assertArrayHasKey('period_current_label', $data);
+        self::assertArrayHasKey('period_cumulative_label', $data);
+        self::assertSame('s.d. Agustus 2026 Lalu', $data['period_prev_label']);
+        self::assertSame('September 2026 Ini', $data['period_current_label']);
+        self::assertSame('s.d. September 2026 Ini', $data['period_cumulative_label']);
+
+        $villages = collect($data['products'])->flatMap(fn ($p) => $p['villages']);
+        $village = $villages->firstWhere('village_name', 'Desa Sukamaju');
+        self::assertNotNull($village);
+        self::assertNotEmpty($village['loans'], 'Baris per pinjaman harus tersedia pada rekap desa.');
+        self::assertSame($loan->id, $village['loans'][0]['loan_id']);
+        self::assertSame('Kelompok Mawar', $village['loans'][0]['group_name']);
+
+        $html = view('reports.pdf.lending.lpp_desa', $data + ['tanda_tangan' => ''])->render();
+
+        // Header 10 kolom legacy (tanpa Pmf), label periode dinamis, kolom %.
+        self::assertStringContainsString('Kelompok - Loan ID', $html);
+        self::assertStringContainsString('Real s.d. Agustus 2026 Lalu', $html);
+        self::assertStringContainsString('Real September 2026 Ini', $html);
+        self::assertStringContainsString('Real s.d. September 2026 Ini', $html);
+        self::assertStringContainsString('Alokasi', $html);
+        self::assertStringContainsString('Tunggakan', $html);
+        self::assertStringContainsString('>%<', $html);
+        self::assertStringNotContainsString('Pmf', $html);
+
+        // Baris per pinjaman + subtotal desa.
+        self::assertStringContainsString('Kelompok Mawar - '.$loan->loan_number, $html);
+        self::assertStringContainsString('Aktif s.d. 2026-09-30', $html);
+        self::assertStringContainsString('Desa Sukamaju', $html);
+        self::assertStringContainsString('J U M L A H', $html);
+
+        $bytes = Pdf::loadView('reports.pdf.lending.lpp_desa', $data + ['tanda_tangan' => ''])->setPaper('a4', 'landscape')->output();
+        self::assertStringStartsWith('%PDF', $bytes);
     }
 
     public function test_lpp_kelompok_ketua_fallback_dash_when_missing(): void

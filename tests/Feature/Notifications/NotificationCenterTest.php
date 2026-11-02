@@ -14,10 +14,13 @@ use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class NotificationCenterTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -166,6 +169,7 @@ final class NotificationCenterTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         $placement = TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,

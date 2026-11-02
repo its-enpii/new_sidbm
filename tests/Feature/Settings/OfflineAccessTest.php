@@ -12,11 +12,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class OfflineAccessTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private User $admin;
 
@@ -29,6 +31,7 @@ final class OfflineAccessTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
 
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
 
@@ -135,7 +138,13 @@ final class OfflineAccessTest extends TestCase
             ]);
         $this->assertNotSame(403, $collectorResponse->getStatusCode());
 
-        // Non-selected user should still be blocked
+        // Non-selected user should still be blocked. In real browsers the
+        // next request recreates the session (a per-user session id), so drop
+        // this test-session's inherited password-hash marker first; otherwise
+        // the hash guard would end that session (302) before EnsurePermission
+        // can answer. The 401/403 contract itself is asserted unchanged below.
+        session()->forget('password_hash_web');
+
         $outsiderResponse = $this->actingAs($this->outsider)
             ->withHeader('X-Client-Offline', 'true')
             ->putJson('/settings/offline-access', [

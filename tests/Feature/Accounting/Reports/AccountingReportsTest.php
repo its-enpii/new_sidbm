@@ -19,11 +19,13 @@ use App\Domain\Accounting\Services\Reports\JournalListingService;
 use App\Domain\Accounting\Services\Reports\TrialBalanceService;
 use Carbon\CarbonImmutable;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class AccountingReportsTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private Account $cash;
 
@@ -37,6 +39,7 @@ final class AccountingReportsTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->seedCoaAndPeriod();
         $this->postSampleJournals();
     }

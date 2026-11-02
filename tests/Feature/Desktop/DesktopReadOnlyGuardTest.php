@@ -9,17 +9,20 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class DesktopReadOnlyGuardTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutMiddleware(PreventRequestForgery::class);
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
 
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
 

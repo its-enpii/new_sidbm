@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Notifications\Contracts\QuotaChecker;
 use App\Domain\Notifications\Models\WhatsappInstance;
+use App\Domain\Notifications\Models\WhatsappMessage;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
@@ -32,6 +34,7 @@ final class WhatsappGatewayService
         private TenantSettingService $settings,
         private TenantContext $context,
         private HttpFactory $http,
+        private QuotaChecker $quota,
     ) {}
 
     public function isEnabled(): bool
@@ -295,6 +298,13 @@ final class WhatsappGatewayService
             return ['success' => false, 'message' => 'Isi pesan kosong.'];
         }
 
+        $quota = $this->enforceQuota(1);
+        if ($quota !== null) {
+            $this->recordMessage($normalized, $message, WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $quota['message']);
+
+            return ['success' => false, 'message' => $quota['message']];
+        }
+
         $targetInstance = $instance ?: $this->resolveActiveInstance();
 
         try {
@@ -307,6 +317,8 @@ final class WhatsappGatewayService
             $payload = $response->json() ?? [];
 
             if ($response->successful() && ($payload['success'] ?? true)) {
+                $this->recordMessage($normalized, $message, WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_SENT, null, $targetInstance);
+
                 return ['success' => true, 'message' => 'Pesan terkirim.', 'data' => $payload, 'instance' => $targetInstance];
             }
 
@@ -317,10 +329,13 @@ final class WhatsappGatewayService
                 'body' => $response->body(),
             ]);
 
+            $errorMessage = (string) ($payload['message'] ?? 'Gagal mengirim pesan: HTTP '.$response->status());
+            $this->recordMessage($normalized, $message, WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $errorMessage, $targetInstance);
+
             return [
                 'success' => false,
                 'instance' => $targetInstance,
-                'message' => (string) ($payload['message'] ?? 'Gagal mengirim pesan: HTTP '.$response->status()),
+                'message' => $errorMessage,
             ];
         } catch (\Throwable $e) {
             Log::warning('WhatsApp sendText exception', [
@@ -328,6 +343,8 @@ final class WhatsappGatewayService
                 'instance' => $targetInstance,
                 'error' => $e->getMessage(),
             ]);
+
+            $this->recordMessage($normalized, $message, WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $e->getMessage(), $targetInstance);
 
             return ['success' => false, 'instance' => $targetInstance, 'message' => 'Exception: '.$e->getMessage()];
         }
@@ -362,6 +379,15 @@ final class WhatsappGatewayService
             return ['success' => false, 'count' => 0, 'message' => 'Daftar pesan kosong atau tidak valid.'];
         }
 
+        $quota = $this->enforceQuota(count($formatted));
+        if ($quota !== null) {
+            foreach ($formatted as $item) {
+                $this->recordMessage($item['number'], $item['text'], WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $quota['message']);
+            }
+
+            return ['success' => false, 'count' => 0, 'message' => $quota['message']];
+        }
+
         $targetInstance = $instance ?: $this->resolveActiveInstance();
 
         try {
@@ -373,6 +399,10 @@ final class WhatsappGatewayService
             $payload = $response->json() ?? [];
 
             if ($response->successful() && ($payload['success'] ?? true)) {
+                foreach ($formatted as $item) {
+                    $this->recordMessage($item['number'], $item['text'], WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_SENT, null, $targetInstance);
+                }
+
                 return [
                     'success' => true,
                     'count' => count($formatted),
@@ -381,11 +411,16 @@ final class WhatsappGatewayService
                 ];
             }
 
+            $errorMessage = (string) ($payload['message'] ?? 'Gagal mengirim pesan massal.');
+            foreach ($formatted as $item) {
+                $this->recordMessage($item['number'], $item['text'], WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $errorMessage, $targetInstance);
+            }
+
             return [
                 'success' => false,
                 'count' => 0,
                 'instance' => $targetInstance,
-                'message' => (string) ($payload['message'] ?? 'Gagal mengirim pesan massal.'),
+                'message' => $errorMessage,
             ];
         } catch (\Throwable $e) {
             Log::warning('WhatsApp sendMessages exception', [
@@ -393,6 +428,10 @@ final class WhatsappGatewayService
                 'instance' => $targetInstance,
                 'error' => $e->getMessage(),
             ]);
+
+            foreach ($formatted as $item) {
+                $this->recordMessage($item['number'], $item['text'], WhatsappMessage::TYPE_TEXT, WhatsappMessage::STATUS_FAILED, $e->getMessage(), $targetInstance);
+            }
 
             return ['success' => false, 'count' => 0, 'instance' => $targetInstance, 'message' => $e->getMessage()];
         }
@@ -473,6 +512,111 @@ final class WhatsappGatewayService
     public function normalizePhone(string $phone): string
     {
         return app(PhoneNormalizer::class)->normalize($phone);
+    }
+
+    /**
+     * Cek kuota tenant sebelum melakukan request HTTP ke gateway.
+     * Mengembalikan `['message' => string]` saat pengiriman ditolak, atau null saat diizinkan.
+     *
+     * @return array{message:string}|null
+     */
+    protected function enforceQuota(int $count): ?array
+    {
+        if (! $this->context->isInitialized()) {
+            return null;
+        }
+
+        try {
+            $result = $this->lookupQuota($count);
+        } catch (\Throwable $e) {
+            // Fail-closed: kuota adalah bundle berbayar. Jika lookup gagal, jangan
+            // pernah jatuh ke "izinkan kirim" — tolak dengan pola yang sama seperti
+            // penolakan kuota habis, supaya pemanggil menanganinya cara yang sama.
+            $reason = 'Kuota WhatsApp tidak dapat dibaca; pengiriman ditahan. Silakan coba lagi atau hubungi administrator layanan.';
+
+            Log::error('WhatsApp quota check failed; send blocked (fail-closed)', [
+                'tenant_id' => $this->context->id(),
+                'count' => $count,
+                'error' => $e->getMessage(),
+            ]);
+
+            return ['message' => $reason];
+        }
+
+        if ($result['allowed']) {
+            return null;
+        }
+
+        return ['message' => (string) ($result['reason'] ?? 'Kuota WhatsApp tidak mencukupi.')];
+    }
+
+    /**
+     * Sumber lookup kuota untuk enforceQuota().
+     *
+     * Selalu memakai QuotaChecker yang diterima pada konstruktor, sehingga
+     * test dapat menyuntikkan fake lewat seam yang sama dengan produksi.
+     *
+     * @return array{allowed:bool,reason:?string}
+     */
+    protected function lookupQuota(int $count): array
+    {
+        $result = $this->quota->canSend($this->context->id(), $count);
+
+        if (! array_key_exists('allowed', $result) || ! is_bool($result['allowed'])) {
+            throw new RuntimeException('WhatsApp quota lookup returned an invalid decision.');
+        }
+
+        return $result;
+    }
+
+    /**
+     * Catat riwayat pesan WhatsApp ke tabel `whatsapp_messages`.
+     */
+    private function recordMessage(
+        string $phone,
+        string $content,
+        string $type,
+        string $status,
+        ?string $error = null,
+        ?string $instanceName = null,
+    ): void {
+        if (! $this->context->isInitialized()) {
+            return;
+        }
+
+        try {
+            $this->quota->recordMessage(
+                $this->context->id(),
+                $phone,
+                $content,
+                $type,
+                $status,
+                $error,
+                $this->resolveInstanceRowId($instanceName),
+            );
+        } catch (\Throwable $e) {
+            Log::warning('WhatsApp message history write failed', [
+                'tenant_id' => $this->context->id(),
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function resolveInstanceRowId(?string $instanceName): ?int
+    {
+        if ($instanceName === null || $instanceName === '' || ! $this->instancesTableExists()) {
+            return null;
+        }
+
+        try {
+            $rowId = WhatsappInstance::query()
+                ->where('instance_name', $instanceName)
+                ->value('row_id');
+
+            return $rowId !== null ? (int) $rowId : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function updateInstanceStatusIfTracked(string $instanceName, string $status): void

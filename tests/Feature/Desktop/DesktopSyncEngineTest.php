@@ -16,11 +16,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class DesktopSyncEngineTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private string $testDesktopSqlitePath;
 
@@ -29,6 +31,7 @@ final class DesktopSyncEngineTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(PreventRequestForgery::class);
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
 
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
 

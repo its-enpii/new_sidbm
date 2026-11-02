@@ -9,16 +9,19 @@ use App\Tenancy\Services\TenantGroupMasterDataProvisioner;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class MigrateLegacyMembershipTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->pointLegacyAtTenant();
         $this->createFixtureTables();
         app(TenantGroupMasterDataProvisioner::class)->ensureDefaults();

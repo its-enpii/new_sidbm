@@ -12,10 +12,13 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class TenantAccessTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -75,6 +78,7 @@ final class TenantAccessTest extends TestCase
             'status' => 'active',
             'timezone' => 'Asia/Jakarta',
         ]);
+        $this->issueActiveLicenseFor($tenant);
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,
             'shard_id' => $shard->row_id,

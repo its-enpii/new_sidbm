@@ -17,10 +17,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class ForgotPasswordTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -222,7 +225,10 @@ final class ForgotPasswordTest extends TestCase
         $user->refresh();
 
         $this->assertTrue(Hash::check('password-baru-2026', $user->password));
-        $this->assertGuest();
+        // The OTP reset is an anonymous flow: every session of the account is
+        // ended on purpose. The visitor is sent to /login with a notice instead
+        // of leaving a stale session behind.
+        $this->get('/dashboard')->assertRedirect('/login');
     }
 
     public function test_sixth_send_otp_request_is_rate_limited(): void
@@ -246,6 +252,7 @@ final class ForgotPasswordTest extends TestCase
             'name' => 'Test Tenant',
             'status' => 'active',
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         $shard = DatabaseShard::query()->create([
             'public_id' => (string) Str::ulid(),

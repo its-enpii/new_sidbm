@@ -239,7 +239,7 @@ final class LoanPortfolioReportService
 
         ksort($byVillage);
 
-        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name']);
+        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name', 'logo_path']);
 
         return [
             'as_of' => $asOfStr,
@@ -248,8 +248,14 @@ final class LoanPortfolioReportService
                 'as_of' => $asOfStr,
             ],
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?: config('app.name')),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'filter' => $filter,
             'rows' => $rows,
@@ -297,7 +303,7 @@ final class LoanPortfolioReportService
      */
     private function empty(string $asOfStr, string $filter): array
     {
-        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name']);
+        $profile = OrganizationProfile::query()->first(['legal_name', 'short_name', 'logo_path']);
         $asOfDate = CarbonImmutable::parse($asOfStr);
 
         return [
@@ -307,8 +313,14 @@ final class LoanPortfolioReportService
                 'as_of' => $asOfStr,
             ],
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?: config('app.name')),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'filter' => $filter,
             'rows' => [],

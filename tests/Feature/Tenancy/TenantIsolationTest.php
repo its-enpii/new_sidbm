@@ -12,16 +12,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class TenantIsolationTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
+    use IssuesTenantLicense;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
     }
 
     protected function tearDown(): void
@@ -47,6 +51,7 @@ final class TenantIsolationTest extends TestCase
             'status' => 'active',
             'timezone' => 'Asia/Jakarta',
         ]);
+        $this->issueActiveLicenseFor($tenantB);
 
         $placementB = TenantPlacement::query()->create([
             'tenant_id' => $tenantB->row_id,

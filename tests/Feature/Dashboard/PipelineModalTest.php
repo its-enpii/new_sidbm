@@ -12,10 +12,13 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class PipelineModalTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -100,6 +103,7 @@ final class PipelineModalTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,

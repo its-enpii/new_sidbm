@@ -7,14 +7,20 @@ namespace App\Domain\Accounting\Services\Reports;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Services\AccountBalanceQuery;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 final readonly class BalanceSheetService
 {
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private AccountBalanceQuery $balances,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * Neraca 1 style: L1 header, L2 subhead, L3 rollup rows.
@@ -153,6 +159,12 @@ final readonly class BalanceSheetService
             'identity' => [
                 'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'sections' => $sections,
             'totals' => [
@@ -161,6 +173,19 @@ final readonly class BalanceSheetService
                 'net_income' => round($netIncome, 2),
             ],
             'balanced' => abs($totalAsset - $totalCredit) < 0.02,
+            'tanda_tangan' => $this->signatures->html('laporan_keuangan', [
+                'period' => $period,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 

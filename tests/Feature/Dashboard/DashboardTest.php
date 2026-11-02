@@ -12,10 +12,13 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class DashboardTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -45,8 +48,9 @@ final class DashboardTest extends TestCase
                 ->where('cards.0.key', 'cash')
                 ->where('cards.0.value', 0)
                 ->has('pipeline', 5)
+                ->where('pipeline.4.status', 'unfeasible')
+                ->where('pipeline.4.label', 'Tidak Layak')
                 ->where('pipeline.0.count', 0)
-                ->where('pipeline.4.key', 'tidak_layak')
                 ->where('recent_journals', [])
                 ->where('upcoming_due', [])
                 ->where('counts.members', 0)
@@ -97,6 +101,7 @@ final class DashboardTest extends TestCase
             'timezone' => 'Asia/Jakarta',
             'metadata' => ['domains' => ['localhost']],
         ]);
+        $this->issueActiveLicenseFor($tenant);
 
         TenantPlacement::query()->create([
             'tenant_id' => $tenant->row_id,

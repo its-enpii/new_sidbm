@@ -6,18 +6,20 @@ namespace Tests\Feature\Desktop;
 
 use App\Domain\Desktop\Services\UpdateManifestService;
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Plan;
-use App\Models\Platform\Subscription;
 use App\Models\Platform\Tenant;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Concerns\AuthenticatesDesktopClient;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class UpdateManifestTest extends TestCase
 {
+    use AuthenticatesDesktopClient;
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private Tenant $tenant;
 
@@ -26,6 +28,8 @@ final class UpdateManifestTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(PreventRequestForgery::class);
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
+        $this->configureDesktopClientKey();
         $this->tenant = $this->testTenant;
 
         config([
@@ -39,7 +43,6 @@ final class UpdateManifestTest extends TestCase
 
     public function test_update_check_reports_available_update_and_manifest(): void
     {
-        $this->createSubscription('active');
 
         $this->getJson('/api/v1/desktop/sync/update/check?platform=win&current_version=1.1.0')
             ->assertOk()
@@ -60,7 +63,6 @@ final class UpdateManifestTest extends TestCase
 
     public function test_update_check_detects_force_update_for_outdated_minimum(): void
     {
-        $this->createSubscription('active');
 
         $this->getJson('/api/v1/desktop/sync/update/check?current_version=1.0.0')
             ->assertOk()
@@ -70,7 +72,6 @@ final class UpdateManifestTest extends TestCase
 
     public function test_update_check_reports_no_update_when_current_is_latest(): void
     {
-        $this->createSubscription('active');
 
         $this->getJson('/api/v1/desktop/sync/update/check?current_version=1.2.0')
             ->assertOk()
@@ -81,9 +82,8 @@ final class UpdateManifestTest extends TestCase
     public function test_sync_status_contains_configured_server_version_and_update_summary(): void
     {
         config(['desktop-update.server_version' => '2.3.4']);
-        $this->createSubscription('active');
 
-        $this->getJson('/api/v1/desktop/sync/tenants/tenant-a/status?current_version=1.0.0')
+        $this->getDesktopJson('/api/v1/desktop/sync/tenants/tenant-a/status?current_version=1.0.0')
             ->assertOk()
             ->assertJsonPath('app_version', '2.3.4')
             ->assertJsonPath('update.update_available', true)
@@ -93,7 +93,6 @@ final class UpdateManifestTest extends TestCase
 
     public function test_desktop_push_rejects_old_client_with_header(): void
     {
-        $this->createSubscription('active');
         DB::connection('tenant')->table('business_types')->insert([
             'id' => 11,
             'tenant_id' => 1,
@@ -104,7 +103,7 @@ final class UpdateManifestTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->withHeader('X-App-Version', '1.0.0')
+        $this->withHeaders(['X-App-Version' => '1.0.0'] + $this->desktopClientHeaders())
             ->postJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
                 'mutations' => [
                     [
@@ -130,7 +129,6 @@ final class UpdateManifestTest extends TestCase
 
     public function test_desktop_push_runs_normally_without_version_header(): void
     {
-        $this->createSubscription('active');
         $mutation = [
             'mutation_uuid' => (string) Str::uuid(),
             'table_name' => 'business_types',
@@ -140,21 +138,43 @@ final class UpdateManifestTest extends TestCase
             'client_updated_at' => '2026-09-02T10:00:00Z',
         ];
 
-        $this->postJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
+        $this->postDesktopJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
             'mutations' => [$mutation],
         ])->assertOk();
     }
 
-    public function test_update_check_carries_subscription_block(): void
+    public function test_public_update_check_never_leaks_tenant_subscription_state(): void
     {
-        $this->createSubscription('active');
-        $this->createInvoice(['blocks_access' => true, 'number' => 'INV-UPDATE-GATE']);
+        // Lisensi tenant dicabut → status tenant terblokir...
+        $this->issueActiveLicenseFor()->forceFill(['is_active' => false])->save();
 
-        $this->getJson('/api/v1/desktop/sync/update/check?current_version=1.2.0')
+        // ...tetapi endpoint *publik* update/check tidak boleh membocorkannya,
+        // bahkan bila pemanggil menyebut tenant secara eksplisit.
+        $response = $this->getJson('/api/v1/desktop/sync/update/check?current_version=1.2.0&tenant=tenant-a');
+
+        $response->assertOk()
+            ->assertJsonPath('subscription.blocked', false)
+            ->assertJsonPath('subscription.reason', null)
+            ->assertJsonPath('subscription.invoice_number', null);
+
+        $this->assertArrayNotHasKey('tenant', $response->json());
+        $this->assertArrayNotHasKey('tenant_id', $response->json());
+
+        // Gerbang lisensi tenant hanya tersedia di endpoint status ber-otorisasi.
+        $this->getDesktopJson('/api/v1/desktop/sync/tenants/tenant-a/status?current_version=1.2.0')
             ->assertOk()
             ->assertJsonPath('subscription.blocked', true)
-            ->assertJsonPath('subscription.reason', 'invoice_block')
-            ->assertJsonPath('subscription.invoice_number', 'INV-UPDATE-GATE');
+            ->assertJsonPath('subscription.reason', 'license_inactive')
+            ->assertJsonPath('subscription.invoice_number', null);
+    }
+
+    public function test_desktop_sync_status_requires_credential(): void
+    {
+        config()->set('services.desktop.api_key', '');
+
+        $this->getJson('/api/v1/desktop/sync/tenants/tenant-a/status')
+            ->assertStatus(401)
+            ->assertJsonPath('status', 'error');
     }
 
     public function test_manifest_service_normalizes_and_compares_versions(): void
@@ -164,23 +184,6 @@ final class UpdateManifestTest extends TestCase
         $this->assertSame('1.1.0', $manifest['current_version']);
         $this->assertTrue($manifest['update_available']);
         $this->assertFalse($manifest['force_update']);
-    }
-
-    private function createSubscription(string $status): void
-    {
-        $plan = Plan::query()->create([
-            'code' => 'PLAN-'.Str::upper(Str::random(6)),
-            'name' => 'Test Plan',
-            'features' => null,
-            'is_active' => true,
-        ]);
-
-        Subscription::query()->create([
-            'tenant_id' => $this->tenant->row_id,
-            'plan_id' => $plan->row_id,
-            'status' => $status,
-            'starts_at' => now()->toDateString(),
-        ]);
     }
 
     private function createInvoice(array $attributes): void

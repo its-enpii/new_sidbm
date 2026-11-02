@@ -14,10 +14,13 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class UpdateAccountRequestTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     private const CURRENT_PASSWORD = 'current-password';
 
     protected function setUp(): void
@@ -114,6 +117,7 @@ final class UpdateAccountRequestTest extends TestCase
                 'timezone' => 'Asia/Jakarta',
                 'metadata' => ['domains' => ['localhost']],
             ]);
+            $this->issueActiveLicenseFor($tenant);
         }
 
         $placement = TenantPlacement::query()->firstWhere('tenant_id', $tenant->row_id);

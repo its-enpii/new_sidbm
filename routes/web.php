@@ -558,6 +558,32 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::get('/tunggakan/pdf', [LoanReportController::class, 'tunggakanPdf'])->name('tunggakan.pdf');
         Route::get('/jatuh-tempo', [LoanReportController::class, 'jatuhTempo'])->name('jatuh-tempo');
         Route::get('/jatuh-tempo/pdf', [LoanReportController::class, 'jatuhTempoPdf'])->name('jatuh-tempo.pdf');
+        Route::get('/kelompok-aktif', [LoanReportController::class, 'kelompokAktif'])->name('kelompok-aktif');
+        Route::get('/kelompok-aktif/pdf', [LoanReportController::class, 'kelompokAktifPdf'])->name('kelompok-aktif.pdf');
+        Route::get('/pemanfaat-aktif', [LoanReportController::class, 'pemanfaatAktif'])->name('pemanfaat-aktif');
+        Route::get('/pemanfaat-aktif/pdf', [LoanReportController::class, 'pemanfaatAktifPdf'])->name('pemanfaat-aktif.pdf');
+        Route::get('/proposal', [LoanReportController::class, 'proposal'])->name('proposal');
+        Route::get('/proposal/pdf', [LoanReportController::class, 'proposalPdf'])->name('proposal.pdf');
+        Route::get('/verifikasi', [LoanReportController::class, 'verifikasi'])->name('verifikasi');
+        Route::get('/verifikasi/pdf', [LoanReportController::class, 'verifikasiPdf'])->name('verifikasi.pdf');
+        Route::get('/waiting', [LoanReportController::class, 'waiting'])->name('waiting');
+        Route::get('/waiting/pdf', [LoanReportController::class, 'waitingPdf'])->name('waiting.pdf');
+        Route::get('/waiting-list', [LoanReportController::class, 'waitingList'])->name('waiting-list');
+        Route::get('/waiting-list/pdf', [LoanReportController::class, 'waitingListPdf'])->name('waiting-list.pdf');
+        Route::get('/rekap-pengajuan-proposal', [LoanReportController::class, 'rekapPengajuanProposal'])->name('rekap-pengajuan-proposal');
+        Route::get('/rekap-pengajuan-proposal/pdf', [LoanReportController::class, 'rekapPengajuanProposalPdf'])->name('rekap-pengajuan-proposal.pdf');
+        Route::get('/lunas', [LoanReportController::class, 'lunas'])->name('lunas');
+        Route::get('/lunas/pdf', [LoanReportController::class, 'lunasPdf'])->name('lunas.pdf');
+        Route::get('/pelunasan', [LoanReportController::class, 'pelunasan'])->name('pelunasan');
+        Route::get('/pelunasan/pdf', [LoanReportController::class, 'pelunasanPdf'])->name('pelunasan.pdf');
+        Route::get('/pinjaman-hapus', [LoanReportController::class, 'pinjamanHapus'])->name('pinjaman-hapus');
+        Route::get('/pinjaman-hapus/pdf', [LoanReportController::class, 'pinjamanHapusPdf'])->name('pinjaman-hapus.pdf');
+        Route::get('/pinjaman-anggota-hapus', [LoanReportController::class, 'pinjamanAnggotaHapus'])->name('pinjaman-anggota-hapus');
+        Route::get('/pinjaman-anggota-hapus/pdf', [LoanReportController::class, 'pinjamanAnggotaHapusPdf'])->name('pinjaman-anggota-hapus.pdf');
+        Route::get('/kolek-kelompok', [LoanReportController::class, 'kolekKelompok'])->name('kolek-kelompok');
+        Route::get('/kolek-kelompok/pdf', [LoanReportController::class, 'kolekKelompokPdf'])->name('kolek-kelompok.pdf');
+        Route::get('/pojk-health', [LoanReportController::class, 'pojkHealth'])->name('pojk-health');
+        Route::get('/pojk-health/pdf', [LoanReportController::class, 'pojkHealthPdf'])->name('pojk-health.pdf');
     });
 
     // Accounting
@@ -641,6 +667,8 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
             Route::get('/calk', [ReportController::class, 'calk'])->name('calk');
             Route::get('/calk/pdf', [ReportController::class, 'calkPdf'])->name('calk.pdf');
             Route::put('/calk/notes', [ReportController::class, 'saveCalkNotes'])->name('calk.notes');
+            Route::get('/calk-v2', [ReportController::class, 'calkV2'])->name('calk-v2');
+            Route::get('/calk-v2/pdf', [ReportController::class, 'calkV2Pdf'])->name('calk-v2.pdf');
             Route::get('/general-ledger', [ReportController::class, 'generalLedger'])->name('general-ledger');
             Route::get('/general-ledger/pdf', [ReportController::class, 'generalLedgerPdf'])->name('general-ledger.pdf');
             Route::get('/general-ledger/excel', [ReportController::class, 'generalLedgerExcel'])->name('general-ledger.excel');

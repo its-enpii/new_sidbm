@@ -13,11 +13,13 @@ use App\Tenancy\Middleware\ResolveTenant;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class TenantAccessManagementTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     protected User $tenantAdmin;
 
@@ -25,6 +27,7 @@ final class TenantAccessManagementTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         $this->tenantAdmin = $this->createTenantAdminUser();
@@ -128,6 +131,55 @@ final class TenantAccessManagementTest extends TestCase
         $assignedRole = UserRole::query()->where('platform_user_id', (int) $user->row_id)->first();
         $this->assertNotNull($assignedRole);
         $this->assertSame((int) $role2->row_id, (int) $assignedRole->role_row_id);
+    }
+
+    /**
+     * Aturan proyek: "belum masuk" ≠ "masuk tetapi tidak berwenang".
+     * - guest (belum masuk) → 401 (JSON) / redirect ke login
+     * - sudah masuk tetapi tanpa izin `users.manage` → 403
+     */
+    public function test_authenticated_user_without_permission_gets_403_not_401(): void
+    {
+        // Peran dengan daftar izin KOSONG (bukan "tanpa role" yang justru
+        // unrestricted legacy access) → eksplisit tanpa wewenang.
+        $emptyRole = Role::query()->create([
+            'name' => 'Tanpa Wewenang',
+            'code' => 'empty_role',
+            'permissions' => [],
+        ]);
+
+        $user = $this->createRegularUser('low_priv_user');
+        UserRole::query()->create([
+            'platform_user_id' => $user->row_id,
+            'role_row_id' => $emptyRole->row_id,
+        ]);
+
+        $response = $this->actingAs($user)->postJson('/access/users', [
+            'name' => 'Nekat',
+            'username' => 'nekat_user',
+            'email' => 'nekat_user@example.test',
+            'phone' => '081200000999',
+            'password' => 'secret12345',
+            'password_confirmation' => 'secret12345',
+            'status' => 'active',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertNull(User::query()->where('username', 'nekat_user')->first());
+    }
+
+    public function test_guest_gets_401_on_users_store_instead_of_403(): void
+    {
+        $response = $this->postJson('/access/users', [
+            'name' => 'Guest',
+            'username' => 'guest_user',
+            'phone' => '081200000998',
+            'password' => 'secret12345',
+            'password_confirmation' => 'secret12345',
+            'status' => 'active',
+        ]);
+
+        $response->assertUnauthorized();
     }
 
     public function test_tenant_admin_cannot_delete_own_account(): void

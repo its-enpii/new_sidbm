@@ -29,6 +29,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 final class JournalEntryController
 {
@@ -73,57 +74,76 @@ final class JournalEntryController
                 : sprintf('Pembelian inventaris: %s (%d unit)', $name, $qty);
         }
 
-        $entry = DB::connection('tenant')->transaction(function () use ($data, $userId, $isInventory): JournalEntry {
-            $entry = JournalEntry::query()->create([
-                'journal_number' => null,
-                'transaction_date' => $data['transaction_date'],
-                'sequence_number' => 0,
-                'source_type' => $isInventory ? 'asset_purchase' : 'manual',
-                'transaction_type' => $data['transaction_type'],
-                'source_row_id' => null,
-                'description' => $data['description'],
-                'legacy_relation' => $data['reference'] ?? null,
-                'status' => 'draft',
-                'created_by_user_id' => $userId,
-            ]);
+        try {
+            // SATU transaksi atomik: draft jurnal + 2 baris + aset + posting.
+            // Kalau posting gagal SEMUA dibatalkan — tidak ada draft/jurnal yatim.
+            $posted = DB::connection('tenant')->transaction(function () use ($data, $userId, $isInventory, $poster): JournalEntry {
+                $entry = JournalEntry::query()->create([
+                    'journal_number' => null,
+                    'transaction_date' => $data['transaction_date'],
+                    'sequence_number' => 0,
+                    'source_type' => $isInventory ? 'asset_purchase' : 'manual',
+                    'transaction_type' => $data['transaction_type'],
+                    'source_row_id' => null,
+                    'description' => $data['description'],
+                    'legacy_relation' => $data['reference'] ?? null,
+                    'status' => 'draft',
+                    'created_by_user_id' => $userId,
+                ]);
 
-            $entry->lines()->create([
-                'line_number' => 1,
-                'account_row_id' => (int) $data['disimpan_ke_row_id'],
-                'organization_unit_row_id' => null,
-                'description' => $data['description'],
-                'debit' => (float) $data['amount'],
-                'credit' => 0,
-            ]);
+                $entry->lines()->create([
+                    'line_number' => 1,
+                    'account_row_id' => (int) $data['disimpan_ke_row_id'],
+                    'organization_unit_row_id' => null,
+                    'description' => $data['description'],
+                    'debit' => (float) $data['amount'],
+                    'credit' => 0,
+                ]);
 
-            $entry->lines()->create([
-                'line_number' => 2,
-                'account_row_id' => (int) $data['sumber_dana_row_id'],
-                'organization_unit_row_id' => null,
-                'description' => $data['description'],
-                'debit' => 0,
-                'credit' => (float) $data['amount'],
-            ]);
+                $entry->lines()->create([
+                    'line_number' => 2,
+                    'account_row_id' => (int) $data['sumber_dana_row_id'],
+                    'organization_unit_row_id' => null,
+                    'description' => $data['description'],
+                    'debit' => 0,
+                    'credit' => (float) $data['amount'],
+                ]);
 
-            if ($isInventory) {
-                // Register inventaris ikut jurnal (sama alur legacy) — daftar di /assets.
-                $asset = app(AssetService::class)->create([
-                    'name' => (string) $data['asset_name'],
-                    'purchased_at' => $data['transaction_date'],
-                    'quantity' => (int) $data['asset_quantity'],
-                    'unit_cost' => (float) $data['asset_unit_cost'],
-                    'useful_life_months' => (int) $data['asset_useful_life_months'],
-                    'status' => 'good',
-                    'category_code' => JournalEntryOptionResolver::ATB_PURCHASE_TYPES[$data['transaction_type']] ?? null,
-                ], $userId);
+                if ($isInventory) {
+                    // Register inventaris ikut jurnal (sama alur legacy) — daftar di /assets.
+                    $asset = app(AssetService::class)->create([
+                        'name' => (string) $data['asset_name'],
+                        'purchased_at' => $data['transaction_date'],
+                        'quantity' => (int) $data['asset_quantity'],
+                        'unit_cost' => (float) $data['asset_unit_cost'],
+                        'useful_life_months' => (int) $data['asset_useful_life_months'],
+                        'status' => 'good',
+                        'category_code' => JournalEntryOptionResolver::ATB_PURCHASE_TYPES[$data['transaction_type']] ?? null,
+                    ], $userId);
 
-                $entry->update(['source_row_id' => (int) $asset->row_id]);
-            }
+                    $entry->update(['source_row_id' => (int) $asset->row_id]);
+                }
+                $fresh = $entry->fresh(['lines']);
 
-            return $entry->fresh(['lines']);
-        });
+                return $poster->post($fresh, $userId);
+            });
+        } catch (DomainException $e) {
+            // Kegagalan aturan akuntansi (periode tutup, tidak balance, dsb):
+            // pengguna WAJIB melihat alasannya — dilarang gagal senyap.
+            return back()->withInput()->with('error', 'Jurnal gagal dicatat: '.$e->getMessage());
+        } catch (Throwable $e) {
+            report($e);
 
-        $posted = $poster->post($entry, $userId);
+            return back()->withInput()->with('error', 'Jurnal gagal dicatat karena kesalahan tak terduga. Silakan coba lagi atau hubungi administrator.');
+        }
+
+        // SAFETY RAIL: input sudah lolos validasi, jurnal+baris wajib tertulis.
+        if ($posted->lines()->count() < 2) {
+            return back()->withInput()->with(
+                'error',
+                'Jurnal gagal dicatat: tidak ada baris jurnal yang tersimpan. Silakan periksa akun sumber dana & akun simpan lalu coba lagi.',
+            );
+        }
 
         session()->flash('success', [
             'message' => 'Jurnal umum berhasil dicatat.',
@@ -164,10 +184,14 @@ final class JournalEntryController
                 $join->on('g.row_id', '=', 'lb.group_row_id')
                     ->where('g.tenant_id', '=', $tenantId);
             })
+            ->leftJoin('organization_units as v', function ($join) use ($tenantId): void {
+                $join->on('v.row_id', '=', 'g.organization_unit_row_id')
+                    ->where('v.tenant_id', '=', $tenantId);
+            })
             ->where('l.tenant_id', $tenantId)
             ->whereIn('l.status', ['active', 'disbursed'])
             ->orderByDesc('l.disbursed_at')
-            ->get(['l.row_id', 'l.id', 'l.loan_number', 'l.principal_amount', 'l.disbursed_at', 'p.code as product_code', 'lb.group_row_id', 'g.name as group_name']);
+            ->get(['l.row_id', 'l.id', 'l.loan_number', 'l.principal_amount', 'l.disbursed_at', 'p.code as product_code', 'lb.group_row_id', 'g.name as group_name', 'v.name as desa_name']);
 
         $loanRowIds = $loans->pluck('row_id')->all();
 
@@ -183,20 +207,58 @@ final class JournalEntryController
                 ->pluck('total_paid', 'loan_row_id')
                 ->all();
 
-        $loanOptions = $loans->map(function ($loan) use ($totalsPaid): array {
+        // Ketua kelompok: pola disalin dari LoanScheduleVsActualService::ketuaOfficerSub()
+        // — satu petugas ketua per kelompok (MIN row_id = yang paling awal diangkat).
+        $groupRowIds = $loans->pluck('group_row_id')->filter()->unique()->values()->all();
+        $ketuaByGroup = [];
+        if ($groupRowIds !== []) {
+            $ketuaMinRowIds = DB::connection('tenant')
+                ->table('group_officers')
+                ->where('tenant_id', $tenantId)
+                ->whereIn('group_row_id', $groupRowIds)
+                ->whereRaw("LOWER(position) IN ('ketua','chief','chair')")
+                ->groupBy('group_row_id')
+                ->selectRaw('group_row_id, MIN(row_id) as row_id');
+
+            $ketuaByGroup = DB::connection('tenant')
+                ->table('group_officers as go')
+                ->joinSub($ketuaMinRowIds, 'picked', function ($j): void {
+                    $j->on('picked.row_id', '=', 'go.row_id');
+                })
+                ->join('members as m', function ($j) use ($tenantId): void {
+                    $j->on('m.row_id', '=', 'go.member_row_id')
+                        ->where('m.tenant_id', '=', $tenantId);
+                })
+                ->join('people as p', function ($j) use ($tenantId): void {
+                    $j->on('p.row_id', '=', 'm.person_row_id')
+                        ->where('p.tenant_id', '=', $tenantId);
+                })
+                ->pluck('p.full_name', 'go.group_row_id')
+                ->all();
+        }
+
+        $loanOptions = $loans->map(function ($loan) use ($totalsPaid, $ketuaByGroup): array {
             $paid = (float) ($totalsPaid[$loan->row_id] ?? 0);
             $sisa = round((float) $loan->principal_amount - $paid, 2);
+            $groupName = $loan->group_name ? (string) $loan->group_name : null;
+            $ketua = (string) ($ketuaByGroup[(int) $loan->group_row_id] ?? '');
+            $desa = $loan->desa_name ? (string) $loan->desa_name : null;
 
             return [
                 'value' => (int) $loan->row_id,
                 'label' => sprintf(
-                    'Loan #%d · %s · Sisa Pokok %s',
+                    'Loan #%d · %s · %s · Ketua: %s · Desa: %s · Sisa Pokok Rp %s',
                     (int) $loan->id,
                     strtoupper((string) $loan->product_code),
-                    'Rp '.number_format($sisa, 0, ',', '.'),
+                    $groupName ?? '-',
+                    $ketua !== '' ? $ketua : '-',
+                    $desa ?? '-',
+                    number_format($sisa, 0, ',', '.'),
                 ),
                 'product_code' => (string) $loan->product_code,
-                'group_name' => $loan->group_name ? (string) $loan->group_name : null,
+                'group_name' => $groupName,
+                'ketua' => $ketua !== '' ? $ketua : null,
+                'desa' => $desa,
                 'sisa_pokok' => $sisa,
                 'loan_number' => $loan->loan_number,
             ];
@@ -390,7 +452,7 @@ final class JournalEntryController
                         : ' WhatsApp: '.$notify['message'];
                 }
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $waMessage = ' WhatsApp gagal dikirim.';
         }
 
@@ -430,6 +492,43 @@ final class JournalEntryController
         $filename = 'bukti-angsuran-'.$entry->id.'.pdf';
 
         return $pdf->stream('reports.pdf.installment_receipt', $data, $filename);
+    }
+
+    /**
+     * Varian dokumen bukti angsuran legacy (struk thermal / matrix / LPP).
+     *
+     * GET /accounting/journal-entries/{entry}/installment-receipt/{variant}
+     */
+    public function installmentReceiptVariant(
+        Request $request,
+        JournalEntry $entry,
+        string $variant,
+        InstallmentReceiptService $receipts,
+        ReportPdf $pdf,
+    ): HttpResponse|StreamedResponse {
+        $variant = strtolower($variant);
+        if (! $receipts->supportsVariant($variant) || $variant === 'struk') {
+            abort(422, 'Varian bukti angsuran tidak dikenal: '.$variant);
+        }
+
+        try {
+            if ($variant === 'thermal') {
+                $paper = (string) $request->query('kertas', '80');
+
+                return $receipts->streamThermal($entry, $paper);
+            }
+
+            $data = $variant === 'matrix' ? $receipts->matrixData($entry) : $receipts->lppData($entry);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        $view = $variant === 'matrix'
+            ? 'reports.pdf.installment_receipt_matrix'
+            : 'reports.pdf.installment_receipt_lpp';
+        $orientation = $variant === 'matrix' ? 'landscape' : 'portrait';
+
+        return $pdf->stream($view, $data, 'bukti-angsuran-'.$variant.'-'.$entry->id.'.pdf', $orientation);
     }
 
     /**
@@ -622,30 +721,62 @@ final class JournalEntryController
         ]);
     }
 
+    /**
+     * Riwayat angsuran per pinjaman. Sumber utama = loan_payments (pembayaran riil);
+     * journal_entries hanya dipakai sebagai tautan nomor jurnal bila journal_entry_row_id terisi.
+     */
     public function loanInstallmentHistory(Request $request, int $loanId, TenantContext $context, LoanTrackingService $tracking): JsonResponse
     {
-        $entries = DB::connection('tenant')
-            ->table('journal_entries as e')
-            ->where('e.tenant_id', $context->id())
-            ->where('e.source_type', 'loan_installment')
-            ->where('e.source_row_id', $loanId)
-            ->where('e.status', 'posted')
-            ->orderByDesc('e.transaction_date')
-            ->orderByDesc('e.row_id')
-            ->get(['e.row_id', 'e.id', 'e.journal_number', 'e.transaction_date', 'e.description', 'e.transaction_type']);
+        $tenantId = $context->id();
 
+        $payments = DB::connection('tenant')
+            ->table('loan_payments as lp')
+            ->leftJoin('journal_entries as e', function ($join) use ($tenantId): void {
+                $join->on('e.row_id', '=', 'lp.journal_entry_row_id')
+                    ->where('e.tenant_id', '=', $tenantId);
+            })
+            ->where('lp.tenant_id', $tenantId)
+            ->where('lp.loan_row_id', $loanId)
+            ->orderByDesc('lp.paid_at')
+            ->orderByDesc('lp.row_id')
+            ->get([
+                'lp.row_id', 'lp.payment_number', 'lp.paid_at', 'lp.amount', 'lp.payment_method',
+                'lp.reference_number', 'lp.journal_entry_row_id', 'e.id as journal_id',
+                'e.journal_number', 'e.transaction_date', 'e.description',
+            ]);
+
+        // Nomor angsuran: ambil dari alokasi pembayaran → loan_installments bila tautan tersedia.
+        $installmentByPayment = [];
+        if ($payments->isNotEmpty()) {
+            $allocationRows = DB::connection('tenant')
+                ->table('loan_payment_allocations as a')
+                ->join('loan_installments as i', function ($join) use ($tenantId): void {
+                    $join->on('i.row_id', '=', 'a.installment_row_id')
+                        ->where('i.tenant_id', '=', $tenantId);
+                })
+                ->where('a.tenant_id', $tenantId)
+                ->whereIn('a.payment_row_id', $payments->pluck('row_id')->all())
+                ->orderBy('i.installment_number')
+                ->get(['a.payment_row_id', 'i.installment_number']);
+
+            foreach ($allocationRows as $r) {
+                $installmentByPayment[(int) $r->payment_row_id] ??= (int) $r->installment_number;
+            }
+        }
+
+        // Catatan per anggota dari tracking (bila ada), dikelompokkan per jurnal.
         $trackingByJournal = [];
         $trackingRows = DB::connection('tenant')
             ->table('loan_installment_tracking as t')
-            ->join('members as m', function ($join) use ($context): void {
+            ->join('members as m', function ($join) use ($tenantId): void {
                 $join->on('m.row_id', '=', 't.member_row_id')
-                    ->where('m.tenant_id', '=', $context->id());
+                    ->where('m.tenant_id', '=', $tenantId);
             })
-            ->join('people as p', function ($join) use ($context): void {
+            ->join('people as p', function ($join) use ($tenantId): void {
                 $join->on('p.row_id', '=', 'm.person_row_id')
-                    ->where('p.tenant_id', '=', $context->id());
+                    ->where('p.tenant_id', '=', $tenantId);
             })
-            ->where('t.tenant_id', $context->id())
+            ->where('t.tenant_id', $tenantId)
             ->where('t.loan_row_id', $loanId)
             ->orderBy('t.installment_number')
             ->orderBy('p.full_name')
@@ -662,16 +793,62 @@ final class JournalEntryController
             ];
         }
 
-        $rows = $entries->map(function ($e) use ($trackingByJournal): array {
-            $journalId = (int) $e->row_id;
-            $tracking = $trackingByJournal[$journalId] ?? [];
+        // Fallback nama anggota: peminjam utama dari loan_borrowers, lalu pemanfaat pertama.
+        $borrowerName = DB::connection('tenant')
+            ->table('loan_borrowers as lb')
+            ->join('members as m', function ($join) use ($tenantId): void {
+                $join->on('m.row_id', '=', 'lb.member_row_id')
+                    ->where('m.tenant_id', '=', $tenantId);
+            })
+            ->join('people as p', function ($join) use ($tenantId): void {
+                $join->on('p.row_id', '=', 'm.person_row_id')
+                    ->where('p.tenant_id', '=', $tenantId);
+            })
+            ->where('lb.tenant_id', $tenantId)
+            ->where('lb.loan_row_id', $loanId)
+            ->value('p.full_name');
+
+        if ($borrowerName === null) {
+            $borrowerName = DB::connection('tenant')
+                ->table('loan_beneficiaries as lb')
+                ->join('members as m', function ($join) use ($tenantId): void {
+                    $join->on('m.row_id', '=', 'lb.member_row_id')
+                        ->where('m.tenant_id', '=', $tenantId);
+                })
+                ->join('people as p', function ($join) use ($tenantId): void {
+                    $join->on('p.row_id', '=', 'm.person_row_id')
+                        ->where('p.tenant_id', '=', $tenantId);
+                })
+                ->where('lb.tenant_id', $tenantId)
+                ->where('lb.loan_row_id', $loanId)
+                ->orderByDesc('lb.allocated_amount')
+                ->value('p.full_name');
+        }
+
+        $rows = $payments->map(function ($p) use ($installmentByPayment, $trackingByJournal, $borrowerName): array {
+            $journalRowId = (int) ($p->journal_entry_row_id ?? 0);
+            $tracking = $journalRowId > 0 ? ($trackingByJournal[$journalRowId] ?? []) : [];
+            $installmentNumber = $installmentByPayment[(int) $p->row_id]
+                ?? ($tracking[0]['installment_number'] ?? null);
+            $members = $tracking !== []
+                ? array_values(array_unique(array_column($tracking, 'full_name')))
+                : ($borrowerName !== null ? [(string) $borrowerName] : []);
 
             return [
-                'id' => (int) $e->id,
-                'journal_number' => $e->journal_number,
-                'transaction_date' => (string) $e->transaction_date,
-                'description' => $e->description,
-                'transaction_type' => $e->transaction_type,
+                'id' => (int) $p->row_id,
+                'payment_row_id' => (int) $p->row_id,
+                'payment_number' => $p->payment_number,
+                'journal_entry_row_id' => $journalRowId > 0 ? $journalRowId : null,
+                'journal_number' => $journalRowId > 0 ? $p->journal_number : null,
+                'paid_at' => (string) $p->paid_at,
+                'transaction_date' => $p->transaction_date !== null ? (string) $p->transaction_date : null,
+                'amount' => (float) $p->amount,
+                'payment_method' => $p->payment_method,
+                'reference_number' => $p->reference_number,
+                'installment_number' => $installmentNumber,
+                'members' => $members,
+                'member_names' => $members,
+                'description' => $p->description ?? ('Pembayaran angsuran '.($p->payment_number ?? '')),
                 'tracking' => $tracking,
                 'tracking_count' => count($tracking),
             ];

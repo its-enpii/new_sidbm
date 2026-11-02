@@ -10,6 +10,7 @@ use App\Domain\Accounting\Services\AccountBalanceQuery;
 use App\Domain\Accounting\Services\Reports\AnnualReportPackService;
 use App\Domain\Accounting\Services\Reports\BalanceSheetService;
 use App\Domain\Accounting\Services\Reports\CalkService;
+use App\Domain\Accounting\Services\Reports\CalkV2Service;
 use App\Domain\Accounting\Services\Reports\CashFlowService;
 use App\Domain\Accounting\Services\Reports\EquityChangeService;
 use App\Domain\Accounting\Services\Reports\ExcelBundleService;
@@ -19,6 +20,7 @@ use App\Domain\Accounting\Services\Reports\IncomeStatementService;
 use App\Domain\Accounting\Services\Reports\JournalListingService;
 use App\Domain\Accounting\Services\Reports\ReportBundleService;
 use App\Domain\Accounting\Services\Reports\TrialBalanceService;
+use App\Domain\Accounting\Services\Reports\YearEndDocumentService;
 use App\Domain\Assets\Services\AssetReportService;
 use App\Domain\Membership\Models\OrganizationProfile;
 use App\Models\User;
@@ -47,11 +49,13 @@ final class ReportController
         private readonly CashFlowService $cashFlow,
         private readonly EquityChangeService $equityChange,
         private readonly CalkService $calk,
+        private readonly CalkV2Service $calkV2,
         private readonly FinancialHealthService $financialHealthService,
         private readonly AssetReportService $assetReportService,
         private readonly AnnualReportPackService $annualReportPack,
         private readonly ReportBundleService $reportBundle,
         private readonly ExcelBundleService $excelBundle,
+        private readonly YearEndDocumentService $yearEndDocuments,
         private readonly ReportPdf $pdf,
         private readonly ReportExcel $excel,
     ) {}
@@ -77,6 +81,7 @@ final class ReportController
                 ['key' => 'cash-flow', 'title' => 'Arus Kas', 'href' => '/accounting/reports/cash-flow', 'icon' => 'water_drop'],
                 ['key' => 'equity-change', 'title' => 'Perubahan Ekuitas', 'href' => '/accounting/reports/equity-change', 'icon' => 'account_balance_wallet'],
                 ['key' => 'calk', 'title' => 'CALK', 'href' => '/accounting/reports/calk', 'icon' => 'description'],
+                ['key' => 'calk-v2', 'title' => 'Catatan Atas Laporan Keuangan V2', 'href' => '/accounting/reports/calk-v2', 'icon' => 'description'],
                 ['key' => 'general-ledger', 'title' => 'Buku Besar', 'href' => '/accounting/reports/general-ledger', 'icon' => 'menu_book'],
                 ['key' => 'fixed-assets-pdf', 'title' => 'Rekapitulasi Aset Tetap (PDF)', 'href' => '/accounting/reports/assets/fixed/pdf', 'icon' => 'domain', 'external' => true],
                 ['key' => 'annual-pack', 'title' => 'Dokumen LPJ & Cover Tahunan', 'href' => '/accounting/reports/annual-pack', 'icon' => 'auto_stories'],
@@ -111,6 +116,15 @@ final class ReportController
         );
     }
 
+    public function journalsExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request);
+        $data = $this->journals->build($year, $month, $this->optionalDay($request), 1, 50, true);
+
+        return $this->excel->journals($data);
+    }
+
     public function trialBalance(Request $request): InertiaResponse
     {
         $this->authorize($request);
@@ -134,6 +148,15 @@ final class ReportController
             $data,
             'neraca-saldo-'.$year.($month ? '-'.$month : '').'.pdf',
         );
+    }
+
+    public function trialBalanceExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->trialBalance->build($year, $month);
+
+        return $this->excel->trialBalance($data);
     }
 
     public function balanceSheet(Request $request): InertiaResponse
@@ -161,6 +184,15 @@ final class ReportController
         );
     }
 
+    public function balanceSheetExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->balanceSheet->build($year, $month);
+
+        return $this->excel->balanceSheet($data);
+    }
+
     public function incomeStatement(Request $request): InertiaResponse
     {
         $this->authorize($request);
@@ -184,6 +216,15 @@ final class ReportController
             $data,
             'laba-rugi-'.$year.($month ? '-'.$month : '').'.pdf',
         );
+    }
+
+    public function incomeStatementExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->incomeStatement->build($year, $month);
+
+        return $this->excel->incomeStatement($data);
     }
 
     public function cashFlow(Request $request): InertiaResponse
@@ -211,6 +252,15 @@ final class ReportController
         );
     }
 
+    public function cashFlowExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->cashFlow->build($year, $month);
+
+        return $this->excel->cashFlow($data);
+    }
+
     public function equityChange(Request $request): InertiaResponse
     {
         $this->authorize($request);
@@ -236,6 +286,15 @@ final class ReportController
         );
     }
 
+    public function equityChangeExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->equityChange->build($year, $month);
+
+        return $this->excel->equityChange($data);
+    }
+
     public function calk(Request $request): InertiaResponse
     {
         $this->authorize($request);
@@ -258,6 +317,31 @@ final class ReportController
             'reports.pdf.calk',
             $data,
             'calk-'.$year.($month ? '-'.$month : '').'.pdf',
+        );
+    }
+
+    public function calkV2(Request $request): InertiaResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+
+        return Inertia::render('Accounting/Reports/CalkV2', [
+            ...$this->calkV2->build($year, $month),
+            'monthLabels' => $this->monthLabels(),
+            'filters' => ['year' => $year, 'month' => $month ?? 'all'],
+        ]);
+    }
+
+    public function calkV2Pdf(Request $request): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->calkV2->build($year, $month);
+
+        return $this->pdf->stream(
+            'reports.pdf.calk_c',
+            $data,
+            'calk-v2-'.$year.($month ? '-'.$month : '').'.pdf',
         );
     }
 
@@ -330,12 +414,68 @@ final class ReportController
             abort(422, 'Pilih akun untuk Buku Besar.');
         }
 
-        $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        try {
+            $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
 
         return $this->pdf->stream(
             'reports.pdf.general_ledger',
             $data,
             'buku-besar-'.$data['account']['code'].'-'.$year.($month ? '-'.$month : '').'.pdf',
+        );
+    }
+
+    public function generalLedgerExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $day = $this->optionalDay($request);
+        $accountId = (int) $request->query('account', 0);
+        if ($accountId <= 0) {
+            abort(422, 'Pilih akun untuk Buku Besar.');
+        }
+
+        try {
+            $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return $this->excel->generalLedger($data);
+    }
+
+    /**
+     * Dokumen tutup buku tahunan (6 jenis) — legacy `pelaporan/view/tutup_buku/*`.
+     */
+    public function yearEndDocumentPdf(Request $request, string $jenis): Response|StreamedResponse
+    {
+        $this->authorize($request);
+        [$year] = $this->period($request);
+
+        $map = [
+            'closing-journal' => 'reports.pdf.year_end.closing_journal',
+            'balance-sheet' => 'reports.pdf.year_end.balance_sheet',
+            'income-statement' => 'reports.pdf.year_end.income_statement',
+            'calk' => 'reports.pdf.year_end.calk',
+            'equity-change' => 'reports.pdf.year_end.equity_change',
+            'profit-allocation' => 'reports.pdf.year_end.profit_allocation',
+        ];
+        if (! isset($map[$jenis])) {
+            abort(404);
+        }
+
+        try {
+            $data = $this->yearEndDocuments->build($jenis, $year);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return $this->pdf->stream(
+            $map[$jenis],
+            $data,
+            sprintf('%s-%d.pdf', str_replace('_', '-', $jenis), $year),
         );
     }
 
@@ -381,6 +521,15 @@ final class ReportController
         );
     }
 
+    public function fixedAssetsExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->assetReportService->build($year, $month, 'tangible');
+
+        return $this->excel->fixedAssets($data, 'tangible');
+    }
+
     public function intangibleAssetsPdf(Request $request): Response|StreamedResponse
     {
         $this->authorize($request);
@@ -393,6 +542,15 @@ final class ReportController
             sprintf('rekapitulasi-aset-tak-berwujud-%04d-%02d.pdf', $year, $month ?? 12),
             'landscape',
         );
+    }
+
+    public function intangibleAssetsExcel(Request $request): StreamedResponse
+    {
+        $this->authorize($request);
+        [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
+        $data = $this->assetReportService->build($year, $month, 'intangible');
+
+        return $this->excel->fixedAssets($data, 'intangible');
     }
 
     // --- Paket Dokumen Laporan Tahunan / Administratif ---
@@ -578,6 +736,12 @@ final class ReportController
             'identity' => [
                 'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'account' => null,
             'opening' => null,

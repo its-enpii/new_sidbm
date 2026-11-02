@@ -21,11 +21,13 @@ use App\Tenancy\Middleware\ResolveTenant;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class PortalMemberTest extends TestCase
 {
     use BuildsTenantTestDatabase;
+    use IssuesTenantLicense;
 
     private Member $member;
 
@@ -35,6 +37,7 @@ final class PortalMemberTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
+        $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
 
         OrganizationUnit::query()->create([
@@ -61,6 +64,87 @@ final class PortalMemberTest extends TestCase
         $this->assignRole($user, 'viewer');
 
         $this->actingAs($user)->get('/portal')->assertForbidden();
+    }
+
+    /**
+     * Regression for the reported bug: a signed-in account that is NOT linked
+     * to any member must never be offered the "Portal Saya" (`/portal`) link,
+     * because the page would only ever answer 404. The sidebar hides the link
+     * from `auth.can_use_member_portal`, so that flag — not the raw
+     * `portal.self` permission — has to be `false` here.
+     *
+     * This is the exact shape of the failing account: it may hold `*` (a
+     * tenant admin role, or a legacy no-role account that resolves to
+     * unrestricted), yet owns no MemberUserLink.
+     */
+    public function test_unlinked_user_is_not_offered_portal_link(): void
+    {
+        // Tenant-admin-equivalent: `['*']` satisfies `portal.self`, so only the
+        // member-link check can keep the link (and the dead-end 404) away.
+        $admin = $this->createUser('admin_no_link');
+        $this->assignRole($admin, 'admin');
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('auth.can_use_member_portal', false));
+
+        // The page itself still 404s for a non-member — this is correct — and,
+        // crucially, the flag above means the link is not offered at all.
+        $this->actingAs($admin)->get('/portal')->assertNotFound();
+    }
+
+    /**
+     * A legacy account with *no* roles resolves to unrestricted permissions
+     * (`['*']`). It must still be denied the portal link without a member link.
+     */
+    public function test_no_role_account_is_not_offered_portal_link(): void
+    {
+        $user = $this->createUser('no_role_no_link');
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('auth.can_use_member_portal', false));
+
+        $this->actingAs($user)->get('/portal')->assertNotFound();
+    }
+
+    /**
+     * Control case: once the account owns a MemberUserLink pointing at an
+     * existing member, the flag flips to `true` and the link is offered.
+     */
+    public function test_linked_member_is_offered_portal_link(): void
+    {
+        $user = $this->createUser('linked_member');
+        $this->assignRole($user, 'anggota');
+        MemberUserLink::query()->create([
+            'user_row_id' => $user->row_id,
+            'member_row_id' => $this->member->row_id,
+        ]);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('auth.can_use_member_portal', true));
+
+        $this->actingAs($user)->get('/portal')->assertOk();
+    }
+
+    /**
+     * A MemberUserLink that points at a member which no longer exists must not
+     * make the link appear — the flag must be resolved against the member row.
+     */
+    public function test_dangling_member_link_is_not_offered_portal_link(): void
+    {
+        $user = $this->createUser('dangling_member');
+        $this->assignRole($user, 'anggota');
+        MemberUserLink::query()->create([
+            'user_row_id' => $user->row_id,
+            'member_row_id' => $this->otherMember->row_id,
+        ]);
+        Member::query()->whereKey($this->otherMember->row_id)->delete();
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('auth.can_use_member_portal', false));
     }
 
     public function test_linked_member_sees_only_own_loan_data(): void
@@ -235,17 +319,6 @@ final class PortalMemberTest extends TestCase
                 ->component('Portal/Index')
                 ->where('officers.0.ended_at', '2025-12-31')
                 ->missing('active_groups.0'));
-    }
-
-    public function test_unlinked_user_with_portal_permission_sees_friendly_not_linked_page(): void
-    {
-        $user = $this->createUser('unlinked_user');
-        $this->assignRole($user, 'anggota');
-
-        $response = $this->actingAs($user)->get('/portal');
-
-        $response->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Portal/NotLinked'));
     }
 
     public function test_admin_store_and_update_manage_member_link(): void

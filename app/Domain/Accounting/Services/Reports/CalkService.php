@@ -6,6 +6,7 @@ namespace App\Domain\Accounting\Services\Reports;
 
 use App\Domain\Accounting\Services\AccountBalanceQuery;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
 use App\Models\Tenant\OrganizationUnit;
 use App\Services\TenantSettingService;
 use App\Tenancy\TenantContext;
@@ -20,6 +21,8 @@ final class CalkService
 {
     public const NOTES_KEY = 'calk.notes';
 
+    private ReportSignatureService $signatures;
+
     public function __construct(
         private readonly AccountBalanceQuery $balances,
         private readonly BalanceSheetService $balanceSheet,
@@ -27,7 +30,10 @@ final class CalkService
         private readonly CashFlowService $cashFlow,
         private readonly TenantSettingService $settings,
         private readonly TenantContext $context,
-    ) {}
+        ?ReportSignatureService $signatures = null,
+    ) {
+        $this->signatures = $signatures ?? app(ReportSignatureService::class);
+    }
 
     /**
      * @return array<string, mixed>
@@ -67,11 +73,14 @@ final class CalkService
         return [
             'period' => $period,
             'identity' => [
-                'legal_name' => (string) ($profile?->legal_name ?: config('app.name')),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
                 'short_name' => $profile?->short_name,
-                'address' => $profile?->address,
-                'registration_number' => $profile?->registration_number,
-                'tax_number' => $profile?->tax_number,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'notes' => $notes,
             'personalia' => $personalia,
@@ -109,7 +118,7 @@ final class CalkService
                     'title' => 'Pernyataan Kepatuhan',
                     'items' => [
                         'Laporan keuangan disusun menggunakan Standar Akuntansi Keuangan Perusahaan Jasa Keuangan',
-                        'Dasar Penyusunan Kepmendesa 136 Tahun 2022',
+                        'Dasar Penyusunan Kepmendesa PDTT No. 136/2022',
                         'Dasar penyusunan laporan keuangan adalah biaya historis dan menggunakan asumsi dasar akrual. Mata uang penyajian yang digunakan untuk menyusun laporan keuangan ini adalah Rupiah.',
                     ],
                 ],
@@ -138,6 +147,19 @@ final class CalkService
                     ],
                 ],
             ],
+            'tanda_tangan' => $this->signatures->html('laporan_keuangan', [
+                'period' => $period,
+                'identity' => [
+                    'legal_name' => (string) ($profile?->legal_name ?? ''),
+                    'short_name' => $profile?->short_name,
+                    'district_name' => (string) ($profile?->district_name ?? ''),
+                    'regency_name' => (string) ($profile?->regency_name ?? ''),
+                    'registration_number' => (string) ($profile?->registration_number ?? ''),
+                    'address' => (string) ($profile?->address ?? ''),
+                    'phone' => (string) ($profile?->phone ?? ''),
+                    'logo_url' => $profile?->logo_url ?? null,
+                ],
+            ]),
         ];
     }
 
