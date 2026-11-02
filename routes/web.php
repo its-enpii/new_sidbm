@@ -19,7 +19,6 @@ use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\InvoicePaymentController as AdminInvoicePaymentController;
 use App\Http\Controllers\Admin\MigrationController as AdminMigrationController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
-use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\PlatformWhatsappController;
 use App\Http\Controllers\Admin\RevenueController as AdminRevenueController;
@@ -198,7 +197,6 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::post('/tenants/{tenant}/activate', [AdminTenantController::class, 'activate'])->name('tenants.activate');
     Route::post('/tenants/{tenant}/impersonate', [AdminTenantImpersonationController::class, 'impersonate'])->name('tenants.impersonate');
     Route::post('/tenants/{tenant}/repair', [AdminTenantController::class, 'repair'])->name('tenants.repair');
-    Route::post('/tenants/{tenant}/subscription', [AdminTenantController::class, 'assignSubscription'])->name('tenants.subscription');
 
     Route::get('/tenants/{tenant}/roles', [AdminTenantRoleController::class, 'index'])->name('tenants.roles.index');
     Route::get('/tenants/{tenant}/roles/create', [AdminTenantRoleController::class, 'create'])->name('tenants.roles.create');
@@ -213,12 +211,6 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::get('/tenants/{tenant}/users/{user}/edit', [AdminTenantUserController::class, 'edit'])->name('tenants.users.edit');
     Route::put('/tenants/{tenant}/users/{user}', [AdminTenantUserController::class, 'update'])->name('tenants.users.update');
     Route::post('/tenants/{tenant}/users/{user}/reset-password', [AdminTenantUserController::class, 'resetPassword'])->name('tenants.users.reset-password');
-
-    Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
-    Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
-    Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
-    Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
-    Route::put('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
 
     Route::get('/invoices', [AdminInvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
@@ -347,6 +339,15 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
         ->name('assistant.access-request');
 });
 
+// Kanonikal alias WhatsApp Hub (nama route stabil untuk deep-link & menu).
+// Modul add-on `whatsapp_gateway` → gerbang `feature:whatsapp_gateway`.
+Route::middleware(['auth', 'tenant', 'feature:whatsapp_gateway'])->group(function (): void {
+    Route::get('/whatsapp', [WhatsappSettingController::class, 'index'])->name('whatsapp.index');
+    Route::get('/whatsapp/instances', [WhatsappSettingController::class, 'index'])->name('whatsapp.instances');
+    Route::get('/whatsapp/messages', [WhatsappSettingController::class, 'messages'])->name('whatsapp.messages');
+    Route::post('/whatsapp/quota/upgrade', [WhatsappSettingController::class, 'upgradeQuota'])->name('whatsapp.quota.upgrade');
+});
+
 Route::middleware(['auth', 'tenant', 'subscription.active', 'feature:ai'])->group(function (): void {
     if (file_exists(base_path('vendor/enpii/assistant/routes/api.php'))) {
         Route::prefix('assistant')->group(function (): void {
@@ -436,7 +437,6 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
 
         Route::get('/groups', [GroupController::class, 'index'])->name('groups.index');
         Route::get('/groups/create', [GroupController::class, 'create'])->name('groups.create');
-        Route::get('/groups/lookup', [GroupController::class, 'lookup'])->name('groups.lookup');
         Route::get('/groups/export', [GroupController::class, 'export'])->name('groups.export');
         Route::post('/groups/import', [GroupController::class, 'import'])->name('groups.import');
         Route::get('/groups/member-options', [GroupController::class, 'memberOptions'])->name('groups.member-options');
@@ -478,57 +478,54 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::put('/groups/{group}', [GroupController::class, 'update'])->name('groups.update');
     });
 
-    // Lending
-    Route::get('/lending/proposals', [LoanController::class, 'index'])->name('lending.proposals.index');
-    Route::get('/lending/proposals/create', [LoanController::class, 'create'])->name('lending.proposals.create');
-    Route::post('/lending/proposals', [LoanController::class, 'store'])->name('lending.proposals.store');
-    Route::get('/lending/proposals/{proposal}', [LoanController::class, 'show'])->name('lending.proposals.show');
-    Route::get('/lending/proposals/{proposal}/edit', [LoanController::class, 'edit'])->name('lending.proposals.edit');
-    Route::put('/lending/proposals/{proposal}', [LoanController::class, 'update'])->name('lending.proposals.update');
-    Route::post('/lending/proposals/{proposal}/submit', [LoanController::class, 'submit'])->name('lending.proposals.submit');
-    Route::post('/lending/proposals/{proposal}/approve', [LoanController::class, 'approve'])->name('lending.proposals.approve');
-    Route::post('/lending/proposals/{proposal}/reject', [LoanController::class, 'reject'])->name('lending.proposals.reject');
+    // Lending — gerbang modul `feature:lending` (alur proposal→pencairan→angsuran).
+    // TIDAK termasuk `members`/`groups`/`institutions` (master-data) maupun
+    // laporan analisis (lihat `feature:analysis_reports` pada grup `lending/reports`).
+    Route::middleware('feature:lending')->group(function (): void {
+        Route::get('/lending/proposals', [LoanController::class, 'index'])->name('lending.proposals.index');
+        Route::get('/lending/proposals/create', [LoanController::class, 'create'])->name('lending.proposals.create');
+        Route::post('/lending/proposals', [LoanController::class, 'store'])->name('lending.proposals.store');
+        Route::get('/lending/proposals/{proposal}', [LoanController::class, 'show'])->name('lending.proposals.show');
+        Route::put('/lending/proposals/{proposal}', [LoanController::class, 'update'])->name('lending.proposals.update');
+        Route::post('/lending/proposals/{proposal}/approve', [LoanController::class, 'approve'])->name('lending.proposals.approve');
 
-    Route::get('/lending/simulation', [LoanSimulationController::class, 'index'])->name('lending.simulation.index');
-    Route::post('/lending/simulation/calculate', [LoanSimulationController::class, 'calculate'])->name('lending.simulation.calculate');
-    Route::get('/lending/simulation/pdf', [LoanSimulationController::class, 'pdf'])->name('lending.simulation.pdf');
+        Route::get('/lending/simulation', [LoanSimulationController::class, 'index'])->name('lending.simulation.index');
+        Route::post('/lending/simulation/calculate', [LoanSimulationController::class, 'calculate'])->name('lending.simulation.calculate');
+        Route::get('/lending/simulation/pdf', [LoanSimulationController::class, 'pdf'])->name('lending.simulation.pdf');
 
-    Route::get('/lending/loans', [LoanController::class, 'index'])->name('lending.loans.index');
-    Route::get('/lending/loans/create', [LoanController::class, 'create'])->name('lending.loans.create');
-    Route::post('/lending/loans', [LoanController::class, 'store'])->name('lending.loans.store');
-    Route::get('/lending/loans/pdf', [LoanController::class, 'exportPdf'])->name('lending.loans.pdf');
-    Route::get('/lending/loans/{loan}', [LoanController::class, 'show'])->name('lending.loans.show');
-    Route::get('/lending/loans/{loan}/card', [LoanController::class, 'card'])->name('lending.loans.card');
-    Route::get('/lending/loans/{loan}/card/member/{member}', [LoanController::class, 'cardMember'])
-        ->name('lending.loans.card.member');
-    Route::get('/lending/loans/{loan}/card/reprint', [LoanController::class, 'cardReprint'])->name('lending.loans.card.reprint');
-    Route::get('/lending/loans/{loan}/edit', [LoanController::class, 'edit'])->name('lending.loans.edit');
-    Route::get('/lending/loans/{loan}/documents/{type}', [LoanDocumentController::class, 'document'])
-        ->where('type', '[a-z_]+')
-        ->name('lending.loans.documents.print');
-    Route::put('/lending/loans/{loan}', [LoanController::class, 'update'])->name('lending.loans.update');
-    Route::delete('/lending/loans/{loan}', [LoanController::class, 'destroy'])->name('lending.loans.destroy');
-    Route::delete('/lending/proposals/{proposal}', [LoanController::class, 'destroy'])->name('lending.proposals.destroy');
-    Route::delete('/lending/loans/{loan}/beneficiaries/{member}', [LoanController::class, 'removeBeneficiary'])->name('lending.loans.beneficiaries.destroy');
-    Route::patch('/lending/loans/{loan}/verify', [LoanController::class, 'verify'])->name('lending.loans.verify');
-    Route::patch('/lending/loans/{loan}/approve', [LoanController::class, 'approve'])->name('lending.loans.approve');
-    Route::patch('/lending/loans/{loan}/disburse', [LoanController::class, 'disburse'])->name('lending.loans.disburse');
-    Route::post('/lending/loans/{loan}/disburse', [LoanController::class, 'disburse'])->name('lending.loans.disburse.post');
-    Route::patch('/lending/loans/{loan}/revert', [LoanController::class, 'revert'])->name('lending.loans.revert');
-    Route::patch('/lending/loans/{loan}/committee', [LoanController::class, 'setCommittee'])->name('lending.loans.committee');
-    Route::post('/lending/loans/{loan}/reschedule', [LoanController::class, 'reschedule'])->name('lending.loans.reschedule');
-    Route::post('/lending/loans/{loan}/cancel-reschedule', [LoanController::class, 'cancelReschedule'])->name('lending.loans.cancel-reschedule');
-    Route::post('/lending/loans/{loan}/write-off', [LoanController::class, 'writeOff'])->name('lending.loans.write-off');
-    Route::post('/lending/loans/{loan}/beneficiaries/{member}/write-off', [LoanController::class, 'writeOffBeneficiary'])
-        ->whereNumber('member')
-        ->name('lending.loans.beneficiaries.write-off');
-    Route::patch('/lending/loans/{loan}/complete', [LoanController::class, 'complete'])->name('lending.loans.complete');
-    Route::patch('/lending/loans/{loan}/unfeasible', [LoanController::class, 'unfeasible'])->name('lending.loans.unfeasible');
+        Route::get('/lending/loans', [LoanController::class, 'index'])->name('lending.loans.index');
+        Route::get('/lending/loans/create', [LoanController::class, 'create'])->name('lending.loans.create');
+        Route::post('/lending/loans', [LoanController::class, 'store'])->name('lending.loans.store');
+        Route::get('/lending/loans/pdf', [LoanController::class, 'exportPdf'])->name('lending.loans.pdf');
+        Route::get('/lending/loans/{loan}', [LoanController::class, 'show'])->name('lending.loans.show');
+        Route::get('/lending/loans/{loan}/card', [LoanController::class, 'card'])->name('lending.loans.card');
+        Route::get('/lending/loans/{loan}/card/member/{member}', [LoanController::class, 'cardMember'])
+            ->name('lending.loans.card.member');
+        Route::get('/lending/loans/{loan}/card/reprint', [LoanController::class, 'cardReprint'])->name('lending.loans.card.reprint');
+        Route::get('/lending/loans/{loan}/documents/{type}', [LoanDocumentController::class, 'document'])
+            ->where('type', '[a-z_]+')
+            ->name('lending.loans.documents.print');
+        Route::put('/lending/loans/{loan}', [LoanController::class, 'update'])->name('lending.loans.update');
+        Route::delete('/lending/loans/{loan}', [LoanController::class, 'destroy'])->name('lending.loans.destroy');
+        Route::delete('/lending/proposals/{proposal}', [LoanController::class, 'destroy'])->name('lending.proposals.destroy');
+        Route::delete('/lending/loans/{loan}/beneficiaries/{member}', [LoanController::class, 'removeBeneficiary'])->name('lending.loans.beneficiaries.destroy');
+        Route::patch('/lending/loans/{loan}/verify', [LoanController::class, 'verify'])->name('lending.loans.verify');
+        Route::patch('/lending/loans/{loan}/approve', [LoanController::class, 'approve'])->name('lending.loans.approve');
+        Route::patch('/lending/loans/{loan}/disburse', [LoanController::class, 'disburse'])->name('lending.loans.disburse');
+        Route::post('/lending/loans/{loan}/disburse', [LoanController::class, 'disburse'])->name('lending.loans.disburse.post');
+        Route::patch('/lending/loans/{loan}/revert', [LoanController::class, 'revert'])->name('lending.loans.revert');
+        Route::patch('/lending/loans/{loan}/committee', [LoanController::class, 'setCommittee'])->name('lending.loans.committee');
+        Route::post('/lending/loans/{loan}/reschedule', [LoanController::class, 'reschedule'])->name('lending.loans.reschedule');
+        Route::post('/lending/loans/{loan}/cancel-reschedule', [LoanController::class, 'cancelReschedule'])->name('lending.loans.cancel-reschedule');
+        Route::post('/lending/loans/{loan}/write-off', [LoanController::class, 'writeOff'])->name('lending.loans.write-off');
+        Route::post('/lending/loans/{loan}/beneficiaries/{member}/write-off', [LoanController::class, 'writeOffBeneficiary'])
+            ->whereNumber('member')
+            ->name('lending.loans.beneficiaries.write-off');
+        Route::patch('/lending/loans/{loan}/complete', [LoanController::class, 'complete'])->name('lending.loans.complete');
+        Route::patch('/lending/loans/{loan}/unfeasible', [LoanController::class, 'unfeasible'])->name('lending.loans.unfeasible');
+    });
 
-    Route::get('/lending/payments/create', [LoanController::class, 'create'])->name('lending.payments.create');
-    Route::post('/lending/payments', [LoanController::class, 'store'])->name('lending.payments.store');
-
-    Route::prefix('lending/reports')->name('lending.reports.')->group(function (): void {
+    Route::prefix('lending/reports')->name('lending.reports.')->middleware('feature:analysis_reports')->group(function (): void {
         Route::get('/portfolio', [LoanReportController::class, 'portfolio'])->name('portfolio');
         Route::get('/portfolio/pdf', [LoanReportController::class, 'portfolioPdf'])->name('portfolio.pdf');
         Route::get('/schedule-vs-actual', [LoanReportController::class, 'scheduleVsActual'])->name('schedule-vs-actual');
@@ -578,9 +575,12 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
     });
 
     // Accounting
-    Route::redirect('/assets', '/accounting/assets', 301);
-    Route::get('/assets/{asset}', fn (string $asset) => redirect("/accounting/assets/{$asset}", 301));
-    Route::get('/assets/{asset}/edit', fn (string $asset) => redirect("/accounting/assets/{$asset}/edit", 301));
+    // Redirect kanonik `/assets` -> `/accounting/assets` juga ikut gerbang `feature:assets`.
+    Route::middleware('feature:assets')->group(function (): void {
+        Route::redirect('/assets', '/accounting/assets', 301);
+        Route::get('/assets/{asset}', fn (string $asset) => redirect("/accounting/assets/{$asset}", 301));
+        Route::get('/assets/{asset}/edit', fn (string $asset) => redirect("/accounting/assets/{$asset}/edit", 301));
+    });
 
     Route::prefix('accounting')->name('accounting.')->group(function (): void {
         Route::get('/journals', [JournalBrowseController::class, 'index'])->name('journals.index');
@@ -616,12 +616,14 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::get('/accounts/{account}/edit', [ChartOfAccountsController::class, 'edit'])->name('accounts.edit');
         Route::put('/accounts/{account}', [ChartOfAccountsController::class, 'update'])->name('accounts.update');
 
-        // Assets
-        Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
-        Route::get('/assets/{asset}', [AssetController::class, 'show'])->whereNumber('asset')->name('assets.show');
-        Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->whereNumber('asset')->name('assets.edit');
-        Route::put('/assets/{asset}', [AssetController::class, 'update'])->whereNumber('asset')->name('assets.update');
-        Route::delete('/assets/{asset}', [AssetController::class, 'destroy'])->whereNumber('asset')->name('assets.destroy');
+        // Assets -> gerbang `feature:assets`
+        Route::middleware('feature:assets')->group(function (): void {
+            Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
+            Route::get('/assets/{asset}', [AssetController::class, 'show'])->whereNumber('asset')->name('assets.show');
+            Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->whereNumber('asset')->name('assets.edit');
+            Route::put('/assets/{asset}', [AssetController::class, 'update'])->whereNumber('asset')->name('assets.update');
+            Route::delete('/assets/{asset}', [AssetController::class, 'destroy'])->whereNumber('asset')->name('assets.destroy');
+        });
 
         // Period Close
         Route::get('/period-close', [PeriodCloseController::class, 'index'])->name('period-close.index');
@@ -678,6 +680,7 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
                     'closing-journal',
                     'balance-sheet',
                     'income-statement',
+                    'calk',
                     'equity-change',
                     'profit-allocation',
                 ])
@@ -694,20 +697,26 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
     });
 
     // Budgeting
-    Route::prefix('budgeting')->name('budgeting.')->group(function (): void {
-        Route::get('/', [BudgetController::class, 'index'])->name('index');
-        Route::post('/{year}/{month}', [BudgetController::class, 'save'])
-            ->whereNumber(['year', 'month'])
-            ->name('save');
-        Route::post('/{year}/{month}/copy-previous', [BudgetController::class, 'copyPrevious'])
-            ->whereNumber(['year', 'month'])
-            ->name('copy-previous');
-        Route::post('/{year}/approve', [BudgetController::class, 'approve'])
-            ->whereNumber('year')
-            ->name('approve');
-        Route::post('/{year}/reopen', [BudgetController::class, 'reopen'])
-            ->whereNumber('year')
-            ->name('reopen');
+    // Budgeting -> gerbang `feature:budgeting`
+    Route::middleware('feature:budgeting')->group(function (): void {
+        Route::prefix('budgeting')->name('budgeting.')->group(function (): void {
+            Route::get('/', [BudgetController::class, 'index'])->name('index');
+            Route::match(['post', 'put'], '/{year}/{month}', [BudgetController::class, 'save'])
+                ->whereNumber(['year', 'month'])
+                ->name('save');
+            Route::post('/{year}/{month}/copy-previous', [BudgetController::class, 'copyPrevious'])
+                ->whereNumber(['year', 'month'])
+                ->name('copy-previous');
+            Route::get('/{year}/pdf', [BudgetController::class, 'pdf'])
+                ->whereNumber('year')
+                ->name('pdf');
+            Route::post('/{year}/approve', [BudgetController::class, 'approve'])
+                ->whereNumber('year')
+                ->name('approve');
+            Route::post('/{year}/reopen', [BudgetController::class, 'reopen'])
+                ->whereNumber('year')
+                ->name('reopen');
+        });
     });
 
     // Access Management (RBAC: Users & Roles)
@@ -745,7 +754,6 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::delete('/whatsapp/delete', [SettingsController::class, 'deleteWhatsappInstance'])->name('whatsapp.delete');
         Route::get('/whatsapp/state', [SettingsController::class, 'instanceState'])->name('whatsapp.state');
         Route::post('/whatsapp/test', [SettingsController::class, 'testWhatsapp'])->name('whatsapp.test');
-        Route::post('/whatsapp/pair', [SettingsController::class, 'pairWhatsapp'])->name('whatsapp.pair');
         Route::put('/signatures', [SettingsController::class, 'updateSignatures'])->name('signatures.update');
         Route::post('/signatures/image', [SettingsController::class, 'storeSignatureImage'])->name('signatures.image.store');
         Route::delete('/signatures/image', [SettingsController::class, 'destroySignatureImage'])->name('signatures.image.destroy');
@@ -761,12 +769,6 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::delete('/whatsapp/instances/{instance}/delete-session', [WhatsappSettingController::class, 'deleteSession'])->name('whatsapp.instances.delete-session');
         Route::post('/whatsapp/instances/{instance}/test', [WhatsappSettingController::class, 'test'])->name('whatsapp.instances.test');
         Route::put('/whatsapp/global', [WhatsappSettingController::class, 'updateGlobal'])->name('whatsapp.global');
-    });
-
-    // Kanonikal alias WhatsApp Hub (nama route stabil untuk deep-link & menu).
-    Route::middleware(['tenant', 'feature:whatsapp_gateway'])->group(function (): void {
-        Route::get('/whatsapp/messages', [WhatsappSettingController::class, 'messages'])->name('whatsapp.messages');
-        Route::post('/whatsapp/quota/upgrade', [WhatsappSettingController::class, 'upgradeQuota'])->name('whatsapp.quota.upgrade');
     });
 
     // Notifications (Center & Billing Notice)

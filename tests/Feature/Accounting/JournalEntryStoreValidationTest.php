@@ -11,7 +11,6 @@ use App\Domain\Assets\Models\Asset;
 use App\Models\User;
 use App\Tenancy\Middleware\ResolveTenant;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
 use Tests\Concerns\IssuesTenantLicense;
@@ -43,7 +42,7 @@ final class JournalEntryStoreValidationTest extends TestCase
         $this->rebuildTenantTestDatabases();
         $this->issueActiveLicenseFor();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
-        Cache::store('sso')->flush();
+        $this->useInMemorySsoStore();
 
         $this->user = User::query()->create([
             'public_id' => (string) Str::ulid(),

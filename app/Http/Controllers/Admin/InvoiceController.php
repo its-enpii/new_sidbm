@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Admin\StoreInvoiceRequest;
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Subscription;
 use App\Models\Platform\Tenant;
 use App\Services\Admin\AuditLogger;
 use App\Services\Billing\InvoiceEmailService;
@@ -67,13 +66,6 @@ final class InvoiceController
         return Inertia::render('Admin/Invoices/Create', [
             'tenants' => Tenant::query()->orderBy('name')->get(['row_id', 'code', 'name']),
             'selected_tenant_id' => $tenantId ? (int) $tenantId : null,
-            'subscriptions' => Subscription::query()
-                ->with('plan:row_id,name')
-                ->when($tenantId, fn ($q) => $q->where('tenant_id', (int) $tenantId))
-                ->whereIn('status', ['active', 'trialing', 'past_due'])
-                ->latest('row_id')
-                ->limit(50)
-                ->get(['row_id', 'tenant_id', 'plan_id', 'status', 'starts_at', 'ends_at']),
         ]);
     }
 
@@ -90,7 +82,6 @@ final class InvoiceController
     {
         $invoice->load([
             'tenant:row_id,code,name',
-            'subscription.plan:row_id,code,name',
             'payments' => fn ($q) => $q->latest('row_id'),
             'creator:row_id,name',
         ]);
@@ -113,11 +104,7 @@ final class InvoiceController
                 'due_at' => $invoice->due_at?->toDateString(),
                 'paid_at' => $invoice->paid_at?->toDateTimeString(),
                 'tenant' => $invoice->tenant?->only(['row_id', 'code', 'name']),
-                'subscription' => $invoice->subscription ? [
-                    'row_id' => $invoice->subscription->row_id,
-                    'status' => $invoice->subscription->status,
-                    'plan' => $invoice->subscription->plan?->only(['code', 'name']),
-                ] : null,
+                'subscription' => null,
                 'creator' => $invoice->creator?->only(['name']),
                 'is_open' => $invoice->isOpen() && $invoice->status !== 'draft',
             ],

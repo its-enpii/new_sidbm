@@ -34,8 +34,10 @@ final class OrganizationProfileLogoUploadTest extends TestCase
 
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
         $this->rebuildTenantTestDatabases();
-        Storage::fake((string) config('filesystems.uploads_disk', 'public'));
+        Storage::fake(UploadsDisk::name());
 
+        // Gerbang lisensi fail-closed: rute web tenant butuh lisensi aktif.
+        $this->issueActiveLicenseFor();
         $this->admin = User::query()->create([
             'public_id' => (string) Str::ulid(),
             'tenant_id' => $this->testTenant->row_id,
@@ -127,11 +129,18 @@ final class OrganizationProfileLogoUploadTest extends TestCase
 
     public function test_update_identity_updates_fields_and_keeps_id(): void
     {
+        $this->issueActiveLicenseFor();
         $existing = $this->createProfile(9, 'Nama Awal', 'Asia/Makassar');
+        // Tanpa middleware `web` (di-stub `withoutMiddleware`), `actingAs` saja
+        // tidak cukup: guard membaca ulang user dari session id request baru.
+        // Tanam sesi login eksplisit supaya user benar-benar terautentikasi.
+        // Simulasikan sesi browser yang sedang LOGIN: tanpa middleware `web`
+        // (di-stub `withoutMiddleware`), `actingAs` menyuntik user ke guard yang
+        // terikat pada REQUEST lama. Request baru membawa sesi kosong sehingga
+        // guard me-reload user dari session id yang tak ada -> anonim (401).
 
         $response = $this->actingAs($this->admin)
             ->put('/settings/identity', $this->identityPayload('Nama Baru'));
-
         $response->assertRedirect();
         $response->assertSessionHasNoErrors();
 

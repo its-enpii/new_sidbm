@@ -55,11 +55,6 @@ final class Tenant extends PlatformModel
         return $this->hasMany(TenantMembership::class, 'tenant_id', 'row_id');
     }
 
-    public function subscriptions(): HasMany
-    {
-        return $this->hasMany(Subscription::class, 'tenant_id', 'row_id');
-    }
-
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class, 'tenant_id', 'row_id');
@@ -69,13 +64,6 @@ final class Tenant extends PlatformModel
     {
         return $this->hasOne(Invoice::class, 'tenant_id', 'row_id')
             ->where('status', '!=', 'void')
-            ->latestOfMany('row_id');
-    }
-
-    public function activeSubscription(): HasOne
-    {
-        return $this->hasOne(Subscription::class, 'tenant_id', 'row_id')
-            ->whereIn('status', ['active', 'trialing', 'past_due'])
             ->latestOfMany('row_id');
     }
 

@@ -6,8 +6,6 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Plan;
-use App\Models\Platform\Subscription;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
@@ -65,27 +63,10 @@ final class AdminAccessTest extends TestCase
             'status' => 'active',
         ]);
 
-        $plan = Plan::query()->create([
-            'code' => 'pro',
-            'name' => 'Pro Monthly',
-            'price_amount' => 250000,
-            'currency' => 'IDR',
-            'billing_period' => 'monthly',
-            'is_active' => true,
-        ]);
-
-        $sub = Subscription::query()->create([
-            'tenant_id' => $tenant->row_id,
-            'plan_id' => $plan->row_id,
-            'status' => 'active',
-            'starts_at' => now()->toDateString(),
-        ]);
-
         Invoice::query()->create([
             'public_id' => (string) Str::ulid(),
             'number' => 'INV-202608-0001',
             'tenant_id' => $tenant->row_id,
-            'subscription_id' => $sub->row_id,
             'status' => 'issued',
             'amount' => 250000,
             'amount_paid' => 0,
@@ -132,24 +113,6 @@ final class AdminAccessTest extends TestCase
         $invoice->refresh();
         $this->assertSame('paid', $invoice->status);
         $this->assertSame('100000.00', (string) $invoice->amount_paid);
-    }
-
-    public function test_plan_can_be_created(): void
-    {
-        $admin = $this->superadmin();
-
-        $this->actingAs($admin)
-            ->post('/admin/plans', [
-                'code' => 'basic',
-                'name' => 'Basic',
-                'price_amount' => 150000,
-                'currency' => 'IDR',
-                'billing_period' => 'monthly',
-                'is_active' => true,
-            ])
-            ->assertRedirect(route('admin.plans.index'));
-
-        $this->assertTrue(Plan::query()->where('code', 'basic')->exists());
     }
 
     public function test_superadmin_can_set_and_resolve_custom_domains(): void

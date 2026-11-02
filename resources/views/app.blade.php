@@ -1,16 +1,22 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="classic">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @if (! empty($tenantFaviconUrl))
+        <link rel="icon" href="{{ $tenantFaviconUrl }}">
+    @endif
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#172a5c">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SIDBM Next">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/build/assets/icon-192.png">
-    
     <title inertia>{{ config('app.name', 'SIDBM Next') }}</title>
     @php
         $publicSiteMeta = config('inertia.public_site', []);
@@ -21,14 +27,6 @@
         @endforeach
     @endif
     <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('sidbm-theme');
-                var ok = { classic:1, forest:1, amber:1, violet:1, ocean:1, rose:1, midnight:1 };
-                if (t && ok[t]) document.documentElement.setAttribute('data-theme', t);
-            } catch (e) {}
-        })();
-
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('/sw.js').then(function(reg) {

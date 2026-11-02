@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Regency;
 use App\Http\Requests\Regency\RegencyIdentityRequest;
 use App\Http\Requests\Regency\RegencyLogoUploadRequest;
 use App\Services\PlatformSettingService;
+use App\Support\UploadsDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -100,6 +101,6 @@ final class RegencySettingsController
 
     private function uploadDisk(): string
     {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
+        return (string) UploadsDisk::name();
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Domain\Notifications\Contracts\QuotaChecker;
+use App\Domain\Notifications\Models\WhatsappMessage;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantPlacement;
@@ -42,7 +44,20 @@ final class WhatsappGatewayServiceTest extends TestCase
         $contextProp = $settingsRef->getProperty('context');
         $contextProp->setValue($settings, $context);
 
-        return new WhatsappGatewayService($settings, $context, $http);
+        $quota = new class implements QuotaChecker
+        {
+            public function canSend(int $tenantId, int $count = 1): array
+            {
+                return ['allowed' => true];
+            }
+
+            public function recordMessage(int $tenantId, string $phone, string $content, string $type, string $status, ?string $error = null, ?int $instanceId = null): WhatsappMessage
+            {
+                return new WhatsappMessage;
+            }
+        };
+
+        return new WhatsappGatewayService($settings, $context, $http, $quota);
     }
 
     public function test_instance_name_has_app_prefix(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Services\Billing;
 
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Subscription;
 use App\Models\Platform\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -38,28 +37,6 @@ final readonly class InvoiceService
                 'created_by' => $actor?->row_id,
             ]);
         });
-    }
-
-    public function generateFromSubscription(Subscription $subscription, ?User $actor = null): Invoice
-    {
-        $subscription->loadMissing('plan', 'tenant');
-        $plan = $subscription->plan;
-        if ($plan === null) {
-            throw new RuntimeException('Subscription tidak memiliki plan.');
-        }
-
-        $periodLabel = $plan->billing_period === 'yearly' ? 'tahunan' : 'bulanan';
-
-        return $this->create($subscription->tenant, [
-            'subscription_id' => $subscription->row_id,
-            'purpose' => 'subscription',
-            'amount' => $plan->price_amount,
-            'currency' => $plan->currency ?: 'IDR',
-            'due_at' => now()->addDays(14)->toDateString(),
-            'description' => "Langganan {$plan->name} ({$periodLabel})",
-            'status' => 'issued',
-            'blocks_access' => false,
-        ], $actor);
     }
 
     public function void(Invoice $invoice): Invoice
@@ -99,15 +76,7 @@ final readonly class InvoiceService
                 'paid_at' => $invoice->paid_at ?? now(),
             ])->save();
 
-            $fresh = $invoice->fresh();
-            if ($fresh->subscription_id !== null) {
-                $subscription = Subscription::query()->find($fresh->subscription_id);
-                if ($subscription !== null) {
-                    app(SubscriptionService::class)->renewFromPaidInvoice($subscription, $fresh);
-                }
-            }
-
-            return $fresh;
+            return $invoice->fresh();
         }
 
         $invoice->forceFill([

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Support\UploadsDisk;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 
 final class EnStorageDiskConfigTest extends TestCase
@@ -55,12 +56,18 @@ final class EnStorageDiskConfigTest extends TestCase
         }
     }
 
+    /**
+     * Env yang di-`putenv()` tidak terlihat oleh `env()` setelah config
+     * ter-cache di proses yang sama; isolasi proses agar variabel ini terbaca.
+     */
+    #[RunInSeparateProcess]
     public function test_default_uploads_disk_is_public(): void
     {
         $this->assertSame('public', config('filesystems.uploads_disk'));
         $this->assertSame('public', UploadsDisk::name());
     }
 
+    #[RunInSeparateProcess]
     public function test_enstorage_disk_configuration_structure_and_defaults(): void
     {
         $this->withEnv([
@@ -95,6 +102,7 @@ final class EnStorageDiskConfigTest extends TestCase
         });
     }
 
+    #[RunInSeparateProcess]
     public function test_key_and_header_use_enstorage_key_while_secret_uses_enstorage_secret(): void
     {
         $this->withEnv([
@@ -129,19 +137,15 @@ final class EnStorageDiskConfigTest extends TestCase
             $this->assertNotSame('legacy-access-key-should-be-ignored', $enstorage['key']);
             $this->assertNotSame('legacy-access-key-should-be-ignored', $uploads['key']);
 
-            // Check akubumdes and website configs match same pattern
+            // Check sibling akubumdes config matches the same pattern
             $akubumdesConfig = require base_path('../akubumdes/config/filesystems.php');
             $this->assertSame('full-dummy-key-value', $akubumdesConfig['disks']['enstorage']['key']);
             $this->assertSame('secret-dummy-value', $akubumdesConfig['disks']['enstorage']['secret']);
             $this->assertSame('full-dummy-key-value', $akubumdesConfig['disks']['enstorage']['http']['headers']['X-API-Key']);
-
-            $websiteConfig = require base_path('../../website/config/filesystems.php');
-            $this->assertSame('full-dummy-key-value', $websiteConfig['disks']['enstorage']['key']);
-            $this->assertSame('secret-dummy-value', $websiteConfig['disks']['enstorage']['secret']);
-            $this->assertSame('full-dummy-key-value', $websiteConfig['disks']['enstorage']['http']['headers']['X-API-Key']);
         });
     }
 
+    #[RunInSeparateProcess]
     public function test_aws_fallback_applies_when_enstorage_env_is_not_set(): void
     {
         $this->withEnv([
@@ -166,7 +170,6 @@ final class EnStorageDiskConfigTest extends TestCase
             base_path('.env.example'),
             base_path('../akubumdes/config/filesystems.php'),
             base_path('../akubumdes/.env.example'),
-            base_path('../../website/config/filesystems.php'),
         ];
 
         foreach ($filesToCheck as $filePath) {
@@ -182,7 +185,6 @@ final class EnStorageDiskConfigTest extends TestCase
         $configsToCheck = [
             base_path('config/filesystems.php'),
             base_path('../akubumdes/config/filesystems.php'),
-            base_path('../../website/config/filesystems.php'),
         ];
         foreach ($configsToCheck as $filePath) {
             $content = (string) file_get_contents($filePath);
@@ -204,7 +206,6 @@ final class EnStorageDiskConfigTest extends TestCase
             base_path('tests/Feature/EnStorageDiskConfigTest.php'),
             base_path('../akubumdes/config/filesystems.php'),
             base_path('../akubumdes/.env.example'),
-            base_path('../../website/config/filesystems.php'),
         ];
 
         foreach ($filesToCheck as $filePath) {

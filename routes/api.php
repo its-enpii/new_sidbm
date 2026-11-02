@@ -90,11 +90,16 @@ $registerHoldingRoutes('holding');
 |
 */
 $registerDesktopSyncRoutes = function (string $prefix): void {
-    Route::middleware(['desktop.auth'])
+    // Public update/version discovery. Must never resolve or expose tenant data.
+    Route::prefix($prefix)->group(function () use ($prefix): void {
+        Route::get('/update/check', [DesktopSyncController::class, 'updateCheck'])
+            ->name("api.{$prefix}.update.check");
+    });
+
+    Route::middleware(['desktop.session', 'desktop.auth'])
         ->prefix($prefix)
         ->group(function () use ($prefix): void {
             Route::get('/status', [DesktopSyncController::class, 'status'])->name("api.{$prefix}.status");
-            Route::get('/update/check', [DesktopSyncController::class, 'updateCheck'])->name("api.{$prefix}.update.check");
             Route::get('/snapshot', [DesktopSyncController::class, 'snapshot'])->name("api.{$prefix}.snapshot");
             Route::get('/delta', [DesktopSyncController::class, 'delta'])->name("api.{$prefix}.delta");
 

@@ -7,9 +7,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Profile\UpdateAccountRequest;
 use App\Http\Requests\Profile\UpdatePhotoRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
+use App\Services\Auth\PasswordSessionRevoker;
 use App\Services\PhoneNormalizer;
+use App\Support\UploadsDisk;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,9 +60,9 @@ final class ProfileController
                 'billing' => $user->receivesBillingEmail(),
                 'announcements' => $user->receivesAnnouncementEmail(),
             ],
-            'photoUrl' => $user->photo_path
-                ? asset('storage/'.ltrim((string) $user->photo_path, '/')).'?v='.($user->updated_at?->timestamp ?? time())
-                : null,
+            'photoUrl' => (fn (?string $url): ?string => $url
+                    ? $url.'?v='.($user->updated_at?->timestamp ?? time())
+                    : null)(UploadsDisk::url($user->photo_path)),
             'educationOptions' => collect(self::educationOptions())
                 ->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])
                 ->values()
@@ -99,10 +100,16 @@ final class ProfileController
         $user = $request->user();
 
         $user->username = $data['username'];
+        // The User model hashes `password` on assignment (hashed cast), so the
+        // revoker below still receives the plain password the user typed.
         if (! empty($data['password'])) {
             $user->password = $data['password'];
         }
         $user->save();
+
+        if (! empty($data['password'])) {
+            PasswordSessionRevoker::revokeOtherSessions((string) $data['password'], $request);
+        }
 
         return redirect()
             ->route('profile.edit', ['tab' => 'account'])
@@ -116,13 +123,13 @@ final class ProfileController
         $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
 
         if ($user->photo_path) {
-            Storage::disk($this->uploadDisk())->delete($user->photo_path);
+            UploadsDisk::disk()->delete($user->photo_path);
         }
 
         $path = $file->storeAs(
             'users/'.$user->getKey(),
             'photo.'.$extension,
-            config('filesystems.upload_disk', config('filesystems.default', 'public')),
+            'public',
         );
 
         $user->photo_path = $path;
@@ -134,21 +141,12 @@ final class ProfileController
             ->with('success', ['message' => 'Foto profil berhasil diunggah.', 'tab' => 'photo']);
     }
 
-    /**
-     * Disk used for user supplied uploads, following FILESYSTEM_DISK so that
-     * profile photos land on EnStorage S3 when it is the configured disk.
-     */
-    private function uploadDisk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
-    }
-
     public function destroyPhoto(): RedirectResponse
     {
         $user = auth()->user();
 
         if ($user->photo_path) {
-            Storage::disk($this->uploadDisk())->delete($user->photo_path);
+            UploadsDisk::disk()->delete($user->photo_path);
             $user->photo_path = null;
             $user->touch();
             $user->save();

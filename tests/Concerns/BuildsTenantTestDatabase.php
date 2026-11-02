@@ -45,6 +45,16 @@ trait BuildsTenantTestDatabase
         SandboxSqliteTestDatabase::reset();
         SandboxSqliteTestDatabase::createEmptyIfMissing();
 
+        // Buang file test basi tepat sebelum rebuild: handle yatim dari kelas
+        // paralel sebelumnya bisa menulis ke file yang sama dan memicu
+        // "disk I/O error". Hanya file test sqlite yang disentuh.
+        foreach ([$platformDb, $tenantDb] as $path) {
+            if (is_string($path) && str_contains($path, 'test') && str_ends_with($path, '.sqlite') && is_dir(dirname($path))) {
+                @unlink($path);
+                touch($path);
+            }
+        }
+
         Artisan::call('migrate:fresh', [
             '--database' => 'platform',
             '--path' => 'database/migrations/platform',
@@ -97,7 +107,8 @@ trait BuildsTenantTestDatabase
         ]);
 
         // BRIEF-f17-w4a: gerbang lisensi fail-closed → tenant uji wajib punya
-        // lisensi aktif (idempoten: `licenses.tenant_id` UNIQUE).
+        // lisensi aktif (idempoten, `licenses.tenant_id` UNIQUE). Ditulis ke DB
+        // PLATFORM (lihat `IssuesTenantLicense`), bukan DB tenant.
         $this->issueActiveLicenseFor($this->testTenant);
 
         app(TenantContext::class)->initialize(

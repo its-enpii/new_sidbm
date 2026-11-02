@@ -6,19 +6,35 @@ namespace App\Http\Middleware;
 
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Features\Services\FeatureAccessService;
+use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\MemberUserLink;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Models\User;
 use App\Services\OfflineAccessService;
-use App\Services\PlatformSettingService;
-use App\Support\Session\FlashBag;
+use App\Support\UploadsDisk;
+use App\Tenancy\Services\ShardConnectionManager;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantResolver;
+use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+        // Favicon shell: logo tenant hanya bila context benar-benar ter-resolve.
+        View::share('tenantFaviconUrl', $this->resolveLogoPath());
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+
+        return $response;
+    }
 
     public function version(Request $request): ?string
     {
@@ -80,13 +96,13 @@ final class HandleInertiaRequests extends Middleware
                         'village_row_id',
                     ]),
                     [
-                        'has_member_link' => $this->resolveHasMemberLink($request),
-                        'photo_url' => $user->photo_path
-                            ? asset('storage/'.ltrim((string) $user->photo_path, '/')).'?v='.($user->updated_at?->timestamp ?? time())
+                        'photo_url' => ($photoUrl = UploadsDisk::url($user->photo_path)) !== null
+                            ? $photoUrl.(str_contains($photoUrl, '?') ? '&' : '?').'v='.($user->updated_at?->timestamp ?? time())
                             : null,
                     ]
                 ) : null,
                 'permissions' => $this->resolvePermissions($request),
+                'can_use_member_portal' => $this->resolveCanUseMemberPortal($request),
                 'nav_map' => config('permissions.nav_map', []),
                 'impersonated_by' => $request->session()?->get('impersonated_by'),
                 'impersonator_name' => $request->session()?->get('impersonator_name'),
@@ -96,7 +112,6 @@ final class HandleInertiaRequests extends Middleware
                 'canonical_base' => $request->getSchemeAndHttpHost(),
             ],
             'logoPath' => $this->resolveLogoPath(),
-            'regency_logo_url' => $this->resolveRegencyLogoUrl($request),
             'assistant' => $this->resolveAssistant($request),
             'tenant' => $this->resolveTenantInfo(),
             'offline_access' => $offlineAccessData,
@@ -107,6 +122,92 @@ final class HandleInertiaRequests extends Middleware
                 'is_offline' => (bool) config('desktop.offline', false),
             ],
         ];
+    }
+
+    /**
+     * The nav sidebar hides links the user cannot open, so the permission list
+     * must never be guessed. `PermissionChecker` can only read the tenant role
+     * tables once the tenant shard is connected, and that normally happens in
+     * the `tenant` middleware (ResolveTenant). Some Inertia responses are
+     * rendered on routes that never ran it, which used to leave a tenant admin
+     * looking like "no permissions" and hide its whole sidebar.
+     *
+     * Boot the user's own tenant context here (idempotent) so role resolution
+     * is deterministic. The shard ownership + membership guards from
+     * TenantResolver are reused, so a user can never read another app's shard.
+     */
+    private function bootTenantContextFor(?User $user): void
+    {
+        if ($user === null || $user->tenant_id === null) {
+            return;
+        }
+
+        $context = app(TenantContext::class);
+        if ($context->isInitialized()) {
+            return;
+        }
+
+        $tenant = app(TenantResolver::class)->resolveForUser($user);
+        $placement = $tenant->placement;
+        $shard = $placement?->shard;
+
+        if ($placement === null || $shard === null) {
+            return;
+        }
+
+        app(ShardConnectionManager::class)->connect($shard);
+        $context->initialize($tenant, $placement, $shard);
+    }
+
+    /**
+     * Whether the sidebar may offer "Portal Saya" (`/portal`).
+     *
+     * The link is shown for *any* user holding `portal.self` — and a tenant
+     * admin's `['*']` satisfies every permission, so the admin used to get a
+     * link that always rendered 404. The controller guards the page with
+     * `abort_unless($member !== null)`, so the flag must be resolved with the
+     * exact same rule: the account has to own a MemberUserLink pointing at an
+     * existing member. Never guess here — keep this in lockstep with
+     * `PortalMemberController::index()`.
+     */
+    private function resolveCanUseMemberPortal(Request $request): bool
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return false;
+        }
+
+        try {
+            // Boot the tenant context FIRST. `PermissionChecker` can only read
+            // the tenant role tables (and the member tables) once the shard is
+            // connected; if it were consulted before the boot it would resolve
+            // against an uninitialized context. Booting here is idempotent and
+            // keeps this flag independent of the order in which `share()`
+            // evaluates its array keys. Anything that throws (unresolvable
+            // tenant, unreachable shard, missing tables) fails closed.
+            $this->bootTenantContextFor($user);
+
+            // A tenant admin's `['*']` satisfies every permission, so this is
+            // not enough on its own — it is only the cheap first gate.
+            if (! app(PermissionChecker::class)->allows($user, 'portal.self')) {
+                return false;
+            }
+
+            // The decisive gate: the account must own a MemberUserLink that
+            // points at a member that actually exists — the exact same rule
+            // `PortalMemberController::index()` enforces with its 404. Never
+            // guess here; a link the page 404s must never be offered.
+            $memberRowId = MemberUserLink::query()
+                ->where('user_row_id', (int) $user->row_id)
+                ->value('member_row_id');
+
+            return $memberRowId !== null
+                && Member::query()->whereKey($memberRowId)->exists();
+        } catch (Throwable) {
+            // Fail closed: on any doubt the link is hidden rather than offered
+            // as a dead end that renders 404.
+            return false;
+        }
     }
 
     private function resolvePermissions(Request $request): array
@@ -142,61 +243,60 @@ final class HandleInertiaRequests extends Middleware
         }
 
         try {
-            return app(PermissionChecker::class)->listFor($user);
+            // Guarantee the tenant role tables are reachable before resolving.
+            $this->bootTenantContextFor($user);
+
+            $checker = app(PermissionChecker::class);
+
+            // Make sure the tenant's system roles exist before resolving, so a
+            // freshly provisioned / repaired tenant exposes the unrestricted
+            // `admin` role instead of falling through to an empty list.
+            $checker->ensureSystemRoles();
+
+            return $checker->listFor($user);
         } catch (Throwable) {
             return [];
         }
     }
 
-    private function resolveHasMemberLink(Request $request): bool
-    {
-        $user = $request->user();
-        if ($user === null) {
-            return false;
-        }
-
-        try {
-            if (! app(TenantContext::class)->isInitialized()) {
-                return false;
-            }
-
-            return MemberUserLink::query()
-                ->where('user_row_id', (int) $user->row_id)
-                ->exists();
-        } catch (Throwable) {
-            return false;
-        }
-    }
-
     private function resolveAssistant(Request $request): array
     {
-        $user = $request->user();
-        $hasPermission = $user !== null
-            && app(PermissionChecker::class)->allows($user, 'assistant.use');
-
-        $tenantId = null;
         try {
-            $context = app(TenantContext::class);
-            if ($context->isInitialized()) {
-                $tenantId = $context->id();
-            } elseif ($user?->tenant_id !== null) {
-                $tenantId = (int) $user->tenant_id;
+            $user = $request->user();
+            $hasPermission = $user !== null
+                && app(PermissionChecker::class)->allows($user, 'assistant.use');
+
+            $tenantId = null;
+            try {
+                $context = app(TenantContext::class);
+                if ($context->isInitialized()) {
+                    $tenantId = $context->id();
+                } elseif ($user?->tenant_id !== null) {
+                    $tenantId = (int) $user->tenant_id;
+                }
+            } catch (Throwable) {
+                $tenantId = $user?->tenant_id !== null ? (int) $user->tenant_id : null;
             }
+
+            $featureEnabled = app(FeatureAccessService::class)->aiEnabled($tenantId);
+
+            $enabled = $hasPermission && $featureEnabled;
+            $gated = (! $featureEnabled) && $hasPermission;
+
+            return [
+                'enabled' => $enabled,
+                'public_url' => $enabled ? url('/') : null,
+                'gated' => $gated,
+                'feature' => 'ai',
+            ];
         } catch (Throwable) {
-            $tenantId = $user?->tenant_id !== null ? (int) $user->tenant_id : null;
+            return [
+                'enabled' => false,
+                'public_url' => null,
+                'gated' => false,
+                'feature' => 'ai',
+            ];
         }
-
-        $featureEnabled = app(FeatureAccessService::class)->aiEnabled($tenantId);
-
-        $enabled = $hasPermission && $featureEnabled;
-        $gated = (! $featureEnabled) && $hasPermission;
-
-        return [
-            'enabled' => $enabled,
-            'public_url' => $enabled ? url('/') : null,
-            'gated' => $gated,
-            'feature' => 'ai',
-        ];
     }
 
     private function resolveFlash(Request $request): array
@@ -211,18 +311,6 @@ final class HandleInertiaRequests extends Middleware
             $value = $session->get($key);
             if ($value !== null) {
                 $flash[$key] = $value;
-            }
-        }
-
-        // Messages flashed by App\Support\Session\FlashBag after the session
-        // was invalidated (session-takeover / password-change logout) live in a
-        // namespaced bag so reading them here cannot age them away.
-        $bag = $session->get(FlashBag::SESSION_KEY, []);
-        if (is_array($bag)) {
-            foreach (['success', 'error', 'warning', 'info'] as $key) {
-                if (! isset($flash[$key]) && isset($bag[$key]) && is_string($bag[$key])) {
-                    $flash[$key] = $bag[$key];
-                }
             }
         }
 
@@ -242,31 +330,7 @@ final class HandleInertiaRequests extends Middleware
                 return null;
             }
 
-            return asset('storage/'.ltrim($path, '/'));
-        } catch (Throwable) {
-            return null;
-        }
-    }
-
-    private function resolveRegencyLogoUrl(Request $request): ?string
-    {
-        $user = $request->user();
-        if ($user === null || (! $user->is_regency_user && ! $user->is_superadmin)) {
-            return null;
-        }
-
-        $regencyCode = (string) ($user->regency_code ?? '');
-        if ($regencyCode === '') {
-            return null;
-        }
-
-        try {
-            $path = app(PlatformSettingService::class)->get("regency.{$regencyCode}.logo_path");
-            if (! is_string($path) || $path === '') {
-                return null;
-            }
-
-            return asset('storage/'.ltrim($path, '/'));
+            return UploadsDisk::url($path);
         } catch (Throwable) {
             return null;
         }

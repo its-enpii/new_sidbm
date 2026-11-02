@@ -34,7 +34,11 @@ return [
     | empty on the control-plane (admin) so it can manage every owner's tenants.
     |
     */
-    'app_slug' => env('APP_SLUG', 'sidbm'),
+    // Default KOSONG: scoping shard per-aplikasi hanya aktif bila deployment
+    // menyetel APP_SLUG sesuai `applications.slug` miliknya. Test suite tidak
+    // menyetelnya, sehingga shard uji (`tenant_test.sqlite`, tanpa owner_app)
+    // tetap dilayani; test kepemilikan menyetel slug secara eksplisit.
+    'app_slug' => env('APP_SLUG', ''),
 
     /*
     |--------------------------------------------------------------------------

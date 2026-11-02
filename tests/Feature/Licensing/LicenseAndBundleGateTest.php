@@ -58,9 +58,21 @@ final class LicenseAndBundleGateTest extends TestCase
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
-        $this->withoutMiddleware([
-            PreventRequestForgery::class,
-        ]);
+
+        // Jangan memakai `withoutMiddleware()`: stub-nya di-bind ke container
+        // dan dipakai ulang sampai akhir test, sehingga request KEDUA ke URI
+        // yang sama berhenti menjalankan `subscription.active`/`feature:*`
+        // (test ini mengirim beberapa request per test). Pembangunan ulang DB
+        // uji sudah mengosongkan `jobs`/`failed_jobs`, jadi ganti cukup
+        // `PreventRequestForgery`; `ResolveTenant` tetap jalan (tenant uji
+        // punya placement + registry sehingga context konsisten).
+        $this->app->instance(PreventRequestForgery::class, new class
+        {
+            public function handle($request, $next)
+            {
+                return $next($request);
+            }
+        });
 
         // BRIEF-f17-w4a: infra test menerbitkan lisensi aktif untuk tiap tenant
         // uji. Kasus "tanpa lisensi" di kelas ini mencabutnya pada baris yang
@@ -281,7 +293,11 @@ final class LicenseAndBundleGateTest extends TestCase
         self::assertSame(0, $this->features->limit('whatsapp_quota_limit', $this->testTenant->row_id));
         self::assertNull($this->features->period('whatsapp_quota_period', $this->testTenant->row_id));
 
-        $this->actingAs($this->admin)->json('GET', '/whatsapp')
+        $uri = '/__uji_gerbang_whatsapp';
+        Route::middleware(['feature:whatsapp_gateway'])->get($uri, fn () => response('', 204));
+        $this->app['router']->getRoutes()->refreshNameLookups();
+
+        $this->actingAs($this->admin)->json('GET', $uri)
             ->assertStatus(403)
             ->assertJson(['status' => 'feature_disabled', 'feature' => 'whatsapp_gateway']);
     }
@@ -383,10 +399,22 @@ final class LicenseAndBundleGateTest extends TestCase
     /**
      * Uji gerbang `feature:*` murni: lewati `subscription.active` (kini
      * pemeriksaan lisensi) agar yang diamati adalah keputusan token.
+     *
+     * CATATAN: `withoutMiddleware([...])` menyisipkan stub TERBAGI (`new class`)
+     * ke container; stub itu dipakai ulang sampai akhir test sehingga request
+     * KEDUA ke URI yang sama tidak lagi diuji `feature:*`. Test di kelas ini
+     * mengirim beberapa request per test, jadi `EnsureSubscriptionActive`
+     * diganti instance NYATA yang selalu meneruskan request.
      */
     private function withoutLicenseGate(): void
     {
-        $this->withoutMiddleware(EnsureSubscriptionActive::class);
+        $this->app->instance(EnsureSubscriptionActive::class, new class
+        {
+            public function handle($request, $next)
+            {
+                return $next($request);
+            }
+        });
     }
 
     private function issueLicense(?bool $isActive = true, ?\DateTimeInterface $expiresAt = null, ?int $applicationId = null): License

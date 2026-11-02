@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Plan;
 use App\Models\Platform\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -18,14 +17,13 @@ final class RevenueController
     {
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', '');
-        $planFilter = $request->query('plan_id');
         $perPage = in_array((int) $request->query('per_page'), [15, 30, 50, 100], true)
             ? (int) $request->query('per_page')
             : 15;
 
         // 1. Calculate overall summary statistics
         $allTenants = Tenant::query()
-            ->with(['activeSubscription.plan', 'latestInvoice'])
+            ->with('latestInvoice')
             ->get();
 
         $today = CarbonImmutable::today();
@@ -54,14 +52,13 @@ final class RevenueController
 
         // 2. Query paginated tenant list with filters
         $query = Tenant::query()
-            ->with(['activeSubscription.plan', 'latestInvoice'])
+            ->with('latestInvoice')
             ->withSum(['invoices as lifetime_paid' => fn ($q) => $q->where('status', 'paid')], 'amount_paid')
             ->when($search !== '', fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('code', 'like', "%{$search}%")
                 ->orWhere('district_code', 'like', "%{$search}%")
-                ->orWhereHas('invoices', fn ($iq) => $iq->where('number', 'like', "%{$search}%"))))
-            ->when(is_numeric($planFilter), fn ($q) => $q->whereHas('activeSubscription', fn ($sq) => $sq->where('plan_id', (int) $planFilter)));
+                ->orWhereHas('invoices', fn ($iq) => $iq->where('number', 'like', "%{$search}%"))));
 
         // Status filter filtering
         if ($statusFilter === 'paid') {
@@ -79,8 +76,6 @@ final class RevenueController
             ->withQueryString()
             ->through(function (Tenant $tenant) use ($today): array {
                 $latestInv = $tenant->latestInvoice;
-                $activeSub = $tenant->activeSubscription;
-                $plan = $activeSub?->plan;
 
                 $paymentStatus = 'no_invoice';
                 $statusLabel = 'Belum Ada Tagihan';
@@ -106,11 +101,6 @@ final class RevenueController
                         $daysLeft = $latestInv->due_at ? (int) $today->diffInDays($latestInv->due_at, false) : null;
                         $dueInfo = $daysLeft !== null ? ($daysLeft === 0 ? 'Jatuh tempo hari ini' : "Sisa {$daysLeft} hari lagi") : 'Menunggu pembayaran';
                     }
-                } elseif ($activeSub?->status === 'trialing') {
-                    $paymentStatus = 'trialing';
-                    $statusLabel = 'Masa Percobaan';
-                    $statusTone = 'info';
-                    $dueInfo = $activeSub->ends_at ? 'Trial s.d. '.$activeSub->ends_at->format('d/m/Y') : 'Trial aktif';
                 }
 
                 return [
@@ -119,14 +109,7 @@ final class RevenueController
                     'name' => $tenant->name,
                     'district_code' => $tenant->district_code,
                     'tenant_status' => $tenant->status,
-                    'plan' => $plan ? [
-                        'row_id' => $plan->row_id,
-                        'name' => $plan->name,
-                        'price_amount' => (float) $plan->price_amount,
-                        'billing_period' => $plan->billing_period,
-                        'currency' => $plan->currency,
-                    ] : null,
-                    'subscription_status' => $activeSub?->status,
+                    'plan' => null,
                     'payment_status' => $paymentStatus,
                     'payment_status_label' => $statusLabel,
                     'payment_status_tone' => $statusTone,
@@ -147,19 +130,14 @@ final class RevenueController
                 ];
             });
 
-        $plans = Plan::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['row_id', 'name', 'price_amount', 'billing_period']);
-
         return Inertia::render('Admin/Revenue/Index', [
             'tenants' => $tenants,
             'summary' => $summary,
-            'plans' => $plans,
+            'plans' => [],
             'filters' => [
                 'search' => $search,
                 'status' => $statusFilter,
-                'plan_id' => $planFilter ? (string) $planFilter : '',
+                'plan_id' => null,
                 'per_page' => $perPage,
             ],
         ]);

@@ -56,10 +56,12 @@ final class PublicSiteController
         ]);
 
         if ($site === null) {
-            return Inertia::render('Home', [
-                'name' => config('app.name'),
-                'status' => 'ok',
-            ]);
+            // Platform host: etalase pemasaran (BRIEF-f17-w4a — tanpa data plan).
+            if (auth()->check()) {
+                return redirect()->route('dashboard');
+            }
+
+            return Inertia::render('Storefront/Index');
         }
 
         return Inertia::render('PublicSite/TenantHome', $site);

@@ -24,9 +24,11 @@ const identityPhotoForm = useForm({
 });
 
 const identityPhotoPreview = computed(() => {
-    if (!props.member.identity_photo_path) return '';
+    if (props.member?.identity_photo_url) {
+        return props.member.identity_photo_url;
+    }
 
-    return `/storage/${props.member.identity_photo_path}?v=${props.member.identity_photo_updated_at ?? ''}`;
+    return '';
 });
 
 function onIdentityPhotoChange(event) {

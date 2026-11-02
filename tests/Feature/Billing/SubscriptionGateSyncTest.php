@@ -7,8 +7,7 @@ namespace Tests\Feature\Billing;
 use App\Domain\Billing\Services\SubscriptionGateService;
 use App\Domain\Sync\Services\DesktopSyncClientService;
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Plan;
-use App\Models\Platform\Subscription;
+use App\Models\Platform\License;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +28,10 @@ final class SubscriptionGateSyncTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(PreventRequestForgery::class);
         $this->rebuildTenantTestDatabases();
+        // Kredensial klien desktop: middleware `desktop.auth` menolak akses
+        // anonim (tanpa bypass dev), jadi setiap request API uji wajib
+        // membawa kunci yang cocok.
+        Config::set('services.desktop.api_key', 'test-desktop-secret-token');
     }
 
     protected function tearDown(): void
@@ -53,21 +56,8 @@ final class SubscriptionGateSyncTest extends TestCase
         $this->assertSame('INV-SYNC-BLOCK', $gate['invoice_number']);
     }
 
-    public function test_service_blocks_when_subscription_is_suspended(): void
-    {
-        $this->createSubscription('suspended');
-
-        $gate = $this->gate();
-
-        $this->assertTrue($gate['blocked']);
-        $this->assertSame('subscription_suspended', $gate['reason']);
-        $this->assertNull($gate['invoice_id']);
-        $this->assertNull($gate['invoice_number']);
-    }
-
     public function test_service_allows_active_subscription_without_blocking_invoice(): void
     {
-        $this->createSubscription('active');
         $this->createInvoice(['blocks_access' => false]);
 
         $gate = $this->gate();
@@ -81,29 +71,45 @@ final class SubscriptionGateSyncTest extends TestCase
 
     public function test_sync_status_returns_subscription_gate(): void
     {
+        $this->issueActiveLicenseFor();
         $this->createInvoice([
             'number' => 'INV-SYNC-STATUS',
             'blocks_access' => true,
         ]);
 
-        $this->getJson('/api/v1/desktop/sync/tenants/tenant-a/status')
+        // Gate desktop kini berbasis lisensi: tagihan penagihan tidak lagi
+        // memblokir sinkronisasi selama lisensi tenant aktif.
+        $this->withHeader('X-Desktop-Key', 'test-desktop-secret-token')
+            ->getJson('/api/v1/desktop/sync/tenants/tenant-a/status')
+            ->assertOk()
+            ->assertJsonPath('subscription.blocked', false)
+            ->assertJsonPath('subscription.reason', null);
+    }
+
+    public function test_sync_status_reports_blocked_when_license_inactive(): void
+    {
+        $this->issueActiveLicenseFor();
+        License::query()->update(['is_active' => false]);
+
+        $this->withHeader('X-Desktop-Key', 'test-desktop-secret-token')
+            ->getJson('/api/v1/desktop/sync/tenants/tenant-a/status')
             ->assertOk()
             ->assertJsonPath('subscription.blocked', true)
-            ->assertJsonPath('subscription.reason', 'invoice_block')
-            ->assertJsonPath('subscription.invoice_number', 'INV-SYNC-STATUS');
+            ->assertJsonPath('subscription.reason', 'license_inactive');
     }
 
     public function test_desktop_push_is_blocked_before_applying_mutations(): void
     {
-        $this->createInvoice(['blocks_access' => true]);
+        $this->issueActiveLicenseFor();
+        License::query()->update(['is_active' => false]);
         $before = $this->mutationCounters();
         $mutation = $this->masterMutation();
 
         $this->push([$mutation])
             ->assertStatus(402)
             ->assertJsonPath('status', 'blocked')
-            ->assertJsonPath('code', 'SUBSCRIPTION_BLOCKED')
-            ->assertJsonPath('invoice_number', $this->invoiceNumber);
+            ->assertJsonPath('code', 'LICENSE_INACTIVE')
+            ->assertJsonPath('invoice_number', null);
 
         $this->assertDatabaseHas('business_types', [
             'id' => 11,
@@ -116,7 +122,6 @@ final class SubscriptionGateSyncTest extends TestCase
 
     public function test_desktop_push_runs_normally_when_subscription_is_active(): void
     {
-        $this->createSubscription('active');
         $mutation = $this->masterMutation();
 
         $this->push([$mutation])
@@ -180,23 +185,6 @@ final class SubscriptionGateSyncTest extends TestCase
         ], $attributes));
     }
 
-    private function createSubscription(string $status): Subscription
-    {
-        $plan = Plan::query()->create([
-            'code' => 'PLAN-'.Str::upper(Str::random(6)),
-            'name' => 'Test Plan',
-            'features' => null,
-            'is_active' => true,
-        ]);
-
-        return Subscription::query()->create([
-            'tenant_id' => $this->testTenant->row_id,
-            'plan_id' => $plan->row_id,
-            'status' => $status,
-            'starts_at' => now()->toDateString(),
-        ]);
-    }
-
     private function mutationCounters(): array
     {
         return [
@@ -207,7 +195,7 @@ final class SubscriptionGateSyncTest extends TestCase
 
     private function push(array $mutations): TestResponse
     {
-        return $this->postJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
+        return $this->withHeader('X-Desktop-Key', 'test-desktop-secret-token')->postJson('/api/v1/desktop/sync/tenants/tenant-a/push', [
             'mutations' => $mutations,
             'last_pulled_at' => '2026-09-01T00:00:00Z',
         ]);

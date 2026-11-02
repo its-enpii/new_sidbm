@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
 import AppCheckbox from '../../../Components/AppCheckbox.vue';
@@ -13,14 +13,12 @@ import AdminLayout from '../../../Layouts/AdminLayout.vue';
 
 const props = defineProps({
     tenants: { type: Array, required: true },
-    subscriptions: { type: Array, default: () => [] },
     selected_tenant_id: { type: Number, default: null },
 });
 
 const form = useForm({
     tenant_id: props.selected_tenant_id || '',
     purpose: 'other',
-    subscription_id: '',
     amount: '',
     currency: 'IDR',
     due_at: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
@@ -31,7 +29,6 @@ const form = useForm({
 });
 
 const purposeOptions = [
-    { value: 'subscription', label: 'Langganan / perpanjangan' },
     { value: 'setup', label: 'Biaya setup / onboarding' },
     { value: 'support', label: 'Dukungan / maintenance' },
     { value: 'training', label: 'Pelatihan' },
@@ -53,27 +50,6 @@ const tenantOptions = computed(() =>
     props.tenants.map((t) => ({ value: t.row_id, label: `${t.name} (${t.code})` })),
 );
 
-const needsSubscription = computed(() => form.purpose === 'subscription');
-
-const subscriptionOptions = computed(() => {
-    const rows = props.subscriptions.filter(
-        (s) => !form.tenant_id || Number(s.tenant_id) === Number(form.tenant_id),
-    );
-    return [
-        { value: '', label: needsSubscription.value ? '— Pilih langganan —' : '— Tanpa langganan —' },
-        ...rows.map((s) => ({
-            value: s.row_id,
-            label: `#${s.row_id} · ${s.plan?.name || 'plan'} · ${s.status}`,
-        })),
-    ];
-});
-
-watch(() => form.purpose, (value) => {
-    if (value !== 'subscription') {
-        form.subscription_id = '';
-    }
-});
-
 function submit() {
     form.post('/admin/invoices');
 }
@@ -86,7 +62,7 @@ function submit() {
             <header>
                 <Link href="/admin/invoices" class="text-sm font-semibold text-primary">← Daftar invoice</Link>
                 <h1 class="mt-3 text-2xl font-bold text-primary">Buat Invoice</h1>
-                <p class="mt-1 text-on-surface-variant">Tagihan ke tenant untuk langganan, setup, support, training, custom, atau keperluan lain.</p>
+                <p class="mt-1 text-on-surface-variant">Tagihan ke tenant untuk setup, support, training, custom, atau keperluan lain.</p>
             </header>
 
             <AppCard>
@@ -110,15 +86,6 @@ function submit() {
                             :error="form.errors.purpose"
                         />
                     </div>
-
-                    <SmartSelect
-                        v-if="needsSubscription"
-                        v-model="form.subscription_id"
-                        label="Langganan"
-                        :options="subscriptionOptions"
-                        required
-                        :error="form.errors.subscription_id"
-                    />
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <AppCurrencyInput

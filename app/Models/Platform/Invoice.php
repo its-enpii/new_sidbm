@@ -28,11 +28,6 @@ final class Invoice extends PlatformModel
         return $this->belongsTo(Tenant::class, 'tenant_id', 'row_id');
     }
 
-    public function subscription(): BelongsTo
-    {
-        return $this->belongsTo(Subscription::class, 'subscription_id', 'row_id');
-    }
-
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by', 'row_id');
@@ -44,10 +39,10 @@ final class Invoice extends PlatformModel
     }
 
     public const PURPOSE_LABELS = [
-        'subscription' => 'Langganan Aplikasi',
         'setup' => 'Setup & Onboarding',
         'support' => 'Dukungan & Maintenance',
         'training' => 'Pelatihan',
+        'subscription' => 'Langganan Aplikasi',
         'custom_dev' => 'Pengembangan Custom',
         'other' => 'Lainnya',
     ];

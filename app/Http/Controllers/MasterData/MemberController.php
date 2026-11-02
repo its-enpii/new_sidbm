@@ -12,11 +12,11 @@ use App\Domain\Membership\Services\MasterDataCsvService;
 use App\Domain\Membership\Services\MemberService;
 use App\Http\Requests\MasterData\MemberRequest;
 use App\Models\Tenant\OrganizationUnit;
+use App\Support\UploadsDisk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -144,13 +144,13 @@ final class MemberController
         $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
 
         if ($person->identity_photo_path) {
-            Storage::disk($this->uploadDisk())->delete($person->identity_photo_path);
+            UploadsDisk::disk()->delete($person->identity_photo_path);
         }
 
         $person->identity_photo_path = $file->storeAs(
             'identity-photos/'.$person->getKey(),
             'ktp.'.$extension,
-            $this->uploadDisk(),
+            UploadsDisk::name(),
         );
         $person->touch();
         $person->save();
@@ -166,7 +166,7 @@ final class MemberController
         $person = $member->person()->firstOrFail();
 
         if ($person->identity_photo_path) {
-            Storage::disk($this->uploadDisk())->delete($person->identity_photo_path);
+            UploadsDisk::disk()->delete($person->identity_photo_path);
             $person->identity_photo_path = null;
             $person->touch();
             $person->save();
@@ -300,22 +300,23 @@ final class MemberController
         return to_route($route)->with('success', $message);
     }
 
-    /**
-     * Disk used for user supplied uploads, following FILESYSTEM_DISK so member
-     * identity photos land on EnStorage S3 when it is the configured disk.
-     */
-    private function uploadDisk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
-    }
-
     private function villages(): array
     {
         return OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name'])->toArray();
     }
 
-    private function formMember(Member $member): array
+    public function formMember(Member $member): array
     {
+        $identityPhotoPath = $member->person?->identity_photo_path;
+        $identityPhotoUrl = null;
+        if (is_string($identityPhotoPath) && trim($identityPhotoPath) !== '') {
+            $url = UploadsDisk::url($identityPhotoPath);
+            if ($url !== null) {
+                $version = $member->person?->updated_at?->timestamp ?? time();
+                $identityPhotoUrl = $url.(str_contains($url, '?') ? '&' : '?').'v='.$version;
+            }
+        }
+
         return [
             'row_id' => $member->row_id,
             'id' => $member->id,
@@ -333,6 +334,7 @@ final class MemberController
             'status' => $member->status,
             'identity_photo_path' => $member->person?->identity_photo_path,
             'identity_photo_updated_at' => $member->person?->updated_at?->timestamp,
+            'identity_photo_url' => $identityPhotoUrl,
             'guarantor' => $member->guarantor ? [
                 'nik' => $member->guarantor->person?->national_identity_number,
                 'name' => $member->guarantor->person?->full_name,

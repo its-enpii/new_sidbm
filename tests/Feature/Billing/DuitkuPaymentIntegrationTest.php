@@ -6,8 +6,6 @@ namespace Tests\Feature\Billing;
 
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Invoice;
-use App\Models\Platform\Plan;
-use App\Models\Platform\Subscription;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
@@ -199,30 +197,11 @@ final class DuitkuPaymentIntegrationTest extends TestCase
             'joined_at' => now(),
         ]);
 
-        $plan = Plan::query()->create([
-            'code' => 'standard',
-            'name' => 'Paket Standar',
-            'billing_period' => 'monthly',
-            'price_amount' => 250000,
-            'currency' => 'IDR',
-            'is_active' => true,
-        ]);
-
-        $subscription = Subscription::query()->create([
-            'tenant_id' => $tenant->row_id,
-            'plan_id' => $plan->row_id,
-            'status' => 'active',
-            'starts_at' => now()->toDateString(),
-            'ends_at' => now()->addMonth()->toDateString(),
-            'auto_renew' => true,
-        ]);
-
         $invoice = Invoice::query()->create([
             'public_id' => (string) Str::ulid(),
             'number' => 'INV-TEST-'.Str::upper(Str::random(6)),
             'tenant_id' => $tenant->row_id,
-            'subscription_id' => $subscription->row_id,
-            'purpose' => 'subscription',
+            'purpose' => 'other',
             'status' => 'issued',
             'amount' => 250000,
             'amount_paid' => 0,

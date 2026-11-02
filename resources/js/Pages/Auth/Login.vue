@@ -1,12 +1,14 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
 import gsap from 'gsap';
+import AppBadge from '../../Components/AppBadge.vue';
 import AppButton from '../../Components/AppButton.vue';
 import AppCheckbox from '../../Components/AppCheckbox.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 import AppIconButton from '../../Components/AppIconButton.vue';
 import AppInput from '../../Components/AppInput.vue';
+import { useMoney } from '../../composables/useMoney.js';
 
 const props = defineProps({
     // Present only when this browser session is already signed in as someone
@@ -14,90 +16,122 @@ const props = defineProps({
     activeSession: { type: Object, default: null },
 });
 
+const { money } = useMoney();
+
+/*
+ * Identitas lembaga dari DB (share Inertia), bukan brand yang di-hardcode.
+ * `next-app.sidbm.net` adalah host bersama multi-tenant: sebelum login belum
+ * ada user sehingga TenantContext belum ter-init dan `organization`/`tenant`/
+ * `logoPath` ABSENT. Saat itu UI memakai identitas netral + ikon netral, dan
+ * TIDAK menebak tenant mana pun.
+ */
+const page = usePage();
+// Nama lembaga: organization.name (host per-tenant) -> tenant.name.
+const institutionName = computed(() => {
+    const name = page.props.organization?.name ?? page.props.tenant?.name ?? '';
+    return typeof name === 'string' && name.trim() !== '' ? name.trim() : null;
+});
+// Tanpa identitas tenant (host bersama pra-login) -> label netral.
+const brandName = computed(() => institutionName.value ?? 'Portal BUMDesma');
+const brandSubtitle = computed(() => {
+    const location = [page.props.organization?.district_name, page.props.organization?.regency_name]
+        .filter((part) => typeof part === 'string' && part.trim() !== '')
+        .join(', ');
+
+    return location || 'Sistem Keuangan BUMDesma';
+});
+// Logo hanya dari host per-tenant (`organization.logo_url`) atau `logoPath`;
+// tanpa logo -> ikon netral, bukan logo template/dummy.
+const brandLogo = computed(() => {
+    const candidates = [page.props.organization?.logo_url, page.props.logoPath];
+    for (const candidate of candidates) {
+        if (typeof candidate === 'string' && candidate.trim() !== '') {
+            return candidate;
+        }
+    }
+
+    return null;
+});
+const documentTitle = computed(() => `Masuk · ${brandName.value}`);
+
 const showPassword = ref(false);
 const form = useForm({ identifier: '', password: '', remember: false, switch_user: false });
-
-watch(
-    () => props.activeSession?.id,
-    (id) => {
-        if (id == null) {
-            form.switch_user = false;
-        }
-    },
-);
-
 const formContainerRef = ref(null);
 const leftPanelRef = ref(null);
 const eyeButtonRef = ref(null);
+const showcaseRef = ref(null);
+const reduceMotion = ref(false);
 
 function submit() {
     form.post('/login', {
         onFinish: () => form.reset('password'),
         onError: () => {
-            if (formContainerRef.value) {
-                gsap.fromTo(
-                    formContainerRef.value,
-                    { x: -12 },
-                    {
-                        x: 12,
-                        duration: 0.07,
-                        repeat: 5,
-                        yoyo: true,
-                        ease: 'sine.inOut',
-                        onComplete: () => {
-                            gsap.set(formContainerRef.value, { x: 0 });
-                        },
-                    }
-                );
+            if (reduceMotion.value || !formContainerRef.value) {
+                return;
             }
+            gsap.fromTo(
+                formContainerRef.value,
+                { x: -12 },
+                {
+                    x: 12,
+                    duration: 0.07,
+                    repeat: 5,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                    onComplete: () => {
+                        gsap.set(formContainerRef.value, { x: 0 });
+                    },
+                }
+            );
         },
     });
 }
 
 function togglePasswordVisibility() {
     showPassword.value = !showPassword.value;
-    if (eyeButtonRef.value) {
+    if (eyeButtonRef.value && !reduceMotion.value) {
         gsap.fromTo(
             eyeButtonRef.value,
-            { scale: 0.8, rotate: -15 },
-            { scale: 1, rotate: 0, duration: 0.3, ease: 'back.out(2)' }
+            { scale: 0.85, rotate: -12 },
+            { scale: 1, rotate: 0, duration: 0.28, ease: 'back.out(2)' }
         );
     }
 }
 
-// Interactive Parallax on Left Branding Panel
+// Interactive parallax on left branding panel (subtle, token-driven).
 function onPanelMouseMove(e) {
-    if (!leftPanelRef.value) return;
+    if (reduceMotion.value || !leftPanelRef.value) {
+        return;
+    }
     const rect = leftPanelRef.value.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const deltaX = (x - centerX) / centerX;
-    const deltaY = (y - centerY) / centerY;
+    const deltaX = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+    const deltaY = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
 
-    gsap.to('.chart-container', {
-        x: deltaX * 12,
-        y: deltaY * 12,
+    gsap.to('.showcase-stack', {
+        x: deltaX * 10,
+        y: deltaY * 10,
         duration: 0.5,
         ease: 'power2.out',
     });
-    gsap.to('.ambient-circle-1', {
-        x: deltaX * 25,
-        y: deltaY * 25,
+    gsap.to('.panel-rule-1', {
+        x: deltaX * 18,
+        y: deltaY * 18,
         duration: 0.6,
         ease: 'power2.out',
     });
-    gsap.to('.ambient-circle-2', {
-        x: -deltaX * 20,
-        y: -deltaY * 20,
+    gsap.to('.panel-rule-2', {
+        x: -deltaX * 14,
+        y: -deltaY * 14,
         duration: 0.6,
         ease: 'power2.out',
     });
 }
 
 function onPanelMouseLeave() {
-    gsap.to('.chart-container, .ambient-circle-1, .ambient-circle-2', {
+    if (reduceMotion.value) {
+        return;
+    }
+    gsap.to('.showcase-stack, .panel-rule-1, .panel-rule-2', {
         x: 0,
         y: 0,
         duration: 0.8,
@@ -106,208 +140,222 @@ function onPanelMouseLeave() {
 }
 
 onMounted(() => {
-    nextTick(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    reduceMotion.value =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+    if (reduceMotion.value) {
+        return;
+    }
 
-        // Ambient background circles floating loop
-        gsap.to('.ambient-circle-1', {
-            y: -20,
-            x: 10,
-            duration: 6,
+    nextTick(() => {
+        // Left panel — quiet rule drift.
+        gsap.to('.panel-rule-1', {
+            y: -14,
+            x: 8,
+            duration: 7,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut',
         });
-        gsap.to('.ambient-circle-2', {
-            y: 25,
-            x: -15,
-            duration: 7,
+        gsap.to('.panel-rule-2', {
+            y: 16,
+            x: -10,
+            duration: 8,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut',
             delay: 1,
         });
 
-        // Left branding showcase entrance
-        tl.fromTo(
-            '.brand-header',
-            { opacity: 0, y: -20 },
-            { opacity: 1, y: 0, duration: 0.6 }
-        )
-        .fromTo(
-            '.chart-bar',
-            { scaleY: 0, opacity: 0 },
-            {
-                scaleY: 1,
-                opacity: 1,
-                transformOrigin: 'bottom center',
-                duration: 0.85,
-                stagger: 0.12,
-                ease: 'back.out(1.6)',
-            },
-            '-=0.3'
-        )
-        .fromTo(
-            '.brand-text',
-            { opacity: 0, y: 25 },
-            { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 },
-            '-=0.5'
-        )
-        .fromTo(
-            '.brand-footer',
-            { opacity: 0 },
-            { opacity: 1, duration: 0.5 },
-            '-=0.3'
-        );
+        // Left panel reveal — brand, summary card, copy, footer.
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        tl.fromTo('.brand-header', { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.55 })
+            .fromTo(
+                '.showcase-stack',
+                { opacity: 0, y: 28 },
+                { opacity: 1, y: 0, duration: 0.7 },
+                '-=0.25'
+            )
+            .fromTo(
+                '.summary-row',
+                { opacity: 0, x: -12 },
+                { opacity: 1, x: 0, duration: 0.5, stagger: 0.09 },
+                '-=0.35'
+            )
+            .fromTo(
+                '.brand-text',
+                { opacity: 0, y: 22 },
+                { opacity: 1, y: 0, duration: 0.65, stagger: 0.12 },
+                '-=0.4'
+            )
+            .fromTo('.brand-footer', { opacity: 0 }, { opacity: 1, duration: 0.5 }, '-=0.25');
 
-        // Continuous Living Chart Breathing Pulse
-        gsap.to('.chart-bar-1', {
-            scaleY: 1.06,
-            transformOrigin: 'bottom center',
-            duration: 3.2,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-        });
-        gsap.to('.chart-bar-2', {
-            scaleY: 1.08,
-            transformOrigin: 'bottom center',
-            duration: 2.8,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-            delay: 0.4,
-        });
-        gsap.to('.chart-bar-3', {
-            scaleY: 1.05,
-            transformOrigin: 'bottom center',
-            duration: 3.6,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-            delay: 0.8,
-        });
-
-        // Right form entrance
+        // Right form — staggered entrance.
         gsap.fromTo(
             '.form-anim-item',
-            { opacity: 0, y: 24 },
-            {
-                opacity: 1,
-                y: 0,
-                duration: 0.65,
-                stagger: 0.08,
-                ease: 'power2.out',
-                delay: 0.1,
-            }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.6, stagger: 0.075, ease: 'power2.out', delay: 0.08 }
         );
     });
+});
+
+onUnmounted(() => {
+    gsap.killTweensOf('.showcase-stack, .panel-rule-1, .panel-rule-2, .form-anim-item');
 });
 </script>
 
 <template>
-    <Head title="Masuk Ke Portal - SIDBM Next" />
+    <Head :title="documentTitle" />
 
     <main class="flex min-h-screen overflow-hidden bg-surface font-sans text-on-surface">
-        <!-- Left Branding Showcase Panel -->
+        <!-- Left Branding Panel — Civic Ledger -->
         <section
             ref="leftPanelRef"
-            class="login-panel relative hidden w-[52%] flex-col justify-between overflow-hidden p-12 lg:flex select-none"
-            aria-label="Informasi SIDBM"
+            class="relative hidden w-[52%] flex-col justify-between overflow-hidden bg-primary p-12 lg:flex select-none"
+            :aria-label="`Informasi ${brandName}`"
             @mousemove="onPanelMouseMove"
             @mouseleave="onPanelMouseLeave"
         >
-            <div class="ambient-circle-1 absolute -left-28 top-1/3 size-96 rounded-full border border-on-primary/15 bg-on-primary/[0.03] blur-md pointer-events-none" />
-            <div class="ambient-circle-2 absolute -left-10 top-1/3 size-96 rounded-full border border-on-primary/10 bg-secondary-container/[0.06] blur-md pointer-events-none" />
+            <!-- Overlay pola garis tipis (token) -->
+            <div class="pointer-events-none absolute inset-0 opacity-[0.14] panel-rule-1" aria-hidden="true">
+                <div class="flex h-full w-full flex-col justify-between">
+                    <span v-for="line in 9" :key="`h-${line}`" class="h-px w-full bg-on-primary/40" />
+                </div>
+            </div>
+            <div class="pointer-events-none absolute inset-0 opacity-[0.10] panel-rule-2" aria-hidden="true">
+                <div class="flex h-full w-full justify-between">
+                    <span v-for="line in 7" :key="`v-${line}`" class="h-full w-px bg-on-primary/40" />
+                </div>
+            </div>
 
-            <!-- Brand Header -->
+            <!-- Brand header -->
             <div class="brand-header relative z-10 flex items-center justify-between">
-                <Link href="/" class="flex items-center gap-3 transition hover:opacity-90 group">
-                    <div class="grid size-12 place-items-center rounded-2xl bg-surface-container-lowest text-primary-container shadow-md transition-transform group-hover:scale-105 duration-300">
-                        <AppIcon name="account_balance" class="text-3xl" />
+                <!-- Navbar kiri: logo + nama lembaga (dari DB) + lokasi -->
+                <Link href="/" class="group flex min-w-0 items-center gap-3 transition hover:opacity-90">
+                    <div class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-on-primary/20 bg-primary-container text-on-primary">
+                        <img
+                            v-if="brandLogo"
+                            :src="brandLogo"
+                            :alt="`Logo ${brandName}`"
+                            class="size-full bg-surface-container-lowest object-contain p-1"
+                        >
+                        <AppIcon v-else name="account_balance" class="text-3xl" />
                     </div>
-                    <div>
-                        <p class="text-xl font-extrabold tracking-tight text-on-primary">SIDBM <span class="text-secondary-container">Next</span></p>
-                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary-fixed-dim">BUMDesma LKD Financial System</p>
+                    <div class="min-w-0">
+                        <p class="truncate text-xl font-bold tracking-tight text-on-primary" :title="brandName">{{ brandName }}</p>
+                        <p class="truncate text-xs font-semibold uppercase tracking-[0.14em] text-on-primary-container">{{ brandSubtitle }}</p>
                     </div>
                 </Link>
 
                 <Link href="/">
-                    <AppButton variant="ghost" size="compact" class="!text-on-primary hover:!bg-on-primary/10 font-bold" icon="arrow_back">
+                    <AppButton variant="ghost" size="compact" class="!text-on-primary hover:!bg-on-primary/10 font-semibold" icon="arrow_back">
                         Kembali ke Beranda
                     </AppButton>
                 </Link>
             </div>
 
-            <!-- Central Content Pitch -->
-            <div class="relative z-10 my-auto mx-auto max-w-xl text-center space-y-6">
-                <!-- Living Financial Activity Chart Graphic -->
-                <div class="chart-container mx-auto grid max-w-xs grid-cols-3 items-end gap-4 relative will-change-transform" aria-hidden="true">
-                    <div class="chart-bar chart-bar-1 h-24 rounded-t-2xl bg-on-primary/20 backdrop-blur-sm shadow-sm relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1 bg-secondary-container/60" />
-                    </div>
-                    <div class="chart-bar chart-bar-2 h-40 rounded-t-2xl bg-secondary-container/40 backdrop-blur-sm shadow-sm relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-secondary-container" />
-                    </div>
-                    <div class="chart-bar chart-bar-3 h-32 rounded-t-2xl bg-on-primary/30 backdrop-blur-sm shadow-sm relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1 bg-secondary-container/60" />
+            <!-- Central showcase — mini summary card ala hero storefront -->
+            <div class="relative z-10 my-auto mx-auto w-full max-w-md space-y-7">
+                <div ref="showcaseRef" class="showcase-stack will-change-transform">
+                    <!-- Panel tile dekoratif: angka/nama kelompok di bawah adalah contoh ilustratif, bukan data lembaga. -->
+                    <div class="rounded-xl border border-on-primary/15 bg-primary-container/60 p-5 card-shadow">
+                        <div class="mb-3 flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-on-primary">Ringkasan hari ini</p>
+                            <AppBadge tone="primary-soft" class="!text-on-primary-container">Periode berjalan</AppBadge>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="summary-row rounded-lg border border-on-primary/10 bg-primary/40 p-3">
+                                <p class="text-[11px] text-on-primary-container">Pengajuan baru</p>
+                                <p class="mt-1 text-sm font-bold text-on-primary">Kelompok Melati III</p>
+                            </div>
+                            <div class="summary-row rounded-lg border border-on-primary/10 bg-primary/40 p-3">
+                                <p class="text-[11px] text-on-primary-container">Setoran tercatat</p>
+                                <p class="mt-1 font-mono text-sm font-bold tabular-nums text-on-primary">{{ money(983333) }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 rounded-lg border border-on-primary/10 bg-primary/40 p-3">
+                            <p class="mb-1 text-xs font-bold text-on-primary">Angsuran menunggu</p>
+                            <div class="summary-row flex items-center justify-between gap-3 border-t border-on-primary/10 py-2">
+                                <span class="text-xs text-on-primary-container">Kelompok Mawar IV</span>
+                                <AppBadge tone="warning-soft" class="!text-on-primary-container">KOL 2</AppBadge>
+                            </div>
+                            <div class="summary-row flex items-center justify-between gap-3 border-t border-on-primary/10 py-2">
+                                <span class="text-xs text-on-primary-container">Kelompok Kenanga</span>
+                                <AppBadge tone="success-soft" class="!text-on-primary-container">KOL 1</AppBadge>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="space-y-3">
-                    <div class="brand-text inline-flex items-center gap-2 rounded-full bg-on-primary/10 backdrop-blur-sm px-3.5 py-1 text-xs font-bold text-on-primary border border-on-primary/15 shadow-xs">
-                        <span class="size-2 rounded-full bg-secondary-container animate-ping" />
-                        <span>Platform Keuangan SAK EP & DBM</span>
-                    </div>
-
-                    <h2 class="brand-text text-3xl font-black tracking-tight text-on-primary lg:text-4xl leading-snug">
-                        Tata Kelola Keuangan BUMDesma yang Akuntabel
+                <div class="space-y-4">
+                    <span class="mb-2 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
+                    <h2 class="brand-text text-3xl font-bold leading-snug tracking-tight text-on-primary lg:text-4xl">
+                        Tata kelola keuangan BUMDesma di satu tempat.
                     </h2>
-
-                    <p class="brand-text text-sm leading-relaxed text-primary-fixed-dim">
-                        Sistem manajemen pinjaman bergulir, otomatisasi pembukuan jurnal akuntansi, dan integrasi pengawasan Dinas PMD Kabupaten dalam satu pintu.
+                    <p class="brand-text max-w-md text-sm leading-relaxed text-on-primary-container">
+                        Pembukuan jurnal SAK EP, pemantauan pinjaman bergulir, dan LPJ Pack tahunan dihasilkan dari data yang sama — tanpa rekap ulang di luar aplikasi.
                     </p>
                 </div>
             </div>
 
-            <!-- Brand Footer Badges -->
-            <footer class="brand-footer relative z-10 flex items-center justify-between border-t border-on-primary/10 pt-6 text-xs text-primary-fixed-dim">
-                <span class="font-semibold flex items-center gap-1.5">
-                    <AppIcon name="verified_user" class="text-secondary-container text-base" /> Sesuai Regulasi PP No. 11/2021
+            <!-- Brand footer -->
+            <footer class="brand-footer relative z-10 flex items-center justify-between border-t border-on-primary/15 pt-6 text-xs text-on-primary-container">
+                <span class="flex items-center gap-1.5 font-semibold">
+                    <AppIcon name="description" class="text-base text-tertiary-fixed-dim" /> Laporan SAK EP
                 </span>
-                <span class="font-semibold flex items-center gap-1.5">
-                    <AppIcon name="lock" class="text-secondary-container text-base" /> Enkripsi & Database Sharding
+                <span class="flex items-center gap-1.5 font-semibold">
+                    <AppIcon name="inventory" class="text-base text-tertiary-fixed-dim" /> LPJ Pack tahunan
                 </span>
             </footer>
         </section>
 
         <!-- Right Form Panel -->
-        <section class="flex flex-1 flex-col justify-between overflow-y-auto p-6 sm:p-12 lg:p-16 bg-surface-container-lowest">
-            <!-- Mobile Top Header -->
-            <div class="flex items-center justify-between lg:hidden mb-8">
-                <Link href="/" class="flex items-center gap-2">
-                    <div class="grid size-10 place-items-center rounded-xl bg-primary-container text-on-primary shadow-sm">
-                        <AppIcon name="account_balance" class="text-2xl" />
+        <section class="flex flex-1 flex-col justify-between overflow-y-auto border-l border-outline-variant bg-surface-container-lowest p-6 sm:p-12 lg:p-16">
+            <!-- Mobile top header -->
+            <div class="mb-8 flex items-center justify-between lg:hidden">
+                <Link href="/" class="flex min-w-0 items-center gap-2">
+                    <div class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary text-on-primary">
+                        <img
+                            v-if="brandLogo"
+                            :src="brandLogo"
+                            :alt="`Logo ${brandName}`"
+                            class="size-full bg-surface-container-lowest object-contain p-1"
+                        >
+                        <AppIcon v-else name="account_balance" class="text-2xl" />
                     </div>
-                    <span class="text-lg font-black text-primary">SIDBM Next</span>
+                    <span class="truncate text-lg font-bold text-primary" :title="brandName">{{ brandName }}</span>
                 </Link>
 
                 <Link href="/">
-                    <AppButton variant="ghost" size="compact" icon="arrow_back">
-                        Beranda
-                    </AppButton>
+                    <AppButton variant="ghost" size="compact" icon="arrow_back">Beranda</AppButton>
                 </Link>
             </div>
 
-            <!-- Form Container -->
+            <!-- Form container -->
             <div ref="formContainerRef" class="my-auto mx-auto w-full max-w-md space-y-8 will-change-transform">
-                <header class="form-anim-item space-y-2">
-                    <span class="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 text-xs font-bold text-primary shadow-xs">
-                        Portal Autentikasi Pengurus & Admin
-                    </span>
-                    <h1 class="text-3xl font-black tracking-tight text-primary">Masuk ke Akun Anda</h1>
+                <header class="form-anim-item space-y-3">
+                    <span class="mb-1 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
+                    <AppBadge tone="primary-soft">Portal Autentikasi Pengurus</AppBadge>
+                    <h1 class="text-3xl font-bold tracking-tight text-primary">Masuk ke akun Anda</h1>
                     <p class="text-sm text-on-surface-variant">Masukkan kredensial pengguna terdaftar BUMDesma Anda.</p>
                 </header>
+
+                <div v-if="props.activeSession" class="form-anim-item space-y-4 rounded-xl border border-outline-variant bg-surface-container-low p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-fixed text-primary">
+                            <AppIcon name="switch_account" class="text-xl" />
+                        </div>
+                        <p class="text-sm leading-relaxed text-on-surface-variant">
+                            <span class="font-bold text-primary">Sesi aktif: {{ props.activeSession.name }}.</span>
+                            Masuk sebagai akun lain akan mengakhiri sesi tersebut.
+                        </p>
+                    </div>
+                    <AppCheckbox
+                        v-model="form.switch_user"
+                        variant="inline"
+                        label="Ganti akun"
+                    />
+                </div>
 
                 <form class="space-y-6" @submit.prevent="submit">
                     <div class="form-anim-item">
@@ -326,7 +374,7 @@ onMounted(() => {
                     <div class="form-anim-item">
                         <AppInput
                             v-model="form.password"
-                            label="Kata Sandi (Password)"
+                            label="Kata Sandi"
                             icon="lock"
                             :type="showPassword ? 'text' : 'password'"
                             autocomplete="current-password"
@@ -349,17 +397,6 @@ onMounted(() => {
                         </AppInput>
                     </div>
 
-                    <div
-                        v-if="props.activeSession"
-                        class="form-anim-item space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4"
-                    >
-                        <p class="text-sm leading-relaxed text-on-surface-variant">
-                            <span class="font-bold text-primary">Sesi aktif: {{ props.activeSession.name }}.</span>
-                            Masuk sebagai akun lain akan mengakhiri sesi tersebut.
-                        </p>
-                        <AppCheckbox v-model="form.switch_user" variant="inline" label="Ganti akun" />
-                    </div>
-
                     <div class="form-anim-item flex items-center justify-between text-sm">
                         <AppCheckbox v-model="form.remember" variant="inline" label="Ingat saya di perangkat ini" />
                     </div>
@@ -367,18 +404,18 @@ onMounted(() => {
                     <div class="form-anim-item">
                         <AppButton
                             type="submit"
-                            variant="success"
+                            variant="primary"
                             size="large"
-                            class="w-full font-bold shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+                            class="w-full font-bold"
                             :loading="form.processing"
                             icon="login"
                         >
-                            {{ form.processing ? 'Memeriksa Akun...' : 'Masuk ke Dashboard' }}
+                            {{ form.processing ? 'Memeriksa akun...' : 'Masuk ke Dashboard' }}
                         </AppButton>
                     </div>
 
                     <div class="form-anim-item text-center">
-                        <Link :href="route('password.request')" class="text-sm font-bold text-primary hover:underline">
+                        <Link :href="route('password.request')" class="text-sm font-semibold text-primary hover:underline">
                             Lupa password?
                         </Link>
                     </div>
@@ -396,14 +433,9 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <!-- Google Login -->
+                <!-- Google login -->
                 <a href="/auth/google/redirect?action=login" class="form-anim-item block w-full">
-                    <AppButton
-                        type="button"
-                        variant="secondary"
-                        size="large"
-                        class="w-full font-bold shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                    >
+                    <AppButton type="button" variant="secondary" size="large" class="w-full font-semibold">
                         <template #icon>
                             <svg class="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -416,28 +448,22 @@ onMounted(() => {
                     </AppButton>
                 </a>
 
-                <!-- Help Info Card -->
-                <div class="form-anim-item rounded-2xl border border-outline-variant/70 bg-surface-container-low p-4 text-xs text-on-surface-variant leading-relaxed flex items-start gap-3 shadow-xs">
-                    <div class="grid size-7 place-items-center rounded-lg bg-primary-fixed text-primary shrink-0 mt-0.5">
+                <!-- Help card -->
+                <div class="form-anim-item flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-xs leading-relaxed text-on-surface-variant">
+                    <div class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-primary-fixed text-primary">
                         <AppIcon name="info" class="text-base" />
                     </div>
                     <div>
                         <p class="font-bold text-primary">Butuh bantuan akses?</p>
-                        <p class="mt-0.5">Lupa kata sandi atau akun terblokir? Silakan hubungi Administrator Utama BUMDesma atau Dinas PMD setempat.</p>
+                        <p class="mt-0.5">Lupa kata sandi atau akun terblokir? Hubungi Administrator Utama BUMDesma atau Dinas PMD setempat.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Copyright -->
+            <!-- Footer -->
             <footer class="mt-8 text-center text-xs font-medium text-outline">
-                &copy; 2026 BUMDesma LKD. Seluruh hak cipta dilindungi.
+                &copy; 2026 {{ brandName }}. Seluruh hak cipta dilindungi.
             </footer>
         </section>
     </main>
 </template>
-
-<style scoped>
-.login-panel {
-    background: linear-gradient(145deg, var(--color-primary) 0%, var(--color-primary-container) 100%);
-}
-</style>

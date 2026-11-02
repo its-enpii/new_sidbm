@@ -79,7 +79,6 @@ final class InvoiceController
         $this->assertTenantOwns($invoice, $context);
 
         $invoice->load([
-            'subscription.plan:row_id,code,name',
             'payments' => fn ($q) => $q->latest('row_id'),
         ]);
 
@@ -137,11 +136,6 @@ final class InvoiceController
                 'issued_at' => $invoice->issued_at?->toDateTimeString(),
                 'due_at' => $invoice->due_at?->toDateString(),
                 'paid_at' => $invoice->paid_at?->toDateTimeString(),
-                'subscription' => $invoice->subscription ? [
-                    'row_id' => $invoice->subscription->row_id,
-                    'status' => $invoice->subscription->status,
-                    'plan' => $invoice->subscription->plan?->only(['code', 'name']),
-                ] : null,
                 'is_open' => $invoice->isOpen() && $invoice->status !== 'draft',
             ],
             'active_gateway' => $activeGateway,

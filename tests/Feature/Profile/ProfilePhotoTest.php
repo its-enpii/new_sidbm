@@ -9,6 +9,7 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Support\UploadsDisk;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\UploadedFile;
@@ -51,7 +52,7 @@ final class ProfilePhotoTest extends TestCase
 
     public function test_user_can_upload_profile_photo_and_persists(): void
     {
-        Storage::fake('public');
+        Storage::fake(UploadsDisk::name());
 
         $user = $this->createTenantMember();
         $fakeImage = UploadedFile::fake()->image('profile_pic.jpg', 200, 200);
@@ -67,7 +68,7 @@ final class ProfilePhotoTest extends TestCase
         $this->assertNotNull($freshUser->photo_path);
         $this->assertStringStartsWith('users/'.$user->row_id.'/photo.', $freshUser->photo_path);
 
-        Storage::disk('public')->assertExists($freshUser->photo_path);
+        Storage::disk(UploadsDisk::name())->assertExists($freshUser->photo_path);
     }
 
     public function test_uploaded_photo_can_be_served_via_storage_route(): void
@@ -111,7 +112,7 @@ final class ProfilePhotoTest extends TestCase
 
     public function test_user_can_delete_profile_photo(): void
     {
-        Storage::fake('public');
+        Storage::fake(UploadsDisk::name());
 
         $user = $this->createTenantMember();
         $fakeImage = UploadedFile::fake()->image('profile_pic.jpg', 200, 200);
@@ -126,7 +127,7 @@ final class ProfilePhotoTest extends TestCase
 
         $finalUser = User::query()->find($user->row_id);
         $this->assertNull($finalUser->photo_path);
-        Storage::disk('public')->assertMissing($photoPath);
+        Storage::disk(UploadsDisk::name())->assertMissing($photoPath);
     }
 
     private function createTenantMember(): User

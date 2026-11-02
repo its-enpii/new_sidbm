@@ -35,13 +35,22 @@ final readonly class TenantWorkbench
             throw new RuntimeException("Tenant [{$tenant->code}] placement is incomplete.");
         }
 
+        $snapshot = $this->context->isInitialized()
+            ? [$this->context->tenant(), $this->context->placement(), $this->context->shard()]
+            : null;
+
         $this->connections->connect($shard);
         $this->context->initialize($tenant, $placement, $shard);
 
         try {
             return $callback($tenant);
         } finally {
-            $this->context->clear();
+            if ($snapshot === null) {
+                $this->context->clear();
+            } else {
+                $this->context->initialize($snapshot[0], $snapshot[1], $snapshot[2]);
+            }
+
             $this->connections->disconnect();
         }
     }

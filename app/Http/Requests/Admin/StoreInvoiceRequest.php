@@ -19,19 +19,12 @@ final class StoreInvoiceRequest extends FormRequest
         return [
             'tenant_id' => ['required', 'integer', Rule::exists('tenants', 'row_id')],
             'purpose' => ['required', 'string', Rule::in([
-                'subscription',
                 'setup',
                 'support',
                 'training',
                 'custom_dev',
                 'other',
             ])],
-            'subscription_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('subscriptions', 'row_id'),
-                Rule::requiredIf(fn () => $this->input('purpose') === 'subscription'),
-            ],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'currency' => ['nullable', 'string', 'size:3', Rule::in(['IDR', 'USD'])],
             'due_at' => ['nullable', 'date'],
@@ -47,7 +40,6 @@ final class StoreInvoiceRequest extends FormRequest
         return [
             'tenant_id' => 'tenant',
             'purpose' => 'keperluan',
-            'subscription_id' => 'langganan',
             'amount' => 'nominal',
             'due_at' => 'jatuh tempo',
             'description' => 'deskripsi',

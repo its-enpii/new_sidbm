@@ -4,20 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Billing;
 
+use App\Domain\Billing\Services\SubscriptionGateService;
+use App\Domain\Features\Services\FeatureAccessService;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Invoice;
+use App\Models\Platform\License;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
-use App\Services\Billing\InvoicePaymentService;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
 final class InvoiceBlockingTest extends TestCase
 {
+    use IssuesTenantLicense;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -108,9 +113,15 @@ final class InvoiceBlockingTest extends TestCase
         $this->assertFalse((bool) $invoice->blocks_access);
     }
 
-    public function test_tenant_with_blocking_invoice_is_redirected_to_invoice_page_from_operational_routes(): void
+    /**
+     * BRIEF-f17-w4a: gerbang rute operasional kini memakai LISENSI, bukan
+     * tagihan. Tagihan `blocks_access` tetap tercatat untuk penagihan
+     * (SubscriptionGateService) tetapi TIDAK mengunci rute.
+     */
+    public function test_tenant_with_blocking_invoice_keeps_operational_access_while_licensed(): void
     {
         [$tenantUser, $tenant] = $this->createTenantWithUser('block_tenant_3');
+        $this->issueActiveLicenseFor($tenant);
 
         $invoice = Invoice::query()->create([
             'public_id' => (string) Str::ulid(),
@@ -126,41 +137,35 @@ final class InvoiceBlockingTest extends TestCase
             'blocks_access' => true,
         ]);
 
-        // Accessing dashboard -> redirected directly to invoice show page
+        $this->assertTrue(app(SubscriptionGateService::class)->check((int) $tenant->row_id)['blocked']);
+
         $this->actingAs($tenantUser)
             ->get('/dashboard')
-            ->assertRedirect(route('billing.invoices.show', $invoice->row_id));
+            ->assertOk();
+
+        // Halaman tagihan tetap dapat dibuka langsung.
+        $this->actingAs($tenantUser)
+            ->get("/billing/invoices/{$invoice->row_id}")
+            ->assertOk();
     }
 
-    public function test_tenant_with_blocking_invoice_receives_402_on_json_operational_requests(): void
+    public function test_tenant_without_license_receives_403_on_json_operational_requests(): void
     {
-        [$tenantUser, $tenant] = $this->createTenantWithUser('block_tenant_4');
-
-        $invoice = Invoice::query()->create([
-            'public_id' => (string) Str::ulid(),
-            'number' => 'INV-JSON-BLOCK',
-            'tenant_id' => $tenant->row_id,
-            'purpose' => 'other',
-            'status' => 'issued',
-            'amount' => 450000,
-            'amount_paid' => 0,
-            'currency' => 'IDR',
-            'blocks_access' => true,
-        ]);
+        [$tenantUser] = $this->createTenantWithUser('block_tenant_4');
 
         $response = $this->actingAs($tenantUser)
             ->getJson('/dashboard');
 
-        $response->assertStatus(402);
+        $response->assertStatus(403);
         $response->assertJson([
-            'status' => 'blocked',
-            'invoice_id' => $invoice->row_id,
+            'status' => 'license_inactive',
         ]);
     }
 
     public function test_tenant_with_blocking_invoice_can_still_access_billing_routes_and_logout(): void
     {
         [$tenantUser, $tenant] = $this->createTenantWithUser('block_tenant_5');
+        $this->issueActiveLicenseFor($tenant);
 
         $invoice = Invoice::query()->create([
             'public_id' => (string) Str::ulid(),
@@ -174,67 +179,44 @@ final class InvoiceBlockingTest extends TestCase
             'blocks_access' => true,
         ]);
 
-        // Invoices index is allowed
         $this->actingAs($tenantUser)
             ->get('/billing/invoices')
             ->assertOk();
 
-        // Invoice show is allowed
         $this->actingAs($tenantUser)
             ->get("/billing/invoices/{$invoice->row_id}")
             ->assertOk();
 
-        // Profile is allowed
         $this->actingAs($tenantUser)
             ->get('/profile')
             ->assertOk();
 
-        // Logout is allowed
         $this->actingAs($tenantUser)
             ->post('/logout')
             ->assertRedirect();
     }
 
-    public function test_paying_blocking_invoice_restores_operational_access(): void
+    public function test_renewing_license_restores_operational_access(): void
     {
         [$tenantUser, $tenant] = $this->createTenantWithUser('block_tenant_6');
 
-        $invoice = Invoice::query()->create([
-            'public_id' => (string) Str::ulid(),
-            'number' => 'INV-PAY-RESTORE',
-            'tenant_id' => $tenant->row_id,
-            'purpose' => 'other',
-            'status' => 'issued',
-            'amount' => 150000,
-            'amount_paid' => 0,
-            'currency' => 'IDR',
-            'blocks_access' => true,
-        ]);
+        $this->issueActiveLicenseFor($tenant);
+        License::query()->update(['is_active' => false]);
+        $this->assertFalse(app(FeatureAccessService::class)->resolveLicense((int) $tenant->row_id));
 
-        // Initially blocked
+        $this->actingAs($tenantUser)->get('/dashboard')->assertRedirect();
+
+        $this->issueActiveLicenseFor($tenant);
+
         $this->actingAs($tenantUser)
             ->get('/dashboard')
-            ->assertRedirect(route('billing.invoices.show', $invoice->row_id));
-
-        // Pay the invoice
-        $payments = app(InvoicePaymentService::class);
-        $payments->recordManual($invoice, [
-            'amount' => 150000,
-            'paid_at' => now(),
-            'notes' => 'Pembayaran lunas',
-        ], $tenantUser);
-
-        $invoice->refresh();
-        $this->assertSame('paid', $invoice->status);
-
-        // Access is restored (will not redirect to billing invoice show)
-        $response = $this->actingAs($tenantUser)->get('/dashboard');
-        $this->assertNotEquals(302, $response->getStatusCode());
+            ->assertOk();
     }
 
     public function test_invoice_without_blocks_access_does_not_block_operational_routes(): void
     {
         [$tenantUser, $tenant] = $this->createTenantWithUser('block_tenant_7');
+        $this->issueActiveLicenseFor($tenant);
 
         Invoice::query()->create([
             'public_id' => (string) Str::ulid(),
@@ -248,8 +230,11 @@ final class InvoiceBlockingTest extends TestCase
             'blocks_access' => false,
         ]);
 
-        $response = $this->actingAs($tenantUser)->get('/dashboard');
-        $this->assertNotEquals(302, $response->getStatusCode());
+        $this->actingAs($tenantUser)
+            ->get('/dashboard')
+            ->assertOk();
+
+        $this->assertFalse(app(SubscriptionGateService::class)->check((int) $tenant->row_id)['blocked']);
     }
 
     /**

@@ -18,13 +18,14 @@ use App\Http\Requests\Settings\WhatsappRequest;
 use App\Services\OfflineAccessService;
 use App\Services\TenantSettingService;
 use App\Services\WhatsappGatewayService;
+use App\Support\UploadsDisk;
+use App\Tenancy\Services\TenantSequenceService;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -52,6 +53,7 @@ final class SettingsController
 
         $products = DB::connection('tenant')
             ->table('loan_products')
+            ->where('tenant_id', $context->id())
             ->orderBy('code')
             ->get($columns)
             ->map(fn ($p) => [
@@ -67,7 +69,7 @@ final class SettingsController
             ->values()
             ->all();
 
-        $logoUrl = $profile->logo_path ? asset('storage/'.$profile->logo_path) : null;
+        $logoUrl = UploadsDisk::url($profile->logo_path);
         $templates = $signatures->all();
         $signatureImages = $images->urls();
         $hasAny = collect($templates)->contains(fn (string $html) => trim($html) !== '');
@@ -78,16 +80,14 @@ final class SettingsController
         return Inertia::render('Settings/Index', [
             'signatureImages' => $signatureImages,
             'identity' => [
-                'legal_name' => (string) $profile->legal_name,
-                'short_name' => $profile->short_name,
-                'registration_number' => $profile->registration_number,
-                'tax_number' => $profile->tax_number,
-                'address' => $profile->address,
-                'phone' => $profile->phone,
-                'email' => $profile->email,
-                'website' => $profile->website,
-                'timezone' => (string) ($profile->timezone ?: 'Asia/Jakarta'),
-                'operational_start_date' => $profile->operational_start_date?->toDateString(),
+                'legal_name' => (string) ($profile?->legal_name ?? ''),
+                'short_name' => $profile?->short_name,
+                'district_name' => (string) ($profile?->district_name ?? ''),
+                'regency_name' => (string) ($profile?->regency_name ?? ''),
+                'registration_number' => (string) ($profile?->registration_number ?? ''),
+                'address' => (string) ($profile?->address ?? ''),
+                'phone' => (string) ($profile?->phone ?? ''),
+                'logo_url' => $profile?->logo_url ?? null,
             ],
             'products' => $products,
             'logoUrl' => $logoUrl,
@@ -107,32 +107,26 @@ final class SettingsController
     public function updateIdentity(IdentityRequest $request, TenantContext $context): RedirectResponse
     {
         $data = $request->validated();
-        $tenantId = $context->id();
 
-        DB::connection('tenant')->table('organization_profiles')->updateOrInsert(
-            ['tenant_id' => $tenantId],
-            [
-                'legal_name' => $data['legal_name'],
-                'short_name' => $data['short_name'] ?? null,
-                'registration_number' => $data['registration_number'] ?? null,
-                'tax_number' => $data['tax_number'] ?? null,
-                'address' => $data['address'] ?? null,
-                'phone' => $data['phone'] ?? null,
-                'email' => $data['email'] ?? null,
-                'website' => $data['website'] ?? null,
-                'timezone' => $data['timezone'],
-                'operational_start_date' => isset($data['operational_start_date'])
-                    ? CarbonImmutable::parse($data['operational_start_date'])->toDateString()
-                    : null,
-                'updated_at' => now(),
-                'created_at' => now(),
-            ]
-        );
+        $this->persistOrganizationProfile($context, [
+            'legal_name' => $data['legal_name'],
+            'short_name' => $data['short_name'] ?? null,
+            'registration_number' => $data['registration_number'] ?? null,
+            'tax_number' => $data['tax_number'] ?? null,
+            'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'email' => $data['email'] ?? null,
+            'website' => $data['website'] ?? null,
+            'timezone' => $data['timezone'],
+            'operational_start_date' => isset($data['operational_start_date'])
+                ? CarbonImmutable::parse($data['operational_start_date'])->toDateString()
+                : null,
+        ]);
 
         return $this->flashRedirect('Identitas lembaga berhasil diperbarui.', 'identity');
     }
 
-    public function updateLendingSystem(LendingSystemRequest $request): RedirectResponse
+    public function updateLendingSystem(LendingSystemRequest $request, TenantContext $context): RedirectResponse
     {
         $data = $request->validated();
         $rows = $data['products'] ?? [];
@@ -150,6 +144,7 @@ final class SettingsController
             }
 
             DB::connection('tenant')->table('loan_products')
+                ->where('tenant_id', $context->id())
                 ->where('row_id', $row['row_id'])
                 ->update($update);
         }
@@ -175,23 +170,56 @@ final class SettingsController
 
         $profile = OrganizationProfile::query()->first();
         if ($profile !== null && $profile->logo_path) {
-            Storage::disk($this->uploadDisk())->delete($profile->logo_path);
+            UploadsDisk::disk()->delete($profile->logo_path);
         }
 
-        $path = $file->storeAs("tenants/{$tenantId}", 'logo.'.$extension, $this->uploadDisk());
+        $path = $file->storeAs("tenants/{$tenantId}", 'logo.'.$extension, UploadsDisk::name());
 
-        DB::connection('tenant')->table('organization_profiles')->updateOrInsert(
-            ['tenant_id' => $tenantId],
-            [
-                'legal_name' => $profile->legal_name ?? '',
-                'timezone' => $profile->timezone ?? 'Asia/Jakarta',
-                'logo_path' => $path,
-                'updated_at' => now(),
-                'created_at' => $profile->created_at ?? now(),
-            ]
-        );
+        // Hanya kolom logo yang ditulis: legal_name/created_at milik profil lama tidak boleh tersentuh.
+        $this->persistOrganizationProfile($context, ['logo_path' => $path]);
 
         return $this->flashRedirect('Logo berhasil diperbarui.', 'logo');
+    }
+
+    /**
+     * Simpan profil lembaga lewat Eloquent agar kolom `id` (local id per tenant,
+     * BUKAN auto-increment) selalu terisi dari `tenant_sequences` saat INSERT.
+     *
+     * Tanpa sequence, INSERT tanpa `id` ditolak MySQL (SQLSTATE 1364) dan INSERT
+     * yang menebak angka bisa menabrak baris tenant lain (`id` hanya unik per tenant).
+     * Saat UPDATE, `id` dan `created_at` sengaja tidak ditulis agar baris lama utuh.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function persistOrganizationProfile(TenantContext $context, array $attributes): OrganizationProfile
+    {
+        $profile = OrganizationProfile::query()->first();
+
+        if ($profile !== null) {
+            $profile->fill($attributes);
+            $profile->save();
+
+            return $profile;
+        }
+
+        $profile = new OrganizationProfile($attributes);
+        // `id` wajib dari sequence: kolom ini NOT NULL tanpa default/auto_increment.
+        $profile->id = app(TenantSequenceService::class)->next('organization_profiles');
+
+        // legal_name NOT NULL: pakai nama tenant bila belum pernah diisi.
+        if (trim((string) $profile->legal_name) === '') {
+            $profile->legal_name = (string) $context->tenant()->name;
+        }
+
+        if (trim((string) $profile->timezone) === '') {
+            $profile->timezone = 'Asia/Jakarta';
+        }
+
+        $profile->created_at = now();
+        $profile->updated_at = now();
+        $profile->save();
+
+        return $profile;
     }
 
     public function destroyLogo(TenantContext $context): RedirectResponse
@@ -200,7 +228,7 @@ final class SettingsController
         $profile = OrganizationProfile::query()->first();
 
         if ($profile !== null && $profile->logo_path) {
-            Storage::disk($this->uploadDisk())->delete($profile->logo_path);
+            UploadsDisk::disk()->delete($profile->logo_path);
             DB::connection('tenant')->table('organization_profiles')
                 ->where('tenant_id', $tenantId)
                 ->update(['logo_path' => null, 'updated_at' => now()]);
@@ -313,15 +341,6 @@ final class SettingsController
         }
 
         return $this->flashRedirect('Pengaturan akses offline berhasil disimpan.', 'offline');
-    }
-
-    /**
-     * Disk used for user supplied uploads, following FILESYSTEM_DISK so tenant
-     * logos land on EnStorage S3 when it is the configured disk.
-     */
-    private function uploadDisk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
     }
 
     private function whatsappPayload(TenantSettingService $settings, WhatsappGatewayService $gateway): array

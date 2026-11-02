@@ -52,6 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'tripay/callback',
+            'duitku/callback',
+            'xendit/callback',
             'api/billing/tripay/callback',
         ]);
 

@@ -138,12 +138,12 @@ final class OfflineAccessTest extends TestCase
             ]);
         $this->assertNotSame(403, $collectorResponse->getStatusCode());
 
-        // Non-selected user should still be blocked. In real browsers the
-        // next request recreates the session (a per-user session id), so drop
-        // this test-session's inherited password-hash marker first; otherwise
-        // the hash guard would end that session (302) before EnsurePermission
-        // can answer. The 401/403 contract itself is asserted unchanged below.
-        session()->forget('password_hash_web');
+        // Non-selected user should still be blocked. Sesi test memakai app
+        // instance yang sama; logout-kan kolektor dulu agar user outsider
+        // benar-benar yang diautentikasi (tanpa ini guard melihat sesi
+        // kolektor dan mengembalikan 302 alih-alih 401/403).
+        app('auth')->forgetGuards();
+        $this->app['session']->flush();
 
         $outsiderResponse = $this->actingAs($this->outsider)
             ->withHeader('X-Client-Offline', 'true')

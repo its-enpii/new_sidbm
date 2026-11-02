@@ -166,7 +166,7 @@ const { money } = useMoney();
                                     {{ tenant.name }}
                                 </Link>
                                 <p class="text-xs text-on-surface-variant truncate">
-                                    {{ tenant.code }} · {{ tenant.active_subscription?.plan?.name || 'Belum ada plan' }}
+                                    {{ tenant.code }} · {{ tenant.status }}
                                 </p>
                             </div>
                             <div class="text-right shrink-0">

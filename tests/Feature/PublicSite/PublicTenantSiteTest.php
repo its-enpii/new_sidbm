@@ -31,7 +31,7 @@ final class PublicTenantSiteTest extends TestCase
         $response = $this->get('http://localhost/');
 
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Home'));
+            ->assertInertia(fn ($page) => $page->component('Storefront/Index'));
     }
 
     public function test_unknown_host_soft_falls_back_to_vendor_home(): void
@@ -39,7 +39,7 @@ final class PublicTenantSiteTest extends TestCase
         $response = $this->get('http://unknown-domain.test/');
 
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Home'));
+            ->assertInertia(fn ($page) => $page->component('Storefront/Index'));
     }
 
     public function test_tenant_domain_renders_tenant_landing(): void
@@ -101,7 +101,7 @@ final class PublicTenantSiteTest extends TestCase
         // Suspended tenants are excluded from host matching entirely, so the
         // domain renders the vendor page rather than a branded but dead site.
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Home'));
+            ->assertInertia(fn ($page) => $page->component('Storefront/Index'));
     }
 
     public function test_desktop_client_header_redirects_to_login(): void

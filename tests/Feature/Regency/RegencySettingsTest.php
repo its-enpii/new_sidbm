@@ -6,6 +6,7 @@ namespace Tests\Feature\Regency;
 
 use App\Models\User;
 use App\Services\PlatformSettingService;
+use App\Support\UploadsDisk;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -66,7 +67,7 @@ final class RegencySettingsTest extends TestCase
 
     public function test_regency_user_can_upload_and_delete_logo(): void
     {
-        Storage::fake(config('filesystems.upload_disk', 'public'));
+        Storage::fake(UploadsDisk::name());
 
         $file = UploadedFile::fake()->image('pemkab.png', 200, 200);
 
@@ -77,14 +78,14 @@ final class RegencySettingsTest extends TestCase
         $path = app(PlatformSettingService::class)->get('regency.3301.logo_path');
         $this->assertNotNull($path);
 
-        Storage::disk(config('filesystems.upload_disk', 'public'))->assertExists($path);
+        Storage::disk(UploadsDisk::name())->assertExists($path);
 
         $this->actingAs($this->supervisor)
             ->delete('/regency/settings/logo')
             ->assertRedirect(route('regency.settings'));
 
         $this->assertNull(app(PlatformSettingService::class)->get('regency.3301.logo_path'));
-        Storage::disk(config('filesystems.upload_disk', 'public'))->assertMissing($path);
+        Storage::disk(UploadsDisk::name())->assertMissing($path);
     }
 
     public function test_regency_user_can_update_identity(): void

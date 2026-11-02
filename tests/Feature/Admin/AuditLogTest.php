@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Platform\AuditLog;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Invoice;
 use App\Models\Platform\Tenant;
@@ -125,11 +126,22 @@ final class AuditLogTest extends TestCase
             '--path' => 'database/migrations/platform',
             '--force' => true,
         ]);
+        $initial = AuditLog::query()->count();
         Schema::connection('platform')->drop('audit_logs');
 
-        app(AuditLogger::class)->record('system.smoke_test', description: 'should not throw');
+        try {
+            app(AuditLogger::class)->record('system.smoke_test', description: 'should not throw');
+        } finally {
+            // Kegagalan tabel hilang tidak boleh melempar; pulihkan skema agar
+            // kelas uji berikutnya tidak mewarisi platform DB tanpa audit_logs.
+            Artisan::call('migrate:fresh', [
+                '--database' => 'platform',
+                '--path' => 'database/migrations/platform',
+                '--force' => true,
+            ]);
+        }
 
-        $this->assertTrue(true);
+        $this->assertSame($initial, AuditLog::query()->count());
     }
 
     private function superadmin(): User

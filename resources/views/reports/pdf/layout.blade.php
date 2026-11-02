@@ -19,6 +19,7 @@
     $regency = $identity['regency_name'] ?? '';
     $locationLine = trim(($district !== '' ? 'Kec. ' . $district : '') . ' ' . ($regency !== '' ? 'Kab. ' . $regency : ''));
     $registration = $identity['registration_number'] ?? '';
+    $registrationLabel = ($registration !== '' ? 'SK Kemenkumham RI No. ' . $registration : '');
     $address = $identity['address'] ?? '';
     $phone = $identity['phone'] ?? '';
     $email = $identity['email'] ?? '';
@@ -85,7 +86,7 @@
             <tr>
                 <td>
                     <span style="font-size: 8px; color: grey;">
-                        <i>{{ $registration }}</i>
+                        <i>{{ $registrationLabel }}</i>
                     </span>
                 </td>
                 <td align="right">

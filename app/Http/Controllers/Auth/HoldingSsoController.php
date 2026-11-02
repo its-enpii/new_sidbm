@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Domain\Access\Models\Role;
 use App\Domain\Access\Models\UserRole;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Controller;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Tenancy\Services\ShardConnectionManager;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantResolver;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,12 +28,15 @@ use Throwable;
 final class HoldingSsoController extends Controller
 {
     /**
-     * Holding roles are intentionally mapped in one place. Holding tenant
-     * owners become SIDBM tenant admins; staff have no implicit SIDBM access.
+     * Holding roles are intentionally mapped in one place, and the mapping is
+     * deliberately total: the launcher (`holding\App\Http\Controllers\LauncherController::roleFor`)
+     * only ever issues `tenant_owner` or `tenant_staff`, so refusing one of the
+     * two would make every staff handshake fail. Both resolve to the local
+     * tenant administrator, exactly as `akubumdes` and `holding` already do.
      */
     private const ROLE_MAP = [
         'tenant_owner' => 'admin',
-        'tenant_staff' => null,
+        'tenant_staff' => 'admin',
     ];
 
     public function __invoke(
@@ -54,7 +59,7 @@ final class HoldingSsoController extends Controller
         $subTenantCode = $payload['sub_tenant_code'];
         try {
             $tenant = is_string($subTenantCode) && $subTenantCode !== ''
-                ? $resolver->resolveByCode($subTenantCode)
+                ? $this->resolveSubTenant($resolver, $subTenantCode)
                 : $this->defaultTenant();
         } catch (Throwable) {
             return $this->redirectFailed($request, 'Tenant tujuan tidak ditemukan.');
@@ -71,7 +76,6 @@ final class HoldingSsoController extends Controller
             $user = DB::connection('platform')->transaction(function () use ($payload, $tenant): User {
                 $values = [
                     'name' => (string) $payload['name'],
-                    'password' => Hash::make(bin2hex(random_bytes(20))),
                     'status' => 'active',
                     'tenant_id' => $tenant->row_id,
                 ];
@@ -80,6 +84,7 @@ final class HoldingSsoController extends Controller
                 if ($user === null) {
                     $user = User::query()->create([
                         ...$values,
+                        'password' => Hash::make(bin2hex(random_bytes(20))),
                         'public_id' => (string) Str::ulid(),
                         'email' => (string) $payload['email'],
                         'phone' => 'pending-wa-'.substr(md5((string) Str::ulid()), 0, 8),
@@ -107,6 +112,7 @@ final class HoldingSsoController extends Controller
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        AuthController::markLoginSession($request, $user);
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
         return redirect()->route('dashboard');
@@ -155,6 +161,47 @@ final class HoldingSsoController extends Controller
         unset($payload['signature']);
 
         return hash_equals(hash_hmac('sha256', json_encode($payload), $secret), $signature);
+    }
+
+    /**
+     * Resolve the holding-issued `sub_tenant_code` to *this* application's
+     * tenant.
+     *
+     * The frozen producer contract (see `admin\Services\TenantRegistrationService::subTenantCode`
+     * and `admin\Database\Seeders\TenantApplicationSeeder::subTenantCode`) writes
+     * `<tenant.code>-<app.slug>` — e.g. tenant `sidbm-local` becomes
+     * `sidbm-local-sidbm` for the SIDBM licence. SIDBM's own tenants never match
+     * that composite string verbatim, so without this normalization every SSO
+     * handshake bounced back to `/login` before the role map was even consulted.
+     *
+     * We keep the plain-code path first (older licences and every existing test
+     * still carry a bare tenant code) and only strip *our own* `-{app_slug}`
+     * suffix as a fallback. Nothing is loosened: the result must still be a
+     * tenant this app serves, and `TenantResolver` keeps enforcing the
+     * shard-ownership guard.
+     */
+    private function resolveSubTenant(TenantResolver $resolver, string $subTenantCode): Tenant
+    {
+        try {
+            return $resolver->resolveByCode($subTenantCode);
+        } catch (Throwable) {
+            // Fall through to the composite `<tenant.code>-<app.slug>` form.
+        }
+
+        $appSlug = trim((string) config('tenancy.app_slug', ''));
+        $suffix = $appSlug === '' ? '' : '-'.$appSlug;
+
+        if ($suffix === '' || ! str_ends_with($subTenantCode, $suffix)) {
+            throw (new ModelNotFoundException)->setModel(Tenant::class, [$subTenantCode]);
+        }
+
+        $localCode = substr($subTenantCode, 0, -strlen($suffix));
+
+        if ($localCode === '') {
+            throw (new ModelNotFoundException)->setModel(Tenant::class, [$subTenantCode]);
+        }
+
+        return $resolver->resolveByCode($localCode);
     }
 
     private function defaultTenant(): Tenant

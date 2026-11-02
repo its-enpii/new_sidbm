@@ -1,10 +1,12 @@
-@extends('reports.pdf.layout', ['title' => 'Neraca Saldo', 'identity' => $identity, 'period' => $period])
+@extends('reports.pdf.layout', ['title' => 'Neraca Saldo (Lajur)', 'identity' => $identity, 'period' => $period])
 
 @section('content')
 <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
     <tr>
         <td colspan="7" align="center">
-            <div style="font-size: 18px;"><b>NERACA</b></div>
+            {{-- Sepuluh kolom legacy (Neraca Saldo | Laba Rugi | Neraca) = neraca saldo lajur,
+                 bukan neraca posisi keuangan; judul disamakan dengan identitas dokumen. --}}
+            <div style="font-size: 18px;"><b>NERACA SALDO</b></div>
             <div style="font-size: 16px;"><b>{{ strtoupper($period['period_label'] ?? '') }}</b></div>
         </td>
     </tr>

@@ -7,17 +7,14 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Features\Services\FeatureAccessService;
 use App\Http\Requests\Admin\UpdateTenantRequest;
 use App\Http\Requests\StoreTenantRequest;
-use App\Models\Platform\Plan;
 use App\Models\Platform\Tenant;
 use App\Models\User;
 use App\Services\Admin\AuditLogger;
-use App\Services\Billing\SubscriptionService;
 use App\Services\TenantRegistrationService;
 use App\Tenancy\Services\PublicSiteResolver;
 use App\Tenancy\Services\TenantRegistrySynchronizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,7 +30,7 @@ final class TenantController
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
 
         $tenants = Tenant::query()
-            ->with(['placement.shard:row_id,code,name', 'activeSubscription.plan:row_id,code,name'])
+            ->with('placement.shard:row_id,code,name')
             ->withCount('memberships')
             ->when($search !== '', fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$search}%")
@@ -54,7 +51,7 @@ final class TenantController
                 'provisioned_at' => $tenant->provisioned_at?->toDateTimeString(),
                 'memberships_count' => $tenant->memberships_count,
                 'shard' => $tenant->placement?->shard?->only(['code', 'name']),
-                'plan' => $tenant->activeSubscription?->plan?->only(['code', 'name']),
+                'plan' => null,
                 'custom_domains' => array_values(array_filter(is_array($tenant->metadata) ? ($tenant->metadata['domains'] ?? ($tenant->metadata['domain'] ?? [])) : [])),
             ]);
 
@@ -86,8 +83,6 @@ final class TenantController
     {
         $tenant->load([
             'placement.shard:row_id,code,name,database_name',
-            'activeSubscription.plan',
-            'subscriptions' => fn ($q) => $q->with('plan:row_id,code,name')->latest('row_id')->limit(5),
         ]);
 
         $users = User::query()
@@ -125,24 +120,12 @@ final class TenantController
                 'suspended_at' => $tenant->suspended_at?->toDateTimeString(),
                 'custom_domains' => array_values(array_filter($domains)),
                 'shard' => $tenant->placement?->shard?->only(['row_id', 'code', 'name', 'database_name']),
-                'active_subscription' => $tenant->activeSubscription ? [
-                    'row_id' => $tenant->activeSubscription->row_id,
-                    'status' => $tenant->activeSubscription->status,
-                    'starts_at' => $tenant->activeSubscription->starts_at?->toDateString(),
-                    'ends_at' => $tenant->activeSubscription->ends_at?->toDateString(),
-                    'plan' => $tenant->activeSubscription->plan?->only(['row_id', 'code', 'name', 'price_monthly']),
-                ] : null,
+                'active_subscription' => null,
             ],
-            'recent_subscriptions' => $tenant->subscriptions->map(fn ($sub) => [
-                'row_id' => $sub->row_id,
-                'status' => $sub->status,
-                'starts_at' => $sub->starts_at?->toDateString(),
-                'ends_at' => $sub->ends_at?->toDateString(),
-                'plan' => $sub->plan?->only(['code', 'name']),
-            ]),
+            'recent_subscriptions' => [],
             'users' => $users,
             'recent_invoices' => $invoices,
-            'available_plans' => Plan::query()->where('is_active', true)->get(['row_id', 'code', 'name', 'price_monthly']),
+            'available_plans' => [],
         ]);
     }
 
@@ -297,30 +280,6 @@ final class TenantController
             'success',
             "Provision dilengkapi: COA +{$coa['inserted']} (skip {$coa['skipped']}), fiscal +{$result['fiscal_created']}."
         );
-    }
-
-    public function assignSubscription(Request $request, Tenant $tenant, SubscriptionService $subscriptions, AuditLogger $audit): RedirectResponse
-    {
-        $data = $request->validate([
-            'plan_id' => ['required', 'integer', Rule::exists('plans', 'row_id')->where('is_active', true)],
-            'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
-            'status' => ['nullable', Rule::in(['active', 'trialing'])],
-        ]);
-
-        $plan = Plan::query()->findOrFail($data['plan_id']);
-        $subscription = $subscriptions->assign($tenant, $plan, $data);
-
-        $audit->record(
-            'tenant.subscription.assign',
-            $tenant,
-            Plan::class,
-            $plan->row_id,
-            "Plan [{$plan->name}] ditetapkan untuk tenant [{$tenant->code}].",
-            ['plan_code' => $plan->code, ...$data],
-        );
-
-        return back()->with('success', 'Langganan ditetapkan.');
     }
 
     private function perPage(mixed $value): int

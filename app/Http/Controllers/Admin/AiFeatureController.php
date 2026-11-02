@@ -26,7 +26,7 @@ final class AiFeatureController
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
 
         $tenants = Tenant::query()
-            ->with(['activeSubscription.plan:row_id,code,name'])
+
             ->when($search !== '', fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('code', 'like', "%{$search}%")
@@ -42,7 +42,7 @@ final class AiFeatureController
                 'is_training_mode' => (bool) ($tenant->is_training_mode ?? false),
                 'ai_enabled' => $tenant->ai_enabled === null ? 'inherit' : ($tenant->ai_enabled ? 'on' : 'off'),
                 'effective_ai_enabled' => $featureAccess->aiEnabled((int) $tenant->row_id),
-                'plan' => $tenant->activeSubscription?->plan?->only(['code', 'name']),
+                'plan' => null,
             ]);
 
         $globalAiEnabled = (bool) $platformSettings->get('ai.enabled', true);

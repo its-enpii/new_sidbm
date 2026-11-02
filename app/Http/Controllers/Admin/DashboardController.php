@@ -90,7 +90,7 @@ final class DashboardController
 
         // 3. Open invoices requiring attention
         $openInvoices = Invoice::query()
-            ->with(['tenant:row_id,name,code', 'subscription.plan:row_id,name'])
+            ->with('tenant:row_id,name,code')
             ->whereIn('status', ['issued', 'partially_paid', 'overdue'])
             ->orderBy('due_at')
             ->limit(8)
@@ -98,7 +98,7 @@ final class DashboardController
 
         // 4. Recent tenants with subscription plan
         $recentTenants = Tenant::query()
-            ->with(['activeSubscription.plan:row_id,name,price_amount,billing_period'])
+            ->with([])
             ->latest('row_id')
             ->limit(5)
             ->get(['row_id', 'code', 'name', 'status', 'district_code', 'provisioned_at']);

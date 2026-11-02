@@ -76,7 +76,6 @@ final class ReportExportRoutesTest extends TestCase
         self::assertNull(Route::getRoutes()->getByName('lending.proposals.edit'));
         self::assertNull(Route::getRoutes()->getByName('lending.proposals.submit'));
         self::assertNull(Route::getRoutes()->getByName('lending.proposals.reject'));
-        self::assertNull(Route::getRoutes()->getByName('billing.invoices.checkout.tripay'));
         self::assertNull(Route::getRoutes()->getByName('master-data.groups.lookup'));
         self::assertNull(Route::getRoutes()->getByName('settings.whatsapp.pair'));
     }
