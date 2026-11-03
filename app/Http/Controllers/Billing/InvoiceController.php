@@ -107,14 +107,13 @@ final class InvoiceController
                 'method_code' => $payload['paymentMethod'] ?? $payload['payment_method'] ?? 'ONLINE',
                 'payment_name' => $payload['payment_name'] ?? ($activePayment->method === 'xendit' ? 'Pembayaran Xendit' : ($activePayment->method === 'duitku' ? 'Pembayaran Duitku' : 'Online Payment')),
                 'pay_code' => $payload['vaNumber'] ?? $payload['pay_code'] ?? null,
-                'qr_url' => $payload['qrCode'] ?? $payload['qr_url'] ?? null,
-                'qr_string' => $payload['qrCode'] ?? $payload['qr_string'] ?? null,
+                'qr_url' => $payload['qr_url'] ?? $payload['qrCodeUrl'] ?? $payload['qrCode'] ?? null,
+                'qr_string' => $payload['qr_string'] ?? $payload['qrString'] ?? $payload['qrCode'] ?? $payload['qr_url'] ?? null,
                 'amount' => (int) ($payload['amount'] ?? $activePayment->amount),
                 'total_amount' => (int) ($payload['amount'] ?? $activePayment->amount),
                 'fee_customer' => (int) ($payload['fee_customer'] ?? 0),
                 'expired_time' => isset($payload['expired_time']) ? date('Y-m-d H:i:s', (int) $payload['expired_time']) : null,
                 'instructions' => $payload['instructions'] ?? [],
-                'checkout_url' => $activePayment->tripay_checkout_url ?: ($payload['invoice_url'] ?? $payload['paymentUrl'] ?? null),
             ];
         }
 
@@ -149,10 +148,9 @@ final class InvoiceController
                 'paid_at' => $p->paid_at?->toDateTimeString(),
                 'reference' => $p->reference,
                 'tripay_reference' => $p->tripay_reference,
-                'tripay_checkout_url' => $p->tripay_checkout_url,
                 'payment_name' => $p->tripay_payload['payment_name'] ?? ($p->method === 'xendit' ? 'Xendit Payment' : ($p->method === 'duitku' ? 'Duitku Payment' : null)),
                 'pay_code' => $p->tripay_payload['vaNumber'] ?? $p->tripay_payload['pay_code'] ?? null,
-                'qr_url' => $p->tripay_payload['qrCode'] ?? $p->tripay_payload['qr_url'] ?? null,
+                'qr_url' => $p->tripay_payload['qr_url'] ?? $p->tripay_payload['qrCodeUrl'] ?? $p->tripay_payload['qrCode'] ?? null,
                 'notes' => $p->notes,
             ]),
         ]);

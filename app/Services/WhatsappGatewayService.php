@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Features\Services\FeatureAccessService;
 use App\Domain\Notifications\Contracts\QuotaChecker;
 use App\Domain\Notifications\Models\WhatsappInstance;
 use App\Domain\Notifications\Models\WhatsappMessage;
@@ -35,6 +36,7 @@ final class WhatsappGatewayService
         private TenantContext $context,
         private HttpFactory $http,
         private QuotaChecker $quota,
+        private ?FeatureAccessService $features = null,
     ) {}
 
     public function isEnabled(): bool
@@ -102,6 +104,28 @@ final class WhatsappGatewayService
     public function createInstance(?string $lokasi = null, ?string $instanceName = null): array
     {
         $targetInstance = $instanceName ?: $this->getInstance();
+
+        // Fail-closed: jumlah instance aktif tidak boleh melebihi kapasitas
+        // efektif (base lisensi + add-on instance WhatsApp).
+        $cap = $this->instanceCap();
+        if ($cap !== null) {
+            $active = $this->countTrackedInstances();
+
+            if ($active >= $cap) {
+                return [
+                    'success' => false,
+                    'instance' => $targetInstance,
+                    'qr' => null,
+                    'pairingCode' => null,
+                    'state' => 'instance_limit_reached',
+                    'message' => sprintf(
+                        'Batas instance WhatsApp tercapai (%d/%d). Tambahkan add-on instance untuk menambah kapasitas.',
+                        $active,
+                        $cap,
+                    ),
+                ];
+            }
+        }
 
         if (! $this->isConfigured()) {
             return [
@@ -616,6 +640,42 @@ final class WhatsappGatewayService
             return $rowId !== null ? (int) $rowId : null;
         } catch (\Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * Kapasitas instance efektif; null = tenant tanpa entitlement (tidak
+     * diberi cap tambahan oleh billing — gerbang fitur menanganinya).
+     */
+    private function instanceCap(): ?int
+    {
+        if (! $this->context->isInitialized() || $this->features === null) {
+            return null;
+        }
+
+        $capacity = $this->features->whatsappCapacity($this->context->id());
+
+        if ($capacity['base_instance_limit'] <= 0 && $capacity['instance_addon_limit'] <= 0) {
+            return null;
+        }
+
+        return $capacity['instance_limit'];
+    }
+
+    private function countTrackedInstances(): int
+    {
+        if (! $this->instancesTableExists()) {
+            return 0;
+        }
+
+        try {
+            return (int) WhatsappInstance::query()
+                ->where(function ($query): void {
+                    $query->where('is_active', true)->orWhereNull('is_active');
+                })
+                ->count();
+        } catch (\Throwable) {
+            return 0;
         }
     }
 

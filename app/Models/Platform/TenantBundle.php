@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Riwayat dipertahankan: kedaluwarsa/cabut hanya mengubah `status`, baris
  * lama tidak dihapus agar aktivasi & pencabutan tetap dapat diaudit.
+ * `quantity` = jumlah unit (kuota pesan / instance) yang dibeli.
  */
 final class TenantBundle extends PlatformModel
 {
@@ -28,6 +29,7 @@ final class TenantBundle extends PlatformModel
         'tenant_id',
         'application_id',
         'bundle_id',
+        'quantity',
         'starts_at',
         'ends_at',
         'status',
@@ -39,6 +41,7 @@ final class TenantBundle extends PlatformModel
             'tenant_id' => 'integer',
             'application_id' => 'integer',
             'bundle_id' => 'integer',
+            'quantity' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
         ];

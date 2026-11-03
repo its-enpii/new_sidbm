@@ -99,6 +99,131 @@ final class InAppPaymentChannelTest extends TestCase
         ], 'platform');
     }
 
+    public function test_user_can_initiate_qris_payment_with_in_app_qr_details(): void
+    {
+        [$user, $tenant, $invoice] = $this->createTenantInvoice('tenant_qris_1');
+
+        config([
+            'tripay.merchant_code' => 'T12345',
+            'tripay.api_key' => 'test-api-key',
+            'tripay.private_key' => 'test-private-key',
+        ]);
+
+        Http::fake([
+            'https://tripay.co.id/api-sandbox/transaction/create' => Http::response([
+                'success' => true,
+                'data' => [
+                    'reference' => 'DEV-T12345-QRIS',
+                    'merchant_ref' => 'REF-QRIS-001',
+                    'payment_method' => 'QRIS2',
+                    'payment_name' => 'QRIS',
+                    'amount' => 250000,
+                    'fee_customer' => 0,
+                    'total_amount' => 250000,
+                    'expired_time' => time() + 86400,
+                    'qr_url' => 'https://tripay.co.id/qr/DEV-T12345-QRIS.png',
+                    'qr_string' => '00020101021226610014ID.CO.QRIS.WWW01189360000000000000000215DEV-T12345-QRIS5204541153033605802ID5908SIDBM5802ID6304ABCD',
+                    'instructions' => [
+                        [
+                            'title' => 'Pembayaran via QRIS',
+                            'steps' => [
+                                'Buka aplikasi m-Banking atau e-Wallet Anda.',
+                                'Pindai kode QR yang tampil di halaman ini.',
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->post("/billing/invoices/{$invoice->row_id}/pay", [
+                'payment_method' => 'QRIS2',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $response = $this->actingAs($user)
+            ->get("/billing/invoices/{$invoice->row_id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Billing/Invoices/Show')
+            ->where('active_payment.method_code', 'QRIS2')
+            ->where('active_payment.gateway', 'tripay')
+            ->where('active_payment.payment_name', 'QRIS')
+            ->where('active_payment.qr_url', 'https://tripay.co.id/qr/DEV-T12345-QRIS.png')
+            ->where('active_payment.qr_string', fn ($value) => is_string($value) && str_starts_with($value, '000201'))
+            ->where('active_payment.total_amount', 250000)
+            ->where('active_payment.expired_time', fn ($value) => is_string($value) && $value !== '')
+            ->has('active_payment.instructions', 1)
+        );
+    }
+
+    public function test_in_app_payment_surface_has_no_external_navigation(): void
+    {
+        [$user, $tenant, $invoice] = $this->createTenantInvoice('tenant_qris_2');
+
+        $invoice->payments()->create([
+            'public_id' => (string) Str::ulid(),
+            'tenant_id' => $tenant->row_id,
+            'method' => 'tripay',
+            'status' => 'pending',
+            'amount' => 250000,
+            'reference' => 'REF-QRIS-002',
+            'tripay_reference' => 'DEV-T12345-QRIS-2',
+            'tripay_checkout_url' => 'https://tripay.co.id/checkout/DEV-T12345-QRIS-2',
+            'tripay_payload' => [
+                'reference' => 'DEV-T12345-QRIS-2',
+                'payment_method' => 'QRIS2',
+                'payment_name' => 'QRIS',
+                'amount' => 250000,
+                'total_amount' => 250000,
+                'expired_time' => time() + 86400,
+                'qr_url' => 'https://tripay.co.id/qr/DEV-T12345-QRIS-2.png',
+                'qr_string' => '00020101021226610014ID.CO.QRIS.WWW01189360000000000000000215DEV-T12345-QRIS-25204541153033605802ID5908SIDBM5802ID6304ABCD',
+                'instructions' => [
+                    ['title' => 'Pembayaran via QRIS', 'steps' => ['Pindai kode QR di layar ini.']],
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get("/billing/invoices/{$invoice->row_id}");
+
+        $response->assertOk();
+        $source = $response->getContent();
+        $this->assertIsString($source);
+        $this->assertStringContainsString('Invoices\\/Show', $source);
+
+        $violations = [
+            'target="_blank"',
+            'target=\'_blank\'',
+            'window.location',
+            '<a ',
+            '<a\n',
+            'checkout_url',
+            'tripay.co.id/checkout',
+            'Unduh QR',
+            'download="qris_invoice.png"',
+            'active_payment.checkout_url',
+            'tripay_checkout_url',
+        ];
+
+        foreach ($violations as $needle) {
+            $this->assertStringNotContainsString($needle, $source, "Payment surface must stay in-app; found [{$needle}].");
+        }
+
+        preg_match_all('/<iframe\b[^>]*\bsrc="([^"]+)"/i', $source, $iframes);
+        foreach ($iframes[1] as $iframeSrc) {
+            $this->assertStringStartsWith('/', $iframeSrc, 'Payment surface must not embed external navigation.');
+        }
+
+        // QR asset is embedded directly (rendered client-side from the safe prop).
+        $this->assertStringContainsString('qr_url', $source);
+        $this->assertStringContainsString('qr_string', $source);
+    }
+
     public function test_user_can_check_status_and_sync_paid_invoice(): void
     {
         [$user, $tenant, $invoice] = $this->createTenantInvoice('tenant_va_3');

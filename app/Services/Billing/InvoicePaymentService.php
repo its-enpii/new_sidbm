@@ -54,6 +54,7 @@ final readonly class InvoicePaymentService
                 'amount_paid' => bcadd((string) $invoice->amount_paid, $amount, 2),
             ])->save();
 
+            // Hook kanonik: refreshStatus() → InvoiceEntitlementFinalizer saat lunas.
             $this->invoices->refreshStatus($invoice->fresh());
 
             return $payment;

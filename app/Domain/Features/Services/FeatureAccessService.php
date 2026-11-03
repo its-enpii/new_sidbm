@@ -6,6 +6,7 @@ namespace App\Domain\Features\Services;
 
 use App\Models\Platform\Bundle;
 use App\Models\Platform\License;
+use App\Models\Platform\LicenseProduct;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantBundle;
 use App\Services\PlatformSettingService;
@@ -83,14 +84,18 @@ final class FeatureAccessService
     }
 
     /**
-     * Kapasitas numerik (kuota) sebuah token.
+     * Kapasitas efektif sebuah token.
      *
-     * Token `whatsapp_*` dibaca dari bundle WhatsApp aktif
-     * (`tenant_bundles` + `bundles`: `quota_limit`), bukan dari
-     * `plan.features`. Token lain → 0 (tidak ada sumber kuota lain).
+     * WhatsApp:
+     *   - `whatsapp_message_quota` = base produk lisensi
+     *     (`base_whatsapp_message_quota`) + Σ (quantity × message_quota) bundle
+     *     `whatsapp_messages` aktif.
+     *   - `whatsapp_instance_limit` = base produk
+     *     (`base_whatsapp_instance_limit`) + Σ (quantity × instance_limit)
+     *     bundle `whatsapp_instances` aktif.
+     *   - Token lama `whatsapp_quota_limit` → kuota pesan efektif.
      *
-     * Fail-closed: tanpa tenant / tanpa bundle aktif → 0. Nilai eksplisit
-     * pada bundle (termasuk 0 = unlimited) dihormati.
+     * Token lain → 0. Fail-closed: tanpa tenant → 0.
      */
     public function limit(string $token, ?int $tenantRowId = null): int
     {
@@ -102,25 +107,43 @@ final class FeatureAccessService
             return $this->limitCache[$cacheKey];
         }
 
-        $tenant = $this->resolveTenant($tenantRowId);
-        if ($tenant === null) {
-            return $this->limitCache[$cacheKey] = 0;
-        }
+        return $this->limitCache[$cacheKey] = max(0, $this->effectiveCapacity($token, $tenantRowId));
+    }
 
-        if (! str_starts_with($token, 'whatsapp_')) {
-            return $this->limitCache[$cacheKey] = 0;
-        }
+    /** Kuota pesan WhatsApp efektif (base lisensi + add-on pesan). */
+    public function messageQuota(?int $tenantRowId = null): int
+    {
+        return $this->limit('whatsapp_message_quota', $tenantRowId);
+    }
 
-        $bundle = $this->activeBundle(Bundle::KIND_WHATSAPP, $tenantRowId);
-        if ($bundle === null) {
-            return $this->limitCache[$cacheKey] = 0;
-        }
-
-        return $this->limitCache[$cacheKey] = max(0, (int) ($bundle->quota_limit ?? 0));
+    /** Jumlah instance WhatsApp yang diizinkan (base lisensi + add-on instance). */
+    public function instanceLimit(?int $tenantRowId = null): int
+    {
+        return $this->limit('whatsapp_instance_limit', $tenantRowId);
     }
 
     /**
-     * Periode kuota (`daily|weekly|monthly`) dari bundle WhatsApp aktif.
+     * Ringkasan kapasitas WhatsApp efektif untuk UI/telemetri.
+     *
+     * @return array{base_message_quota:int,message_addon_quota:int,message_quota:int,base_instance_limit:int,instance_addon_limit:int,instance_limit:int,period:?string}
+     */
+    public function whatsappCapacity(?int $tenantRowId = null): array
+    {
+        $product = $this->activeLicenseProduct($tenantRowId);
+
+        return [
+            'base_message_quota' => max(0, (int) ($product?->base_whatsapp_message_quota ?? 0)),
+            'message_addon_quota' => $this->sumActiveBundleCapacity(Bundle::KIND_WHATSAPP_MESSAGES, $tenantRowId),
+            'message_quota' => $this->messageQuota($tenantRowId),
+            'base_instance_limit' => max(0, (int) ($product?->base_whatsapp_instance_limit ?? 0)),
+            'instance_addon_limit' => $this->sumActiveBundleCapacity(Bundle::KIND_WHATSAPP_INSTANCES, $tenantRowId),
+            'instance_limit' => $this->instanceLimit($tenantRowId),
+            'period' => $this->period('whatsapp_message_quota', $tenantRowId) ?? 'monthly',
+        ];
+    }
+
+    /**
+     * Periode kuota pesan (`daily|weekly|monthly`) dari bundle pesan aktif.
      *
      * Fail-closed: tanpa bundle aktif / periode tidak sah → null.
      */
@@ -138,8 +161,7 @@ final class FeatureAccessService
             return $this->periodCache[$cacheKey] = null;
         }
 
-        $bundle = $this->activeBundle(Bundle::KIND_WHATSAPP, $tenantRowId);
-        $period = $bundle?->quota_period;
+        $period = $this->activeBundle(Bundle::KIND_WHATSAPP_MESSAGES, $tenantRowId)?->quota_period;
 
         return $this->periodCache[$cacheKey] = is_string($period) && in_array($period, Bundle::PERIODS, true)
             ? $period
@@ -150,9 +172,9 @@ final class FeatureAccessService
      * Apakah tenant memiliki LISENSI valid.
      *
      * Valid = `licenses.tenant_id` cocok + `is_active = 1` +
-     * `expires_at > now()`. Indeks `licenses_tenant_id_unique` menjamin satu
-     * baris per tenant yang menaungi SEMUA aplikasinya → `application_id`
-     * TIDAK ikut difilter (kolom itu hanya info penerbitan).
+     * `expires_at > now()`. Satu tenant dapat memiliki satu lisensi per
+     * aplikasi; baris lama tanpa `application_id` tetap berlaku sebagai
+     * lisensi lintas-aplikasi.
      *
      * Fail-closed: tanpa tenant / tanpa lisensi valid / error skema → false.
      */
@@ -242,37 +264,157 @@ final class FeatureAccessService
     }
 
     /**
-     * Bundle aktif untuk $kind & (tenant, aplikasi deployment ini).
+     * Kapasitas efektif mentah (tanpa clamp) untuk token WhatsApp.
      */
-    private function activeBundle(string $kind, ?int $tenantRowId): ?Bundle
+    private function effectiveCapacity(string $token, ?int $tenantRowId): int
     {
         $tenant = $this->resolveTenant($tenantRowId);
         if ($tenant === null) {
-            return null;
+            return 0;
         }
 
+        return match ($token) {
+            'whatsapp_message_quota', 'whatsapp_quota_limit', 'whatsapp_quota_custom' => $this->baseCapacity($tenantRowId, 'message')
+                + $this->sumActiveBundleCapacity(Bundle::KIND_WHATSAPP_MESSAGES, $tenantRowId),
+            'whatsapp_instance_limit', 'whatsapp_gateway_limit' => $this->baseCapacity($tenantRowId, 'instance')
+                + $this->sumActiveBundleCapacity(Bundle::KIND_WHATSAPP_INSTANCES, $tenantRowId),
+            default => 0,
+        };
+    }
+
+    private function baseCapacity(?int $tenantRowId, string $kind): int
+    {
+        $product = $this->activeLicenseProduct($tenantRowId);
+
+        if ($product === null) {
+            return 0;
+        }
+
+        return $kind === 'instance'
+            ? max(0, (int) $product->base_whatsapp_instance_limit)
+            : max(0, (int) $product->base_whatsapp_message_quota);
+    }
+
+    /**
+     * @return list<TenantBundle>
+     */
+    private function activeBundleRows(string $kind, ?int $tenantRowId): array
+    {
+        $tenant = $this->resolveTenant($tenantRowId);
         $applicationId = $this->currentApplicationId();
-        if ($applicationId === null) {
-            return null;
+
+        if ($tenant === null || $applicationId === null) {
+            return [];
         }
 
         try {
-            $tenantBundle = TenantBundle::query()
+            return TenantBundle::query()
                 ->where('tenant_id', (int) $tenant->row_id)
                 ->where('application_id', $applicationId)
                 ->where('status', TenantBundle::STATUS_ACTIVE)
                 ->whereNotNull('ends_at')
                 ->where('ends_at', '>', now())
                 ->whereHas('bundle', function ($query) use ($kind): void {
-                    $query->where('kind', $kind)->where('is_active', true);
+                    $query->where('is_active', true);
+                    if ($kind === Bundle::KIND_WHATSAPP_MESSAGES) {
+                        $query->whereIn('kind', [Bundle::KIND_WHATSAPP_MESSAGES, Bundle::KIND_WHATSAPP]);
+                    } else {
+                        $query->where('kind', $kind);
+                    }
                 })
+                ->with('bundle')
+                ->orderByDesc('row_id')
+                ->get()
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    private function sumActiveBundleCapacity(string $kind, ?int $tenantRowId): int
+    {
+        $total = 0;
+
+        foreach ($this->activeBundleRows($kind, $tenantRowId) as $row) {
+            $bundle = $row->bundle;
+            if ($bundle === null) {
+                continue;
+            }
+
+            $quantity = max(1, (int) $row->quantity);
+            $total += $kind === Bundle::KIND_WHATSAPP_INSTANCES
+                ? $bundle->instanceCapacityPerUnit() * $quantity
+                : $bundle->messageCapacityPerUnit() * $quantity;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Bundles aktif (beserta quantity & masa berlaku) untuk aplikasi ini —
+     * dipakai props UI.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function activeBundles(?int $tenantRowId = null): array
+    {
+        $rows = array_merge(
+            $this->activeBundleRows(Bundle::KIND_AI, $tenantRowId),
+            $this->activeBundleRows(Bundle::KIND_WHATSAPP_MESSAGES, $tenantRowId),
+            $this->activeBundleRows(Bundle::KIND_WHATSAPP_INSTANCES, $tenantRowId),
+        );
+
+        return array_map(fn (TenantBundle $row): array => [
+            'row_id' => (int) $row->row_id,
+            'bundle_id' => (int) $row->bundle_id,
+            'code' => (string) $row->bundle?->code,
+            'name' => (string) $row->bundle?->name,
+            'kind' => (string) $row->bundle?->kind,
+            'quantity' => max(1, (int) $row->quantity),
+            'message_quota' => (int) ($row->bundle?->messageCapacityPerUnit() ?? 0),
+            'instance_limit' => (int) ($row->bundle?->instanceCapacityPerUnit() ?? 0),
+            'starts_at' => $row->starts_at?->toDateTimeString(),
+            'ends_at' => $row->ends_at?->toDateTimeString(),
+            'status' => (string) $row->status,
+        ], $rows);
+    }
+
+    /**
+     * Lisensi valid (tenant + aplikasi deployment) beserta produknya.
+     */
+    public function activeLicense(?int $tenantRowId = null): ?License
+    {
+        $tenant = $this->resolveTenant($tenantRowId);
+        if ($tenant === null) {
+            return null;
+        }
+
+        try {
+            return License::query()
+                ->where('tenant_id', (int) $tenant->row_id)
+                ->where('is_active', true)
+                ->whereNotNull('expires_at')
+                ->where('expires_at', '>', now())
                 ->orderByDesc('row_id')
                 ->first();
-
-            return $tenantBundle?->bundle;
         } catch (Throwable) {
             return null;
         }
+    }
+
+    private function activeLicenseProduct(?int $tenantRowId): ?LicenseProduct
+    {
+        return $this->activeLicense($tenantRowId)?->product;
+    }
+
+    /**
+     * Bundle aktif untuk $kind & (tenant, aplikasi deployment ini).
+     */
+    private function activeBundle(string $kind, ?int $tenantRowId): ?Bundle
+    {
+        $rows = $this->activeBundleRows($kind, $tenantRowId);
+
+        return $rows === [] ? null : $rows[0]->bundle;
     }
 
     /**
@@ -303,7 +445,7 @@ final class FeatureAccessService
 
         return match ($token) {
             'ai' => Bundle::KIND_AI,
-            'whatsapp_gateway' => Bundle::KIND_WHATSAPP,
+            'whatsapp_gateway' => Bundle::KIND_WHATSAPP_MESSAGES,
             default => null,
         };
     }

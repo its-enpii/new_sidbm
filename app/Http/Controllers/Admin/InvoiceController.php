@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Features\Services\FeatureAccessService;
 use App\Http\Requests\Admin\StoreInvoiceRequest;
+use App\Models\Platform\Bundle;
 use App\Models\Platform\Invoice;
+use App\Models\Platform\InvoiceItem;
+use App\Models\Platform\License;
+use App\Models\Platform\LicenseProduct;
 use App\Models\Platform\Tenant;
 use App\Services\Admin\AuditLogger;
 use App\Services\Billing\InvoiceEmailService;
 use App\Services\Billing\InvoiceService;
+use App\Support\Applications\ApplicationSchema;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -66,6 +72,9 @@ final class InvoiceController
         return Inertia::render('Admin/Invoices/Create', [
             'tenants' => Tenant::query()->orderBy('name')->get(['row_id', 'code', 'name']),
             'selected_tenant_id' => $tenantId ? (int) $tenantId : null,
+            'catalog' => $this->catalog(),
+            'selected_tenant_entitlements' => $tenantId ? $this->tenantEntitlementSummary((int) $tenantId) : null,
+            'item_types' => $this->itemTypes(),
         ]);
     }
 
@@ -84,6 +93,7 @@ final class InvoiceController
             'tenant:row_id,code,name',
             'payments' => fn ($q) => $q->latest('row_id'),
             'creator:row_id,name',
+            'items',
         ]);
 
         return Inertia::render('Admin/Invoices/Show', [
@@ -107,7 +117,13 @@ final class InvoiceController
                 'subscription' => null,
                 'creator' => $invoice->creator?->only(['name']),
                 'is_open' => $invoice->isOpen() && $invoice->status !== 'draft',
+                'purpose_label' => $invoice->purposeLabel(),
+                'status_label' => $invoice->statusLabel(),
+                'formatted_amount' => $invoice->formattedAmount(),
+                'legacy_label' => $invoice->metadata['legacy_label'] ?? null,
             ],
+            'items' => $invoice->items->map(fn (InvoiceItem $item): array => $this->itemProps($item))->values(),
+            'entitlements' => $this->tenantEntitlementSummary((int) $invoice->tenant_id),
             'payments' => $invoice->payments->map(fn ($p) => [
                 'row_id' => $p->row_id,
                 'method' => $p->method,
@@ -120,6 +136,174 @@ final class InvoiceController
                 'notes' => $p->notes,
             ]),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function itemProps(InvoiceItem $item): array
+    {
+        return [
+            'row_id' => $item->row_id,
+            'type' => $item->type,
+            'description' => $item->description,
+            'quantity' => $item->quantity,
+            'unit' => $item->unit,
+            'unit_price' => $item->unit_price,
+            'subtotal' => $item->subtotal,
+            'application_id' => $item->application_id,
+            'license_id' => $item->license_id,
+            'bundle_id' => $item->bundle_id,
+            'billing_cycle' => $item->billing_cycle,
+            'period_start' => $item->period_start?->toDateTimeString(),
+            'period_end' => $item->period_end?->toDateTimeString(),
+            'metadata' => $item->metadata ?? [],
+            'fulfillment_status' => $item->fulfillment_status,
+            'fulfilled_at' => $item->fulfilled_at?->toDateTimeString(),
+            'is_entitlement' => $item->isEntitlement(),
+        ];
+    }
+
+    /**
+     * Katalog produk lisensi + bundle add-on aplikasi ini.
+     *
+     * @return array<string, mixed>
+     */
+    private function catalog(): array
+    {
+        $applicationId = ApplicationSchema::representationIdForCurrentApp();
+        $slug = (string) config('billing.application_slug', 'sidbm');
+
+        $products = LicenseProduct::query()
+            ->active()
+            ->when($applicationId !== null, fn ($q) => $q->where(fn ($inner) => $inner
+                ->where('application_id', $applicationId)
+                ->orWhereNull('application_id')))
+            ->orderBy('name')
+            ->get()
+            ->map(fn (LicenseProduct $product): array => [
+                'row_id' => $product->row_id,
+                'application_id' => $product->application_id,
+                'code' => $product->code,
+                'name' => $product->name,
+                'initial_fee' => $product->initial_fee,
+                'monthly_renewal_price' => $product->monthly_renewal_price,
+                'annual_renewal_price' => $product->annual_renewal_price,
+                'base_whatsapp_message_quota' => $product->base_whatsapp_message_quota,
+                'base_whatsapp_instance_limit' => $product->base_whatsapp_instance_limit,
+                'currency' => $product->currency,
+            ])
+            ->values()
+            ->all();
+
+        $bundles = Bundle::query()
+            ->active()
+            ->when($applicationId !== null, fn ($q) => $q->where(fn ($inner) => $inner
+                ->where('application_id', $applicationId)
+                ->orWhereNull('application_id')))
+            ->when($slug !== 'sidbm', fn ($q) => $q->where('kind', Bundle::KIND_AI))
+            ->orderBy('kind')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Bundle $bundle): array => [
+                'row_id' => $bundle->row_id,
+                'application_id' => $bundle->application_id,
+                'code' => $bundle->code,
+                'name' => $bundle->name,
+                'kind' => $bundle->kind,
+                'billing_cycle' => $bundle->cycle(),
+                'message_quota' => $bundle->messageCapacityPerUnit(),
+                'instance_limit' => $bundle->instanceCapacityPerUnit(),
+                'quota_period' => $bundle->quota_period,
+                'price_amount' => $bundle->price_amount,
+                'currency' => $bundle->currency,
+                'validity_days' => $bundle->validity_days,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'application_id' => $applicationId,
+            'application_slug' => $slug,
+            'whatsapp_available' => $slug === 'sidbm',
+            'license_products' => $products,
+            'bundles' => $bundles,
+            'licenses' => License::query()
+                ->where('is_active', true)
+                ->orderByDesc('row_id')
+                ->get(['row_id', 'tenant_id', 'application_id', 'product_id', 'billing_cycle', 'expires_at'])
+                ->map(fn (License $license): array => [
+                    'row_id' => $license->row_id,
+                    'tenant_id' => $license->tenant_id,
+                    'application_id' => $license->application_id,
+                    'product_id' => $license->product_id,
+                    'billing_cycle' => $license->billing_cycle,
+                    'expires_at' => $license->expires_at?->toDateTimeString(),
+                    'is_valid' => $license->isValid(),
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Lisensi & bundle aktif + kapasitas efektif WhatsApp tenant.
+     *
+     * @return array<string, mixed>
+     */
+    private function tenantEntitlementSummary(int $tenantId): array
+    {
+        /** @var FeatureAccessService $features */
+        $features = app(FeatureAccessService::class);
+        $features->flush();
+
+        $license = $features->activeLicense($tenantId);
+
+        return [
+            'license' => $license === null ? null : [
+                'row_id' => $license->row_id,
+                'application_id' => $license->application_id,
+                'product_id' => $license->product_id,
+                'billing_cycle' => $license->billing_cycle,
+                'started_at' => $license->started_at?->toDateTimeString(),
+                'expires_at' => $license->expires_at?->toDateTimeString(),
+                'is_valid' => $license->isValid(),
+            ],
+            'bundles' => $features->activeBundles($tenantId),
+            'whatsapp' => $features->whatsappCapacity($tenantId),
+        ];
+    }
+
+    /**
+     * @return list<array{value:string,label:string,group:string}>
+     */
+    private function itemTypes(): array
+    {
+        $labels = [
+            InvoiceItem::TYPE_LICENSE_PURCHASE => 'Pembelian Lisensi',
+            InvoiceItem::TYPE_LICENSE_RENEWAL => 'Perpanjangan Lisensi',
+            InvoiceItem::TYPE_AI_BUNDLE => 'Add-on AI',
+            InvoiceItem::TYPE_WHATSAPP_MESSAGE_ADDON => 'Add-on Kuota Pesan WhatsApp',
+            InvoiceItem::TYPE_WHATSAPP_INSTANCE_ADDON => 'Add-on Instance WhatsApp',
+            InvoiceItem::TYPE_TRAINING => 'Pelatihan',
+            InvoiceItem::TYPE_IMPLEMENTATION => 'Implementasi',
+            InvoiceItem::TYPE_DATA_MIGRATION => 'Migrasi Data',
+            InvoiceItem::TYPE_SUPPORT => 'Dukungan',
+            InvoiceItem::TYPE_CUSTOM_DEVELOPMENT => 'Pengembangan Custom',
+            InvoiceItem::TYPE_MAINTENANCE => 'Pemeliharaan',
+            InvoiceItem::TYPE_OTHER => 'Lainnya',
+        ];
+
+        $rows = [];
+        foreach ($labels as $value => $label) {
+            $rows[] = [
+                'value' => $value,
+                'label' => $label,
+                'group' => in_array($value, InvoiceItem::ENTITLEMENT_TYPES, true) ? 'Entitlement' : 'Jasa',
+            ];
+        }
+
+        return $rows;
     }
 
     public function sendEmail(Request $request, Invoice $invoice, InvoiceEmailService $emails): RedirectResponse

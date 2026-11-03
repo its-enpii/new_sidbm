@@ -39,13 +39,78 @@ final class Invoice extends PlatformModel
     }
 
     public const PURPOSE_LABELS = [
-        'setup' => 'Setup & Onboarding',
-        'support' => 'Dukungan & Maintenance',
+        // Kanonik (billing umum: entitlement + jasa).
+        'license_purchase' => 'Pembelian Lisensi',
+        'license_renewal' => 'Perpanjangan Lisensi',
+        'ai_bundle' => 'Add-on AI',
+        'whatsapp_message_addon' => 'Add-on Kuota Pesan WhatsApp',
+        'whatsapp_instance_addon' => 'Add-on Instance WhatsApp',
         'training' => 'Pelatihan',
+        'implementation' => 'Implementasi',
+        'data_migration' => 'Migrasi Data',
+        'support' => 'Dukungan & Maintenance',
+        'custom_development' => 'Pengembangan Custom',
+        'maintenance' => 'Pemeliharaan',
+        'other' => 'Lainnya',
+        // Alias lama (tetap terbaca / dipertahankan saat migrasi data).
+        'setup' => 'Setup & Onboarding',
         'subscription' => 'Langganan Aplikasi',
         'custom_dev' => 'Pengembangan Custom',
-        'other' => 'Lainnya',
     ];
+
+    /** Alias purpose lama → purpose kanonik (untuk penulisan baru). */
+    public const PURPOSE_ALIASES = [
+        'setup' => 'implementation',
+        'subscription' => 'license_renewal',
+        'custom_dev' => 'custom_development',
+    ];
+
+    /** Item type yang menentukan purpose invoice saat tidak diisi eksplisit. */
+    private const PURPOSE_PRIORITY = [
+        'license_purchase',
+        'license_renewal',
+        'ai_bundle',
+        'whatsapp_message_addon',
+        'whatsapp_instance_addon',
+    ];
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class, 'invoice_id', 'row_id')->orderBy('row_id');
+    }
+
+    public function entitlementEvents(): HasMany
+    {
+        return $this->hasMany(InvoiceEntitlementEvent::class, 'invoice_id', 'row_id');
+    }
+
+    public static function canonicalPurpose(string $purpose): string
+    {
+        return self::PURPOSE_ALIASES[$purpose] ?? $purpose;
+    }
+
+    /**
+     * Purpose kanonik dari daftar tipe item (prioritas entitlement lisensi,
+     * lalu add-on, lalu jasa pertama).
+     *
+     * @param  list<string>  $types
+     */
+    public static function purposeForItems(array $types): string
+    {
+        foreach (self::PURPOSE_PRIORITY as $type) {
+            if (in_array($type, $types, true)) {
+                return $type;
+            }
+        }
+
+        foreach ($types as $type) {
+            if (in_array($type, InvoiceItem::SERVICE_TYPES, true)) {
+                return $type === 'custom_development' ? 'custom_development' : $type;
+            }
+        }
+
+        return 'other';
+    }
 
     public const STATUS_LABELS = [
         'draft' => 'Draft',

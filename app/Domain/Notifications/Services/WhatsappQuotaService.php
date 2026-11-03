@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Services;
 
+use App\Domain\Features\Services\FeatureAccessService;
 use App\Domain\Notifications\Contracts\QuotaChecker;
 use App\Domain\Notifications\Models\WhatsappMessage;
 use App\Services\TenantSettingService;
@@ -85,6 +86,7 @@ final class WhatsappQuotaService implements QuotaChecker
     public function __construct(
         private TenantSettingService $settings,
         private TenantContext $context,
+        private FeatureAccessService $features,
     ) {}
 
     public function getDailyLimit(int $tenantId): int
@@ -109,6 +111,11 @@ final class WhatsappQuotaService implements QuotaChecker
         return in_array($period, self::PERIODS, true) ? $period : self::DEFAULT_PERIOD;
     }
 
+    /**
+     * Batas efektif untuk periode aktif: base produk lisensi + Σ add-on
+     * pesan aktif (`FeatureAccessService`). Tanpa entitlement, jatuh ke
+     * konfigurasi tenant lama (kompatibilitas: paket upgrade & setting).
+     */
     public function getPeriodLimit(int $tenantId): int
     {
         $raw = $this->setting(self::KEY_QUOTA_LIMIT, null);
@@ -117,7 +124,14 @@ final class WhatsappQuotaService implements QuotaChecker
             return max(0, (int) $raw);
         }
 
-        return match ($this->getPeriod($tenantId)) {
+        $period = $this->getPeriod($tenantId);
+        $entitlement = $this->features->messageQuota($tenantId);
+
+        if ($entitlement > 0) {
+            return $entitlement;
+        }
+
+        return match ($period) {
             self::PERIOD_MONTHLY => $this->getMonthlyLimit($tenantId),
             self::PERIOD_WEEKLY => self::DEFAULT_WEEKLY_QUOTA,
             default => $this->getDailyLimit($tenantId),

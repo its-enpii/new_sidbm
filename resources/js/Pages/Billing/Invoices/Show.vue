@@ -209,16 +209,32 @@ const paymentColumns = [
                                     <li>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI, dll.) atau e-Wallet (GoPay, OVO, Dana, ShopeePay).</li>
                                     <li>Pilih menu <strong>Scan / Bayar QRIS</strong>.</li>
                                     <li>Arahkan kamera ke kode QR di layar ini.</li>
+                                    <li>
+                                        Jika dipindai dari perangkat lain, salin kode QRIS lalu tempel pada form
+                                        <strong>QRIS / Transfer</strong> di aplikasi m-Banking Anda.
+                                    </li>
                                     <li>Periksa nama merchant dan nominal, lalu masukkan PIN Anda.</li>
                                 </ol>
+                            </div>
+                            <div v-if="active_payment.qr_string" class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-2">
+                                <span class="text-xs font-semibold text-on-surface-variant">Kode QRIS</span>
+                                <p class="break-all font-mono text-xs text-on-surface">{{ active_payment.qr_string }}</p>
+                                <AppButton
+                                    size="compact"
+                                    variant="secondary"
+                                    icon="content_copy"
+                                    @click="copyToClipboard(active_payment.qr_string, 'qr_string')"
+                                >
+                                    {{ copiedField === 'qr_string' ? 'Tersalin ✓' : 'Salin Kode QRIS' }}
+                                </AppButton>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <AppButton variant="primary" icon="refresh" :loading="checkingStatus" @click="checkStatus">
                                     Saya Sudah Bayar
                                 </AppButton>
-                                <a :href="active_payment.qr_url" download="qris_invoice.png" target="_blank">
-                                    <AppButton variant="secondary" icon="download">Unduh QR</AppButton>
-                                </a>
+                                <AppButton variant="secondary" icon="account_balance" @click="checkStatus">
+                                    Cek Status Pembayaran
+                                </AppButton>
                             </div>
                         </div>
                     </div>
