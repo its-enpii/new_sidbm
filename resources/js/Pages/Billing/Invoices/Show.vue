@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
+import AppAccordion from '../../../Components/AppAccordion.vue';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -166,144 +167,154 @@ const paymentColumns = [
                 </div>
             </header>
 
-            <!-- Active In-App Payment Card (If pending Tripay payment exists) -->
-            <div v-if="invoice.is_open && active_payment" class="space-y-4">
-                <AppCard class="border-2 border-primary/20 bg-primary/5 p-6">
-                    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                        <div class="flex items-center gap-3">
-                            <span class="grid size-12 place-items-center rounded-xl bg-primary text-on-primary shadow-md">
-                                <AppIcon :name="active_payment.method_code.includes('QRIS') ? 'qr_code_scanner' : 'account_balance'" size="28" />
+            <!-- Payment Instruction Sheet (active in-app payment only) -->
+            <AppCard v-if="invoice.is_open && active_payment" :padded="false">
+                <template #header>
+                    <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container/40 text-primary">
+                                <AppIcon :name="active_payment.qr_url ? 'qr_code_scanner' : 'account_balance'" size="24" />
                             </span>
-                            <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-primary">Instruksi Pembayaran Aktif</span>
-                                <h2 class="text-xl font-bold text-on-surface">{{ active_payment.payment_name }}</h2>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                                    {{ active_payment.qr_url ? 'QRIS' : 'Virtual Account' }}
+                                </p>
+                                <h2 class="truncate text-lg font-bold text-primary">{{ active_payment.payment_name }}</h2>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <span class="text-xs text-on-surface-variant">Batas Waktu Pembayaran</span>
-                            <p class="font-bold text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
+                        <AppBadge :tone="tone(invoice.status)">{{ statusLabel(invoice.status) }}</AppBadge>
+                    </div>
+                </template>
+
+                <!-- QRIS -->
+                <div v-if="active_payment.qr_url" class="space-y-4">
+                    <p class="text-sm text-on-surface-variant">
+                        Dapat dibayar dari semua bank dan e-wallet yang mendukung QRIS — BCA, Mandiri, BRI, BNI,
+                        GoPay, OVO, DANA, ShopeePay, dan lainnya.
+                    </p>
+
+                    <div v-if="active_payment.qr_url" class="flex justify-center">
+                        <div class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 sm:p-4">
+                            <img
+                                :src="active_payment.qr_url"
+                                alt="Kode QRIS pembayaran tagihan"
+                                class="h-auto w-full max-w-[220px] object-contain sm:max-w-[260px]"
+                            />
                         </div>
                     </div>
 
-                    <!-- 1. Case: QRIS Code In-App Display -->
-                    <div v-if="active_payment.qr_url" class="mt-6 flex flex-col items-center justify-center rounded-2xl bg-surface p-6 shadow-sm sm:flex-row sm:gap-8">
-                        <div class="flex flex-col items-center">
-                            <div class="relative rounded-2xl border-4 border-white bg-white p-3 shadow-lg">
-                                <img
-                                    :src="active_payment.qr_url"
-                                    alt="QRIS Code"
-                                    class="size-56 object-contain"
-                                />
-                            </div>
-                            <p class="mt-3 text-xs font-semibold text-on-surface-variant">NMID / Standar QRIS Nasional</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl bg-surface-container-low p-4">
+                            <span class="text-xs font-semibold text-on-surface-variant">Nominal Pembayaran</span>
+                            <p class="mt-1 text-2xl font-bold tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
                         </div>
-
-                        <div class="mt-6 max-w-md space-y-4 sm:mt-0">
-                            <div>
-                                <span class="text-xs font-semibold text-on-surface-variant">Total Tagihan</span>
-                                <p class="text-3xl font-black text-primary">{{ money(active_payment.total_amount) }}</p>
-                            </div>
-                            <div class="rounded-xl bg-surface-container-low p-4 text-xs text-on-surface space-y-2">
-                                <p class="font-bold text-primary">Cara Pembayaran QRIS:</p>
-                                <ol class="list-decimal pl-4 space-y-1">
-                                    <li>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI, dll.) atau e-Wallet (GoPay, OVO, Dana, ShopeePay).</li>
-                                    <li>Pilih menu <strong>Scan / Bayar QRIS</strong>.</li>
-                                    <li>Arahkan kamera ke kode QR di layar ini.</li>
-                                    <li>
-                                        Jika dipindai dari perangkat lain, salin kode QRIS lalu tempel pada form
-                                        <strong>QRIS / Transfer</strong> di aplikasi m-Banking Anda.
-                                    </li>
-                                    <li>Periksa nama merchant dan nominal, lalu masukkan PIN Anda.</li>
-                                </ol>
-                            </div>
-                            <div v-if="active_payment.qr_string" class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-2">
-                                <span class="text-xs font-semibold text-on-surface-variant">Kode QRIS</span>
-                                <p class="break-all font-mono text-xs text-on-surface">{{ active_payment.qr_string }}</p>
-                                <AppButton
-                                    size="compact"
-                                    variant="secondary"
-                                    icon="content_copy"
-                                    @click="copyToClipboard(active_payment.qr_string, 'qr_string')"
-                                >
-                                    {{ copiedField === 'qr_string' ? 'Tersalin ✓' : 'Salin Kode QRIS' }}
-                                </AppButton>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <AppButton variant="primary" icon="refresh" :loading="checkingStatus" @click="checkStatus">
-                                    Saya Sudah Bayar
-                                </AppButton>
-                                <AppButton variant="secondary" icon="account_balance" @click="checkStatus">
-                                    Cek Status Pembayaran
-                                </AppButton>
-                            </div>
+                        <div class="rounded-xl bg-surface-container-low p-4">
+                            <span class="text-xs font-semibold text-on-surface-variant">Batas Waktu Pembayaran</span>
+                            <p class="mt-1 text-2xl font-bold tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
                         </div>
                     </div>
 
-                    <!-- 2. Case: Bank Virtual Account In-App Display -->
-                    <div v-else-if="active_payment.pay_code" class="mt-6 rounded-2xl bg-surface p-6 shadow-sm">
-                        <div class="grid gap-6 md:grid-cols-2">
-                            <div class="space-y-4">
-                                <div>
-                                    <span class="text-xs font-semibold text-on-surface-variant">Nomor Virtual Account</span>
-                                    <div class="mt-1 flex items-center gap-3">
-                                        <span class="font-mono text-2xl font-black tracking-wider text-primary">
-                                            {{ active_payment.pay_code }}
-                                        </span>
-                                        <AppButton
-                                            size="compact"
-                                            variant="secondary"
-                                            icon="content_copy"
-                                            @click="copyToClipboard(active_payment.pay_code, 'va')"
-                                        >
-                                            {{ copiedField === 'va' ? 'Tersalin ✓' : 'Salin VA' }}
-                                        </AppButton>
-                                    </div>
-                                </div>
+                    <div v-if="active_payment.instructions?.length" class="space-y-2">
+                        <AppAccordion
+                            v-for="(inst, i) in active_payment.instructions"
+                            :key="i"
+                            :title="inst.title"
+                            icon="list_alt"
+                            :default-open="i === 0"
+                        >
+                            <ol class="list-decimal space-y-1 pl-4">
+                                <li v-for="(step, sIdx) in inst.steps" :key="sIdx" v-html="step"></li>
+                            </ol>
+                        </AppAccordion>
+                    </div>
 
-                                <div>
-                                    <span class="text-xs font-semibold text-on-surface-variant">Total Nominal Transfer</span>
-                                    <div class="mt-1 flex items-center gap-3">
-                                        <span class="text-2xl font-bold text-on-surface">
-                                            {{ money(active_payment.total_amount) }}
-                                        </span>
-                                        <AppButton
-                                            size="compact"
-                                            variant="secondary"
-                                            icon="content_copy"
-                                            @click="copyToClipboard(active_payment.total_amount, 'amount')"
-                                        >
-                                            {{ copiedField === 'amount' ? 'Tersalin ✓' : 'Salin Nominal' }}
-                                        </AppButton>
-                                    </div>
-                                </div>
+                    <AppAccordion
+                        v-if="active_payment.qr_string"
+                        title="Tidak bisa memindai QR?"
+                        icon="content_copy"
+                    >
+                        <div class="space-y-3">
+                            <p>Kode pembayaran alternatif untuk disalin, bukan nomor rekening.</p>
+                            <p class="break-all rounded-lg bg-surface-container-low p-3 font-mono text-xs text-on-surface">
+                                {{ active_payment.qr_string }}
+                            </p>
+                            <AppButton
+                                size="compact"
+                                variant="secondary"
+                                icon="content_copy"
+                                @click="copyToClipboard(active_payment.qr_string, 'qr_string')"
+                            >
+                                {{ copiedField === 'qr_string' ? 'Tersalin ✓' : 'Salin kode QRIS' }}
+                            </AppButton>
+                        </div>
+                    </AppAccordion>
 
-                                <div class="pt-2">
-                                    <AppButton variant="primary" icon="refresh" :loading="checkingStatus" @click="checkStatus">
-                                        Saya Sudah Transfer
-                                    </AppButton>
-                                </div>
-                            </div>
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <AppButton
+                            v-if="can('billing.view')"
+                            icon="refresh"
+                            :loading="checkingStatus"
+                            @click="checkStatus"
+                        >
+                            Periksa Status Pembayaran
+                        </AppButton>
+                    </div>
+                </div>
 
-                            <!-- Payment Steps / Instructions -->
-                            <div v-if="active_payment.instructions?.length" class="space-y-3">
-                                <span class="text-xs font-bold uppercase tracking-wider text-primary">Panduan Pembayaran:</span>
-                                <div class="max-h-60 overflow-y-auto space-y-2 pr-2">
-                                    <div
-                                        v-for="(inst, i) in active_payment.instructions"
-                                        :key="i"
-                                        class="rounded-xl border border-outline-variant/60 bg-surface-container-low/40 p-3"
-                                    >
-                                        <p class="font-bold text-xs text-primary">{{ inst.title }}</p>
-                                        <ol class="mt-1 list-decimal pl-4 text-xs text-on-surface-variant space-y-0.5">
-                                            <li v-for="(step, sIdx) in inst.steps" :key="sIdx" v-html="step"></li>
-                                        </ol>
-                                    </div>
-                                </div>
-                            </div>
+                <!-- Virtual Account -->
+                <div v-else-if="active_payment.pay_code" class="space-y-4">
+                    <div class="rounded-xl border border-outline-variant bg-surface-container-low p-4">
+                        <span class="text-xs font-semibold text-on-surface-variant">Nomor Virtual Account</span>
+                        <p class="mt-1 break-all font-mono text-xl font-bold tabular-nums tracking-wider text-primary sm:text-2xl">
+                            {{ active_payment.pay_code }}
+                        </p>
+                        <AppButton
+                            class="mt-3"
+                            size="compact"
+                            icon="content_copy"
+                            @click="copyToClipboard(active_payment.pay_code, 'va')"
+                        >
+                            {{ copiedField === 'va' ? 'Tersalin ✓' : 'Salin Nomor VA' }}
+                        </AppButton>
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl bg-surface-container-low p-4">
+                            <span class="text-xs font-semibold text-on-surface-variant">Nominal Transfer</span>
+                            <p class="mt-1 text-2xl font-bold tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
+                        </div>
+                        <div class="rounded-xl bg-surface-container-low p-4">
+                            <span class="text-xs font-semibold text-on-surface-variant">Batas Waktu Pembayaran</span>
+                            <p class="mt-1 text-2xl font-bold tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
                         </div>
                     </div>
-                </AppCard>
-            </div>
+
+                    <div v-if="active_payment.instructions?.length" class="space-y-2">
+                        <AppAccordion
+                            v-for="(inst, i) in active_payment.instructions"
+                            :key="i"
+                            :title="inst.title"
+                            icon="list_alt"
+                            :default-open="i === 0"
+                        >
+                            <ol class="list-decimal space-y-1 pl-4">
+                                <li v-for="(step, sIdx) in inst.steps" :key="sIdx" v-html="step"></li>
+                            </ol>
+                        </AppAccordion>
+                    </div>
+
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <AppButton
+                            v-if="can('billing.view')"
+                            icon="refresh"
+                            :loading="checkingStatus"
+                            @click="checkStatus"
+                        >
+                            Periksa Status Pembayaran
+                        </AppButton>
+                    </div>
+                </div>
+            </AppCard>
 
             <!-- Main Content: Invoice Summary + Payment Channel Selection -->
             <div class="grid gap-6 lg:grid-cols-3">
