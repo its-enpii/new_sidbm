@@ -191,10 +191,25 @@ final class FeatureAccessService
                 ->where('is_active', true)
                 ->whereNotNull('expires_at')
                 ->where('expires_at', '>', now())
-                ->exists();
+                ->get(['row_id', 'application_id'])
+                ->contains(fn (License $license): bool => ! $this->isPlatformServiceLicense($license));
         } catch (Throwable) {
             return false;
         }
+    }
+
+    /**
+     * DEFENSIF: lisensi untuk aplikasi layanan platform (`holding`/`website`)
+     * tidak pernah menentukan akses — keduanya fasilitas tambahan tanpa
+     * billing, bukan produk berbayar. Baris semacam itu tidak seharusnya ada.
+     */
+    private function isPlatformServiceLicense(License $license): bool
+    {
+        if ($license->application_id === null) {
+            return false;
+        }
+
+        return ApplicationSchema::isPlatformServiceApplicationId((int) $license->application_id);
     }
 
     /**

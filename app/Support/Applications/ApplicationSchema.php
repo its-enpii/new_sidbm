@@ -25,6 +25,20 @@ use Throwable;
  */
 final class ApplicationSchema
 {
+    /** Kategori aplikasi: produk SaaS yang dijual/disewa tenant. */
+    public const TYPE_BUSINESS_APP = 'business_app';
+
+    /** Kategori aplikasi: layanan platform internal (admin/holding/website). */
+    public const TYPE_PLATFORM_SERVICE = 'platform_service';
+
+    /**
+     * Slug layanan platform internal. Dipakai sebagai fallback defensif bila
+     * kolom `type` belum ada (subset skema lama).
+     *
+     * @var list<string>
+     */
+    public const PLATFORM_SERVICE_SLUGS = ['admin', 'holding', 'website'];
+
     /** @var array<string, bool> */
     private static array $tableColumnCache = [];
 
@@ -122,6 +136,127 @@ final class ApplicationSchema
     }
 
     /**
+     * Apakah kolom `applications.type` tersedia (migrasi telah berjalan).
+     */
+    public static function hasApplicationTypeColumn(): bool
+    {
+        if (! self::hasApplicationsTable()) {
+            return false;
+        }
+
+        $key = 'applications.type';
+
+        if (array_key_exists($key, self::$tableColumnCache)) {
+            return self::$tableColumnCache[$key];
+        }
+
+        try {
+            $has = Schema::connection(self::connection())->hasColumn('applications', 'type');
+        } catch (Throwable) {
+            $has = false;
+        }
+
+        return self::$tableColumnCache[$key] = $has;
+    }
+
+    /**
+     * Daftar aplikasi aktif yang merupakan PRODUK SAAS (`business_app`) —
+     * untuk dropdown paket lisensi/invoice. Layanan platform internal (admin,
+     * holding, website) tidak boleh ditawarkan sebagai produk berbayar.
+     *
+     * Fallback defensif: bila kolom `type` belum ada (subset skema lama),
+     * kembalikan seluruh aplikasi aktif agar fitur lama tetap jalan.
+     *
+     * @return list<array{id: int, name: string, slug: string, type: string, base_url: string}>
+     */
+    public static function activeBusinessApplications(): array
+    {
+        if (! self::hasApplicationsTable()) {
+            return [];
+        }
+
+        try {
+            $query = DB::connection(self::connection())
+                ->table('applications')
+                ->where('is_active', true);
+
+            if (self::hasApplicationTypeColumn()) {
+                $query->where('type', self::TYPE_BUSINESS_APP);
+            }
+
+            $rows = $query->orderBy('name')->get(['id', 'name', 'slug', 'base_url']);
+        } catch (Throwable) {
+            return [];
+        }
+
+        $hasType = self::hasApplicationTypeColumn();
+
+        return array_values(array_map(fn ($row): array => [
+            'id' => (int) $row->id,
+            'name' => (string) $row->name,
+            'slug' => (string) $row->slug,
+            'type' => $hasType ? (string) ($row->type ?? self::TYPE_BUSINESS_APP) : self::TYPE_BUSINESS_APP,
+            'base_url' => (string) ($row->base_url ?? ''),
+        ], $rows->all()));
+    }
+
+    /**
+     * Apakah `$applicationId` adalah layanan platform internal (slug
+     * `admin`/`holding`/`website` atau kolom `type = platform_service`).
+     * Defensif: false bila kontrol-plane tidak tersedia / baris tidak ada.
+     */
+    public static function isPlatformServiceApplicationId(?int $applicationId): bool
+    {
+        if ($applicationId === null || ! self::hasApplicationsTable()) {
+            return false;
+        }
+
+        try {
+            $row = DB::connection(self::connection())
+                ->table('applications')
+                ->where('id', $applicationId)
+                ->first(['slug', 'type']);
+        } catch (Throwable) {
+            return false;
+        }
+
+        if ($row === null) {
+            return false;
+        }
+
+        $slug = (string) $row->slug;
+
+        if (in_array($slug, self::PLATFORM_SERVICE_SLUGS, true)) {
+            return true;
+        }
+
+        return self::hasApplicationTypeColumn()
+            && (string) ($row->type ?? '') === self::TYPE_PLATFORM_SERVICE;
+    }
+
+    /**
+     * `applications.id` untuk slug $slug (aktif maupun tidak). Null bila
+     * kontrol-plane absen atau slug tidak terdaftar.
+     */
+    public static function applicationIdForSlug(string $slug): ?int
+    {
+        if ($slug === '' || ! self::hasApplicationsTable()) {
+            return null;
+        }
+
+        try {
+            $id = DB::connection(self::connection())
+                ->table('applications')
+                ->where('slug', $slug)
+                ->value('id');
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $id !== null ? (int) $id : null;
+    }
+
+    /**
      * `applications.id` untuk deployment ini, dicocokkan lewat
      * `config('billing.application_slug')`. Null bila kontrol-plane absen atau
      * slug tidak terdaftar.
@@ -154,11 +289,16 @@ final class ApplicationSchema
      */
     public static function hasTenantApplicationsTable(): bool
     {
-        try {
-            $schema = Schema::connection(self::connection());
+        // `Schema::hasTable()` (dengan cache) HARUS diperiksa lebih dulu:
+        // memberi `hasApplicationsTable()` peluang mengisi cache-nya sendiri
+        // sebelum `hasColumn()` memicu cache negatif pada tabel yang belum ada.
+        if (! self::hasApplicationsTable()) {
+            return false;
+        }
 
-            return $schema->hasTable('tenant_applications')
-                && $schema->hasColumn('tenant_applications', 'tenant_id');
+        try {
+            return Schema::connection(self::connection())
+                ->hasColumn('tenant_applications', 'tenant_id');
         } catch (Throwable) {
             return false;
         }
@@ -199,5 +339,6 @@ final class ApplicationSchema
     {
         self::$tableColumnCache = [];
         self::$applicationsTableExists = null;
+
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Platform\Invoice;
 use App\Models\Platform\InvoiceItem;
 use App\Models\Platform\License;
 use App\Models\Platform\LicenseProduct;
+use App\Support\Applications\ApplicationSchema;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -155,7 +156,17 @@ final class StoreInvoiceRequest extends FormRequest
                             $validator->errors()->add("{$key}.metadata.product_id", 'Produk lisensi tidak ditemukan atau tidak aktif.');
                         }
 
+                        if ($product !== null && ApplicationSchema::isPlatformServiceApplicationId(
+                            $product->application_id !== null ? (int) $product->application_id : null,
+                        )) {
+                            $validator->errors()->add("{$key}.metadata.product_id", 'Layanan platform tidak dapat dijual sebagai lisensi.');
+                        }
+
                         $appId = $product?->application_id ?? ($item['application_id'] ?? null);
+
+                        if ($appId !== null && ApplicationSchema::isPlatformServiceApplicationId((int) $appId)) {
+                            $validator->errors()->add("{$key}.application_id", 'Layanan platform (holding/website) tidak dapat dijual sebagai lisensi.');
+                        }
 
                         if ($type === InvoiceItem::TYPE_LICENSE_PURCHASE) {
                             if ($hasPurchase) {

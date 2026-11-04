@@ -174,11 +174,20 @@ final class InvoiceController
         $applicationId = ApplicationSchema::representationIdForCurrentApp();
         $slug = (string) config('billing.application_slug', 'sidbm');
 
+        // Hanya PRODUK BERBAYAR (`business_app`) yang boleh jadi opsi.
+        // Fasilitas platform (admin/holding/website) tidak pernah dijual.
+        $billableApplicationIds = array_map(
+            static fn (array $application): int => $application['id'],
+            ApplicationSchema::activeBusinessApplications(),
+        );
+        $isBillable = $applicationId !== null && in_array($applicationId, $billableApplicationIds, true);
+
         $products = LicenseProduct::query()
             ->active()
             ->when($applicationId !== null, fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('application_id', $applicationId)
                 ->orWhereNull('application_id')))
+            ->when(! $isBillable, fn ($q) => $q->whereRaw('1 = 0'))
             ->orderBy('name')
             ->get()
             ->map(fn (LicenseProduct $product): array => [

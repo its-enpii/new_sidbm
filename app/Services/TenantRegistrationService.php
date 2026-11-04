@@ -10,6 +10,7 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Services\Platform\PlatformServiceEntitlementService;
 use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\Services\FiscalPeriodProvisioner;
 use App\Tenancy\Services\ShardConnectionManager;
@@ -38,6 +39,7 @@ final readonly class TenantRegistrationService
         private PermissionChecker $permissions,
         private TenantContext $context,
         private TenantWorkbench $workbench,
+        private PlatformServiceEntitlementService $platformServices,
     ) {}
 
     public function register(array $data): Tenant
@@ -93,6 +95,8 @@ final readonly class TenantRegistrationService
             $this->permissions->ensureSystemRoles();
             $this->permissions->assignRole($user, 'admin');
 
+            $this->syncPlatformServiceEntitlements($tenant);
+
             $tenant->forceFill(['status' => 'active', 'provisioned_at' => now()])->save();
             $this->registry->sync($tenant);
 
@@ -143,12 +147,28 @@ final readonly class TenantRegistrationService
                 // Ignore RAG postgres connection errors if RAG DB disabled
             }
 
+            $this->syncPlatformServiceEntitlements($tenant);
+
             return [
                 'coa' => $coa,
                 'fiscal_created' => $fiscal,
                 'roles' => true,
             ];
         });
+    }
+
+    /**
+     * Fasilitas platform (holding/website) bukan produk berbayar: baris
+     * `tenant_applications`-nya diselaraskan otomatis setelah baris aplikasi
+     * business tenant tersedia. Tidak menggagalkan provisioning.
+     */
+    private function syncPlatformServiceEntitlements(Tenant $tenant): void
+    {
+        try {
+            $this->platformServices->syncForTenant((int) $tenant->row_id);
+        } catch (\Throwable) {
+            // Fasilitas tambahan — jangan menggagalkan registrasi/repair.
+        }
     }
 
     private function tenantCode(string $name): string

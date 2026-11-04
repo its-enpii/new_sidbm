@@ -8,6 +8,7 @@ use App\Models\Platform\Invoice;
 use App\Models\Platform\InvoiceItem;
 use App\Models\Platform\Tenant;
 use App\Models\User;
+use App\Support\Applications\ApplicationSchema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -199,14 +200,24 @@ final readonly class InvoiceService
             $unitPrice = bcadd((string) ($row['unit_price'] ?? '0'), '0', 2);
             $subtotal = bcmul($quantity, $unitPrice, 2);
 
+            $type = (string) $row['type'];
+            $applicationId = isset($row['application_id']) ? (int) $row['application_id'] : null;
+
+            // Fasilitas platform (admin/holding/website) bukan produk berbayar:
+            // tidak boleh menjadi penerima item entitlement lisensi.
+            if (in_array($type, InvoiceItem::ENTITLEMENT_TYPES, true)
+                && ApplicationSchema::isPlatformServiceApplicationId($applicationId)) {
+                throw new RuntimeException('Layanan platform tidak dapat dijual sebagai lisensi.');
+            }
+
             $items[] = [
-                'type' => (string) $row['type'],
+                'type' => $type,
                 'description' => (string) ($row['description'] ?? ''),
                 'quantity' => $quantity,
                 'unit' => (string) ($row['unit'] ?? 'unit'),
                 'unit_price' => $unitPrice,
                 'subtotal' => $subtotal,
-                'application_id' => isset($row['application_id']) ? (int) $row['application_id'] : null,
+                'application_id' => $applicationId,
                 'license_id' => isset($row['license_id']) ? (int) $row['license_id'] : null,
                 'bundle_id' => isset($row['bundle_id']) ? (int) $row['bundle_id'] : null,
                 'billing_cycle' => isset($row['billing_cycle']) ? (string) $row['billing_cycle'] : null,

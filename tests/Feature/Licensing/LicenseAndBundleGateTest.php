@@ -194,7 +194,7 @@ final class LicenseAndBundleGateTest extends TestCase
         $this->withoutLicenseGate();
         $this->withApplicationIdColumn('licenses');
         $ownId = $this->registerApplication((string) config('billing.application_slug'));
-        $otherId = $this->registerApplication('website');
+        $otherId = $this->registerApplication('akubumdes');
 
         License::query()->updateOrCreate(['tenant_id' => $this->testTenant->row_id], [
             'tenant_id' => $this->testTenant->row_id,

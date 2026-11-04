@@ -12,6 +12,7 @@ use App\Models\Platform\InvoiceItem;
 use App\Models\Platform\License;
 use App\Models\Platform\LicenseProduct;
 use App\Models\Platform\TenantBundle;
+use App\Services\Platform\PlatformServiceEntitlementService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,10 @@ use Illuminate\Support\Str;
  */
 final readonly class InvoiceEntitlementFinalizer
 {
-    public function __construct(private FeatureAccessService $features) {}
+    public function __construct(
+        private FeatureAccessService $features,
+        private PlatformServiceEntitlementService $platformServices,
+    ) {}
 
     public function finalize(Invoice $invoice): void
     {
@@ -146,6 +150,10 @@ final readonly class InvoiceEntitlementFinalizer
         ])->save();
 
         $this->linkWorkItem($item, $license->row_id);
+
+        // Fasilitas platform (holding/website) mengikuti jumlah aplikasi
+        // business aktif — bukan lisensi berkala. Idempoten.
+        $this->platformServices->syncForTenant((int) $invoice->tenant_id);
 
         return [
             'license_id' => (int) $license->row_id,
