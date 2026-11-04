@@ -94,6 +94,11 @@ return new class extends Migration
 
     private function applyOnConnection(string $connection): void
     {
+        // Legacy databases (shared RAG store) carry application_id as a bigint
+        // FK to applications.id while this application resolves personas by
+        // its slug. Normalise to the slug-string form BEFORE backfilling.
+        $this->convertLegacyIntegerApplicationIds($connection);
+
         $this->addApplicationColumn($connection, 'ai_personas');
         $this->addApplicationColumn($connection, 'ai_tools');
 
@@ -117,6 +122,7 @@ return new class extends Migration
             ->update(['application_id' => self::APPLICATION_ID]);
 
         $this->consolidatePersonas($connection);
+        $this->dedupeToolsPerApplication($connection);
 
         // Tool names are unique per application once tools are application-scoped.
         if ($this->hasIndex($connection, 'ai_tools', 'ai_tools_name_unique')) {
@@ -169,6 +175,238 @@ return new class extends Migration
         }
     }
 
+    /**
+     * Convert a legacy bigint application_id column to string(64) with slug
+     * values, in place (ALTER ... USING on PostgreSQL, dbal-free change()
+     * elsewhere). Integer → slug mapping comes strictly from the platform
+     * `applications` table; when that table is unavailable every row is
+     * assigned to THIS application (the RAG store now belongs to one app).
+     */
+    private function convertLegacyIntegerApplicationIds(string $connection): void
+    {
+        foreach (['ai_personas', 'ai_tools'] as $table) {
+            if (! Schema::connection($connection)->hasColumn($table, 'application_id')) {
+                continue;
+            }
+
+            $type = strtolower((string) Schema::connection($connection)->getColumnType($table, 'application_id'));
+            if (str_contains($type, 'char') || str_contains($type, 'text') || str_contains($type, 'enum')) {
+                // Already the slug-string form: run the existing flow unchanged.
+                continue;
+            }
+
+            $legacyIds = DB::connection($connection)->table($table)
+                ->select('application_id')
+                ->distinct()
+                ->pluck('application_id')
+                ->filter(static fn ($id): bool => $id !== null)
+                ->map(static fn ($id): string => (string) $id)
+                ->values()
+                ->all();
+
+            $map = $this->legacyApplicationIdMap($legacyIds);
+
+            // Free the column from its keys before the type change.
+            foreach ($this->applicationIdIndexNames($connection, $table) as $index) {
+                $this->dropIndexIfExists($connection, $table, $index);
+            }
+
+            $this->castApplicationIdToStringColumn($connection, $table);
+
+            // Old values and slugs never collide (numeric vs alphabetic), so
+            // remap after the cast while the original values are still readable.
+            foreach ($map as $legacyId => $slug) {
+                DB::connection($connection)->table($table)
+                    ->where('application_id', $legacyId)
+                    ->update(['application_id' => $slug]);
+            }
+
+            // Anything unmapped belongs to THIS sole application.
+            $db = DB::connection($connection);
+            $unmapped = $db->table($table)->whereNull('application_id')
+                ->orWhereIn('application_id', $legacyIds);
+            foreach (array_values($map) as $slug) {
+                $unmapped->where('application_id', '!=', $slug);
+            }
+            $unmapped->update(['application_id' => self::APPLICATION_ID]);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $legacyIds
+     * @return array<string, string>
+     */
+    private function legacyApplicationIdMap(array $legacyIds): array
+    {
+        if ($legacyIds === []) {
+            return [];
+        }
+
+        try {
+            if (! Schema::connection('platform')->hasTable('applications')) {
+                return [];
+            }
+
+            $numericIds = array_values(array_filter($legacyIds, 'ctype_digit'));
+            $rows = DB::connection('platform')->table('applications')->get(['id', 'slug']);
+
+            $mapped = [];
+            foreach ($rows as $row) {
+                $id = (string) $row->id;
+                if (in_array($id, $numericIds, true)) {
+                    $mapped[$id] = (string) $row->slug;
+                }
+            }
+
+            return $mapped;
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    private function castApplicationIdToStringColumn(string $connection, string $table): void
+    {
+        if ($this->isPostgres($connection)) {
+            $wrapped = (string) DB::connection($connection)->getQueryGrammar()->wrapTable($table);
+            DB::connection($connection)->statement(
+                "ALTER TABLE {$wrapped} ALTER COLUMN application_id TYPE VARCHAR(64) USING application_id::varchar(64)"
+            );
+            DB::connection($connection)->statement(
+                "ALTER TABLE {$wrapped} ALTER COLUMN application_id DROP NOT NULL"
+            );
+            DB::purge($connection);
+
+            return;
+        }
+
+        if ($this->isSqlite($connection)) {
+            $this->rebuildSqliteColumn($connection, $table);
+
+            return;
+        }
+
+        try {
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint): void {
+                $blueprint->string('application_id', 64)->nullable()->change();
+            });
+        } catch (Throwable) {
+            // dbal-free drivers that cannot change a column type: drop + re-add.
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint): void {
+                $blueprint->dropColumn('application_id');
+            });
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint): void {
+                $blueprint->string('application_id', 64)->nullable();
+            });
+        }
+
+        DB::purge($connection);
+    }
+
+    /**
+     * SQLite has no ALTER COLUMN TYPE: rebuild the table (its schema entry,
+     * indexes and foreign keys) keeping the stored application_id values, then
+     * declare that column as VARCHAR(64) NULL.
+     */
+    private function rebuildSqliteColumn(string $connection, string $table): void
+    {
+        $db = DB::connection($connection);
+        $createSql = (string) $db->selectOne(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+            [$table]
+        )->sql;
+
+        $rows = $db->table($table)->get();
+        $createSql = (string) preg_replace(
+            '/"?application_id"?\s+(INTEGER|BIGINT|INT|SMALLINT|NUMERIC|DECIMAL|REAL|DOUBLE|FLOAT|VARCHAR(?:\(\d+\))?|TEXT)(?:\s+NOT\s+NULL)?[^,)]*/i',
+            'application_id VARCHAR(64) NULL',
+            $createSql,
+            1
+        );
+
+        $indexes = [];
+        foreach ($db->select("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL", [$table]) as $index) {
+            $indexes[] = (string) $index->sql;
+        }
+
+        $legacyId = '_legacy_'.$table;
+
+        Schema::connection($connection)->disableForeignKeyConstraints();
+        try {
+            $db->statement("DROP TABLE IF EXISTS \"{$legacyId}\"");
+            $db->statement("CREATE TABLE \"{$legacyId}\" AS SELECT * FROM \"{$table}\"");
+            $db->statement("DROP TABLE \"{$table}\"");
+            $db->statement($createSql);
+
+            foreach ($rows as $row) {
+                $values = (array) $row;
+                $values['application_id'] = $row->application_id === null
+                    ? null
+                    : (string) $row->application_id;
+                $db->table($table)->insert($values);
+            }
+
+            foreach ($indexes as $indexSql) {
+                $db->statement($indexSql);
+            }
+        } finally {
+            $db->statement("DROP TABLE IF EXISTS \"{$legacyId}\"");
+            Schema::connection($connection)->enableForeignKeyConstraints();
+        }
+
+        DB::purge($connection);
+    }
+
+    private function isSqlite(string $connection): bool
+    {
+        try {
+            return Schema::connection($connection)->getConnection()->getDriverName() === 'sqlite';
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function applicationIdIndexNames(string $connection, string $table): array
+    {
+        $names = [];
+
+        try {
+            $schema = Schema::connection($connection);
+            if (method_exists($schema, 'getIndexes')) {
+                foreach ($schema->getIndexes($table) as $index) {
+                    $columns = array_map('strtolower', array_map('strval', (array) ($index['columns'] ?? [])));
+                    if (in_array('application_id', $columns, true)) {
+                        $names[] = (string) $index['name'];
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Fall back to the known generated names below.
+        }
+
+        if ($names === []) {
+            $names = [
+                $table.'_application_id_slug_unique',
+                $table.'_application_id_name_unique',
+                $table.'_application_id_unique',
+                $table.'_application_id_index',
+            ];
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    private function isPostgres(string $connection): bool
+    {
+        try {
+            return Schema::connection($connection)->getConnection()->getDriverName() === 'pgsql';
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
     private function addApplicationColumn(string $connection, string $table): void
     {
         if (Schema::connection($connection)->hasColumn($table, 'application_id')) {
@@ -178,6 +416,56 @@ return new class extends Migration
         Schema::connection($connection)->table($table, function (Blueprint $blueprint): void {
             $blueprint->string('application_id', 64)->nullable();
         });
+    }
+
+    /**
+     * Tools merged from several legacy applications land on the same
+     * application_id and can repeat a name; keep the oldest row per
+     * (application_id, name), re-point pivot links, then delete the others.
+     */
+    private function dedupeToolsPerApplication(string $connection): void
+    {
+        if (! Schema::connection($connection)->hasTable('ai_tools')) {
+            return;
+        }
+
+        $db = DB::connection($connection);
+        $groups = [];
+
+        foreach ($db->table('ai_tools')->orderBy('created_at')->orderBy('id')
+            ->get(['id', 'name', 'application_id']) as $row) {
+            $groups[(string) $row->application_id.'\x00'.(string) $row->name][] = $row;
+        }
+
+        $hasPivot = Schema::connection($connection)->hasTable('ai_persona_tool');
+
+        foreach ($groups as $rows) {
+            if (count($rows) < 2) {
+                continue;
+            }
+
+            $keepId = (string) $rows[0]->id;
+            $dropIds = array_map(static fn (object $row): string => (string) $row->id, array_slice($rows, 1));
+
+            if ($hasPivot) {
+                foreach ($dropIds as $dropId) {
+                    foreach ($db->table('ai_persona_tool')->where('tool_id', $dropId)->pluck('persona_id') as $personaId) {
+                        $exists = $db->table('ai_persona_tool')
+                            ->where('persona_id', $personaId)
+                            ->where('tool_id', $keepId)
+                            ->exists();
+
+                        if (! $exists) {
+                            $db->table('ai_persona_tool')->insert(['persona_id' => $personaId, 'tool_id' => $keepId]);
+                        }
+                    }
+
+                    $db->table('ai_persona_tool')->where('tool_id', $dropId)->delete();
+                }
+            }
+
+            $db->table('ai_tools')->whereIn('id', $dropIds)->delete();
+        }
     }
 
     private function addApplicationIdIndex(string $connection, string $table): void
@@ -206,6 +494,14 @@ return new class extends Migration
             if ($duplicates) {
                 return;
             }
+        }
+
+        // Plain index backing every application_id filter.
+        $plainName = $table.'_application_id_index';
+        if (! $this->hasIndex($connection, $table, $plainName)) {
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($plainName): void {
+                $blueprint->index('application_id', $plainName);
+            });
         }
 
         Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($columns, $name): void {
@@ -356,6 +652,15 @@ return new class extends Migration
                 return $rows !== [];
             }
 
+            if ($driver === 'pgsql') {
+                $rows = DB::connection($connection)->select(
+                    'SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND tablename = ? AND indexname = ?',
+                    [$table, $indexName]
+                );
+
+                return $rows !== [];
+            }
+
             if ($driver === 'mysql') {
                 $database = Schema::connection($connection)->getConnection()->getDatabaseName();
                 $rows = DB::connection($connection)->select(
@@ -378,8 +683,24 @@ return new class extends Migration
             return;
         }
 
-        Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($indexName): void {
-            $blueprint->dropIndex($indexName);
-        });
+        if ($this->isPostgres($connection)) {
+            // DDL failure must abort, not silently fall through to a drop of a
+            // different object kind that would mask the real error.
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($indexName): void {
+                $blueprint->dropUnique($indexName);
+            });
+
+            return;
+        }
+
+        try {
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($indexName): void {
+                $blueprint->dropUnique($indexName);
+            });
+        } catch (Throwable) {
+            Schema::connection($connection)->table($table, function (Blueprint $blueprint) use ($indexName): void {
+                $blueprint->dropIndex($indexName);
+            });
+        }
     }
 };
