@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
@@ -28,6 +29,59 @@ return new class extends Migration
     {
         if ($this->schema()->hasIndex($table, $name)) {
             $this->schema()->table($table, fn (Blueprint $t) => $t->dropIndex($name));
+        }
+    }
+
+    /**
+     * MySQL menolak DROP INDEX untuk index unik yang menopang FK (error 1553).
+     * Bila `licenses.tenant_id` sendiri menopang FK ke tabel lain (mis.
+     * `tenants`) dengan index penopang `licenses_tenant_id_unique`, pasang dulu
+     * index non-unique `licenses_tenant_id_index` pada (tenant_id) sebagai
+     * penopang alternatif, lalu drop index unik lama. FK tidak di-drop/diubah.
+     */
+    private function dropTenantOnlyUniqueBackedByForeignKeys(Builder $schema, Connection $connection): void
+    {
+        $replacementIndex = 'licenses_tenant_id_index';
+        $hasReplacement = collect($schema->getIndexes('licenses'))
+            ->contains(fn (array $i): bool => ($i['name'] ?? null) === $replacementIndex
+                || (! ($i['unique'] ?? false) && ($i['columns'] ?? []) === ['tenant_id']));
+
+        // MySQL: FK yang index penopangnya unique tenant-only harus dipindah ke
+        // index non-unique dulu. Driver lain (SQLite) tidak membatasi drop index.
+        $fkNeedsReplacement = $connection->getDriverName() === 'mysql'
+            ? $this->licensesTenantIdForeignKeyExists($connection)
+            : false;
+
+        if ($fkNeedsReplacement && ! $hasReplacement) {
+            $schema->table('licenses', function (Blueprint $table) use ($replacementIndex): void {
+                $table->index(['tenant_id'], $replacementIndex);
+            });
+        }
+
+        // Nama index unik tenant-only bisa berbeda antar lingkungan; drop nama
+        // yang benar-benar ada (MySQL: DROP INDEX).
+        $tenantOnlyUnique = collect($schema->getIndexes('licenses'))->first(fn (array $i): bool => ($i['unique'] ?? false)
+            && ($i['columns'] ?? []) === ['tenant_id']);
+        if ($tenantOnlyUnique !== null) {
+            $schema->table('licenses', fn (Blueprint $table) => $table->dropUnique((string) $tenantOnlyUnique['name']));
+        }
+    }
+
+    /**
+     * FK pada `licenses.tenant_id` yang merujuk tabel lain; index unik
+     * tenant-only (`licenses_tenant_id_unique`) menopangnya.
+     */
+    private function licensesTenantIdForeignKeyExists(Connection $connection): bool
+    {
+        try {
+            return $connection->table('information_schema.KEY_COLUMN_USAGE')
+                ->where('TABLE_SCHEMA', $connection->getDatabaseName())
+                ->where('TABLE_NAME', 'licenses')
+                ->where('COLUMN_NAME', 'tenant_id')
+                ->whereNotNull('REFERENCED_TABLE_NAME')
+                ->exists();
+        } catch (Throwable) {
+            return false;
         }
     }
 
@@ -75,7 +129,8 @@ return new class extends Migration
                 $table->string('secret_hash', 255)->nullable()->change();
             });
 
-            $this->dropIndexIfExists('licenses', 'licenses_tenant_id_unique');
+            $connection = $schema->getConnection();
+            $this->dropTenantOnlyUniqueBackedByForeignKeys($schema, $connection);
 
             $this->ensureOneLicensePerTenantApplication();
 
