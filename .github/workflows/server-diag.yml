@@ -1,11 +1,11 @@
-name: Server Diagnostics
+name: Server Diagnostics 2
 on:
   workflow_dispatch:
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Read-only server diagnostics
+      - name: Docker + port owner diagnostics
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -14,10 +14,9 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           command_timeout: 5m
           script: |
-            echo "=== hostname ==="; hostname; echo "=== ip ==="; hostname -I | head -1
-            echo "=== lsblk ==="; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT 2>/dev/null || lsblk
-            echo "=== df ==="; df -h | grep -vE "tmpfs|overlay"
-            echo "=== fstab ==="; cat /etc/fstab 2>/dev/null | grep -v "^#"
-            echo "=== /home/enpii ==="; ls -la /home/enpii/ | head -20
-            echo "=== /home/enpii/apps ==="; ls -la /home/enpii/apps/ 2>/dev/null || echo "MISSING"
-            echo "=== ss ports ==="; ss -tlnp | awk '{print $4}' | grep -E ':(8[0-9]{3}|9[0-9]{3})' | sort -u
+            echo "=== port 8202 owner ==="; ss -tlnp | grep ':8202' || true
+            echo "=== docker ps ==="; docker ps --format '{{.Names}} {{.Ports}}' | sort
+            echo "=== new_sidbm dir ==="; ls /home/enpii/new_sidbm | head -8; cd /home/enpii/new_sidbm 2>/dev/null && docker compose ps --format '{{.Name}} {{.Publishers}}' 2>/dev/null | head -6
+            echo "=== apps/akubumdes ==="; ls /home/enpii/apps/akubumdes | head -8; cd /home/enpii/apps/akubumdes 2>/dev/null && docker compose ps 2>/dev/null | head -6
+            echo "=== sdc ==="; lsblk /dev/sdc; blkid /dev/sdc || true
+            echo "=== php version on host docker ==="; docker --version
