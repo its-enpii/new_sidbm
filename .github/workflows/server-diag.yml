@@ -1,11 +1,11 @@
-name: Server Diagnostics 3
+name: Server Diagnostics 4
 on:
   workflow_dispatch:
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Trace 8203/8204 and new_sidbm path
+      - name: Inspect exp containers and studio dir
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -14,14 +14,11 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           command_timeout: 5m
           script: |
-            echo "=== owners 8201-8205 ==="
-            for p in 8201 8202 8203 8204 8205; do ss -tlnp | grep ":$p " | head -1; done
-            echo "=== php pid cwd ==="
-            for pid in $(pgrep -f "artisan serve" | head -6); do echo "pid=$pid cwd=$(readlink /proc/$pid/cwd) cmd=$(tr '\0' ' ' < /proc/$pid/cmdline | head -c 120)"; done
-            echo "=== systemd user services ==="
-            systemctl list-units --type=service --all 2>/dev/null | grep -iE 'sidbm|akubumdes|holding|astasis|laravel' | head -8
-            echo "=== find new_sidbm ==="
-            ls -d /home/enpii/apps/* 2>/dev/null
-            find /home/enpii -maxdepth 2 -name "new_sidbm" -o -maxdepth 2 -name "*sidbm*" 2>/dev/null | head -6
-            echo "=== nginx proxy confs ==="
-            grep -rl "8203\|8204\|8202" /etc/nginx 2>/dev/null | head -5
+            for c in exp-sidbm exp-akubumdes exp-holding exp-admin exp-website; do
+              echo "=== $c ==="
+              docker inspect $c --format 'image={{.Config.Image}} net={{.HostConfig.NetworkMode}} mounts={{range .Mounts}}{{.Source}} -> {{.Destination}} {{end}}' 2>/dev/null | head -2
+            done
+            echo "=== studio/new_sidbm git ==="
+            cd /home/enpii/studio/new_sidbm 2>/dev/null && git rev-parse --abbrev-ref HEAD && git log --oneline -1 && git status --short | head -3
+            echo "=== disk free summary ==="
+            df -h / /home | tail -2
