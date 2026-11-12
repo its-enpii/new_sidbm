@@ -65,7 +65,7 @@ jobs:
             set -e
             TARGET_PATH="${{ secrets.DEPLOY_PATH }}"
             if [ -z "$TARGET_PATH" ]; then
-              TARGET_PATH="/home/enpii/new_sidbm"
+              TARGET_PATH="/home/enpii/studio/new_sidbm"
             fi
             
             echo "Deploying to $TARGET_PATH..."
@@ -100,7 +100,12 @@ jobs:
                 fi
                 ;;
               *)
-                echo "Remote origin is HTTPS-based; trying token candidates sequentially (GITHUB_TOKEN first)..."
+                echo "Remote origin is HTTPS-based; pulling with GITHUB_TOKEN credential helper..."
+                export GH_PULL_TOKEN="${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}"
+                if git -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$GH_PULL_TOKEN"; }; f' pull origin main; then
+                  PULL_OK=true
+                fi
+                unset GH_PULL_TOKEN
                 # Candidates are tried in order; names only are logged, never values.
                 # github.token always has access to the repo running this workflow.
                 GIT_PULL_CANDIDATE_NAMES="github.token GH_PAT ENPII_ASSISTANT_PAT"
