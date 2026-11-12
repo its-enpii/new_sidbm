@@ -204,7 +204,7 @@ jobs:
             fi
             
             echo "Installing Composer dependencies on server..."
-            PAT_TOKEN="${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT }}"
+            PAT_TOKEN="${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}"
             if [ -n "$PAT_TOKEN" ]; then
               docker compose exec -T -e COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$PAT_TOKEN\"}}" app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
             else
