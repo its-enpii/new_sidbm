@@ -1,0 +1,48 @@
+name: Storage Bootstrap
+on:
+  workflow_dispatch:
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Format and mount sdc to /home/enpii/apps
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            echo "=== PRE-CHECK sdc ==="
+            if blkid /dev/sdc; then echo "sdc already has filesystem - ABORT"; exit 1; fi
+            MNT=/home/enpii/apps
+            if mountpoint -q "$MNT"; then echo "already mounted - nothing to do"; mount | grep "$MNT"; exit 0; fi
+            echo "=== FORMAT sdc ==="
+            mkfs.xfs -f /dev/sdc
+            UUID=$(blkid -s UUID -o value /dev/sdc)
+            echo "UUID=$UUID"
+            echo "=== STAGE content ==="
+            mkdir -p /mnt/apps-stage
+            rsync -aH "$MNT"/ /mnt/apps-stage/
+            du -sh /mnt/apps-stage
+            echo "=== SWAP mountpoint ==="
+            mv "$MNT" "${MNT}.old-$(date +%s)"
+            mkdir -p "$MNT"
+            mount /dev/sdc "$MNT"
+            echo "=== RESTORE content ==="
+            rsync -aH /mnt/apps-stage/ "$MNT"/
+            rm -rf /mnt/apps-stage
+            echo "=== FSTAB ==="
+            grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MNT xfs defaults 0 0" >> /etc/fstab
+            cat /etc/fstab | tail -2
+            echo "=== RESTART DOCKER (bind mounts re-resolve) ==="
+            systemctl restart docker
+            sleep 8
+            docker ps --format '{{.Names}} {{.Status}}' | head -20
+            echo "=== VERIFY ==="
+            df -h "$MNT"
+            curl -s -o /dev/null -w "akubumdes-8001: %{http_code}\n" http://127.0.0.1:8001/ || true
+            curl -s -o /dev/null -w "pamsides-8085: %{http_code}\n" http://127.0.0.1:8085/ || true
+            curl -s -o /dev/null -w "sim-sppg-8003: %{http_code}\n" http://127.0.0.1:8003/ || true
