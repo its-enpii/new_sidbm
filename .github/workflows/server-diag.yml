@@ -1,11 +1,11 @@
-name: Server Diagnostics 5
+name: Server Diagnostics 6
 on:
   workflow_dispatch:
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: blkid detail
+      - name: identity and sudo
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -14,6 +14,6 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           command_timeout: 5m
           script: |
-            echo "=== blkid all ==="; blkid
-            echo "=== lsblk -f ==="; lsblk -f
-            echo "=== wipefs sdc ==="; wipefs /dev/sdc
+            echo "user=$(whoami) id=$(id -u)"
+            sudo -n true 2>&1 && echo "SUDO-NOPASSWD: yes" || echo "SUDO-NOPASSWD: no"
+            sudo -n whoami 2>&1 | head -1
