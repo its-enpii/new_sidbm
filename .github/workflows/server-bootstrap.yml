@@ -16,17 +16,18 @@ jobs:
           script: |
             set -euo pipefail
             MNT=/home/enpii/apps
-            FSTYPE=$(lsblk -no FSTYPE /dev/sdc | tr -d '[:space:]')
-            if [ -n "$FSTYPE" ]; then echo "sdc already has filesystem - ABORT"; exit 1; fi
-            if mountpoint -q "$MNT"; then echo "$MNT already a mountpoint - ABORT"; exit 1; fi
-            echo "=== FORMAT sdc ==="
-            sudo mkfs.xfs -f /dev/sdc
-            UUID=$(lsblk -no UUID /dev/sdc)
-            echo "UUID=$UUID"
+            if mountpoint -q "$MNT"; then echo "$MNT already a mountpoint - nothing to do"; exit 0; fi
+            FSTYPE=$(sudo lsblk -no FSTYPE /dev/sdc | tr -d '[:space:]')
+            if [ -z "$FSTYPE" ]; then
+              echo "=== FORMAT sdc ==="
+              sudo mkfs.xfs -f /dev/sdc
+            fi
+            UUID=$(sudo blkid -s UUID -o value /dev/sdc)
+            echo "UUID=$UUID FSTYPE=$FSTYPE"
             echo "=== STAGE content ==="
-            mkdir -p /mnt/apps-stage
-            rsync -aH "$MNT"/ /mnt/apps-stage/
-            echo "staged: $(du -sh /mnt/apps-stage | cut -f1)"
+            sudo mkdir -p /mnt/apps-stage
+            sudo rsync -aH "$MNT"/ /mnt/apps-stage/
+            sudo du -sh /mnt/apps-stage
             echo "=== SWAP mountpoint ==="
             TS=$(date +%s)
             sudo mv "$MNT" "${MNT}.old-$TS"
@@ -34,8 +35,8 @@ jobs:
             sudo mount /dev/sdc "$MNT"
             sudo chown enpii:enpii "$MNT"
             echo "=== RESTORE content ==="
-            rsync -aH /mnt/apps-stage/ "$MNT"/
-            rm -rf /mnt/apps-stage
+            sudo rsync -aH /mnt/apps-stage/ "$MNT"/
+            sudo rm -rf /mnt/apps-stage
             echo "=== FSTAB ==="
             sudo bash -c "grep -q '$UUID' /etc/fstab || echo 'UUID=$UUID $MNT xfs defaults 0 0' >> /etc/fstab"
             sudo tail -2 /etc/fstab
