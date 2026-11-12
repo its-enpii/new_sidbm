@@ -15,20 +15,21 @@ jobs:
           command_timeout: 20m
           script: |
             set -euo pipefail
-            echo "=== PRE-CHECK sdc ==="
-            if blkid /dev/sdc; then echo "sdc already has filesystem - ABORT"; exit 1; fi
             MNT=/home/enpii/apps
-            if mountpoint -q "$MNT"; then echo "already mounted - nothing to do"; mount | grep "$MNT"; exit 0; fi
+            FSTYPE=$(lsblk -no FSTYPE /dev/sdc | tr -d '[:space:]')
+            if [ -n "$FSTYPE" ]; then echo "sdc already has filesystem - ABORT"; exit 1; fi
+            if mountpoint -q "$MNT"; then echo "$MNT already a mountpoint - ABORT"; exit 1; fi
             echo "=== FORMAT sdc ==="
             mkfs.xfs -f /dev/sdc
-            UUID=$(blkid -s UUID -o value /dev/sdc)
+            UUID=$(lsblk -no UUID /dev/sdc)
             echo "UUID=$UUID"
             echo "=== STAGE content ==="
             mkdir -p /mnt/apps-stage
             rsync -aH "$MNT"/ /mnt/apps-stage/
-            du -sh /mnt/apps-stage
+            echo "staged: $(du -sh /mnt/apps-stage | cut -f1)"
             echo "=== SWAP mountpoint ==="
-            mv "$MNT" "${MNT}.old-$(date +%s)"
+            TS=$(date +%s)
+            mv "$MNT" "${MNT}.old-$TS"
             mkdir -p "$MNT"
             mount /dev/sdc "$MNT"
             echo "=== RESTORE content ==="
@@ -36,13 +37,11 @@ jobs:
             rm -rf /mnt/apps-stage
             echo "=== FSTAB ==="
             grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MNT xfs defaults 0 0" >> /etc/fstab
-            cat /etc/fstab | tail -2
-            echo "=== RESTART DOCKER (bind mounts re-resolve) ==="
+            tail -2 /etc/fstab
+            echo "=== RESTART DOCKER ==="
             systemctl restart docker
-            sleep 8
-            docker ps --format '{{.Names}} {{.Status}}' | head -20
+            sleep 10
+            docker ps --format '{{.Names}} {{.Status}}' | wc -l
             echo "=== VERIFY ==="
             df -h "$MNT"
-            curl -s -o /dev/null -w "akubumdes-8001: %{http_code}\n" http://127.0.0.1:8001/ || true
-            curl -s -o /dev/null -w "pamsides-8085: %{http_code}\n" http://127.0.0.1:8085/ || true
-            curl -s -o /dev/null -w "sim-sppg-8003: %{http_code}\n" http://127.0.0.1:8003/ || true
+            for p in 8001 8003 8085 8203 8204; do curl -s -o /dev/null -w "port-$p: %{http_code}\n" --max-time 5 "http://127.0.0.1:$p/" || true; done
