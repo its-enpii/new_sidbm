@@ -29,6 +29,7 @@ jobs:
 
       - name: Install composer dependencies (for ziggy route generation)
         run: |
+          composer config -g github-oauth.github.com "${{ secrets.COMPOSER_PAT || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT || github.token }}" || true
           composer install --no-dev --no-interaction --prefer-dist --no-progress || \
           composer install --no-interaction --prefer-dist --no-progress
 
