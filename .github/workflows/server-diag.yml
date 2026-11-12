@@ -1,11 +1,11 @@
-name: Server Diagnostics 4
+name: Server Diagnostics 5
 on:
   workflow_dispatch:
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect exp containers and studio dir
+      - name: blkid detail
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -14,11 +14,6 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           command_timeout: 5m
           script: |
-            for c in exp-sidbm exp-akubumdes exp-holding exp-admin exp-website; do
-              echo "=== $c ==="
-              docker inspect $c --format 'image={{.Config.Image}} net={{.HostConfig.NetworkMode}} mounts={{range .Mounts}}{{.Source}} -> {{.Destination}} {{end}}' 2>/dev/null | head -2
-            done
-            echo "=== studio/new_sidbm git ==="
-            cd /home/enpii/studio/new_sidbm 2>/dev/null && git rev-parse --abbrev-ref HEAD && git log --oneline -1 && git status --short | head -3
-            echo "=== disk free summary ==="
-            df -h / /home | tail -2
+            echo "=== blkid all ==="; blkid
+            echo "=== lsblk -f ==="; lsblk -f
+            echo "=== wipefs sdc ==="; wipefs /dev/sdc
