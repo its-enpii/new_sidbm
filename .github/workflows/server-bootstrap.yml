@@ -20,7 +20,7 @@ jobs:
             if [ -n "$FSTYPE" ]; then echo "sdc already has filesystem - ABORT"; exit 1; fi
             if mountpoint -q "$MNT"; then echo "$MNT already a mountpoint - ABORT"; exit 1; fi
             echo "=== FORMAT sdc ==="
-            mkfs.xfs -f /dev/sdc
+            sudo mkfs.xfs -f /dev/sdc
             UUID=$(lsblk -no UUID /dev/sdc)
             echo "UUID=$UUID"
             echo "=== STAGE content ==="
@@ -29,19 +29,20 @@ jobs:
             echo "staged: $(du -sh /mnt/apps-stage | cut -f1)"
             echo "=== SWAP mountpoint ==="
             TS=$(date +%s)
-            mv "$MNT" "${MNT}.old-$TS"
-            mkdir -p "$MNT"
-            mount /dev/sdc "$MNT"
+            sudo mv "$MNT" "${MNT}.old-$TS"
+            sudo mkdir -p "$MNT"
+            sudo mount /dev/sdc "$MNT"
+            sudo chown enpii:enpii "$MNT"
             echo "=== RESTORE content ==="
             rsync -aH /mnt/apps-stage/ "$MNT"/
             rm -rf /mnt/apps-stage
             echo "=== FSTAB ==="
-            grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MNT xfs defaults 0 0" >> /etc/fstab
-            tail -2 /etc/fstab
+            sudo bash -c "grep -q '$UUID' /etc/fstab || echo 'UUID=$UUID $MNT xfs defaults 0 0' >> /etc/fstab"
+            sudo tail -2 /etc/fstab
             echo "=== RESTART DOCKER ==="
-            systemctl restart docker
+            sudo systemctl restart docker
             sleep 10
             docker ps --format '{{.Names}} {{.Status}}' | wc -l
             echo "=== VERIFY ==="
             df -h "$MNT"
-            for p in 8001 8003 8085 8203 8204; do curl -s -o /dev/null -w "port-$p: %{http_code}\n" --max-time 5 "http://127.0.0.1:$p/" || true; done
+            for p in 8001 8003 8085 8203 8204; do curl -s -o /dev/null -w "port-$p: %{http_code}\n" --max-time 8 "http://127.0.0.1:$p/" || true; done
