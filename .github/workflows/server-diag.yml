@@ -1,11 +1,11 @@
-name: Server Diagnostics 2
+name: Server Diagnostics 3
 on:
   workflow_dispatch:
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Docker + port owner diagnostics
+      - name: Trace 8203/8204 and new_sidbm path
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -14,9 +14,14 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           command_timeout: 5m
           script: |
-            echo "=== port 8202 owner ==="; ss -tlnp | grep ':8202' || true
-            echo "=== docker ps ==="; docker ps --format '{{.Names}} {{.Ports}}' | sort
-            echo "=== new_sidbm dir ==="; ls /home/enpii/new_sidbm | head -8; cd /home/enpii/new_sidbm 2>/dev/null && docker compose ps --format '{{.Name}} {{.Publishers}}' 2>/dev/null | head -6
-            echo "=== apps/akubumdes ==="; ls /home/enpii/apps/akubumdes | head -8; cd /home/enpii/apps/akubumdes 2>/dev/null && docker compose ps 2>/dev/null | head -6
-            echo "=== sdc ==="; lsblk /dev/sdc; blkid /dev/sdc || true
-            echo "=== php version on host docker ==="; docker --version
+            echo "=== owners 8201-8205 ==="
+            for p in 8201 8202 8203 8204 8205; do ss -tlnp | grep ":$p " | head -1; done
+            echo "=== php pid cwd ==="
+            for pid in $(pgrep -f "artisan serve" | head -6); do echo "pid=$pid cwd=$(readlink /proc/$pid/cwd) cmd=$(tr '\0' ' ' < /proc/$pid/cmdline | head -c 120)"; done
+            echo "=== systemd user services ==="
+            systemctl list-units --type=service --all 2>/dev/null | grep -iE 'sidbm|akubumdes|holding|astasis|laravel' | head -8
+            echo "=== find new_sidbm ==="
+            ls -d /home/enpii/apps/* 2>/dev/null
+            find /home/enpii -maxdepth 2 -name "new_sidbm" -o -maxdepth 2 -name "*sidbm*" 2>/dev/null | head -6
+            echo "=== nginx proxy confs ==="
+            grep -rl "8203\|8204\|8202" /etc/nginx 2>/dev/null | head -5
