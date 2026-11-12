@@ -38,7 +38,7 @@ jobs:
               echo "First boot: cloning repository..."
               sudo mkdir -p "$(dirname "$TARGET_PATH")"
               sudo chown $(whoami):$(id -gn) "$(dirname "$TARGET_PATH")"
-              git clone --depth 1 --branch main "https://x-access-token:${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT || github.token }}@github.com/its-enpii/new_sidbm.git" "$TARGET_PATH"
+              git clone --depth 1 --branch main "https://x-access-token:${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}@github.com/its-enpii/new_sidbm.git" "$TARGET_PATH"
               cd "$TARGET_PATH"
               git remote set-url origin "https://github.com/its-enpii/new_sidbm.git"
             fi
