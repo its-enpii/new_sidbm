@@ -11,8 +11,10 @@ use App\Domain\Membership\Models\GroupOfficer;
 use App\Domain\Membership\Models\OrganizationProfile;
 use App\Domain\Reports\Services\ReportSignatureService;
 use App\Support\UploadsDisk;
+use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use DomainException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Cetak dokumen pinjaman (PDF) — referensi alur `sidbm/perguliran/dokumen`,
@@ -103,6 +105,7 @@ final class LoanDocumentService
     }
 
     public function __construct(
+        private readonly TenantContext $context,
         private readonly SignatureTemplateService $signatures,
         private readonly SignatureImageService $signatureImages,
         private readonly ReportSignatureService $reportSignatures,
@@ -173,6 +176,7 @@ final class LoanDocumentService
             'committee' => $this->committeeBlock($loan),
             'beneficiaries' => $this->beneficiariesBlock($loan),
             'installments' => $this->installmentsBlock($loan),
+            'arrears' => $this->arrearsBlock($loan),
             'reschedule' => $reschedule,
             'document' => $meta,
             'tokens' => $tokens,
@@ -518,6 +522,54 @@ final class LoanDocumentService
             'rescheduled_at_label' => $this->formatDateIndo($rescheduledAt),
             'source_loan' => $summary($source),
             'result_loan' => $summary($result),
+        ];
+    }
+
+    /**
+     * Tunggakan berjalan (pokok, jasa) untuk pinjaman aktif/disbursed, plus
+     * denda Surat Tagihan (persen dari total tunggakan, config `lending.billing_penalty_rate`).
+     *
+     * Definisi tunggakan konsisten dengan LoanArrearsReportService:
+     * target angsuran yang jatuh tempo s.d. hari ini dikurangi pembayaran tercatat.
+     *
+     * @return array{principal: float, interest: float, penalty: float, total: float, penalty_rate: float}
+     */
+    private function arrearsBlock(Loan $loan): array
+    {
+        $tenantId = $this->context->id();
+        $today = CarbonImmutable::now()->toDateString();
+
+        $targets = DB::connection('tenant')
+            ->table('loan_installments')
+            ->where('tenant_id', $tenantId)
+            ->where('loan_row_id', $loan->row_id)
+            ->where('due_date', '<=', $today)
+            ->selectRaw('COALESCE(SUM(principal_due), 0) as principal_due, COALESCE(SUM(interest_due), 0) as interest_due')
+            ->first();
+
+        $paid = DB::connection('tenant')
+            ->table('loan_payment_allocations as a')
+            ->join('loan_payments as p', function ($j): void {
+                $j->on('p.tenant_id', '=', 'a.tenant_id')
+                    ->on('p.row_id', '=', 'a.payment_row_id');
+            })
+            ->where('a.tenant_id', $tenantId)
+            ->where('p.loan_row_id', $loan->row_id)
+            ->selectRaw("COALESCE(SUM(CASE WHEN a.component = 'principal' THEN a.amount ELSE 0 END), 0) as principal, COALESCE(SUM(CASE WHEN a.component = 'interest' THEN a.amount ELSE 0 END), 0) as interest")
+            ->first();
+
+        $principal = max(0.0, round((float) ($targets?->principal_due ?? 0) - (float) ($paid?->principal ?? 0), 2));
+        $interest = max(0.0, round((float) ($targets?->interest_due ?? 0) - (float) ($paid?->interest ?? 0), 2));
+        $base = round($principal + $interest, 2);
+        $penaltyRate = (float) config('lending.billing_penalty_rate', 0.05);
+        $penalty = round($base * $penaltyRate, 2);
+
+        return [
+            'principal' => $principal,
+            'interest' => $interest,
+            'penalty' => $penalty,
+            'total' => round($base + $penalty, 2),
+            'penalty_rate' => $penaltyRate,
         ];
     }
 

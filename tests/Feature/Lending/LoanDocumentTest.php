@@ -9,6 +9,9 @@ use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanBorrower;
 use App\Domain\Lending\Models\LoanCommittee;
+use App\Domain\Lending\Models\LoanInstallment;
+use App\Domain\Lending\Models\LoanPayment;
+use App\Domain\Lending\Models\LoanPaymentAllocation;
 use App\Domain\Lending\Models\LoanStatusHistory;
 use App\Domain\Lending\Services\Reports\LoanDocumentService;
 use App\Domain\Membership\Models\Group;
@@ -627,6 +630,76 @@ final class LoanDocumentTest extends TestCase
         self::assertStringContainsString('Ketua Kelompok', $rendered);
         self::assertStringContainsString('Sekretaris Kelompok', $rendered);
         self::assertStringNotContainsString('Pimpinan Lembaga', $rendered);
+    }
+
+    public function test_tagihan_payload_computes_arrears_with_penalty(): void
+    {
+        config(['lending.billing_penalty_rate' => 0.05]);
+        $loan = $this->seedLoan('active');
+
+        // Dua angsuran jatuh tempo (pokok 1.000.000 + jasa 100.000), satu belum jatuh tempo.
+        foreach ([[1, '2026-01-25', 500000, 50000], [2, '2026-02-25', 500000, 50000], [3, '2099-03-25', 500000, 50000]] as [$n, $due, $p, $i]) {
+            LoanInstallment::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'installment_number' => $n,
+                'due_date' => $due,
+                'principal_due' => $p,
+                'principal_paid' => 0,
+                'interest_due' => $i,
+                'interest_paid' => 0,
+                'penalty_due' => 0,
+                'penalty_paid' => 0,
+                'status' => 'pending',
+            ]);
+        }
+
+        // Pembayaran parsial: pokok 200.000 + jasa 30.000.
+        $payment = LoanPayment::query()->create([
+            'loan_row_id' => $loan->row_id,
+            'payment_number' => 'PAY-DOC-1',
+            'paid_at' => '2026-02-01 00:00:00',
+            'amount' => 230000,
+        ]);
+        foreach ([['principal', 200000], ['interest', 30000]] as [$component, $amount]) {
+            LoanPaymentAllocation::query()->create([
+                'payment_row_id' => $payment->row_id,
+                'installment_row_id' => null,
+                'component' => $component,
+                'amount' => $amount,
+            ]);
+        }
+
+        $payload = app(LoanDocumentService::class)->payload($loan, 'tagihan');
+        $arrears = $payload['arrears'];
+
+        // Tunggakan pokok = 1.000.000 - 200.000; jasa = 100.000 - 30.000.
+        self::assertSame(800000.0, $arrears['principal']);
+        self::assertSame(70000.0, $arrears['interest']);
+        self::assertSame(0.05, $arrears['penalty_rate']);
+        self::assertSame(43500.0, $arrears['penalty']); // 5% x 870.000
+        self::assertSame(913500.0, $arrears['total']);
+
+        // Blade: denda = nomor 3, total tanpa nomor, nilai tercetak.
+        $rendered = view($payload['document']['view'], $payload)->render();
+        self::assertStringContainsString('Rp. 800.000', $rendered);
+        self::assertStringContainsString('Rp. 70.000', $rendered);
+        self::assertStringContainsString('Rp. 43.500', $rendered);
+        self::assertStringContainsString('Rp. 913.500', $rendered);
+        self::assertStringContainsString('Denda 5% dari Tunggakan', $rendered);
+        self::assertStringContainsString('<b>Total Tunggakan</b>', $rendered);
+    }
+
+    public function test_tagihan_arrears_zero_without_due_installments(): void
+    {
+        $loan = $this->seedLoan('active');
+
+        $payload = app(LoanDocumentService::class)->payload($loan, 'tagihan');
+        $arrears = $payload['arrears'];
+
+        self::assertSame(0.0, $arrears['principal']);
+        self::assertSame(0.0, $arrears['interest']);
+        self::assertSame(0.0, $arrears['penalty']);
+        self::assertSame(0.0, $arrears['total']);
     }
 
     private function seedLoan(string $status): Loan

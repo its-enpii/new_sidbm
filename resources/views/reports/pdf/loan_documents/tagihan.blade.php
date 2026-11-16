@@ -10,8 +10,10 @@
     $termMonths = (int) $loan['term_months'];
     $todayRoman = IndonesianDate::roman($today ?? '');
     $todayLatin = IndonesianDate::latin($today ?? '');
-    $tunggakanPokok = 0;
-    $tunggakanJasa = 0;
+    $tunggakanPokok = (float) ($arrears['principal'] ?? 0);
+    $tunggakanJasa = (float) ($arrears['interest'] ?? 0);
+    $denda = (float) ($arrears['penalty'] ?? 0);
+    $totalTunggakan = (float) ($arrears['total'] ?? ($tunggakanPokok + $tunggakanJasa + $denda));
 @endphp
 
 <style>
@@ -195,10 +197,20 @@
                 </tr>
                 <tr>
                     <td>3.</td>
-                    <td><b>Total Tunggakan (Pokok+jasa)</b></td>
+                    <td><b>Denda {{ rtrim(rtrim(number_format(($arrears['penalty_rate'] ?? 0.05) * 100, 2, ',', '.'), '0'), ',') }}% dari Tunggakan</b></td>
                     <td>:</td>
                     <td>
-                        <b>Rp. {{ number_format((float) ($tunggakanPokok + $tunggakanJasa), 0, ',', '.') }}</b>
+                        <b>Rp. {{ number_format($denda, 0, ',', '.') }}</b>
+                    </td>
+                </tr>
+            </table>
+            <table class="p0">
+                <tr>
+                    <td width="10">&nbsp;</td>
+                    <td width="140"><b>Total Tunggakan</b></td>
+                    <td width="5">:</td>
+                    <td>
+                        <b>Rp. {{ number_format($totalTunggakan, 0, ',', '.') }}</b>
                     </td>
                 </tr>
             </table>

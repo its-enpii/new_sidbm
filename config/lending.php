@@ -23,6 +23,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Denda Surat Tagihan
+    |--------------------------------------------------------------------------
+    |
+    | Persen denda yang ditagihkan pada Surat Tagihan (dokumen `tagihan`),
+    | dihitung dari total tunggakan (pokok + jasa) berjalan.
+    | Permintaan DBM Kec. Manisrenggo: 5%.
+    |
+    */
+
+    'billing_penalty_rate' => (float) env('LENDING_BILLING_PENALTY_RATE', 0.05),
+
+    /*
+    |--------------------------------------------------------------------------
     | Pernyataan Tanggung Renteng — Setting Per Kecamatan
     |--------------------------------------------------------------------------
     |
