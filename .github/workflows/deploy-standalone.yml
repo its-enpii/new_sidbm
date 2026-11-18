@@ -150,14 +150,23 @@ jobs:
 
             if [ "$PULL_OK" != "true" ]; then
               echo "git pull utama gagal; mencoba fallback via SSH..."
-              if [ -n "${{ secrets.SERVER_SSH_KEY }}" ] && [ -f "$HOME/.ssh/id_rsa" ]; then
-                echo "Deploy key SSH tersedia; mencoba git pull via SSH..."
-                if GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-                   git pull "git@github.com:its-enpii/new_sidbm.git" main || false; then
+              # Server produksi memegang kunci SSH-nya sendiri di ~/.ssh/ (bukan
+              # id_rsa) dan alias Host github-enpii di ~/.ssh/config. Uji kandidat
+              # kunci satu per satu; kandidat pertama yang berhasil dipakai.
+              SSH_PULL_KEY=""
+              for CAND_KEY in "$HOME/.ssh/hidden_server" "$HOME/.ssh/ab1team_key" "$HOME/.ssh/deploy_key" "$HOME/.ssh/id_rsa" "$HOME/.ssh/id_ed25519"; do
+                [ -f "$CAND_KEY" ] || continue
+                if GIT_SSH_COMMAND="ssh -i $CAND_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+                     timeout 60 git pull "git@github.com:its-enpii/new_sidbm.git" main >/dev/null 2>&1; then
+                  SSH_PULL_KEY="$CAND_KEY"
                   PULL_OK=true
+                  break
                 fi
+              done
+              if [ -n "$SSH_PULL_KEY" ]; then
+                echo "git pull via SSH berhasil memakai kunci: $SSH_PULL_KEY"
               else
-                echo "::error::git pull via HTTPS gagal untuk semua kandidat token (${PULL_TRIED_NAMES# }) dan tidak ada deploy key SSH tersedia (remote origin tidak dapat di-pull tanpa kredensial)."
+                echo "::error::git pull via HTTPS gagal untuk semua kandidat token (${PULL_TRIED_NAMES# }) dan fallback SSH juga gagal pada semua kunci ~/.ssh/ yang tersedia."
                 exit 1
               fi
             fi
