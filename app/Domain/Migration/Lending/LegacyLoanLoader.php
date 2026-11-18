@@ -395,6 +395,20 @@ final class LegacyLoanLoader
 
                 // dual component rows (principal + interest) per Next schema
                 foreach (['principal', 'interest'] as $component) {
+                    // Legacy may contain duplicate rencana_angsuran rows for the
+                    // same loan/number. The Next schema enforces uniqueness on
+                    // (tenant, loan, component, number); skip an already-loaded
+                    // component so a duplicate source row cannot abort the run.
+                    $componentExists = $db->table('loan_installments')
+                        ->where('tenant_id', $tenantId)
+                        ->where('loan_row_id', $loanRowId)
+                        ->where('component', $component)
+                        ->where('installment_number', $inst->installmentNumber)
+                        ->exists();
+                    if ($componentExists) {
+                        continue;
+                    }
+
                     $id = $this->sequences->next('loan_installments');
                     $principalDue = $component === 'principal' ? $inst->principalDue : '0.00';
                     $interestDue = $component === 'interest' ? $inst->interestDue : '0.00';

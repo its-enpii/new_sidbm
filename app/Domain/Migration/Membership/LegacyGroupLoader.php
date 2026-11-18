@@ -318,7 +318,10 @@ final class LegacyGroupLoader
         $needle = strtolower($raw);
         $hits = [];
         foreach ($memberByName as $name => $rowId) {
-            if (str_starts_with($name, $needle) || str_starts_with($needle, $name)) {
+            // PHP casts numeric-string array keys to int; str_starts_with()
+            // requires a string haystack, so normalise the key before matching.
+            $nameKey = (string) $name;
+            if (str_starts_with($nameKey, $needle) || str_starts_with($needle, $nameKey)) {
                 $hits[] = $rowId;
             }
         }
