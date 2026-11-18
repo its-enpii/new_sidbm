@@ -200,6 +200,11 @@ jobs:
             fi
             
             echo "Installing Composer dependencies on server..."
+            # Beberapa package vendor ter-clone via source dengan file executable
+            # yang kehilangan mode bit (mis. symfony/yaml yaml-lint 755 -> 644).
+            # Composer menganggap itu "uncommitted changes" dan menggagalkan install.
+            # Matikan deteksi file-mode pada clone vendor sebelum install.
+            docker compose exec -T app sh -c 'for d in $(find /var/www/html/vendor -maxdepth 4 -type d -name .git); do git -C "$(dirname "$d")" config core.fileMode false; done' 2>/dev/null || true
             PAT_TOKEN="${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}"
             if [ -n "$PAT_TOKEN" ]; then
               docker compose exec -T -e COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$PAT_TOKEN\"}}" app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
