@@ -42,7 +42,7 @@ final class PublicTenantSiteTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Storefront/Index'));
     }
 
-    public function test_tenant_domain_renders_tenant_landing(): void
+    public function test_tenant_domain_root_redirects_to_login(): void
     {
         $this->testTenant->forceFill([
             'metadata' => ['domains' => ['bumdes-sukamaju.test']],
@@ -51,14 +51,10 @@ final class PublicTenantSiteTest extends TestCase
 
         $response = $this->get('http://bumdes-sukamaju.test/');
 
-        $response->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('PublicSite/TenantHome')
-                ->where('organization.name', 'Tenant A')
-                ->where('tenant.code', 'tenant-a'));
+        $response->assertRedirect(route('login'));
     }
 
-    public function test_tenant_landing_prefers_organization_profile_display_name(): void
+    public function test_tenant_domain_root_redirects_to_login_even_with_organization_profile(): void
     {
         $this->testTenant->forceFill([
             'metadata' => ['domains' => ['bumdes-sukamaju.test']],
@@ -80,12 +76,7 @@ final class PublicTenantSiteTest extends TestCase
 
         $response = $this->get('http://bumdes-sukamaju.test/');
 
-        $response->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('PublicSite/TenantHome')
-                ->where('organization.name', 'BUMDesma Sukamaju')
-                ->where('organization.legal_name', 'BUMDesma Sukamaju Sejahtera')
-                ->where('organization.phone', '081234567890'));
+        $response->assertRedirect(route('login'));
     }
 
     public function test_suspended_tenant_falls_back_to_vendor_home(): void

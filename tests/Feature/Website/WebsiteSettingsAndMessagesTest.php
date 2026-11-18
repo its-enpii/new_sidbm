@@ -424,7 +424,7 @@ final class WebsiteSettingsAndMessagesTest extends TestCase
     // Public: settings propagation + SEO
     // ————————————————————————————————————
 
-    public function test_tenant_home_receives_site_settings_payload(): void
+    public function test_tenant_home_fallback_receives_site_settings_payload(): void
     {
         // Seed while the setUp context is still initialized; activateTenantDomain()
         // clears it afterwards, matching the public-site request lifecycle.
@@ -437,7 +437,9 @@ final class WebsiteSettingsAndMessagesTest extends TestCase
         ]);
         $this->activateTenantDomain();
 
-        $this->get('http://bumdes-sukamaju.test/')
+        // Root tenant kini redirect ke login. Payload TenantHome tetap diuji
+        // lewat fallback halaman statis yang belum dipublikasikan.
+        $this->get('http://bumdes-sukamaju.test/p/halaman-tidak-ada')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('PublicSite/TenantHome')

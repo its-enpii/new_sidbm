@@ -64,7 +64,10 @@ final class PublicSiteController
             return Inertia::render('Storefront/Index');
         }
 
-        return Inertia::render('PublicSite/TenantHome', $site);
+        // Tenant domain: entry point langsung ke login. Halaman publik tenant
+        // (berita, halaman statis, kontak) tetap dapat diakses lewat rutenya
+        // masing-masing; hanya root yang dialihkan.
+        return redirect()->route('login');
     }
 
     /**

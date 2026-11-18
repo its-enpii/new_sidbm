@@ -82,8 +82,11 @@ final class SeoBotHtmlTest extends TestCase
 
     public function test_json_ld_appears_on_home_without_client_side_execution(): void
     {
+        // Root tenant sekarang redirect ke login untuk pengunjung biasa.
+        // Crawler tetap menerima HTML server-rendered + JSON-LD lewat
+        // middleware bot.html, sehingga aset SEO tidak hilang.
         $response = $this->get('http://bumdes-sukamaju.test/', [
-            'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64)',
+            'User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)',
         ]);
 
         $response->assertOk();
