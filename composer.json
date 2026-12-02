@@ -24,7 +24,7 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/its-enpii/enpii-assistant"
+            "url": "https://github.com/ab1-team/enpii-assistant"
         }
     ],
     "require-dev": {
