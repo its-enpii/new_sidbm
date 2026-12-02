@@ -146,11 +146,16 @@ return new class extends Migration
             return;
         }
 
+        // Plain `*_application_id_index` WAJIB ikut dibuang: SQLite merebuild
+        // tabel saat DROP COLUMN dan menolak selama masih ada indeks yang
+        // mereferensikan kolom itu ("error in index ... no such column").
         foreach (['ai_tools_application_name_unique', 'ai_tools_name_unique'] as $index) {
             $this->dropIndexIfExists($connection, 'ai_tools', $index);
         }
 
+        $this->dropIndexIfExists($connection, 'ai_tools', 'ai_tools_application_id_index');
         $this->dropIndexIfExists($connection, 'ai_personas', 'ai_personas_application_id_unique');
+        $this->dropIndexIfExists($connection, 'ai_personas', 'ai_personas_application_id_index');
 
         // SQLite emulates DROP COLUMN by rebuilding the table; reopen the
         // connection afterwards so no handle keeps pointing at the old file.
