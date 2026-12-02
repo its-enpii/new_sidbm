@@ -65,7 +65,7 @@ jobs:
             set -e
             TARGET_PATH="${{ secrets.DEPLOY_PATH }}"
             if [ -z "$TARGET_PATH" ]; then
-              TARGET_PATH="/home/enpii/studio/new_sidbm"
+              TARGET_PATH="/home/enpii/apps/core/new_sidbm"
             fi
             
             echo "Deploying to $TARGET_PATH..."
@@ -73,9 +73,9 @@ jobs:
               echo "First boot: cloning repository..."
               sudo mkdir -p "$(dirname "$TARGET_PATH")"
               sudo chown $(whoami):$(id -gn) "$(dirname "$TARGET_PATH")"
-              git clone --depth 1 --branch main "https://x-access-token:${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}@github.com/its-enpii/new_sidbm.git" "$TARGET_PATH"
+              git clone --depth 1 --branch main "https://x-access-token:${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}@github.com/ab1-team/new_sidbm.git" "$TARGET_PATH"
               cd "$TARGET_PATH"
-              git remote set-url origin "https://github.com/its-enpii/new_sidbm.git"
+              git remote set-url origin "https://github.com/ab1-team/new_sidbm.git"
             fi
             cd "$TARGET_PATH"
             
@@ -157,7 +157,7 @@ jobs:
               for CAND_KEY in "$HOME/.ssh/hidden_server" "$HOME/.ssh/ab1team_key" "$HOME/.ssh/deploy_key" "$HOME/.ssh/id_rsa" "$HOME/.ssh/id_ed25519"; do
                 [ -f "$CAND_KEY" ] || continue
                 if GIT_SSH_COMMAND="ssh -i $CAND_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-                     timeout 60 git pull "git@github.com:its-enpii/new_sidbm.git" main >/dev/null 2>&1; then
+                     timeout 60 git pull "git@github.com:ab1-team/new_sidbm.git" main >/dev/null 2>&1; then
                   SSH_PULL_KEY="$CAND_KEY"
                   PULL_OK=true
                   break

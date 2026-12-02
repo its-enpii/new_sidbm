@@ -83,7 +83,7 @@ jobs:
             set -e
             TARGET_PATH="${{ secrets.DEPLOY_PATH }}"
             if [ -z "$TARGET_PATH" ]; then
-              TARGET_PATH="/home/enpii/new_sidbm"
+              TARGET_PATH="/home/enpii/apps/core/new_sidbm"
             fi
             
             echo "Deploying to $TARGET_PATH..."
@@ -91,9 +91,9 @@ jobs:
               echo "First boot: cloning repository..."
               sudo mkdir -p "$(dirname "$TARGET_PATH")"
               sudo chown $(whoami):$(id -gn) "$(dirname "$TARGET_PATH")"
-              git clone --depth 1 --branch main "https://x-access-token:${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT || github.token }}@github.com/its-enpii/new_sidbm.git" "$TARGET_PATH"
+              git clone --depth 1 --branch main "https://x-access-token:${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT || github.token }}@github.com/ab1-team/new_sidbm.git" "$TARGET_PATH"
               cd "$TARGET_PATH"
-              git remote set-url origin "https://github.com/its-enpii/new_sidbm.git"
+              git remote set-url origin "https://github.com/ab1-team/new_sidbm.git"
             fi
             cd "$TARGET_PATH"
             
@@ -166,7 +166,7 @@ jobs:
               if [ -n "${{ secrets.SERVER_SSH_KEY }}" ] && [ -f "$HOME/.ssh/id_rsa" ]; then
                 echo "Deploy key SSH tersedia; mencoba git pull via SSH..."
                 if GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-                   git pull "git@github.com:its-enpii/new_sidbm.git" main || false; then
+                   git pull "git@github.com:ab1-team/new_sidbm.git" main || false; then
                   PULL_OK=true
                 fi
               else
