@@ -205,11 +205,11 @@ jobs:
             # Composer menganggap itu "uncommitted changes" dan menggagalkan install.
             # Matikan deteksi file-mode pada clone vendor sebelum install.
             docker compose exec -T app sh -c 'for d in $(find /var/www/html/vendor -maxdepth 4 -type d -name .git); do git -C "$(dirname "$d")" config core.fileMode false; done' 2>/dev/null || true
-            PAT_TOKEN="${{ github.token || secrets.GH_PAT || secrets.ENPII_ASSISTANT_PAT }}"
+            PAT_TOKEN="${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT }}"
             if [ -n "$PAT_TOKEN" ]; then
-              docker compose exec -T -e COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$PAT_TOKEN\"}}" app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+              docker compose exec -T -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer -e COMPOSER_CACHE_DIR=/tmp/composer-cache -e COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$PAT_TOKEN\"}}" app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
             else
-              docker compose exec -T app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+              docker compose exec -T -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer -e COMPOSER_CACHE_DIR=/tmp/composer-cache app composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
             fi
 
             echo "Building Vite frontend assets on server..."
