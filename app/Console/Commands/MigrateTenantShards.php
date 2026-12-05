@@ -22,7 +22,9 @@ final class MigrateTenantShards extends Command
 
     public function handle(ShardConnectionManager $connections): int
     {
-        $query = DatabaseShard::query()->where('status', 'active')->orderBy('code');
+        $query = DatabaseShard::query()->where('status', 'active')->where(function ($query): void {
+            $query->where('owner_app', 'sidbm')->orWhereNull('owner_app');
+        })->orderBy('code');
 
         if (is_string($this->option('shard')) && $this->option('shard') !== '') {
             $query->where('code', $this->option('shard'));

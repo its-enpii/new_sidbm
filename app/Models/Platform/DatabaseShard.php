@@ -14,6 +14,7 @@ final class DatabaseShard extends PlatformModel
             'port' => 'integer',
             'maximum_weight' => 'integer',
             'current_weight' => 'integer',
+            'provisioned_at' => 'datetime',
         ];
     }
 

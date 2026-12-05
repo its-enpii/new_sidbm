@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Domain\Access\Services\PermissionChecker;
-use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
@@ -13,7 +12,10 @@ use App\Models\User;
 use App\Services\Platform\PlatformServiceEntitlementService;
 use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\Services\FiscalPeriodProvisioner;
+use App\Tenancy\Services\RegencyLocationResolver;
+use App\Tenancy\Services\RegencyShardResolver;
 use App\Tenancy\Services\ShardConnectionManager;
+use App\Tenancy\Services\ShardProvisioningService;
 use App\Tenancy\Services\TenantGroupMasterDataProvisioner;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
 use App\Tenancy\Services\TenantRegistrySynchronizer;
@@ -40,13 +42,22 @@ final readonly class TenantRegistrationService
         private TenantContext $context,
         private TenantWorkbench $workbench,
         private PlatformServiceEntitlementService $platformServices,
+        private RegencyLocationResolver $locations,
+        private RegencyShardResolver $shards,
+        private ShardProvisioningService $shardProvisioning,
     ) {}
 
     public function register(array $data): Tenant
     {
-        [$tenant, $placement, $shard, $user] = DB::connection('platform')->transaction(function () use ($data): array {
-            $shard = DatabaseShard::query()->where('status', 'active')->orderBy('row_id')->firstOrFail();
+        $location = $this->locations->fromDistrict(
+            (string) $data['district_code'],
+            $data['regency_code'] ?? null,
+            $data['province_code'] ?? null,
+        );
+        [$tenant, $placement, $shard, $user] = DB::connection('platform')->transaction(function () use ($data, $location): array {
+            $shard = $this->shards->resolve($location);
             $tenant = Tenant::query()->create([
+                ...$location,
                 'public_id' => (string) Str::ulid(),
                 'code' => $this->tenantCode($data['name']),
                 'name' => $data['name'],
@@ -63,11 +74,13 @@ final readonly class TenantRegistrationService
                 'status' => 'active',
                 'placed_at' => now(),
             ]);
+            $userPublicId = (string) Str::ulid();
             $user = User::query()->create([
-                'public_id' => (string) Str::ulid(),
+                'public_id' => $userPublicId,
                 'tenant_id' => $tenant->row_id,
                 'name' => $data['user_name'],
                 'email' => $data['email'],
+                'phone' => 'pending-wa-'.substr(md5($userPublicId), 0, 8),
                 'username' => $data['username'],
                 'password' => Hash::make($data['password']),
                 'status' => 'active',
@@ -83,6 +96,7 @@ final readonly class TenantRegistrationService
         });
 
         try {
+            $this->shardProvisioning->provision($shard);
             $this->connections->connect($shard);
             $this->registry->sync($tenant);
             $this->context->initialize($tenant, $placement, $shard);
@@ -103,7 +117,7 @@ final readonly class TenantRegistrationService
             return $tenant->fresh();
         } catch (\Throwable $exception) {
             $tenant->forceFill(['status' => 'provisioning_failed'])->saveQuietly();
-            throw new RuntimeException('Tenant provisioning failed.', previous: $exception);
+            throw new RuntimeException('Tenant provisioning failed: '.$exception->getMessage(), previous: $exception);
         } finally {
             $this->context->clear();
             $this->connections->disconnect();
