@@ -27,7 +27,7 @@ final class BackfillRegency extends Command
         $tenantsUpdated = 0;
         $shardsUpdated = 0;
 
-        Tenant::query()->orderBy('row_id')->chunkById(100, function ($tenants) use (&$tenantsUpdated): void {
+        Tenant::query()->orderBy('row_id')->chunkById(100, function ($tenants) use ($locations, &$tenantsUpdated): void {
             foreach ($tenants as $tenant) {
                 $district = (string) $tenant->district_code;
                 if (! preg_match('/\A[0-9]{6}\z/', $district)) {
@@ -35,14 +35,16 @@ final class BackfillRegency extends Command
                 }
 
                 $regency = (string) $tenant->regency_code;
-                if ($regency !== '' && ! str_contains($regency, '.') && $tenant->province_code !== null) {
+                $regencyCode = $regency === '' || str_contains($regency, '.') ? substr($district, 0, 4) : $regency;
+
+                if ($regency === $regencyCode
+                    && $tenant->province_code === substr($district, 0, 2)
+                    && $tenant->province_name !== null
+                    && $tenant->regency_name !== null) {
                     continue;
                 }
 
-                $tenant->forceFill([
-                    'province_code' => substr($district, 0, 2),
-                    'regency_code' => $regency === '' || str_contains($regency, '.') ? substr($district, 0, 4) : $regency,
-                ]);
+                $tenant->forceFill($locations->fromRegency($regencyCode));
                 if ($tenant->isDirty()) {
                     $tenant->save();
                     $tenantsUpdated++;

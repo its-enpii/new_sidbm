@@ -30,6 +30,8 @@ final class BackfillRegencyTest extends RegencyShardTestCase
         foreach ([$magelangTenant, $legacyTenant] as $tenant) {
             $this->assertSame('33', $tenant->fresh()->province_code);
             $this->assertSame('3308', $tenant->fresh()->regency_code);
+            $this->assertSame('JAWA TENGAH', $tenant->fresh()->province_name);
+            $this->assertSame('KABUPATEN MAGELANG', $tenant->fresh()->regency_name);
         }
         $this->assertSame('33', $otherTenant->fresh()->province_code);
         $this->assertSame('3315', $otherTenant->fresh()->regency_code);
@@ -51,6 +53,33 @@ final class BackfillRegencyTest extends RegencyShardTestCase
             ->expectsOutputToContain('tenants_updated=0 shards_updated=0')
             ->assertSuccessful();
         $this->assertSame($snapshot, $dbm->fresh()->getAttributes());
+        $this->assertSame(0, $this->databases->calls);
+    }
+
+    public function test_backfill_fills_missing_names_for_tenants_with_existing_codes_and_is_idempotent(): void
+    {
+        $tenant = Tenant::query()->create([
+            'public_id' => (string) Str::ulid(), 'code' => 'named-later', 'name' => 'named-later',
+            'status' => 'active', 'district_code' => '330819', 'province_code' => '33',
+            'regency_code' => '3308',
+        ]);
+
+        $this->artisan('tenancy:backfill-regency', ['--force' => true])
+            ->expectsOutputToContain('tenants_updated=1 shards_updated=0')
+            ->assertSuccessful();
+
+        $tenant->refresh();
+        $this->assertSame('33', $tenant->province_code);
+        $this->assertSame('3308', $tenant->regency_code);
+        $this->assertSame('JAWA TENGAH', $tenant->province_name);
+        $this->assertSame('KABUPATEN MAGELANG', $tenant->regency_name);
+        $snapshot = $tenant->getAttributes();
+
+        $this->travel(2)->seconds();
+        $this->artisan('tenancy:backfill-regency', ['--force' => true])
+            ->expectsOutputToContain('tenants_updated=0 shards_updated=0')
+            ->assertSuccessful();
+        $this->assertSame($snapshot, $tenant->fresh()->getAttributes());
         $this->assertSame(0, $this->databases->calls);
     }
 
