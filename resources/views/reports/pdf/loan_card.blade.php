@@ -58,7 +58,9 @@
                             <img src="{{ $logoUrl }}" height="40" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
                         @endif
                         @if (! empty($barcode))
-                            <img src="data:image/png;base64,{{ $barcode }}" height="40" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
+                            {{-- max-width 100%: lebar intrinsik barcode 682px bisa meluber di
+                                 viewport sempit; height tetap 40, lebar menyesuaikan kontainer --}}
+                            <img src="data:image/png;base64,{{ $barcode }}" height="40" style="max-width: 100%; height: 40px;" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
                         @endif
                     </div>
                     <div style="font-size: 14px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
