@@ -39,13 +39,15 @@
         .t { border-top: 1px solid #000; }
         .r { border-right: 1px solid #000; }
         .b { border-bottom: 1px solid #000; }
+        @page { size: A4 landscape; margin: 10mm; }
+        @media print { body { width: 277mm; } }
     </style>
 </head>
 <body onload="window.print()">
     <main style="position: relative; font-size: 12px;">
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
             <tr>
-                <td rowspan="7" align="center" width="400">
+                <td rowspan="7" align="center" width="26%">
                     <div style="font-size: 14px; font-weight: bold;">
                         {{ $legalName }} {{ $district }}
                     </div>
@@ -61,12 +63,12 @@
                     </div>
                     <div style="font-size: 14px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
                 </td>
-                <td width="150">Jenis Piutang</td>
-                <td width="5" align="center">:</td>
-                <td width="200">{{ strtoupper($loan['product_code'] ?? $loan['product_name'] ?? '-') }}</td>
-                <td width="150">Loan Id.</td>
-                <td width="5" align="center">:</td>
-                <td width="200">{{ $loan['id'] }}</td>
+                <td width="18%">Jenis Piutang</td>
+                <td width="2%" align="center">:</td>
+                <td width="26%">{{ strtoupper($loan['product_code'] ?? $loan['product_name'] ?? '-') }}</td>
+                <td width="18%">Loan Id.</td>
+                <td width="2%" align="center">:</td>
+                <td width="26%">{{ $loan['id'] }}</td>
             </tr>
             <tr>
                 <td>Nama Kelompok</td>
@@ -121,24 +123,24 @@
             </tr>
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%">&nbsp;</td>
                 <td colspan="9" style="font-weight: bold;" height="30">TABEL KEWAJIBAN PEMBAYARAN ANGSURAN</td>
                 <td width="5%">&nbsp;</td>
             </tr>
             <tr style="font-weight: bold;">
-                <th rowspan="{{ $barisAngsuran + 1 }}">&nbsp;</th>
-                <th height="30" class="l t b" align="center">Ke</th>
-                <th class="l t b" align="center">Tanggal</th>
-                <th class="l t b" align="center">Pokok</th>
-                <th class="l t b r" align="center">Jasa</th>
-                <th>&nbsp;</th>
-                <th class="l t b" align="center">Ke</th>
-                <th class="l t b" align="center">Tanggal</th>
-                <th class="l t b" align="center">Pokok</th>
-                <th class="l t b r" align="center">Jasa</th>
-                <th rowspan="{{ $barisAngsuran + 1 }}">&nbsp;</th>
+                <th width="5%" rowspan="{{ $barisAngsuran + 1 }}">&nbsp;</th>
+                <th width="9%" height="30" class="l t b" align="center">Ke</th>
+                <th width="15%" class="l t b" align="center">Tanggal</th>
+                <th width="10%" class="l t b" align="center">Pokok</th>
+                <th width="8%" class="l t b r" align="center">Jasa</th>
+                <th width="6%">&nbsp;</th>
+                <th width="9%" class="l t b" align="center">Ke</th>
+                <th width="15%" class="l t b" align="center">Tanggal</th>
+                <th width="10%" class="l t b" align="center">Pokok</th>
+                <th width="8%" class="l t b r" align="center">Jasa</th>
+                <th width="5%" rowspan="{{ $barisAngsuran + 1 }}">&nbsp;</th>
             </tr>
             @for ($j = 1; $j <= $barisAngsuran; $j++)
                 @php
@@ -169,7 +171,7 @@
             @endfor
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%" rowspan="{{ $rowspan }}">&nbsp;</td>
                 <td width="90%" colspan="9" style="font-weight: bold;" height="30">
@@ -234,30 +236,30 @@
             @endif
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%" rowspan="5">&nbsp;</td>
                 <td colspan="3" style="font-weight: bold;" height="30">&nbsp;</td>
                 <td width="5%" rowspan="5">&nbsp;</td>
             </tr>
             <tr>
-                <td width="350" rowspan="3">
+                <td width="30%" rowspan="3">
                     <div>Lembar 1 : Untuk Kelompok</div>
                     <div>Lembar 2 : Arsip Lembaga</div>
                 </td>
-                <td style="font-weight: bold; font-size: 12px;" width="350" align="center">
+                <td style="font-weight: bold; font-size: 12px;" width="30%" align="center">
                     <div>Direktur</div>
                 </td>
-                <td style="font-weight: bold; font-size: 12px;" width="350" align="center">Ketua Kelompok</td>
+                <td style="font-weight: bold; font-size: 12px;" width="30%" align="center">Ketua Kelompok</td>
             </tr>
             <tr>
                 <td colspan="2" height="50"></td>
             </tr>
             <tr style="font-weight: bold; font-size: 12px; text-transform: uppercase;">
-                <td width="350" align="center">
+                <td width="30%" align="center">
                     <div>{{ $identity['leader_name'] ?: 'PIMPINAN' }}</div>
                 </td>
-                <td width="350" align="center">
+                <td width="30%" align="center">
                     {{ $chairPerson ?: ($loan['group_name'] ?? 'KETUA') }}
                 </td>
             </tr>
@@ -277,7 +279,7 @@
                 <td>
                     <div style="display: flex; height: 100%; justify-content: center; align-items: center;">
                         @if (! empty($qr_code))
-                            <img src="data:image/png;base64,{{ $qr_code }}" width="48" height="48" alt="QR {{ $loan['id'] }}">
+                            <img src="data:image/png;base64,{{ $qr_code }}" width="48" height="48" alt="QR {{ $loan['id'] }}" style="max-width: 100%; height: auto;">
                         @endif
                     </div>
                 </td>

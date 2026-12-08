@@ -707,7 +707,7 @@ final class LoanReportController
             'reports.pdf.lending.pojk_health',
             $data,
             sprintf('penilaian-tingkat-kesehatan-pojk-%04d-%02d.pdf', $year, $month),
-            'portrait',
+            'landscape',
         );
     }
 

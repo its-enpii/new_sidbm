@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use Smalot\PdfParser\Parser;
 use Tests\Concerns\BuildsTenantTestDatabase;
 use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
@@ -283,6 +284,21 @@ final class LegacyParityReportTest extends TestCase
 
         $response->assertOk();
         self::assertStringContainsString('application/pdf', (string) $response->headers->get('Content-Type'));
+    }
+
+    public function test_pojk_health_pdf_uses_landscape_orientation(): void
+    {
+        $this->seedActiveLoanWithOverdue();
+
+        $response = $this->actingAs($this->user)
+            ->get('/lending/reports/pojk-health/pdf?year=2026&month=9');
+
+        $response->assertOk();
+
+        $document = (new Parser)->parseContent((string) $response->getContent());
+        $mediaBox = $document->getPages()[0]->getDetails(true)['MediaBox'];
+
+        self::assertGreaterThan((float) $mediaBox[3], (float) $mediaBox[2], 'POJK health PDF must be landscape.');
     }
 
     public function test_all_new_pdf_reports_render_without_error(): void

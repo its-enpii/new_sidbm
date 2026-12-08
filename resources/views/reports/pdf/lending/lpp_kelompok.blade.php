@@ -3,6 +3,8 @@
 @section('content')
     <style>
         html { margin-left: 40px; margin-right: 40px; }
+        .lpp-table th, .lpp-table td { overflow-wrap: anywhere; word-break: break-word; }
+        .lpp-gap { width: 2%; border: 0 !important; }
     </style>
 
     @foreach ($products as $idx => $prod)
@@ -27,18 +29,19 @@
             <tr><td colspan="3" height="5"></td></tr>
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 8px; table-layout: fixed;">
+        <table class="lpp-table" border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 8px; table-layout: fixed;">
             <thead>
                 <tr style="background: rgb(230, 230, 230); font-weight: bold;">
                     <th class="t l b" rowspan="2" width="2%">No</th>
-                    <th class="t l b" rowspan="2">Kelompok - Loan ID</th>
-                    <th class="t l b" rowspan="2" width="4%">
+                    <th class="t l b" rowspan="2" width="15%">Kelompok - Loan ID</th>
+                    <th class="t l b" rowspan="2" width="5%">
                         <div>Tgl Cair</div>
                         <div><small>(dd/mm/yy)</small></div>
                     </th>
-                    <th class="t l b" rowspan="2" width="3%">Jasa</th>
+                    <th class="t l b" rowspan="2" width="4%">Jasa</th>
                     <th class="t l b" rowspan="2" width="6%">Alokasi</th>
                     <th class="t l b" colspan="2">Target</th>
+                    <th class="lpp-gap" rowspan="2"></th>
                     <th class="t l b" colspan="2">Real s.d. Lalu</th>
                     <th class="t l b" colspan="2">Real Ini</th>
                     <th class="t l b" colspan="2">Real s.d. Ini</th>
@@ -47,25 +50,25 @@
                     <th class="t l b r" colspan="2">Tunggakan</th>
                 </tr>
                 <tr style="background: rgb(230, 230, 230); font-weight: bold;">
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b" width="6%">Jasa</th>
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b" width="6%">Jasa</th>
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b" width="6%">Jasa</th>
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b" width="6%">Jasa</th>
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b" width="6%">Jasa</th>
-                    <th class="t l b" width="6%">Pokok</th>
-                    <th class="t l b r" width="6%">Jasa</th>
+                    <th class="t l b" width="5%">Pokok</th>
+                    <th class="t l b" width="5%">Jasa</th>
+                    <th class="t l b" width="5.5%">Pokok</th>
+                    <th class="t l b" width="5.5%">Jasa</th>
+                    <th class="t l b" width="5.5%">Pokok</th>
+                    <th class="t l b" width="5.5%">Jasa</th>
+                    <th class="t l b" width="5.5%">Pokok</th>
+                    <th class="t l b" width="5.5%">Jasa</th>
+                    <th class="t l b" width="5.5%">Pokok</th>
+                    <th class="t l b" width="5.5%">Jasa</th>
+                    <th class="t l b" width="5%">Pokok</th>
+                    <th class="t l b r" width="5%">Jasa</th>
                 </tr>
             </thead>
 
             <tbody>
                 @foreach ($prod['villages'] as $v)
                     <tr style="font-weight: bold;">
-                        <td class="t l b r" colspan="18" align="left">
+                        <td class="t l b r" colspan="19" align="left">
                             {{ $v['village_code'] ?? '' }}. {{ $v['village_name'] }}
                         </td>
                     </tr>
@@ -79,6 +82,12 @@
                             $prossSaldo = ($loan['alokasi'] ?? 0) > 0 ? ($loan['saldo_pokok'] / $loan['alokasi']) : 0;
                             $tglLunas = $loan['tgl_lunas'] ?? null;
                             $statusLunas = $tglLunas !== null && $tglLunas <= $period_end;
+                            $statusLabel = match (strtolower((string) ($loan['status'] ?? ''))) {
+                                'completed', 'paid', 'lunas' => 'V-LUNAS '.$tglLunas,
+                                'rescheduled' => 'Rescedulling '.$tglLunas,
+                                'written_off' => 'Penghapusan '.$tglLunas,
+                                default => null,
+                            };
                         @endphp
                         <tr>
                             <td class="t l b" align="center">{{ $loop->iteration }}</td>
@@ -94,6 +103,7 @@
                             <td class="t l b" align="right">{{ number_format($loan['alokasi']) }}</td>
                             <td class="t l b" align="right">{{ number_format($loan['target_pokok']) }}</td>
                             <td class="t l b" align="right">{{ number_format($loan['target_jasa']) }}</td>
+                            <td class="lpp-gap"></td>
                             <td class="t l b" align="right">{{ number_format($loan['real_lalu_pokok']) }}</td>
                             <td class="t l b" align="right">{{ number_format($loan['real_lalu_jasa']) }}</td>
                             <td class="t l b" align="right">{{ number_format($loan['real_ini_pokok']) }}</td>
@@ -104,15 +114,8 @@
                             <td class="t l b" align="right">{{ number_format($loan['saldo_jasa']) }}</td>
                             <td class="t l b" align="center">{{ number_format(floor($prossSaldo * 100)) }}</td>
 
-                            @php
-                                $statusKey = strtolower((string) ($loan['status'] ?? ''));
-                            @endphp
-                            @if (in_array($statusKey, ['completed', 'paid', 'lunas'], true))
-                                <td class="t l b r" colspan="2" align="center">V-LUNAS {{ $tglLunas }}</td>
-                            @elseif ($statusKey === 'rescheduled')
-                                <td class="t l b r" colspan="2" align="center">Rescedulling {{ $tglLunas }}</td>
-                            @elseif ($statusKey === 'written_off')
-                                <td class="t l b r" colspan="2" align="center">Penghapusan {{ $tglLunas }}</td>
+                            @if ($statusLabel !== null)
+                                <td class="t l b r" colspan="2" align="center">{{ $statusLabel }}</td>
                             @else
                                 <td class="t l b" align="right">{{ number_format($loan['tunggakan_pokok']) }}</td>
                                 <td class="t l b r" align="right">{{ number_format($loan['tunggakan_jasa']) }}</td>
@@ -125,6 +128,7 @@
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['alokasi']) }}</td>
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['target_pokok']) }}</td>
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['target_jasa']) }}</td>
+                        <td class="lpp-gap"></td>
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['real_lalu_pokok']) }}</td>
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['real_lalu_jasa']) }}</td>
                         <td class="t l b" align="right">{{ number_format($v['subtotal']['real_ini_pokok']) }}</td>
@@ -156,6 +160,7 @@
                     <td class="t l b" align="right">{{ number_format($t['alokasi']) }}</td>
                     <td class="t l b" align="right">{{ number_format($t['target_pokok']) }}</td>
                     <td class="t l b" align="right">{{ number_format($t['target_jasa']) }}</td>
+                    <td class="lpp-gap"></td>
                     <td class="t l b" align="right">{{ number_format($t['real_lalu_pokok']) }}</td>
                     <td class="t l b" align="right">{{ number_format($t['real_lalu_jasa']) }}</td>
                     <td class="t l b" align="right">{{ number_format($t['real_ini_pokok']) }}</td>
@@ -170,7 +175,7 @@
                 </tr>
 
                 <tr>
-                    <td colspan="18" style="padding: 0px !important;">
+                    <td colspan="19" style="padding: 0px !important;">
                         <table class="p" border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 8px; table-layout: fixed;">
                             <tr style="background: rgb(230, 230, 230); font-weight: bold;">
                                 <td class="t l b" align="center" height="15">J U M L A H</td>
