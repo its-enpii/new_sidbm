@@ -28,27 +28,27 @@
     <title>Kartu Angsuran #{{ $loan['id'] }}</title>
     <style>
         * { font-family: Arial, Helvetica, sans-serif; }
-        html { margin-bottom: 100px; }
+        html { margin-bottom: 0; }
         ul, ol { margin-left: -10px; page-break-inside: auto !important; }
         header { position: fixed; top: -10px; left: 0px; right: 0px; }
-        table tr th, table tr td { padding: 2px 4px; }
-        table tr th { font-size: 12px; }
+        table tr th, table tr td { padding: 1px 3px; }
+        table tr th { font-size: 10px; }
         .break { page-break-after: always; }
         li { text-align: justify; }
         .l { border-left: 1px solid #000; }
         .t { border-top: 1px solid #000; }
         .r { border-right: 1px solid #000; }
         .b { border-bottom: 1px solid #000; }
-        @page { size: A4 landscape; margin: 10mm; }
+        @page { size: A4 landscape; margin: 7mm; }
         @media print { body { width: 277mm; } }
     </style>
 </head>
 <body onload="window.print()">
     <main style="position: relative; font-size: 12px;">
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px; table-layout: fixed; width: 100%;">
             <tr>
                 <td rowspan="7" align="center" width="24%">
-                    <div style="font-size: 14px; font-weight: bold;">
+                    <div style="font-size: 12px; font-weight: bold;">
                         {{ $legalName }} {{ $district }}
                     </div>
                     <div>{{ $address }}</div>
@@ -63,7 +63,7 @@
                             <img src="data:image/png;base64,{{ $barcode }}" height="40" style="max-width: 100%; height: 40px;" alt="{{ $loan['loan_number'] ?? $loan['id'] }}">
                         @endif
                     </div>
-                    <div style="font-size: 14px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
+                    <div style="font-size: 12px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
                 </td>
                 <td width="16%">Jenis Piutang</td>
                 <td width="2%" align="center">:</td>
@@ -119,13 +119,13 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="7" class="b t" style="font-weight: bold; font-size: 24px;" align="center">
+                <td colspan="7" class="b t" style="font-weight: bold; font-size: 18px;" align="center">
                     KARTU ANGSURAN
                 </td>
             </tr>
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%">&nbsp;</td>
                 <td colspan="9" style="font-weight: bold;" height="30">TABEL KEWAJIBAN PEMBAYARAN ANGSURAN</td>
@@ -173,7 +173,7 @@
             @endfor
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%" rowspan="{{ $rowspan }}">&nbsp;</td>
                 <td width="90%" colspan="9" style="font-weight: bold;" height="30">
@@ -205,7 +205,7 @@
                     @php
                         $paidCount++;
                         $nomor = $paidCount;
-                        $bClass = ($nomor + 3 == $rowspan) ? 'b' : '';
+                        $bClass = ($nomor == $rowspan - 1) ? 'b' : '';
                     @endphp
                     <tr>
                         <td class="l {{ $bClass }}" align="center">{{ $nomor }}</td>
@@ -221,9 +221,9 @@
                 @endif
             @endforeach
 
-            @if ($paidCount < 16)
-                @for ($i = 1; $i <= 16 - $paidCount; $i++)
-                    @php $bClass = ($i == 16 - $paidCount) ? 'b' : ''; @endphp
+            @if ($paidCount < 12)
+                @for ($i = 1; $i <= 12 - $paidCount; $i++)
+                    @php $bClass = ($i == 12 - $paidCount) ? 'b' : ''; @endphp
                     <tr>
                         <td class="l {{ $bClass }}" align="center">&nbsp;</td>
                         <td class="l {{ $bClass }}" align="center">&nbsp;</td>
@@ -239,7 +239,7 @@
             @endif
         </table>
 
-        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px; table-layout: fixed; width: 100%;">
             <tr>
                 <td width="5%" rowspan="5">&nbsp;</td>
                 <td colspan="3" style="font-weight: bold;" height="30">&nbsp;</td>
@@ -267,24 +267,31 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="3" style="font-weight: bold;" height="10">&nbsp;</td>
+                <td colspan="3" style="font-weight: bold;" height="4">&nbsp;</td>
             </tr>
+        </table>
+
+        {{-- Tabel terpisah: baris Perhatian tidak boleh berada dalam tabel ber-rowspan,
+             karena dompdf memaksa seluruh baris itu pindah halaman. --}}
+        <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 10px; table-layout: fixed; width: 100%;">
             <tr>
-                <td colspan="4">
-                    <ol>
-                        <b>Perhatian:</b>
-                        <li>Bayarlah angsuran tepat waktu sesuai dengan jadwal diatas</li>
-                        <li>Untuk memudahkan pelayanan, bawalah kartu ini dan slip pembayaran terakhir setiap melakukan angsuran</li>
-                        <li>Jagalah keutuhan kartu dan tidak melipatnya, jika hilang segera lapor {{ $legalName }}</li>
-                        <li>Jika lembar ini tidak mencukupi, cetak pada lembar baliknya dengan dibubuhi stempel {{ $legalName }}</li>
-                    </ol>
+                <td width="78%">
+                    {{-- Dua kolom: 4 butir Perhatian muat dalam 2 baris, sehingga kartu
+                         tetap satu halaman A4 landscape. --}}
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%" style="font-size: 8px; line-height: 1.2;">
+                        <tr>
+                            <td colspan="2"><b>Perhatian:</b></td>
+                        </tr>
+                        <tr>
+                            <td width="50%" valign="top">1. Bayarlah angsuran tepat waktu sesuai jadwal diatas<br>2. Bawalah kartu ini dan slip pembayaran terakhir</td>
+                            <td width="50%" valign="top">3. Jagalah keutuhan kartu, jika hilang lapor {{ $legalName }}<br>4. Bila lembar tidak cukup, cetak pada lembar balik + stempel</td>
+                        </tr>
+                    </table>
                 </td>
-                <td>
-                    <div style="display: flex; height: 100%; justify-content: center; align-items: center;">
-                        @if (! empty($qr_code))
-                            <img src="data:image/png;base64,{{ $qr_code }}" width="48" height="48" alt="QR {{ $loan['id'] }}" style="max-width: 100%; height: auto;">
-                        @endif
-                    </div>
+                <td width="22%" align="center">
+                    @if (! empty($qr_code))
+                        <img src="data:image/png;base64,{{ $qr_code }}" width="44" height="44" alt="QR {{ $loan['id'] }}" style="max-width: 100%; height: auto;">
+                    @endif
                 </td>
             </tr>
         </table>
