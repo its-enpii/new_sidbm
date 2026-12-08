@@ -55,6 +55,7 @@ jobs:
           mkdir -p database
           touch database/platform_test.sqlite
           touch database/tenant_test.sqlite
+          touch database/rag_test.sqlite
 
       - name: Check Code Style (Pint)
         run: vendor/bin/pint --test
