@@ -47,7 +47,7 @@
     <main style="position: relative; font-size: 12px;">
         <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px; table-layout: fixed; width: 100%;">
             <tr>
-                <td rowspan="7" align="center" width="26%">
+                <td rowspan="7" align="center" width="24%">
                     <div style="font-size: 14px; font-weight: bold;">
                         {{ $legalName }} {{ $district }}
                     </div>
@@ -65,12 +65,12 @@
                     </div>
                     <div style="font-size: 14px;">{{ $loan['loan_number'] ?? ('PINJ-' . $loan['id']) }}</div>
                 </td>
-                <td width="18%">Jenis Piutang</td>
+                <td width="16%">Jenis Piutang</td>
                 <td width="2%" align="center">:</td>
-                <td width="26%">{{ strtoupper($loan['product_code'] ?? $loan['product_name'] ?? '-') }}</td>
-                <td width="18%">Loan Id.</td>
+                <td width="20%">{{ strtoupper($loan['product_code'] ?? $loan['product_name'] ?? '-') }}</td>
+                <td width="16%">Loan Id.</td>
                 <td width="2%" align="center">:</td>
-                <td width="26%">{{ $loan['id'] }}</td>
+                <td width="20%">{{ $loan['id'] }}</td>
             </tr>
             <tr>
                 <td>Nama Kelompok</td>
@@ -183,17 +183,18 @@
             </tr>
             <tr>
                 <th width="3%" class="l t b" rowspan="2">No</th>
-                <th width="10%" class="l t b" rowspan="2">Tanggal</th>
+                <th width="9%" class="l t b" rowspan="2">Tanggal</th>
+                {{-- Total harus 90%: kolom kiri/kanan 5% sudah ditempati rowspan di baris judul --}}
                 <th width="22%" class="l t" colspan="2">Pokok</th>
                 <th width="22%" class="l t" colspan="2">Jasa</th>
                 <th width="22%" class="l t" colspan="2">Saldo Piutang</th>
-                <th width="11%" class="l t r b" rowspan="2">Sign</th>
+                <th width="12%" class="l t r b" rowspan="2">Sign</th>
             </tr>
             <tr>
-                <th width="12%" class="l b t">Dibayar</th>
-                <th width="10%" class="l b t">Tunggakan</th>
-                <th width="12%" class="l b t">Dibayar</th>
-                <th width="10%" class="l b t">Tunggakan</th>
+                <th width="11%" class="l b t">Dibayar</th>
+                <th width="11%" class="l b t">Tunggakan</th>
+                <th width="11%" class="l b t">Dibayar</th>
+                <th width="11%" class="l b t">Tunggakan</th>
                 <th width="11%" class="l b t">Pokok</th>
                 <th width="11%" class="l b t">Jasa</th>
             </tr>
