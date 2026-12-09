@@ -195,6 +195,182 @@ final class AccountingMigrationReconciler
             ]);
         }
 
+        // closing balance recon — legacy saldo_* last month of the year (cumulative) vs target journals up to year end
+        if ($this->legacy->tableExists($saldoTable)) {
+            $year = $this->resolveAccountBalanceYear($saldoTable, $fromDate, $toDate);
+            if ($year !== null) {
+                $lastMonthRow = $this->legacy->selectOne(
+                    "SELECT MAX(CAST(bulan AS UNSIGNED)) AS m FROM `{$saldoTable}`
+                     WHERE tahun = ? AND CAST(bulan AS UNSIGNED) > 0",
+                    [$year],
+                );
+                $lastMonth = $lastMonthRow !== null ? (int) ($lastMonthRow->m ?? 0) : 0;
+
+                if ($lastMonth > 0) {
+                    $yearEnd = sprintf('%04d-12-31', $year);
+                    $accountCodes = [];
+                    foreach (DB::connection($conn)->table('accounts')
+                        ->where('tenant_id', $tenantId)
+                        ->get(['code']) as $account) {
+                        $code = trim((string) $account->code);
+                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) === 1) {
+                            $accountCodes[$code] = true;
+                        }
+                    }
+
+                    $targetByCode = [];
+                    $targetRows = DB::connection($conn)->table('journal_lines as l')
+                        ->join('journal_entries as e', function ($j): void {
+                            $j->on('e.tenant_id', '=', 'l.tenant_id')
+                                ->on('e.row_id', '=', 'l.journal_entry_row_id');
+                        })
+                        ->join('accounts as a', function ($j): void {
+                            $j->on('a.tenant_id', '=', 'l.tenant_id')
+                                ->on('a.row_id', '=', 'l.account_row_id');
+                        })
+                        ->where('l.tenant_id', $tenantId)
+                        ->where('e.transaction_date', '<=', $yearEnd)
+                        ->groupBy('l.account_row_id', 'a.code')
+                        ->selectRaw('a.code AS code')
+                        ->selectRaw('CAST(COALESCE(SUM(l.debit), 0) AS CHAR) AS debit_total')
+                        ->selectRaw('CAST(COALESCE(SUM(l.credit), 0) AS CHAR) AS credit_total')
+                        ->get();
+                    foreach ($targetRows as $targetRow) {
+                        $code = trim((string) $targetRow->code);
+                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) !== 1) {
+                            continue;
+                        }
+                        $targetByCode[$code] = [
+                            'debit' => bcadd((string) ($targetRow->debit_total ?? '0'), '0', 2),
+                            'credit' => bcadd((string) ($targetRow->credit_total ?? '0'), '0', 2),
+                        ];
+                    }
+
+                    $legacyByCode = [];
+                    $legacyRows = $this->legacy->select(
+                        "SELECT kode_akun, debit, kredit FROM `{$saldoTable}`
+                         WHERE tahun = ? AND CAST(bulan AS UNSIGNED) = ?",
+                        [$year, $lastMonth],
+                    );
+                    foreach ($legacyRows as $row) {
+                        $code = trim((string) $row->kode_akun);
+                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) === 1) {
+                            $legacyByCode[$code] = $row;
+                        }
+                    }
+                    ksort($legacyByCode);
+
+                    $checked = 0;
+                    $matched = 0;
+                    $legacyOnly = [];
+                    $sample = [];
+                    $sourceDebit = '0.00';
+                    $sourceCredit = '0.00';
+                    $targetDebit = '0.00';
+                    $targetCredit = '0.00';
+
+                    foreach ($legacyByCode as $code => $row) {
+                        $checked++;
+                        try {
+                            $ld = $this->parseOpeningSide($row->debit ?? '0');
+                            $lc = $this->parseOpeningSide($row->kredit ?? $row->credit ?? '0');
+                        } catch (InvalidArgumentException) {
+                            $ld = '0.00';
+                            $lc = '0.00';
+                        }
+                        $sourceDebit = bcadd($sourceDebit, $ld, 2);
+                        $sourceCredit = bcadd($sourceCredit, $lc, 2);
+
+                        if (! isset($accountCodes[$code])) {
+                            $legacyOnly[] = $code;
+                            unset($targetByCode[$code]);
+                            if (count($sample) < 10) {
+                                $sample[] = [
+                                    'code' => $code,
+                                    'legacy_debit' => $ld,
+                                    'target_debit' => '0.00',
+                                    'legacy_credit' => $lc,
+                                    'target_credit' => '0.00',
+                                    'diff' => $this->absoluteDifference($ld, '0.00', $lc, '0.00'),
+                                ];
+                            }
+
+                            continue;
+                        }
+
+                        $target = $targetByCode[$code] ?? ['debit' => '0.00', 'credit' => '0.00'];
+                        unset($targetByCode[$code]);
+                        $td = bcadd($target['debit'], '0', 2);
+                        $tc = bcadd($target['credit'], '0', 2);
+                        $targetDebit = bcadd($targetDebit, $td, 2);
+                        $targetCredit = bcadd($targetCredit, $tc, 2);
+
+                        if ($this->withinTolerance($ld, $td) && $this->withinTolerance($lc, $tc)) {
+                            $matched++;
+
+                            continue;
+                        }
+
+                        if (count($sample) < 10) {
+                            $sample[] = [
+                                'code' => $code,
+                                'legacy_debit' => $ld,
+                                'target_debit' => $td,
+                                'legacy_credit' => $lc,
+                                'target_credit' => $tc,
+                                'diff' => $this->absoluteDifference($ld, $td, $lc, $tc),
+                            ];
+                        }
+                    }
+
+                    $targetOnly = [];
+                    foreach (array_keys($targetByCode) as $code) {
+                        $targetOnly[] = $code;
+                        $target = $targetByCode[$code];
+                        $td = bcadd($target['debit'], '0', 2);
+                        $tc = bcadd($target['credit'], '0', 2);
+                        $targetDebit = bcadd($targetDebit, $td, 2);
+                        $targetCredit = bcadd($targetCredit, $tc, 2);
+                        if (count($sample) < 10) {
+                            $sample[] = [
+                                'code' => $code,
+                                'legacy_debit' => '0.00',
+                                'target_debit' => $td,
+                                'legacy_credit' => '0.00',
+                                'target_credit' => $tc,
+                                'diff' => $this->absoluteDifference('0.00', $td, '0.00', $tc),
+                            ];
+                        }
+                    }
+                    sort($targetOnly);
+
+                    $mismatches = $checked - $matched;
+                    $allMatched = $mismatches === 0 && $targetOnly === [];
+                    $status = $allMatched ? 'matched' : ($matched > 0 ? 'partial' : 'mismatch');
+
+                    $results[] = $this->persist($batchRowId, 'account_balance', null, $yearEnd, [
+                        'source_count' => $checked,
+                        'target_count' => $matched,
+                        'source_debit' => $sourceDebit,
+                        'target_debit' => $targetDebit,
+                        'source_credit' => $sourceCredit,
+                        'target_credit' => $targetCredit,
+                        'status' => $status,
+                        'details' => [
+                            'year' => $year,
+                            'last_month' => $lastMonth,
+                            'checked' => $checked,
+                            'matched' => $matched,
+                            'mismatches' => $mismatches,
+                            'legacy_only' => array_values($legacyOnly),
+                            'target_only' => $targetOnly,
+                            'sample' => $sample,
+                        ],
+                    ]);
+                }
+            }
+        }
+
         return $results;
     }
 
@@ -260,6 +436,46 @@ final class AccountingMigrationReconciler
         }
 
         return $sum;
+    }
+
+    private function resolveAccountBalanceYear(string $saldoTable, ?string $fromDate, ?string $toDate): ?int
+    {
+        foreach ([$toDate, $fromDate] as $date) {
+            if ($date !== null && preg_match('/^(\d{4})/', $date, $m) === 1) {
+                return (int) $m[1];
+            }
+        }
+
+        $row = $this->legacy->selectOne(
+            "SELECT MAX(tahun) AS y FROM `{$saldoTable}` WHERE CAST(bulan AS UNSIGNED) > 0",
+        );
+        $year = (int) ($row->y ?? 0);
+
+        return $year > 0 ? $year : null;
+    }
+
+    private function withinTolerance(string $left, string $right): bool
+    {
+        $diff = bcsub($left, $right, 2);
+        if (bccomp($diff, '0', 2) < 0) {
+            $diff = bcsub('0', $diff, 2);
+        }
+
+        return bccomp($diff, '0.02', 2) <= 0;
+    }
+
+    private function absoluteDifference(string $legacyDebit, string $targetDebit, string $legacyCredit, string $targetCredit): string
+    {
+        $debitDiff = bcsub($legacyDebit, $targetDebit, 2);
+        if (bccomp($debitDiff, '0', 2) < 0) {
+            $debitDiff = bcsub('0', $debitDiff, 2);
+        }
+        $creditDiff = bcsub($legacyCredit, $targetCredit, 2);
+        if (bccomp($creditDiff, '0', 2) < 0) {
+            $creditDiff = bcsub('0', $creditDiff, 2);
+        }
+
+        return bcadd($debitDiff, $creditDiff, 2);
     }
 
     private function parseOpeningSide(mixed $raw): string
