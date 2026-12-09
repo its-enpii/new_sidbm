@@ -7,16 +7,21 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
 use App\Services\Auth\PasswordSessionRevoker;
+use App\Services\Identity\IdentityAuthorityClient;
+use App\Services\Identity\IdentityAuthorityUnavailable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class AuthController
 {
+    public function __construct(private readonly IdentityAuthorityClient $identityAuthority) {}
+
     /**
      * Two tabs on the same host share one session cookie. A login posted while
      * this session already belongs to another account is never applied
@@ -66,7 +71,29 @@ final class AuthController
                 ->with('error', self::SWITCH_ACCOUNT_MESSAGE);
         }
 
-        if ($user === null || ! Hash::check($password, (string) $user->password)) {
+        if ($user === null) {
+            throw ValidationException::withMessages([
+                'identifier' => 'Kredensial yang diberikan tidak valid.',
+            ]);
+        }
+
+        $authorityDecision = 'local';
+
+        if (trim((string) $user->email) !== '' && $this->identityAuthority->isConfigured()) {
+            try {
+                if ($this->identityAuthority->verify((string) $user->email, $password) === null) {
+                    throw ValidationException::withMessages([
+                        'identifier' => 'Kredensial yang diberikan tidak valid.',
+                    ]);
+                }
+
+                $authorityDecision = 'authority';
+            } catch (IdentityAuthorityUnavailable) {
+                Log::warning('identity authority unavailable, fallback local hash');
+            }
+        }
+
+        if ($authorityDecision === 'local' && ! Hash::check($password, (string) $user->password)) {
             throw ValidationException::withMessages([
                 'identifier' => 'Kredensial yang diberikan tidak valid.',
             ]);
@@ -86,7 +113,9 @@ final class AuthController
 
         // Rotate the session and keep this device signed in with the fresh
         // password hash; every other device of this user is terminated.
-        PasswordSessionRevoker::revokeOtherSessions($password, $request);
+        if ($authorityDecision === 'local' || Hash::check($password, (string) $user->password)) {
+            PasswordSessionRevoker::revokeOtherSessions($password, $request);
+        }
 
         self::markLoginSession($request, $user);
         self::storePasswordHashInSession($request, $user);

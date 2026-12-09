@@ -20,6 +20,11 @@ return [
     'holding_sso' => [
         'secret' => env('HOLDING_SSO_SECRET', ''),
     ],
+    'identity_authority' => [
+        'url' => env('IDENTITY_AUTHORITY_URL', ''),
+        'secret' => env('IDENTITY_AUTHORITY_SECRET', ''),
+        'timeout' => (int) env('IDENTITY_AUTHORITY_TIMEOUT', 5),
+    ],
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID', ''),
         'client_secret' => env('GOOGLE_CLIENT_SECRET', ''),
