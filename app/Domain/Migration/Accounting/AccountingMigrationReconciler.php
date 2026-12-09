@@ -216,7 +216,7 @@ final class AccountingMigrationReconciler
                         ->where('tenant_id', $tenantId)
                         ->get(['code']) as $account) {
                         $code = trim((string) $account->code);
-                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) === 1) {
+                        if ($this->isCoaCode($code)) {
                             $accountCodes[$code] = true;
                         }
                     }
@@ -235,7 +235,7 @@ final class AccountingMigrationReconciler
                         ->get();
                     foreach ($openingRows as $openingRow) {
                         $code = trim((string) $openingRow->code);
-                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) !== 1) {
+                        if (! $this->isCoaCode($code)) {
                             continue;
                         }
                         $td = bcadd((string) ($openingRow->debit_total ?? '0'), '0', 2);
@@ -266,7 +266,7 @@ final class AccountingMigrationReconciler
                         ->get();
                     foreach ($targetRows as $targetRow) {
                         $code = trim((string) $targetRow->code);
-                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) !== 1) {
+                        if (! $this->isCoaCode($code)) {
                             continue;
                         }
                         $existing = $targetByCode[$code] ?? ['debit' => '0.00', 'credit' => '0.00'];
@@ -277,18 +277,36 @@ final class AccountingMigrationReconciler
                     }
 
                     $legacyByCode = [];
+                    $ignoredCodes = [];
                     $legacyRows = $this->legacy->select(
-                        "SELECT kode_akun, debit, kredit FROM `{$saldoTable}`
-                         WHERE tahun = ? AND CAST(bulan AS UNSIGNED) = ?",
+                        "SELECT kode_akun, CAST(bulan AS UNSIGNED) AS bulan_num, debit, kredit FROM `{$saldoTable}`
+                         WHERE tahun = ? AND CAST(bulan AS UNSIGNED) IN (0, ?)",
                         [$year, $lastMonth],
                     );
                     foreach ($legacyRows as $row) {
                         $code = trim((string) $row->kode_akun);
-                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) === 1) {
-                            $legacyByCode[$code] = $row;
+                        if (! $this->isCoaCode($code)) {
+                            $ignoredCodes[$code] = true;
+
+                            continue;
                         }
+                        $entry = $legacyByCode[$code] ?? ['debit' => '0.00', 'credit' => '0.00'];
+                        try {
+                            $ld = $this->parseOpeningSide($row->debit ?? '0');
+                            $lc = $this->parseOpeningSide($row->kredit ?? $row->credit ?? '0');
+                        } catch (InvalidArgumentException) {
+                            $ld = '0.00';
+                            $lc = '0.00';
+                        }
+                        $legacyByCode[$code] = [
+                            'debit' => bcadd($entry['debit'], $ld, 2),
+                            'credit' => bcadd($entry['credit'], $lc, 2),
+                        ];
                     }
                     ksort($legacyByCode);
+                    ksort($ignoredCodes);
+                    $ignoredCodeCount = count($ignoredCodes);
+                    $ignoredCodeSample = array_slice(array_keys($ignoredCodes), 0, 10);
 
                     $checked = 0;
                     $matched = 0;
@@ -301,13 +319,8 @@ final class AccountingMigrationReconciler
 
                     foreach ($legacyByCode as $code => $row) {
                         $checked++;
-                        try {
-                            $ld = $this->parseOpeningSide($row->debit ?? '0');
-                            $lc = $this->parseOpeningSide($row->kredit ?? $row->credit ?? '0');
-                        } catch (InvalidArgumentException) {
-                            $ld = '0.00';
-                            $lc = '0.00';
-                        }
+                        $ld = $row['debit'];
+                        $lc = $row['credit'];
                         $sourceDebit = bcadd($sourceDebit, $ld, 2);
                         $sourceCredit = bcadd($sourceCredit, $lc, 2);
 
@@ -395,6 +408,10 @@ final class AccountingMigrationReconciler
                             'mismatches' => $mismatches,
                             'legacy_only' => array_values($legacyOnly),
                             'target_only' => $targetOnly,
+                            'ignored_codes' => [
+                                'count' => $ignoredCodeCount,
+                                'sample' => $ignoredCodeSample,
+                            ],
                             'sample' => $sample,
                         ],
                     ]);
@@ -493,6 +510,11 @@ final class AccountingMigrationReconciler
         }
 
         return bccomp($diff, '0.02', 2) <= 0;
+    }
+
+    private function isCoaCode(string $code): bool
+    {
+        return preg_match('/^[1-5](\.\d+){1,3}$/', $code) === 1;
     }
 
     private function absoluteDifference(string $legacyDebit, string $targetDebit, string $legacyCredit, string $targetCredit): string

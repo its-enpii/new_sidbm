@@ -36,11 +36,13 @@ final class AccountBalanceReconciliationTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_matched_closing_balances_use_last_month_not_opening(): void
+    public function test_matched_closing_balances_use_opening_plus_last_month_mutations(): void
     {
         $cash = $this->createAccount('1.1.01.01', 'Kas');
         $equity = $this->createAccount('3.1.01.01', 'Modal');
 
+        $this->seedOpeningBalance($cash, '100', '0');
+        $this->seedOpeningBalance($equity, '0', '100');
         $this->seedSaldo('1.1.01.01', 0, '100', '0');
         $this->seedSaldo('3.1.01.01', 0, '0', '100');
         $this->seedSaldo('1.1.01.01', 12, '1500', '0');
@@ -58,9 +60,10 @@ final class AccountBalanceReconciliationTest extends TestCase
         self::assertSame(0, $scope['details']['mismatches']);
         self::assertSame([], $scope['details']['legacy_only']);
         self::assertSame([], $scope['details']['target_only']);
+        self::assertSame(['count' => 0, 'sample' => []], $scope['details']['ignored_codes']);
         self::assertSame([], $scope['details']['sample']);
-        self::assertSame('1500.00', $scope['source_debit']);
-        self::assertSame('1500.00', $scope['target_credit']);
+        self::assertSame('1600.00', $scope['source_debit']);
+        self::assertSame('1600.00', $scope['target_credit']);
     }
 
     public function test_zero_value_last_month_is_ignored_for_legacy_position(): void
@@ -130,7 +133,7 @@ final class AccountBalanceReconciliationTest extends TestCase
         $this->seedSaldo('1.1.01.01', 12, '1500', '0');
         $this->seedSaldo('3.1.01.01', 12, '0', '1500');
 
-        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1600');
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1700');
 
         $scope = $this->runAccountBalanceScope();
 
@@ -160,22 +163,84 @@ final class AccountBalanceReconciliationTest extends TestCase
         self::assertSame(1, $scope['details']['mismatches']);
     }
 
-    public function test_target_account_without_legacy_is_reported_target_only(): void
+    public function test_target_opening_without_legacy_is_reported_target_only(): void
     {
         $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
         $payable = $this->createAccount('2.1.01.01', 'Utang');
 
         $this->seedSaldo('1.1.01.01', 12, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 12, '0', '1500');
+        $this->seedOpeningBalance($payable, '0', '500');
 
-        $this->seedPostedJournal('2026-06-30', $cash, $payable, '1500');
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1500');
 
         $scope = $this->runAccountBalanceScope();
 
         self::assertSame('partial', $scope['status']);
         self::assertContains('2.1.01.01', $scope['details']['target_only']);
-        self::assertSame(1, $scope['details']['matched']);
+        self::assertSame(2, $scope['details']['matched']);
         self::assertSame(0, $scope['details']['mismatches']);
         self::assertContains('2.1.01.01', array_column($scope['details']['sample'], 'code'));
+    }
+
+    public function test_missing_legacy_opening_row_is_a_real_mismatch(): void
+    {
+        $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
+
+        $this->seedSaldo('1.1.01.01', 12, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 12, '0', '1500');
+
+        $this->seedOpeningBalance($cash, '1000', '0');
+        $this->seedOpeningBalance($equity, '0', '1000');
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1500');
+
+        $scope = $this->runAccountBalanceScope();
+
+        self::assertContains($scope['status'], ['partial', 'mismatch']);
+        self::assertSame(2, $scope['details']['mismatches']);
+
+        $cashSample = null;
+        foreach ($scope['details']['sample'] as $sample) {
+            if ($sample['code'] === '1.1.01.01') {
+                $cashSample = $sample;
+                break;
+            }
+        }
+
+        self::assertNotNull($cashSample);
+        self::assertSame('1500.00', $cashSample['legacy_debit']);
+        self::assertSame('2500.00', $cashSample['target_debit']);
+    }
+
+    public function test_non_coa_legacy_code_is_ignored_not_mismatched(): void
+    {
+        $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
+
+        $this->seedOpeningBalance($cash, '100', '0');
+        $this->seedOpeningBalance($equity, '0', '100');
+        $this->seedSaldo('1.1.01.01', 0, '100', '0');
+        $this->seedSaldo('3.1.01.01', 0, '0', '100');
+        $this->seedSaldo('1.1.01.01', 11, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 11, '0', '1500');
+        $this->seedSaldo('51.01.01.1006', 11, '500', '0');
+
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1500');
+
+        $scope = $this->runAccountBalanceScope();
+
+        self::assertSame('matched', $scope['status']);
+        self::assertSame(2, $scope['details']['checked']);
+        self::assertSame(2, $scope['details']['matched']);
+        self::assertSame(0, $scope['details']['mismatches']);
+        self::assertSame([], $scope['details']['legacy_only']);
+        self::assertSame(
+            ['count' => 1, 'sample' => ['51.01.01.1006']],
+            $scope['details']['ignored_codes'],
+        );
+        self::assertSame('1600.00', $scope['source_debit']);
     }
 
     /**
