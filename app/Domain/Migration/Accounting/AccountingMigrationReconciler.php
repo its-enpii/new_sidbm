@@ -195,18 +195,21 @@ final class AccountingMigrationReconciler
             ]);
         }
 
-        // closing balance recon — legacy saldo_* last month of the year (cumulative) vs target journals up to year end
+        // closing balance recon — legacy saldo_* cumulative position vs target opening plus fiscal-year mutations
         if ($this->legacy->tableExists($saldoTable)) {
             $year = $this->resolveAccountBalanceYear($saldoTable, $fromDate, $toDate);
             if ($year !== null) {
+                // The running month can exist with zero rows; use the last month that has values.
                 $lastMonthRow = $this->legacy->selectOne(
                     "SELECT MAX(CAST(bulan AS UNSIGNED)) AS m FROM `{$saldoTable}`
-                     WHERE tahun = ? AND CAST(bulan AS UNSIGNED) > 0",
+                     WHERE tahun = ? AND CAST(bulan AS UNSIGNED) > 0
+                       AND (CAST(debit AS DECIMAL(20,2)) <> 0 OR CAST(kredit AS DECIMAL(20,2)) <> 0)",
                     [$year],
                 );
                 $lastMonth = $lastMonthRow !== null ? (int) ($lastMonthRow->m ?? 0) : 0;
 
                 if ($lastMonth > 0) {
+                    $yearStart = sprintf('%04d-01-01', $year);
                     $yearEnd = sprintf('%04d-12-31', $year);
                     $accountCodes = [];
                     foreach (DB::connection($conn)->table('accounts')
@@ -219,6 +222,31 @@ final class AccountingMigrationReconciler
                     }
 
                     $targetByCode = [];
+                    $openingRows = DB::connection($conn)->table('account_opening_balances as o')
+                        ->join('accounts as a', function ($j): void {
+                            $j->on('a.tenant_id', '=', 'o.tenant_id')
+                                ->on('a.row_id', '=', 'o.account_row_id');
+                        })
+                        ->where('o.tenant_id', $tenantId)
+                        ->where('o.fiscal_year', $year)
+                        ->selectRaw('a.code AS code')
+                        ->selectRaw('CAST(o.debit AS CHAR) AS debit_total')
+                        ->selectRaw('CAST(o.credit AS CHAR) AS credit_total')
+                        ->get();
+                    foreach ($openingRows as $openingRow) {
+                        $code = trim((string) $openingRow->code);
+                        if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) !== 1) {
+                            continue;
+                        }
+                        $td = bcadd((string) ($openingRow->debit_total ?? '0'), '0', 2);
+                        $tc = bcadd((string) ($openingRow->credit_total ?? '0'), '0', 2);
+                        if (bccomp($td, '0.00', 2) === 0 && bccomp($tc, '0.00', 2) === 0) {
+                            continue;
+                        }
+                        $targetByCode[$code] = ['debit' => $td, 'credit' => $tc];
+                    }
+
+                    // Bound to the same fiscal year; prior-year journals are not part of this position.
                     $targetRows = DB::connection($conn)->table('journal_lines as l')
                         ->join('journal_entries as e', function ($j): void {
                             $j->on('e.tenant_id', '=', 'l.tenant_id')
@@ -229,6 +257,7 @@ final class AccountingMigrationReconciler
                                 ->on('a.row_id', '=', 'l.account_row_id');
                         })
                         ->where('l.tenant_id', $tenantId)
+                        ->where('e.transaction_date', '>=', $yearStart)
                         ->where('e.transaction_date', '<=', $yearEnd)
                         ->groupBy('l.account_row_id', 'a.code')
                         ->selectRaw('a.code AS code')
@@ -240,9 +269,10 @@ final class AccountingMigrationReconciler
                         if (preg_match('/^[1-5](\.\d+){1,3}$/', $code) !== 1) {
                             continue;
                         }
+                        $existing = $targetByCode[$code] ?? ['debit' => '0.00', 'credit' => '0.00'];
                         $targetByCode[$code] = [
-                            'debit' => bcadd((string) ($targetRow->debit_total ?? '0'), '0', 2),
-                            'credit' => bcadd((string) ($targetRow->credit_total ?? '0'), '0', 2),
+                            'debit' => bcadd($existing['debit'], (string) ($targetRow->debit_total ?? '0'), 2),
+                            'credit' => bcadd($existing['credit'], (string) ($targetRow->credit_total ?? '0'), 2),
                         ];
                     }
 
@@ -359,6 +389,7 @@ final class AccountingMigrationReconciler
                         'details' => [
                             'year' => $year,
                             'last_month' => $lastMonth,
+                            'basis' => 'opening_plus_year_mutations',
                             'checked' => $checked,
                             'matched' => $matched,
                             'mismatches' => $mismatches,

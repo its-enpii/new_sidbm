@@ -63,6 +63,63 @@ final class AccountBalanceReconciliationTest extends TestCase
         self::assertSame('1500.00', $scope['target_credit']);
     }
 
+    public function test_zero_value_last_month_is_ignored_for_legacy_position(): void
+    {
+        $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
+
+        $this->seedSaldo('1.1.01.01', 11, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 11, '0', '1500');
+        $this->seedSaldo('1.1.01.01', 12, '0', '0');
+        $this->seedSaldo('3.1.01.01', 12, '0', '0');
+
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1500');
+
+        $scope = $this->runAccountBalanceScope();
+
+        self::assertSame('matched', $scope['status']);
+        self::assertSame(11, $scope['details']['last_month']);
+        self::assertSame('opening_plus_year_mutations', $scope['details']['basis']);
+        self::assertSame(2, $scope['details']['matched']);
+    }
+
+    public function test_journals_from_other_fiscal_years_are_excluded(): void
+    {
+        $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
+
+        $this->seedSaldo('1.1.01.01', 12, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 12, '0', '1500');
+
+        $this->seedPostedJournal('2025-06-30', $cash, $equity, '500');
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '1500');
+
+        $scope = $this->runAccountBalanceScope();
+
+        self::assertSame('matched', $scope['status']);
+        self::assertSame(2, $scope['details']['matched']);
+        self::assertSame(0, $scope['details']['mismatches']);
+    }
+
+    public function test_opening_balances_are_included_in_target_position(): void
+    {
+        $cash = $this->createAccount('1.1.01.01', 'Kas');
+        $equity = $this->createAccount('3.1.01.01', 'Modal');
+
+        $this->seedOpeningBalance($cash, '1000', '0');
+        $this->seedOpeningBalance($equity, '0', '1000');
+        $this->seedSaldo('1.1.01.01', 12, '1500', '0');
+        $this->seedSaldo('3.1.01.01', 12, '0', '1500');
+
+        $this->seedPostedJournal('2026-06-30', $cash, $equity, '500');
+
+        $scope = $this->runAccountBalanceScope();
+
+        self::assertSame('matched', $scope['status']);
+        self::assertSame(2, $scope['details']['matched']);
+        self::assertSame(0, $scope['details']['mismatches']);
+    }
+
     public function test_balance_difference_reports_mismatch_sample(): void
     {
         $cash = $this->createAccount('1.1.01.01', 'Kas');
@@ -205,16 +262,36 @@ final class AccountBalanceReconciliationTest extends TestCase
         ]);
     }
 
+    private function seedOpeningBalance(Account $account, string $debit, string $credit, int $year = 2026): void
+    {
+        $tenantId = (int) app(TenantContext::class)->id();
+        $id = (int) (DB::connection('tenant')->table('account_opening_balances')->max('id') ?? 0) + 1;
+
+        DB::connection('tenant')->table('account_opening_balances')->insert([
+            'tenant_id' => $tenantId,
+            'id' => $id,
+            'account_row_id' => $account->row_id,
+            'fiscal_year' => $year,
+            'debit' => $debit,
+            'credit' => $credit,
+            'source' => 'migration',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     private function seedPostedJournal(string $date, Account $debitAccount, Account $creditAccount, string $amount): void
     {
         $tenantId = (int) app(TenantContext::class)->id();
+        $entryId = (int) (DB::connection('tenant')->table('journal_entries')->max('id') ?? 0) + 1;
+        $lineId = (int) (DB::connection('tenant')->table('journal_lines')->max('id') ?? 0);
         $entryRowId = (int) DB::connection('tenant')->table('journal_entries')->insertGetId([
             'tenant_id' => $tenantId,
-            'id' => 1,
+            'id' => $entryId,
             'public_id' => (string) Str::ulid(),
-            'journal_number' => 'JE-1',
+            'journal_number' => 'JE-'.$entryId,
             'transaction_date' => $date,
-            'sequence_number' => 1,
+            'sequence_number' => $entryId,
             'status' => 'posted',
             'posted_at' => $date.' 10:00:00',
             'created_at' => now(),
@@ -224,7 +301,7 @@ final class AccountBalanceReconciliationTest extends TestCase
         DB::connection('tenant')->table('journal_lines')->insert([
             [
                 'tenant_id' => $tenantId,
-                'id' => 1,
+                'id' => $lineId + 1,
                 'journal_entry_row_id' => $entryRowId,
                 'line_number' => 1,
                 'account_row_id' => $debitAccount->row_id,
@@ -235,7 +312,7 @@ final class AccountBalanceReconciliationTest extends TestCase
             ],
             [
                 'tenant_id' => $tenantId,
-                'id' => 2,
+                'id' => $lineId + 2,
                 'journal_entry_row_id' => $entryRowId,
                 'line_number' => 2,
                 'account_row_id' => $creditAccount->row_id,
