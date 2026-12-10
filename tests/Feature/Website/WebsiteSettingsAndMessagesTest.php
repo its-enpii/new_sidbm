@@ -4,21 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Website;
 
-use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Sync\Contracts\ExcludedFromDesktopSync;
 use App\Domain\Website\Models\SiteMessage;
 use App\Domain\Website\Models\SiteSetting;
-use App\Http\Requests\Website\SiteSettingRequest;
-use App\Models\User;
 use App\Tenancy\Middleware\ResolveTenant;
 use App\Tenancy\Services\PublicSiteResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
 use Tests\TestCase;
 
@@ -26,210 +19,17 @@ final class WebsiteSettingsAndMessagesTest extends TestCase
 {
     use BuildsTenantTestDatabase;
 
-    private User $user;
-
     protected function setUp(): void
     {
         parent::setUp();
         $this->rebuildTenantTestDatabases();
         $this->withoutMiddleware([ResolveTenant::class, PreventRequestForgery::class]);
-        $this->user = User::query()->create([
-            'public_id' => (string) Str::ulid(),
-            'tenant_id' => $this->testTenant->row_id,
-            'name' => 'Website Settings User',
-            'email' => 'website-settings@example.test',
-            'username' => 'website_settings_user',
-            'password' => 'password',
-            'status' => 'active',
-        ]);
     }
 
     protected function tearDown(): void
     {
         $this->clearTenantTestContext();
         parent::tearDown();
-    }
-
-    // ————————————————————————————————————
-    // Admin: pengaturan situs
-    // ————————————————————————————————————
-
-    public function test_settings_form_renders_for_authorized_user(): void
-    {
-        $this->actingAs($this->user)
-            ->get('/website/settings')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Website/Settings/Form')
-                ->has('settings')
-                ->has('heroImageUrl'));
-    }
-
-    public function test_settings_form_redirects_guest_to_login(): void
-    {
-        $this->get('/website/settings')->assertRedirect();
-    }
-
-    public function test_update_persists_site_settings(): void
-    {
-        $this->actingAs($this->user)->put('/website/settings', [
-            'hero_tagline' => 'Situs Resmi Desa',
-            'hero_description' => 'Portal dana bergulir.',
-            'about_short' => 'Tentang singkat kami.',
-            'facebook_url' => 'https://facebook.com/ruteng',
-            'instagram_url' => null,
-            'youtube_url' => 'https://youtube.com/@ruteng',
-            'contact_phone' => '081234567890',
-            'contact_email' => 'info@desa.example.test',
-            'contact_address' => 'Jl. Raya No. 1',
-            'footer_note' => 'Hak cipta desa.',
-        ])
-            ->assertRedirect('/website/settings')
-            ->assertSessionHas('success');
-
-        $settings = SiteSetting::query()->firstOrFail();
-        self::assertSame('Situs Resmi Desa', $settings->hero_tagline);
-        self::assertSame('Portal dana bergulir.', $settings->hero_description);
-        self::assertSame('Tentang singkat kami.', $settings->about_short);
-        self::assertSame('https://facebook.com/ruteng', $settings->facebook_url);
-        self::assertSame('Hak cipta desa.', $settings->footer_note);
-        self::assertSame('081234567890', $settings->contact_phone);
-        self::assertNull($settings->hero_image_path);
-    }
-
-    public function test_update_stores_hero_image_and_remove_clears_it(): void
-    {
-        $disk = $this->uploadDisk();
-        Storage::fake($disk);
-
-        $this->actingAs($this->user)->put('/website/settings', [
-            'hero_tagline' => null,
-            'hero_description' => null,
-            'about_short' => null,
-            'footer_note' => null,
-            'contact_phone' => null,
-            'contact_email' => null,
-            'contact_address' => null,
-            'facebook_url' => null,
-            'instagram_url' => null,
-            'youtube_url' => null,
-            'hero_image' => UploadedFile::fake()->image('hero.jpg', 400, 200),
-        ])->assertRedirect('/website/settings');
-
-        $settings = SiteSetting::query()->firstOrFail();
-        self::assertNotNull($settings->hero_image_path);
-        Storage::disk($disk)->assertExists((string) $settings->hero_image_path);
-
-        $firstPath = $settings->hero_image_path;
-
-        // Remove: signal removal while also triggering the delete branch.
-        $this->actingAs($this->user)->put('/website/settings', [
-            'hero_tagline' => null,
-            'hero_description' => null,
-            'about_short' => null,
-            'footer_note' => null,
-            'contact_phone' => null,
-            'contact_email' => null,
-            'contact_address' => null,
-            'facebook_url' => null,
-            'instagram_url' => null,
-            'youtube_url' => null,
-            'remove_hero_image' => true,
-        ])->assertRedirect('/website/settings');
-
-        $fresh = $settings->fresh();
-        self::assertNull($fresh->hero_image_path);
-        Storage::disk($disk)->assertMissing((string) $firstPath);
-    }
-
-    public function test_settings_update_replaces_previous_hero_image(): void
-    {
-        $disk = $this->uploadDisk();
-        Storage::fake($disk);
-
-        $this->actingAs($this->user)->put('/website/settings', [
-            'hero_tagline' => null,
-            'hero_description' => null,
-            'about_short' => null,
-            'footer_note' => null,
-            'contact_phone' => null,
-            'contact_email' => null,
-            'contact_address' => null,
-            'facebook_url' => null,
-            'instagram_url' => null,
-            'youtube_url' => null,
-            'hero_image' => UploadedFile::fake()->image('hero.jpg', 400, 200),
-        ]);
-        $settings = SiteSetting::query()->firstOrFail();
-        $firstPath = $settings->hero_image_path;
-        Storage::disk($disk)->assertExists((string) $firstPath);
-
-        $this->actingAs($this->user)->put('/website/settings', [
-            'hero_tagline' => null,
-            'hero_description' => null,
-            'about_short' => null,
-            'footer_note' => null,
-            'contact_phone' => null,
-            'contact_email' => null,
-            'contact_address' => null,
-            'facebook_url' => null,
-            'instagram_url' => null,
-            'youtube_url' => null,
-            'hero_image' => UploadedFile::fake()->image('hero2.jpg', 400, 200),
-        ]);
-
-        $fresh = $settings->fresh();
-        self::assertNotNull($fresh->hero_image_path);
-        self::assertNotSame($firstPath, $fresh->hero_image_path);
-        Storage::disk($disk)->assertMissing((string) $firstPath);
-        Storage::disk($disk)->assertExists((string) $fresh->hero_image_path);
-    }
-
-    public function test_role_restricted_user_is_forbidden_from_settings_and_messages(): void
-    {
-        $restricted = User::query()->create([
-            'public_id' => (string) Str::ulid(),
-            'tenant_id' => $this->testTenant->row_id,
-            'name' => 'Kasir User',
-            'email' => 'kasir-settings@example.test',
-            'username' => 'kasir_settings_user',
-            'password' => 'password',
-            'status' => 'active',
-        ]);
-        app(PermissionChecker::class)->assignRole($restricted, 'kasir');
-
-        $this->actingAs($restricted)->get('/website/settings')->assertForbidden();
-        $this->actingAs($restricted)->put('/website/settings', [
-            'hero_tagline' => null,
-            'hero_description' => null,
-            'about_short' => null,
-            'footer_note' => null,
-            'contact_phone' => null,
-            'contact_email' => null,
-            'contact_address' => null,
-            'facebook_url' => null,
-            'instagram_url' => null,
-            'youtube_url' => null,
-        ])->assertForbidden();
-
-        $this->actingAs($restricted)->get('/website/messages')->assertForbidden();
-
-        $msg = SiteMessage::query()->create([
-            'name' => 'Inbox Kasir',
-            'message' => 'Isi pesan.',
-        ]);
-
-        $this->actingAs($restricted)->post('/website/messages/'.$msg->row_id.'/read')->assertForbidden();
-        $this->actingAs($restricted)->delete('/website/messages/'.$msg->row_id)->assertForbidden();
-        self::assertSame(1, SiteMessage::query()->count());
-    }
-
-    public function test_site_setting_request_maps_to_website_manage_permission(): void
-    {
-        self::assertSame(
-            'website.manage',
-            Config::get('permissions.request_map.'.SiteSettingRequest::class),
-        );
     }
 
     // ————————————————————————————————————
@@ -333,77 +133,6 @@ final class WebsiteSettingsAndMessagesTest extends TestCase
         $this->initTestContext();
 
         self::assertSame(10, SiteMessage::query()->count());
-    }
-
-    // ————————————————————————————————————
-    // Admin: inbox pesan masuk
-    // ————————————————————————————————————
-
-    public function test_messages_index_lists_messages_and_unread_count(): void
-    {
-        SiteMessage::query()->create([
-            'name' => 'Warga A',
-            'subject' => 'Hal A',
-            'message' => 'Pesan A.',
-        ]);
-        SiteMessage::query()->create([
-            'name' => 'Warga B',
-            'message' => 'Pesan B.',
-        ]);
-
-        // Mark one as read so unreadCount can be distinguished.
-        $second = SiteMessage::query()->orderByDesc('row_id')->firstOrFail();
-        $second->forceFill(['read_at' => now()])->save();
-
-        $this->actingAs($this->user)
-            ->get('/website/messages')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Website/Messages/Index')
-                ->where('unreadCount', 1)
-                ->where('messages.total', 2));
-    }
-
-    public function test_messages_search_filters_results(): void
-    {
-        SiteMessage::query()->create(['name' => 'Ali Ahmad', 'message' => 'Tanya bunga.']);
-        SiteMessage::query()->create(['name' => 'Budi', 'message' => 'Tanya angsuran.']);
-
-        $this->actingAs($this->user)
-            ->get('/website/messages?q=Ali')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Website/Messages/Index')
-                ->where('messages.total', 1)
-                ->where('search', 'Ali'));
-    }
-
-    public function test_mark_read_sets_read_at_and_destroy_removes_row(): void
-    {
-        $msg = SiteMessage::query()->create([
-            'name' => 'Untuk Tandai',
-            'message' => 'Isi pesan.',
-        ]);
-        self::assertNull($msg->read_at);
-
-        $this->actingAs($this->user)
-            ->post('/website/messages/'.$msg->row_id.'/read')
-            ->assertRedirect()
-            ->assertSessionHas('success');
-
-        self::assertNotNull($msg->fresh()->read_at);
-
-        // Second markRead is idempotent — still a redirect, but no extra side effect.
-        $this->actingAs($this->user)
-            ->post('/website/messages/'.$msg->row_id.'/read')
-            ->assertRedirect();
-
-        $this->actingAs($this->user)
-            ->delete('/website/messages/'.$msg->row_id)
-            ->assertRedirect('/website/messages')
-            ->assertSessionHas('success');
-
-        self::assertNull(SiteMessage::query()->find($msg->row_id));
     }
 
     public function test_site_messages_are_excluded_from_desktop_outbox(): void
@@ -511,15 +240,6 @@ final class WebsiteSettingsAndMessagesTest extends TestCase
         ])->save();
         app(PublicSiteResolver::class)->flush();
         $this->clearTenantTestContext();
-    }
-
-    /**
-     * Mirror the controller: website asset uploads follow the configured
-     * upload disk rather than always living on the `public` disk.
-     */
-    private function uploadDisk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
     }
 
     /**

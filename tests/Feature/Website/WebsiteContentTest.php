@@ -11,12 +11,11 @@ use App\Models\User;
 use App\Tenancy\Middleware\ResolveTenant;
 use App\Tenancy\Services\PublicSiteResolver;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Concerns\BuildsTenantTestDatabase;
 use Tests\TestCase;
@@ -45,154 +44,7 @@ final class WebsiteContentTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_store_generates_slug_and_stamps_published_at(): void
-    {
-        $this->actingAs($this->user)
-            ->post('/website/posts', [
-                'title' => 'Berita Pembukaan Kantor',
-                'content' => '<p>Isi berita.</p>',
-                'status' => 'published',
-            ])
-            ->assertRedirect('/website/posts')
-            ->assertSessionHas('success');
-
-        $post = SitePost::query()->firstOrFail();
-        self::assertSame('berita-pembukaan-kantor', $post->slug);
-        self::assertSame('published', $post->status);
-        self::assertNotNull($post->published_at);
-        self::assertSame('Website User', $post->author_name);
-    }
-
-    public function test_store_draft_keeps_published_at_null(): void
-    {
-        $this->actingAs($this->user)->post('/website/posts', [
-            'title' => 'Draf Pertama',
-            'content' => '<p>Draf.</p>',
-            'status' => 'draft',
-        ])->assertRedirect('/website/posts');
-
-        $post = SitePost::query()->firstOrFail();
-        self::assertSame('draf-pertama', $post->slug);
-        self::assertNull($post->published_at);
-    }
-
-    public function test_store_generates_unique_slug_suffix_for_same_title(): void
-    {
-        foreach (['Laporan Kegiatan', 'Laporan Kegiatan'] as $title) {
-            $this->actingAs($this->user)->post('/website/posts', [
-                'title' => $title,
-                'content' => '<p>Isi.</p>',
-                'status' => 'published',
-            ])->assertRedirect('/website/posts');
-        }
-
-        self::assertEqualsCanonicalizing(
-            ['laporan-kegiatan', 'laporan-kegiatan-2'],
-            SitePost::query()->orderBy('row_id')->pluck('slug')->all(),
-        );
-    }
-
-    public function test_store_rejects_duplicate_explicit_slug(): void
-    {
-        $payload = [
-            'title' => 'Pengumuman',
-            'slug' => 'pengumuman-umum',
-            'content' => '<p>Isi.</p>',
-            'status' => 'published',
-        ];
-        $this->actingAs($this->user)->post('/website/posts', $payload)->assertRedirect('/website/posts');
-
-        $this->actingAs($this->user)->post('/website/posts', $payload)->assertSessionHasErrors('slug');
-        self::assertSame(1, SitePost::query()->count());
-    }
-
-    public function test_update_keeps_existing_slug_and_publish_timestamp(): void
-    {
-        $this->actingAs($this->user)->post('/website/posts', [
-            'title' => 'Judul Awal',
-            'slug' => 'judul-awal',
-            'content' => '<p>Isi.</p>',
-            'status' => 'published',
-        ]);
-        $post = SitePost::query()->firstOrFail();
-        $publishedAt = $post->published_at?->format('Y-m-d H:i:s');
-
-        $this->actingAs($this->user)->put('/website/posts/'.$post->row_id, [
-            'title' => 'Judul Baru',
-            'slug' => '',
-            'content' => '<p>Isi baru.</p>',
-            'status' => 'published',
-        ])->assertRedirect('/website/posts');
-
-        $fresh = $post->fresh();
-        self::assertSame('judul-awal', $fresh->slug);
-        self::assertSame('Judul Baru', $fresh->title);
-        self::assertSame($publishedAt, $fresh->published_at?->format('Y-m-d H:i:s'));
-    }
-
-    public function test_update_from_draft_to_published_stamps_date(): void
-    {
-        $this->actingAs($this->user)->post('/website/posts', [
-            'title' => 'Masih Draf',
-            'content' => '<p>Isi.</p>',
-            'status' => 'draft',
-        ]);
-        $post = SitePost::query()->firstOrFail();
-        self::assertNull($post->published_at);
-
-        $this->actingAs($this->user)->put('/website/posts/'.$post->row_id, [
-            'title' => 'Masih Draf',
-            'content' => '<p>Isi.</p>',
-            'status' => 'published',
-        ])->assertRedirect('/website/posts');
-
-        self::assertNotNull($post->fresh()->published_at);
-    }
-
-    public function test_destroy_soft_deletes_then_restore_recovers(): void
-    {
-        $this->actingAs($this->user)->post('/website/posts', [
-            'title' => 'Akan Dihapus',
-            'content' => '<p>Isi.</p>',
-            'status' => 'published',
-        ]);
-        $post = SitePost::query()->firstOrFail();
-
-        $this->actingAs($this->user)->delete('/website/posts/'.$post->row_id)->assertRedirect('/website/posts');
-        self::assertNull(SitePost::query()->find($post->row_id));
-        self::assertNotNull(SitePost::withTrashed()->find($post->row_id)?->deleted_at);
-
-        $this->actingAs($this->user)->post('/website/posts/'.$post->row_id.'/restore')->assertRedirect('/website/posts');
-        self::assertNotNull(SitePost::query()->find($post->row_id));
-    }
-
-    public function test_store_upload_then_remove_cover(): void
-    {
-        $disk = $this->uploadDisk();
-        Storage::fake($disk);
-
-        $this->actingAs($this->user)->post('/website/posts', [
-            'title' => 'Berita Bergambar',
-            'content' => '<p>Isi.</p>',
-            'status' => 'published',
-            'cover_image' => UploadedFile::fake()->image('cover.jpg', 200, 120),
-        ])->assertRedirect('/website/posts');
-
-        $post = SitePost::query()->firstOrFail();
-        self::assertNotNull($post->cover_image_path);
-        Storage::disk($disk)->assertExists((string) $post->cover_image_path);
-
-        $this->actingAs($this->user)->delete('/website/posts/'.$post->row_id.'/cover')->assertRedirect();
-        self::assertNull($post->fresh()->cover_image_path);
-        Storage::disk($disk)->assertMissing((string) $post->cover_image_path);
-    }
-
-    public function test_guest_is_redirected_to_login(): void
-    {
-        $this->get('/website/posts')->assertRedirect();
-    }
-
-    public function test_role_restricted_user_is_forbidden_from_website_admin(): void
+    public function test_removed_website_admin_routes_return_not_found_for_tenant_roles(): void
     {
         $restricted = User::query()->create([
             'public_id' => (string) Str::ulid(), 'tenant_id' => $this->testTenant->row_id,
@@ -201,17 +53,15 @@ final class WebsiteContentTest extends TestCase
         ]);
         app(PermissionChecker::class)->assignRole($restricted, 'kasir');
 
-        $this->actingAs($restricted)->get('/website/posts')->assertForbidden();
-        $this->actingAs($restricted)->get('/website/pages')->assertForbidden();
+        foreach (['website.posts.index', 'website.pages.index', 'website.settings.edit', 'website.messages.index', 'website.preview'] as $routeName) {
+            self::assertFalse(Route::has($routeName));
+        }
 
-        // Store/update are guarded through the FormRequest request_map entry
-        // (which maps the concrete Site*Request classes, not the abstract base).
-        $this->actingAs($restricted)->post('/website/pages', [
-            'title' => 'Tentang Kami',
-            'content' => '<p>Profil.</p>',
-            'status' => 'published',
-        ])->assertForbidden();
-        self::assertSame(0, DB::connection('tenant')->table('site_pages')->count());
+        foreach ([$this->user, $restricted] as $user) {
+            foreach (['/website/posts', '/website/pages', '/website/settings', '/website/messages'] as $uri) {
+                $this->actingAs($user)->get($uri)->assertNotFound();
+            }
+        }
     }
 
     public function test_public_blog_index_lists_published_posts_only(): void
@@ -336,15 +186,6 @@ final class WebsiteContentTest extends TestCase
         } finally {
             File::delete($outboxDb);
         }
-    }
-
-    /**
-     * Mirror the controller: website cover image uploads follow the configured
-     * upload disk rather than always living on the `public` disk.
-     */
-    private function uploadDisk(): string
-    {
-        return (string) config('filesystems.upload_disk', config('filesystems.default', 'public'));
     }
 
     private function activateTenantDomain(): void

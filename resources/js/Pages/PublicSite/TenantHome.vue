@@ -214,9 +214,9 @@ function initials(officer) {
                     <AppIcon name="visibility" class="text-xl" />
                     Mode Preview — Ini adalah tampilan draf situs resmi Anda
                 </p>
-                <Link href="/website/settings">
+                <Link href="/dashboard">
                     <AppButton variant="secondary" size="compact" type="button" icon="edit_note">
-                        Kembali ke Editor
+                        Kembali ke Dashboard
                     </AppButton>
                 </Link>
             </div>

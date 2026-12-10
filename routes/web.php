@@ -68,10 +68,6 @@ use App\Http\Controllers\Tenant\TenantOnboardingImportController;
 use App\Http\Controllers\Webhooks\DuitkuWebhookController;
 use App\Http\Controllers\Webhooks\TripayWebhookController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
-use App\Http\Controllers\Website\WebsiteMessageController;
-use App\Http\Controllers\Website\WebsitePageController;
-use App\Http\Controllers\Website\WebsitePostController;
-use App\Http\Controllers\Website\WebsiteSettingController;
 use App\Http\Controllers\WhatsappController;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Route;
@@ -386,38 +382,6 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::post('/invoices/{invoice}/pay', [TenantInvoiceController::class, 'pay'])->name('invoices.pay');
         Route::post('/invoices/{invoice}/check-status', [TenantInvoiceController::class, 'checkStatus'])->name('invoices.check-status');
         Route::post('/invoices/{invoice}/send-email', [TenantInvoiceController::class, 'sendEmail'])->name('invoices.send-email');
-    });
-
-    // Website (public site content: blog & static pages)
-    Route::prefix('website')->name('website.')->group(function (): void {
-        Route::get('/posts', [WebsitePostController::class, 'index'])->name('posts.index');
-        Route::get('/posts/create', [WebsitePostController::class, 'create'])->name('posts.create');
-        Route::post('/posts', [WebsitePostController::class, 'store'])->name('posts.store');
-        Route::get('/posts/{post}/edit', [WebsitePostController::class, 'edit'])->name('posts.edit');
-        Route::put('/posts/{post}', [WebsitePostController::class, 'update'])->name('posts.update');
-        Route::delete('/posts/{post}', [WebsitePostController::class, 'destroy'])->name('posts.destroy');
-        Route::post('/posts/{postId}/restore', [WebsitePostController::class, 'restore'])->whereNumber('postId')->name('posts.restore');
-        Route::delete('/posts/{post}/cover', [WebsitePostController::class, 'removeCover'])->name('posts.cover.destroy');
-
-        Route::get('/pages', [WebsitePageController::class, 'index'])->name('pages.index');
-        Route::get('/pages/create', [WebsitePageController::class, 'create'])->name('pages.create');
-        Route::post('/pages', [WebsitePageController::class, 'store'])->name('pages.store');
-        Route::get('/pages/{page}/edit', [WebsitePageController::class, 'edit'])->name('pages.edit');
-        Route::put('/pages/{page}', [WebsitePageController::class, 'update'])->name('pages.update');
-        Route::delete('/pages/{page}', [WebsitePageController::class, 'destroy'])->name('pages.destroy');
-        Route::post('/pages/{pageId}/restore', [WebsitePageController::class, 'restore'])->whereNumber('pageId')->name('pages.restore');
-
-        // Site appearance & contact settings for the tenant's public site
-        Route::get('/settings', [WebsiteSettingController::class, 'edit'])->name('settings.edit');
-        Route::put('/settings', [WebsiteSettingController::class, 'update'])->name('settings.update');
-
-        // Authenticated live preview of the tenant's public site (builder tab)
-        Route::get('/preview', [WebsiteSettingController::class, 'preview'])->name('preview');
-
-        // Inbox for the public contact form
-        Route::get('/messages', [WebsiteMessageController::class, 'index'])->name('messages.index');
-        Route::post('/messages/{message}/read', [WebsiteMessageController::class, 'markRead'])->name('messages.read');
-        Route::delete('/messages/{message}', [WebsiteMessageController::class, 'destroy'])->name('messages.destroy');
     });
 
     // Master Data
