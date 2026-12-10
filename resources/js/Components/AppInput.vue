@@ -26,12 +26,12 @@ const inputId = props.id || generatedId;
 <template>
     <div class="space-y-2">
         <div v-if="!hideLabel" class="flex items-center gap-1.5 ml-1">
-            <label :for="inputId" class="block text-sm font-bold uppercase tracking-wider text-primary">{{ label }}</label>
+            <label :for="inputId" class="block text-sm font-medium text-primary">{{ label }}</label>
             <AppTooltip v-if="tooltip" :id="`${inputId}-tooltip`" :text="tooltip" />
         </div>
         <label v-else :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
-            <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl text-outline" />
+            <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-outline" />
             <input
                 :id="inputId"
                 v-model="model"
@@ -39,13 +39,12 @@ const inputId = props.id || generatedId;
                 :aria-invalid="Boolean(error)"
                 :aria-describedby="[
                     error && `${inputId}-error`,
-                    hint && `${inputId}-hint`,
                     tooltip && `${inputId}-tooltip`
                 ].filter(Boolean).join(' ') || undefined"
                 :readonly="readonly"
-                :placeholder="readonly ? undefined : (placeholder ?? `Masukkan ${label.toLowerCase()}`)"
-                class="h-14 w-full rounded-xl border bg-surface-container-lowest px-4 text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
-                :class="[icon && 'pl-12', $slots.trailing && 'pr-14', error ? 'border-error' : 'border-outline-variant']"
+                :placeholder="readonly ? undefined : placeholder"
+                class="h-10 w-full rounded-lg border bg-surface-container-lowest px-3 text-[13px] text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
+                :class="[icon && 'pl-10', $slots.trailing && 'pr-12', error ? 'border-error' : 'border-outline-variant']"
                 v-bind="$attrs"
             >
             <div v-if="$slots.trailing" class="absolute right-2 top-1/2 flex h-10 -translate-y-1/2 items-center justify-center">
@@ -53,6 +52,5 @@ const inputId = props.id || generatedId;
             </div>
         </div>
         <p v-if="error" :id="`${inputId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
-        <p v-else-if="hint" :id="`${inputId}-hint`" class="ml-1 text-sm text-on-surface-variant">{{ hint }}</p>
     </div>
 </template>

@@ -18,7 +18,7 @@ const inputId = props.id || useId();
 
 <template>
     <fieldset :disabled="disabled" class="space-y-2">
-        <legend :class="hideLabel ? 'sr-only' : 'ml-1 text-sm font-bold uppercase tracking-wider text-primary'">{{ label }}</legend>
+        <legend :class="hideLabel ? 'sr-only' : 'ml-1 text-sm font-medium text-primary'">{{ label }}</legend>
         <div class="grid auto-cols-fr grid-flow-col overflow-hidden rounded-xl border bg-surface-container-lowest" :class="error ? 'border-error' : 'border-outline-variant'">
             <label v-for="(option, index) in options" :key="option.value" class="relative min-w-0" :class="index && 'border-l border-outline-variant'">
                 <input
@@ -33,13 +33,13 @@ const inputId = props.id || useId();
                     class="peer sr-only"
                 >
                 <span
-                    class="flex h-14 cursor-pointer items-center justify-center gap-2 px-3 text-sm font-semibold transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary-container/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
+                    class="flex h-10 cursor-pointer items-center justify-center gap-2 px-3 text-[13px] font-medium transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary-container/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
                     :class="model === option.value
                         ? 'bg-primary text-on-primary hover:bg-primary'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary'"
                 >
-                    <AppIcon v-if="option.icon" :name="option.icon" class="text-xl" />
-                    {{ option.label }}
+                    <AppIcon v-if="option.icon" :name="option.icon" class="text-lg" />
+                    <span class="truncate whitespace-nowrap">{{ option.label }}</span>
                 </span>
             </label>
         </div>

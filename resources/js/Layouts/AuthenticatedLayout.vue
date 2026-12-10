@@ -331,12 +331,6 @@ const sections = [
         ],
     },
     {
-        label: 'Tagihan',
-        items: [
-            { label: 'Daftar Tagihan', icon: 'receipt_long', href: '/billing/invoices' },
-        ],
-    },
-    {
         label: 'Pengguna',
         items: [
             {
@@ -559,6 +553,16 @@ function logout() {
                     aria-label="Catatan Rilis & Changelog"
                 >
                     <AppIcon name="history_edu" class="text-2xl leading-none" />
+                </Link>
+                <Link
+                    v-if="can('billing.view')"
+                    href="/billing/invoices"
+                    class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                    :class="currentPath === '/billing/invoices' || currentPath.startsWith('/billing/invoices/') ? 'bg-surface-container text-primary' : ''"
+                    title="Daftar Tagihan"
+                    aria-label="Daftar Tagihan"
+                >
+                    <AppIcon name="receipt_long" class="text-2xl leading-none" />
                 </Link>
                 <NotificationDropdown />
                 <Link href="/profile" class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary" aria-label="Profil"><AppIcon name="account_circle" class="text-2xl leading-none" /></Link>

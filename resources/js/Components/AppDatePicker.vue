@@ -330,15 +330,15 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
 
 <template>
     <div ref="root" class="space-y-2">
-        <label v-if="!hideLabel" :for="inputId" class="ml-1 block text-sm font-bold uppercase tracking-wider text-primary">{{ label }}</label>
+        <label v-if="!hideLabel" :for="inputId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
         <label v-else :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <button
                 :id="inputId"
                 ref="trigger"
                 type="button"
-                class="flex h-14 w-full items-center rounded-xl border bg-surface-container-lowest px-4 text-left text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                :class="[icon && 'pl-12', error ? 'border-error' : 'border-outline-variant']"
+                class="flex h-10 w-full items-center rounded-lg border bg-surface-container-lowest px-3 text-left text-[13px] text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                :class="[icon && 'pl-10', 'pr-10', error ? 'border-error' : 'border-outline-variant']"
                 :disabled="disabled"
                 :aria-expanded="open"
                 :aria-controls="`${inputId}-calendar`"
@@ -347,9 +347,9 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                 @click="open ? closeCalendar() : openCalendar()"
                 @keydown.esc="closeCalendar(true)"
             >
-                <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-4 text-xl text-outline" />
-                <span :class="displayValue ? 'text-primary' : 'text-outline'">{{ displayValue || (placeholder ?? `Pilih ${label.toLowerCase()}`) }}</span>
-                <AppIcon :name="triggerIcon" class="pointer-events-none absolute right-4 text-xl text-outline transition-transform duration-200" :class="{ 'scale-110 text-primary': open }" />
+                <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-3 text-lg text-outline" />
+                <span class="min-w-0 flex-1 truncate whitespace-nowrap" :class="displayValue ? 'text-primary' : 'text-outline'">{{ displayValue || (placeholder ?? '—') }}</span>
+                <AppIcon :name="triggerIcon" class="pointer-events-none absolute right-3 text-lg text-outline transition-transform duration-200" :class="{ 'scale-110 text-primary': open }" />
             </button>
 
             <Teleport to="body">
@@ -416,7 +416,6 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
             </Teleport>
         </div>
         <p v-if="error" :id="`${inputId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
-        <p v-else-if="hint" :id="`${inputId}-hint`" class="ml-1 text-sm text-on-surface-variant">{{ hint }}</p>
     </div>
 </template>
 

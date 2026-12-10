@@ -14,7 +14,7 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     clearable: { type: Boolean, default: false },
     required: { type: Boolean, default: false },
-    searchable: { type: Boolean, default: false },
+    searchable: { type: Boolean, default: undefined },
     loading: { type: Boolean, default: false },
     valueKey: { type: String, default: 'value' },
     labelKey: { type: String, default: 'label' },
@@ -46,6 +46,11 @@ const selected = computed(() => {
     return current || (selectedCache.value && String(selectedCache.value[props.valueKey]) === String(props.modelValue) ? selectedCache.value : null);
 });
 const selectedLabel = computed(() => selected.value?.[props.labelKey] || '');
+const effectiveSearchable = computed(() => (
+    typeof props.searchable === 'boolean'
+        ? props.searchable
+        : props.options.length > 10
+));
 const visibleOptions = computed(() => {
     const excluded = new Set(props.excludedValues.map((value) => String(value)));
     const filtered = excluded.size === 0 ? props.options : props.options.filter((option) => !excluded.has(String(option[props.valueKey])));
@@ -87,7 +92,7 @@ const visibleRows = computed(() => {
 function estimatedPopupHeight() {
     const itemHeight = 36;
     const optionHeight = Math.min(visibleRows.value.length, 8) * itemHeight;
-    const searchHeight = props.searchable ? 52 : 0;
+    const searchHeight = effectiveSearchable.value ? 52 : 0;
     return optionHeight + searchHeight + 16;
 }
 
@@ -104,7 +109,7 @@ function positionMenu() {
     placeAbove.value = above;
 
     const left = Math.min(Math.max(margin, rect.left), window.innerWidth - rect.width - margin);
-    const maxList = Math.min(224 + (props.searchable ? 52 : 0), above ? spaceAbove : spaceBelow);
+    const maxList = Math.min(224 + (effectiveSearchable.value ? 52 : 0), above ? spaceAbove : spaceBelow);
 
     if (above) {
         menuStyle.value = {
@@ -143,7 +148,7 @@ function openMenu() {
     nextTick(() => {
         positionMenu();
         requestAnimationFrame(() => positionMenu());
-        props.searchable && searchInput.value?.focus({ preventScroll: true });
+        effectiveSearchable.value && searchInput.value?.focus({ preventScroll: true });
     });
 }
 
@@ -238,7 +243,7 @@ watch(() => props.modelValue, (value) => {
 
 <template>
     <div class="space-y-2" :data-smart-select="selectId">
-        <label :for="selectId" :class="hideLabel ? 'sr-only' : 'ml-1 block text-sm font-bold uppercase tracking-wider text-primary'">{{ label }}</label>
+        <label :for="selectId" :class="hideLabel ? 'sr-only' : 'ml-1 block text-sm font-medium text-primary'">{{ label }}</label>
         <div class="relative">
             <button
                 :id="selectId"
@@ -250,13 +255,13 @@ watch(() => props.modelValue, (value) => {
                 :aria-invalid="Boolean(error)"
                 :aria-required="required"
                 :disabled="disabled"
-                class="flex h-14 w-full items-center justify-between rounded-xl border bg-surface-container-lowest px-4 pr-16 text-left text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                class="flex h-10 w-full items-center justify-between rounded-lg border bg-surface-container-lowest px-3 pr-12 text-left text-[13px] text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
                 :class="error ? 'border-error' : 'border-outline-variant'"
                 v-bind="$attrs"
                 @click="open ? closeMenu() : openMenu()"
                 @keydown="onKeydown"
             >
-                <span class="block min-w-0 flex-1 truncate whitespace-nowrap" :class="selectedLabel ? 'text-primary' : 'text-outline'">{{ selectedLabel || (placeholder ?? `Pilih ${label.toLowerCase()}`) }}</span>
+                        <span class="block min-w-0 flex-1 truncate whitespace-nowrap" :class="selectedLabel ? 'text-primary' : 'text-outline'">{{ selectedLabel || (placeholder ?? '—') }}</span>
                 <AppIcon name="expand_more" class="absolute right-3 text-xl text-outline transition-transform duration-200" :class="{ 'rotate-180': open }" />
             </button>
             <button
@@ -287,7 +292,7 @@ watch(() => props.modelValue, (value) => {
                         :style="menuStyle"
                         :data-smart-select="selectId"
                     >
-                        <div v-if="searchable" class="relative mb-2 shrink-0 bg-surface-container-lowest pb-1">
+                        <div v-if="effectiveSearchable" class="relative mb-2 shrink-0 bg-surface-container-lowest pb-1">
                             <AppIcon name="search" class="pointer-events-none absolute left-3 top-2.5 text-base text-on-surface-variant" />
                             <input ref="searchInput" v-model="search" type="search" class="h-9 w-full rounded-lg border border-outline-variant pl-9 pr-8 text-sm text-primary placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Cari..." @input="onSearch" @keydown="onKeydown">
                             <button v-if="search" type="button" class="absolute right-2 top-1.5 rounded-full p-1 text-on-surface-variant transition-all duration-150 hover:text-primary active:scale-90" @click="search = ''; onSearch()"><AppIcon name="close" class="text-sm" /></button>
@@ -339,6 +344,5 @@ watch(() => props.modelValue, (value) => {
             </Teleport>
         </div>
         <p v-if="error" :id="`${selectId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
-        <p v-else-if="hint" :id="`${selectId}-hint`" class="ml-1 text-sm text-on-surface-variant">{{ hint }}</p>
     </div>
 </template>
