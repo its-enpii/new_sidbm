@@ -59,6 +59,9 @@ final class DashboardService
      *     unit_name: ?string,
      *     as_of: string,
      *     cards: list<array{key:string,label:string,icon:string,value:float|int,format:string,hint:?string,tone:?string}>,
+     *     legacy_cards: list<array{key:string,label:string,icon:string,value:int,format:string,unit:string,tone:?string,meta:list<array{label:string,value:?int,format:string,tone:?string}>}>,
+     *     installment_today: array{date:string,count:int,components:list<array<string,mixed>>,total:float,paid_total:float,outstanding_total:float},
+     *     income_expense_trend: list<array{key:string,label:string,income:float,expense:float,profit:float}>,
      *     pipeline: list<array{status:string,label:string,count:int,amount:float}>,
      *     trend: list<array{key:string,label:string,disbursed:float,collected:float}>,
      *     recent_journals: list<array{row_id:int,journal_number:?string,transaction_date:string,description:?string,amount:float,source_type:?string}>,
@@ -120,6 +123,9 @@ final class DashboardService
                     'tone' => null,
                 ],
             ],
+            'legacy_cards' => $this->legacyCards($today),
+            'installment_today' => $this->installmentToday($today),
+            'income_expense_trend' => $this->incomeExpenseTrend($today),
             'pipeline' => $this->pipeline(),
             'trend' => $this->monthlyTrend($today),
             'recent_journals' => $this->recentJournals(),
@@ -131,6 +137,247 @@ final class DashboardService
                 'active_loans' => $activeLoanCount,
             ],
         ];
+    }
+
+    /**
+     * @return list<array{key:string,label:string,icon:string,value:int,format:string,unit:string,tone:?string,meta:list<array{label:string,value:?int,format:string,tone:?string}>}>
+     */
+    private function legacyCards(CarbonImmutable $today): array
+    {
+        $tenantId = $this->tenantId();
+
+        $statusCounts = DB::connection('tenant')
+            ->table('loans')
+            ->where('tenant_id', $tenantId)
+            ->selectRaw('status, COUNT(*) AS cnt')
+            ->groupBy('status')
+            ->pluck('cnt', 'status');
+
+        $loanGroupCount = (int) DB::connection('tenant')
+            ->table('loans as l')
+            ->join('loan_borrowers as b', function ($join): void {
+                $join->on('l.tenant_id', '=', 'b.tenant_id')
+                    ->on('l.row_id', '=', 'b.loan_row_id');
+            })
+            ->where('l.tenant_id', $tenantId)
+            ->where('l.status', 'active')
+            ->whereNotNull('b.group_row_id')
+            ->distinct()
+            ->count('b.group_row_id');
+
+        $borrowerCount = (int) DB::connection('tenant')
+            ->table('loan_beneficiaries as lb')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'lb.tenant_id')
+                    ->on('l.row_id', '=', 'lb.loan_row_id');
+            })
+            ->where('lb.tenant_id', $tenantId)
+            ->where('l.status', 'active')
+            ->whereNotNull('lb.member_row_id')
+            ->distinct()
+            ->count('lb.member_row_id');
+
+        $dueToday = (int) DB::connection('tenant')
+            ->table('loan_installments')
+            ->where('tenant_id', $tenantId)
+            ->where('due_date', $today->toDateString())
+            ->whereIn('status', ['pending', 'partial'])
+            ->count();
+
+        $overdue = (int) DB::connection('tenant')
+            ->table('loan_installments')
+            ->where('tenant_id', $tenantId)
+            ->where('due_date', '<', $today->toDateString())
+            ->whereIn('status', ['pending', 'partial'])
+            ->count();
+
+        $proposed = (int) ($statusCounts->get('proposed') ?? 0);
+        $waiting = (int) ($statusCounts->get('waiting') ?? 0);
+        $writtenOff = (int) ($statusCounts->get('written_off') ?? 0);
+
+        return [
+            [
+                'key' => 'pemanfaat',
+                'label' => 'Pemanfaat',
+                'icon' => 'groups',
+                'value' => $loanGroupCount,
+                'format' => 'number',
+                'unit' => 'Kelompok',
+                'tone' => null,
+                'meta' => [
+                    ['label' => 'pemanfaat aktif', 'value' => $borrowerCount, 'format' => 'number', 'tone' => null],
+                ],
+            ],
+            [
+                'key' => 'proposal',
+                'label' => 'Proposal Pinjaman',
+                'icon' => 'description',
+                'value' => $proposed,
+                'format' => 'number',
+                'unit' => 'Proposal',
+                'tone' => null,
+                'meta' => [
+                    ['label' => 'waiting', 'value' => $waiting, 'format' => 'number', 'tone' => 'warning-soft'],
+                    ['label' => 'tidak layak', 'value' => $writtenOff, 'format' => 'number', 'tone' => 'error-soft'],
+                ],
+            ],
+            [
+                'key' => 'due_today',
+                'label' => 'Jatuh Tempo',
+                'icon' => 'event',
+                'value' => $dueToday,
+                'format' => 'number',
+                'unit' => 'Hari Ini',
+                'tone' => null,
+                'meta' => [
+                    ['label' => 'menunggak', 'value' => $overdue, 'format' => 'number', 'tone' => $overdue > 0 ? 'error-soft' : null],
+                ],
+            ],
+            [
+                'key' => 'unfeasible',
+                'label' => 'Pinjaman Tidak Layak',
+                'icon' => 'block',
+                'value' => $writtenOff,
+                'format' => 'number',
+                'unit' => 'Pinjaman',
+                'tone' => 'error',
+                'meta' => [
+                    ['label' => 'tidak layak didanai', 'value' => null, 'format' => 'text', 'tone' => 'error'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array{date:string,count:int,components:list<array<string,mixed>>,total:float,paid_total:float,outstanding_total:float}
+     */
+    private function installmentToday(CarbonImmutable $today): array
+    {
+        $rows = DB::connection('tenant')
+            ->table('loan_installments as i')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'i.tenant_id')
+                    ->on('l.row_id', '=', 'i.loan_row_id');
+            })
+            ->join('loan_products as p', function ($join): void {
+                $join->on('p.tenant_id', '=', 'l.tenant_id')
+                    ->on('p.row_id', '=', 'l.loan_product_row_id');
+            })
+            ->where('i.tenant_id', $this->tenantId())
+            ->where('i.due_date', $today->toDateString())
+            ->whereIn('i.status', ['pending', 'partial'])
+            ->selectRaw('LOWER(p.code) AS product_code')
+            ->selectRaw('COUNT(*) AS row_count')
+            ->selectRaw('COALESCE(SUM(i.principal_due), 0) AS principal_due')
+            ->selectRaw('COALESCE(SUM(i.principal_paid), 0) AS principal_paid')
+            ->selectRaw('COALESCE(SUM(i.interest_due), 0) AS interest_due')
+            ->selectRaw('COALESCE(SUM(i.interest_paid), 0) AS interest_paid')
+            ->groupByRaw('LOWER(p.code)')
+            ->get()
+            ->keyBy('product_code');
+
+        $components = [];
+        $total = 0.0;
+        $paidTotal = 0.0;
+        $rowCount = 0;
+
+        foreach (['spp' => 'SPP', 'uep' => 'UEP', 'pl' => 'PL'] as $code => $label) {
+            $row = $rows->get($code);
+            $rowCount += (int) ($row->row_count ?? 0);
+
+            foreach ([
+                'principal' => ['Pokok', 'principal_due', 'principal_paid'],
+                'interest' => ['Jasa', 'interest_due', 'interest_paid'],
+            ] as $component => [$componentLabel, $dueColumn, $paidColumn]) {
+                $due = round((float) ($row->{$dueColumn} ?? 0), 2);
+                $paid = round((float) ($row->{$paidColumn} ?? 0), 2);
+
+                $components[] = [
+                    'key' => "{$code}_{$component}",
+                    'product_code' => $code,
+                    'product_label' => $label,
+                    'component' => $component,
+                    'label' => "{$label} {$componentLabel}",
+                    'due' => $due,
+                    'paid' => $paid,
+                    'outstanding' => round($due - $paid, 2),
+                    'amount' => $due,
+                ];
+
+                $total += $due;
+                $paidTotal += $paid;
+            }
+        }
+
+        $total = round($total, 2);
+        $paidTotal = round($paidTotal, 2);
+
+        return [
+            'date' => $today->toDateString(),
+            'count' => $rowCount,
+            'components' => $components,
+            'total' => $total,
+            'paid_total' => $paidTotal,
+            'outstanding_total' => round($total - $paidTotal, 2),
+        ];
+    }
+
+    /**
+     * @return list<array{key:string,label:string,income:float,expense:float,profit:float}>
+     */
+    private function incomeExpenseTrend(CarbonImmutable $today): array
+    {
+        $start = $today->startOfMonth()->subMonths(11);
+        $until = $today->startOfMonth()->addMonth();
+        $isSqlite = DB::connection('tenant')->getDriverName() === 'sqlite';
+        $monthExpr = $isSqlite
+            ? "strftime('%Y-%m', entries.transaction_date)"
+            : "DATE_FORMAT(entries.transaction_date, '%Y-%m')";
+
+        $rows = DB::connection('tenant')
+            ->table('journal_lines as lines')
+            ->join('journal_entries as entries', function ($join): void {
+                $join->on('entries.tenant_id', '=', 'lines.tenant_id')
+                    ->on('entries.row_id', '=', 'lines.journal_entry_row_id');
+            })
+            ->join('accounts as accounts', function ($join): void {
+                $join->on('accounts.tenant_id', '=', 'lines.tenant_id')
+                    ->on('accounts.row_id', '=', 'lines.account_row_id');
+            })
+            ->where('lines.tenant_id', $this->tenantId())
+            ->where('entries.status', 'posted')
+            ->where('entries.transaction_date', '>=', $start->toDateString())
+            ->where('entries.transaction_date', '<', $until->toDateString())
+            ->whereIn('accounts.account_type', ['revenue', 'expense'])
+            ->selectRaw("{$monthExpr} AS ym")
+            ->selectRaw("COALESCE(SUM(CASE WHEN accounts.account_type = 'revenue' THEN lines.credit - lines.debit ELSE 0 END), 0) AS income")
+            ->selectRaw("COALESCE(SUM(CASE WHEN accounts.account_type = 'expense' THEN lines.debit - lines.credit ELSE 0 END), 0) AS expense")
+            ->groupByRaw($monthExpr)
+            ->get()
+            ->keyBy('ym');
+
+        $labels = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        $trend = [];
+        for ($i = 0; $i < 12; $i++) {
+            $month = $start->addMonths($i);
+            $key = $month->format('Y-m');
+            $income = round((float) ($rows->get($key)?->income ?? 0), 2);
+            $expense = round((float) ($rows->get($key)?->expense ?? 0), 2);
+
+            $trend[] = [
+                'key' => $key,
+                'label' => ($labels[(int) $month->month] ?? $month->format('M')).' '.$month->format('y'),
+                'income' => $income,
+                'expense' => $expense,
+                'profit' => round($income - $expense, 2),
+            ];
+        }
+
+        return $trend;
     }
 
     private function cashBalance(): float

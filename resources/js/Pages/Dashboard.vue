@@ -6,6 +6,7 @@ import AppButton from '../Components/AppButton.vue';
 import AppCard from '../Components/AppCard.vue';
 import AppEmptyState from '../Components/AppEmptyState.vue';
 import AppModal from '../Components/AppModal.vue';
+import TrendBarChart from '../Components/TrendBarChart.vue';
 import AuthenticatedLayout from '../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../composables/useCan';
 
@@ -13,6 +14,9 @@ const props = defineProps({
     unitName: { type: String, default: null },
     as_of: { type: String, required: true },
     cards: { type: Array, required: true },
+    legacy_cards: { type: Array, required: true },
+    installment_today: { type: Object, required: true },
+    income_expense_trend: { type: Array, required: true },
     pipeline: { type: Array, required: true },
     recent_journals: { type: Array, required: true },
     counts: { type: Object, required: true },
@@ -40,7 +44,13 @@ function formatDate(value) {
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const visibleCards = computed(() => props.cards.slice(0, 4));
+const chartTrend = computed(() => props.income_expense_trend.map((row) => ({
+    key: row.key,
+    label: row.label,
+    disbursed: Number(row.income || 0),
+    collected: Number(row.expense || 0),
+    profit: Number(row.profit || 0),
+})));
 const pipelineTotal = computed(() => props.pipeline.reduce((sum, row) => sum + Number(row.count || 0), 0));
 
 const pendingKey = ref(null);
@@ -176,16 +186,82 @@ const sourceLabel = {
             </section>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="KPI utama">
-                <AppCard v-for="card in visibleCards" :key="card.key" bordered>
+                <AppCard v-for="card in legacy_cards" :key="card.key" bordered>
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-sm font-medium text-on-surface-variant">{{ card.label }}</p>
                         <AppBadge v-if="card.tone === 'error'" tone="error">Perhatian</AppBadge>
                     </div>
-                    <p class="mt-3 text-2xl font-medium tabular-nums" :class="card.tone === 'error' ? 'text-error' : 'text-primary'">
-                        {{ formatValue(card) }}
+                    <p class="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span class="text-2xl font-medium tabular-nums" :class="card.tone === 'error' ? 'text-error' : 'text-primary'">
+                            {{ formatValue(card) }}
+                        </span>
+                        <span class="text-sm font-medium text-on-surface-variant">{{ card.unit }}</span>
                     </p>
+                    <div class="mt-3 flex min-h-6 flex-wrap items-center gap-2">
+                        <template v-for="meta in card.meta" :key="meta.label">
+                            <AppBadge v-if="meta.tone" :tone="meta.tone">
+                                <template v-if="meta.value !== null">{{ formatValue(meta) }} </template>{{ meta.label }}
+                            </AppBadge>
+                            <p v-else class="text-sm text-on-surface-variant">
+                                <span class="font-medium tabular-nums text-on-surface">{{ formatValue(meta) }}</span>
+                                {{ meta.label }}
+                            </p>
+                        </template>
+                    </div>
                 </AppCard>
             </section>
+
+            <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <AppCard>
+                    <template #header>
+                        <div>
+                            <h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2>
+                            <p class="text-sm text-on-surface-variant">{{ installment_today.count }} angsuran jatuh tempo</p>
+                        </div>
+                    </template>
+
+                    <div class="divide-y divide-outline-variant">
+                        <div
+                            v-for="component in installment_today.components"
+                            :key="component.key"
+                            class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
+                        >
+                            <span class="text-sm text-on-surface-variant">{{ component.label }}</span>
+                            <span class="text-sm font-medium tabular-nums text-primary">{{ formatMoney(component.amount) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between gap-4 border-t border-outline-variant pt-3">
+                        <span class="text-sm font-medium text-on-surface">Total Angsuran</span>
+                        <span class="text-lg font-medium tabular-nums text-primary">{{ formatMoney(installment_today.total) }}</span>
+                    </div>
+                </AppCard>
+
+                <AppCard class="xl:col-span-2">
+                    <template #header>
+                        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                            <div>
+                                <h2 class="text-base font-medium text-primary">Pendapatan dan Beban</h2>
+                                <p class="text-sm text-on-surface-variant">Tren 12 bulan terakhir</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <AppBadge tone="primary-soft">Pendapatan</AppBadge>
+                                <AppBadge tone="neutral">Beban</AppBadge>
+                                <AppBadge tone="warning-soft">Laba</AppBadge>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="pt-2">
+                        <TrendBarChart
+                            :data="chartTrend"
+                            :series-labels="['Pendapatan', 'Beban', 'Laba']"
+                            aria-label="Tren pendapatan, beban, dan laba 12 bulan"
+                            caption="Tren 12 bulan pendapatan, beban, dan laba"
+                        />
+                    </div>
+                </AppCard>
+            </div>
 
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 <AppCard class="xl:col-span-1">

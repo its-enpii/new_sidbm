@@ -3,6 +3,9 @@ import { computed, ref } from 'vue';
 
 const props = defineProps({
     data: { type: Array, required: true },
+    seriesLabels: { type: Array, default: () => ['Cair', 'Terima'] },
+    ariaLabel: { type: String, default: 'Tren pencairan dan penerimaan angsuran 6 bulan' },
+    caption: { type: String, default: 'Tren 6 bulan pencairan vs penerimaan' },
 });
 
 const money = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
@@ -21,10 +24,12 @@ const pad = { top: 12, right: 12, bottom: 32, left: 56 };
 const plotW = W - pad.left - pad.right;
 const plotH = H - pad.top - pad.bottom;
 
+const hasProfit = computed(() => props.seriesLabels.length > 2 && props.data.some((row) => row.profit !== undefined && row.profit !== null));
+
 const yMax = computed(() => {
     let max = 0;
     for (const row of props.data) {
-        max = Math.max(max, Number(row.disbursed || 0), Number(row.collected || 0));
+        max = Math.max(max, Number(row.disbursed || 0), Number(row.collected || 0), hasProfit.value ? Number(row.profit || 0) : 0);
     }
     return niceCeiling(max || 1);
 });
@@ -39,21 +44,31 @@ const groups = computed(() => {
     const band = plotW / n;
     const gap = Math.min(24, band * 0.28);
     const inner = Math.max(band - gap, 16);
-    const barW = Math.min(22, (inner - 2) / 2);
+    const barCount = hasProfit.value ? 3 : 2;
+    const barGap = 2;
+    const barW = barCount === 2
+        ? Math.min(22, (inner - barGap) / 2)
+        : Math.min(18, (inner - barGap * 2) / 3);
+    const totalW = barW * barCount + barGap * (barCount - 1);
 
     return props.data.map((row, i) => {
         const cx = pad.left + i * band + band / 2;
+        const startX = cx - totalW / 2;
         const d = Number(row.disbursed || 0);
         const c = Number(row.collected || 0);
+        const p = Number(row.profit || 0);
         const hD = (d / yMax.value) * plotH;
         const hC = (c / yMax.value) * plotH;
+        const hP = (Math.max(p, 0) / yMax.value) * plotH;
         return {
             key: row.key,
             label: row.label,
             disbursed: d,
             collected: c,
-            pathD: columnPath(cx - barW - 1, pad.top + plotH, barW, hD),
-            pathC: columnPath(cx + 1, pad.top + plotH, barW, hC),
+            profit: p,
+            pathD: columnPath(startX, pad.top + plotH, barW, hD),
+            pathC: columnPath(startX + barW + barGap, pad.top + plotH, barW, hC),
+            pathP: hasProfit.value ? columnPath(startX + (barW + barGap) * 2, pad.top + plotH, barW, hP) : '',
             hitX: pad.left + i * band,
             hitW: band,
         };
@@ -138,7 +153,7 @@ function tooltipStyle(h) {
             :viewBox="`0 0 ${W} ${H}`"
             class="h-full min-h-[14rem] w-full select-none"
             role="img"
-            aria-label="Tren pencairan dan penerimaan angsuran 6 bulan"
+            :aria-label="ariaLabel"
         >
             <g>
                 <line
@@ -197,6 +212,14 @@ function tooltipStyle(h) {
                     :opacity="hover && hover.key !== g.key ? 0.35 : 1"
                     pointer-events="none"
                 />
+                <path
+                    v-if="g.pathP"
+                    :d="g.pathP"
+                    fill="var(--color-tertiary-fixed-dim)"
+                    class="transition-opacity"
+                    :opacity="hover && hover.key !== g.key ? 0.35 : 1"
+                    pointer-events="none"
+                />
                 <text
                     :x="g.hitX + g.hitW / 2"
                     :y="H - 10"
@@ -220,26 +243,33 @@ function tooltipStyle(h) {
             <div class="space-y-1 text-xs">
                 <p class="flex items-center justify-between gap-4">
                     <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
-                        <span class="size-2 rounded-sm bg-primary" aria-hidden="true" />Cair
+                        <span class="size-2 rounded-sm bg-primary" aria-hidden="true" />{{ seriesLabels[0] || 'Cair' }}
                     </span>
                     <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.disbursed) }}</span>
                 </p>
                 <p class="flex items-center justify-between gap-4">
                     <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
-                        <span class="size-2 rounded-sm bg-secondary" aria-hidden="true" />Terima
+                        <span class="size-2 rounded-sm bg-secondary" aria-hidden="true" />{{ seriesLabels[1] || 'Terima' }}
                     </span>
                     <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.collected) }}</span>
+                </p>
+                <p v-if="hasProfit" class="flex items-center justify-between gap-4">
+                    <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
+                        <span class="size-2 rounded-sm bg-tertiary-fixed-dim" aria-hidden="true" />{{ seriesLabels[2] || 'Laba' }}
+                    </span>
+                    <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.profit) }}</span>
                 </p>
             </div>
         </div>
 
         <table class="sr-only">
-            <caption>Tren 6 bulan pencairan vs penerimaan</caption>
+            <caption>{{ caption }}</caption>
             <thead>
                 <tr>
                     <th>Bulan</th>
-                    <th>Cair</th>
-                    <th>Terima</th>
+                    <th>{{ seriesLabels[0] || 'Cair' }}</th>
+                    <th>{{ seriesLabels[1] || 'Terima' }}</th>
+                    <th v-if="hasProfit">{{ seriesLabels[2] || 'Laba' }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -247,6 +277,7 @@ function tooltipStyle(h) {
                     <td>{{ row.label }}</td>
                     <td>{{ formatMoney(row.disbursed) }}</td>
                     <td>{{ formatMoney(row.collected) }}</td>
+                    <td v-if="hasProfit">{{ formatMoney(row.profit) }}</td>
                 </tr>
             </tbody>
         </table>
