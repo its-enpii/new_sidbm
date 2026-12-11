@@ -147,7 +147,7 @@ const emptyMessages = {
                     <h1 class="text-2xl font-bold text-primary">Tahapan Perguliran</h1>
                     <p class="mt-1 text-on-surface-variant">Pantau pergerakan pinjaman dari pengajuan hingga pelunasan.</p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 max-sm:flex-wrap">
                     <AppButton variant="secondary" :icon="view === 'kanban' ? 'table_chart' : 'view_kanban'" @click="switchView(view === 'kanban' ? 'table' : 'kanban')">
                         {{ view === 'kanban' ? 'Tampilan Tabel' : 'Tampilan Kanban' }}
                     </AppButton>
