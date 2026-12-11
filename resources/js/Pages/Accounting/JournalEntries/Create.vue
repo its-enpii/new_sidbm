@@ -319,7 +319,7 @@ function openHistoryModal() {
                 <form class="space-y-5" @submit.prevent="submit">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppDatePicker v-model="form.transaction_date" label="Tanggal Transaksi" required :error="form.errors.transaction_date" />
-                        <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" placeholder="Pilih jenis transaksi" required :error="form.errors.transaction_type" />
+                        <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" required :error="form.errors.transaction_type" />
                     </div>
 
                     <AppTextarea
@@ -382,7 +382,7 @@ function openHistoryModal() {
 
                 <form class="space-y-5" @submit.prevent="fetchHistory">
                     <div class="grid gap-4 lg:grid-cols-3">
-                        <SmartSelect v-model="historyForm.account_row_id" :options="props.accountOptions" label="Akun" placeholder="Pilih akun" required searchable search-placeholder="Cari akun..." />
+                        <SmartSelect v-model="historyForm.account_row_id" :options="props.accountOptions" label="Akun" required searchable search-placeholder="Cari akun..." />
                         <AppRadioGroup v-model="historyForm.period" :options="periodOptions" label="Periode" required />
                         <AppDatePicker
                             :key="historyForm.period"

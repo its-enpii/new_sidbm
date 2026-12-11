@@ -441,14 +441,6 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         Reset
                     </AppButton>
                     <AppButton
-                        :icon="copied ? 'check' : 'content_copy'"
-                        variant="secondary"
-                        size="sm"
-                        @click="copySummary"
-                    >
-                        {{ copied ? 'Tersalin!' : 'Salin Ringkasan' }}
-                    </AppButton>
-                    <AppButton
                         v-if="can('loans.view')"
                         icon="picture_as_pdf"
                         variant="primary"
@@ -459,6 +451,17 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </AppButton>
                 </div>
             </header>
+
+            <div class="flex justify-end">
+                <AppButton
+                    :icon="copied ? 'check' : 'content_copy'"
+                    variant="secondary"
+                    size="sm"
+                    @click="copySummary"
+                >
+                    {{ copied ? 'Tersalin!' : 'Salin Ringkasan' }}
+                </AppButton>
+            </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
                 <!-- Left Column: Input Form (5 cols on lg) -->

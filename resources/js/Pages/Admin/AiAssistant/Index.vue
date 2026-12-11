@@ -1080,7 +1080,7 @@ onBeforeUnmount(() => {
                             hide-label
                             rows="2"
                             placeholder="Tulis pertanyaan…"
-                            class="flex-1 min-h-12 max-h-32 [&>textarea]:max-h-32 [&>textarea]:min-h-12 [&>textarea]:resize-none"
+                            class="flex-1 min-h-10 max-h-32 [&>textarea]:max-h-32 [&>textarea]:min-h-10 [&>textarea]:resize-none"
                             :disabled="chatBusy"
                             @keydown.enter.exact.prevent="sendChat"
                         />
@@ -1225,4 +1225,3 @@ onBeforeUnmount(() => {
 .fade-enter-active, .fade-leave-active { transition: opacity 200ms ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
-

@@ -12,6 +12,9 @@ use App\Domain\Accounting\Services\JournalEditService;
 use App\Domain\Accounting\Services\JournalEntryOptionResolver;
 use App\Domain\Accounting\Services\JournalReversalService;
 use App\Domain\Assets\Models\Asset;
+use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Reports\Services\ReportSignatureService;
+use App\Support\ReportPdf;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use DomainException;
@@ -20,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class JournalBrowseController
 {
@@ -63,6 +67,62 @@ final class JournalBrowseController
             ],
             'can_reverse' => $this->permissions->allows($request->user(), 'journals.create'),
         ]);
+    }
+
+    public function print(
+        Request $request,
+        JournalEntry $entry,
+        ReportPdf $pdf,
+        ReportSignatureService $signatures,
+    ): Response|StreamedResponse {
+        $this->permissions->denyUnless($request->user(), 'journals.view');
+
+        $entry->loadMissing(['lines.account']);
+        $profile = OrganizationProfile::query()->first();
+        $identity = [
+            'legal_name' => (string) ($profile?->legal_name ?? ''),
+            'short_name' => $profile?->short_name,
+            'district_name' => (string) ($profile?->district_name ?? ''),
+            'regency_name' => (string) ($profile?->regency_name ?? ''),
+            'registration_number' => (string) ($profile?->registration_number ?? ''),
+            'address' => (string) ($profile?->address ?? ''),
+            'phone' => (string) ($profile?->phone ?? ''),
+            'logo_url' => $profile?->logo_url ?? null,
+        ];
+        $date = $entry->transaction_date?->toDateString() ?? '';
+        $period = [
+            'from' => $date,
+            'until_exclusive' => $date,
+            'period_label' => 'Nomor '.($entry->journal_number ?: '#'.$entry->id),
+            'as_of' => $date,
+        ];
+        $rows = $entry->lines->map(fn ($line, int $index): array => [
+            'no' => $index + 1,
+            'date' => $date,
+            'journal_number' => $entry->journal_number ?: (string) $entry->id,
+            'entry_row_id' => (int) $entry->row_id,
+            'account_code' => (string) ($line->account?->code ?? ''),
+            'account_name' => (string) ($line->account?->name ?? ''),
+            'description' => (string) ($line->description ?: $entry->description ?: ''),
+            'source_type' => (string) ($entry->source_type ?? ''),
+            'debit' => round((float) $line->debit, 2),
+            'credit' => round((float) $line->credit, 2),
+        ])->values()->all();
+        $totals = [
+            'debit' => round((float) $entry->lines->sum('debit'), 2),
+            'credit' => round((float) $entry->lines->sum('credit'), 2),
+        ];
+
+        return $pdf->stream('reports.pdf.journal', [
+            'period' => $period,
+            'identity' => $identity,
+            'rows' => $rows,
+            'totals' => $totals,
+            'tanda_tangan' => $signatures->html('laporan_keuangan', [
+                'period' => $period,
+                'identity' => $identity,
+            ]),
+        ], 'jurnal-'.($entry->journal_number ?: $entry->id).'.pdf');
     }
 
     public function reverse(Request $request, JournalEntry $entry): RedirectResponse

@@ -86,7 +86,7 @@ watch(selectedTenant, () => {
                 <h2 class="text-base font-bold text-primary">I. Gambaran Umum Wilayah Kabupaten</h2>
                 <div class="mt-3 space-y-2 text-sm text-on-surface leading-relaxed">
                     <p>
-                        Laporan keuangan konsolidasi Kabupaten <strong>{{ regency_name }}</strong> mencakup seluruh unit pengelola kegiatan (UPK DBM / BUMDesma) yang berada dalam naungan administrasi kabupaten.
+                        Laporan keuangan konsolidasi Kabupaten <strong>{{ regency_name }}</strong> mencakup seluruh unit pengelola kegiatan (BUMDesma) yang berada dalam naungan administrasi kabupaten.
                     </p>
                     <p>
                         Penggabungan laporan menggunakan basis data shard tunggal yang memastikan standarisasi bagan akun standar (Chart of Accounts), eliminasi transaksi intra-kabupaten, serta kepatuhan pada regulasi pelaporan keuangan dana bergulir masyarakat.

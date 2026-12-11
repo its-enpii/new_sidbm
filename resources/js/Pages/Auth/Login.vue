@@ -364,7 +364,6 @@ onUnmounted(() => {
                             label="Username atau Email"
                             icon="person"
                             autocomplete="username"
-                            placeholder="Masukkan username atau email anda"
                             required
                             autofocus
                             :error="form.errors.identifier"

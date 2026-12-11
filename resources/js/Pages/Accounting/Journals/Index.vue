@@ -109,6 +109,18 @@ function cashEvidenceLabel(kind) {
     return cashEvidenceLabels[kind] || 'Bukti';
 }
 
+function journalPrintUrl(row) {
+    if (row.receipt_url) return row.receipt_url;
+    if (['BKM', 'BKK'].includes(row.cash_evidence_kind)) return row.cash_evidence_url;
+    return `/accounting/journals/${row.row_id}/print`;
+}
+
+function journalPrintTitle(row) {
+    if (row.receipt_url) return 'Cetak Kuitansi Angsuran';
+    if (['BKM', 'BKK'].includes(row.cash_evidence_kind)) return `Cetak ${cashEvidenceLabel(row.cash_evidence_kind)}`;
+    return 'Cetak Jurnal';
+}
+
 function apply(page = 1) {
     if (syncing.value) return;
     router.get(
@@ -208,6 +220,9 @@ function submitBulkReverse() {
                     <p class="text-sm text-on-surface-variant">Daftar seluruh transaksi yang sudah tercatat. Jika ada kekeliruan, batalkan transaksi agar pembukuan tetap rapi dan seimbang.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <a href="/accounting/reports/journals/pdf" target="_blank" rel="noopener">
+                        <AppButton variant="secondary" icon="picture_as_pdf" size="compact">Rekap PDF</AppButton>
+                    </a>
                     <a v-if="can('journals.create')" href="/accounting/journal-entries/create">
                         <AppButton variant="secondary" icon="add" size="compact">Jurnal Umum</AppButton>
                     </a>
@@ -319,24 +334,18 @@ function submitBulkReverse() {
                         <template #actions="{ row }">
                             <div class="inline-flex items-center gap-1">
                                 <a
-                                    v-if="row.receipt_url"
-                                    :href="row.receipt_url"
+                                    :href="journalPrintUrl(row)"
                                     target="_blank"
                                     rel="noopener"
-                                    class="rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
-                                    title="Cetak Kuitansi Angsuran"
                                 >
-                                    Kuitansi
-                                </a>
-                                <a
-                                    v-if="!row.receipt_url && row.cash_evidence_url"
-                                    :href="row.cash_evidence_url"
-                                    target="_blank"
-                                    rel="noopener"
-                                    class="rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
-                                    :title="`Cetak ${cashEvidenceLabel(row.cash_evidence_kind)}`"
-                                >
-                                    {{ cashEvidenceLabel(row.cash_evidence_kind) }}
+                                    <AppButton
+                                        variant="ghost"
+                                        size="compact"
+                                        icon="print"
+                                        icon-only
+                                        :title="journalPrintTitle(row)"
+                                        :aria-label="journalPrintTitle(row)"
+                                    />
                                 </a>
                                 <a
                                     v-if="can('journals.create') && allowReverse && row.can_edit"

@@ -233,7 +233,8 @@ final class JournalEntryController
                     $j->on('p.row_id', '=', 'm.person_row_id')
                         ->where('p.tenant_id', '=', $tenantId);
                 })
-                ->pluck('p.full_name', 'go.group_row_id')
+                ->get(['go.group_row_id', 'go.member_row_id', 'p.full_name'])
+                ->keyBy('group_row_id')
                 ->all();
         }
 
@@ -241,7 +242,8 @@ final class JournalEntryController
             $paid = (float) ($totalsPaid[$loan->row_id] ?? 0);
             $sisa = round((float) $loan->principal_amount - $paid, 2);
             $groupName = $loan->group_name ? (string) $loan->group_name : null;
-            $ketua = (string) ($ketuaByGroup[(int) $loan->group_row_id] ?? '');
+            $ketuaRow = $ketuaByGroup[(int) $loan->group_row_id] ?? null;
+            $ketua = (string) ($ketuaRow->full_name ?? '');
             $desa = $loan->desa_name ? (string) $loan->desa_name : null;
 
             return [
@@ -258,6 +260,7 @@ final class JournalEntryController
                 'product_code' => (string) $loan->product_code,
                 'group_name' => $groupName,
                 'ketua' => $ketua !== '' ? $ketua : null,
+                'ketua_member_row_id' => $ketuaRow !== null ? (int) $ketuaRow->member_row_id : null,
                 'desa' => $desa,
                 'sisa_pokok' => $sisa,
                 'loan_number' => $loan->loan_number,

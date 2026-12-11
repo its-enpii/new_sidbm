@@ -3,10 +3,10 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppCheckbox from '../../../Components/AppCheckbox.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppInput from '../../../Components/AppInput.vue';
+import AppSwitch from '../../../Components/AppSwitch.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../../../composables/useCan';
@@ -171,7 +171,7 @@ function submit() {
                         </div>
 
                         <div class="border-t border-outline-variant pt-4 space-y-3">
-                            <AppCheckbox v-model="form.is_village_user" label="Tandai sebagai Operator Desa Khusus" />
+                            <AppSwitch v-model="form.is_village_user" label="Tandai sebagai Operator Desa Khusus" />
                             <p class="text-xs text-on-surface-variant">Operator desa hanya memiliki hak akses terbatas untuk menginput proposal dan data anggota di desa tertentu.</p>
                             <div v-if="showVillageSelect" class="pt-2">
                                 <SmartSelect

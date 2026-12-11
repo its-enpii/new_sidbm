@@ -245,6 +245,7 @@ const paymentRows = computed(() => {
         sumJasa += Number(p.interest_paid || 0);
         return {
             paid_at: p.paid_at,
+            journal_entry_row_id: p.journal_entry_row_id ?? null,
             pokok: Number(p.principal_paid || 0),
             jasa: Number(p.interest_paid || 0),
             sum_pokok: sumPokok,
@@ -254,6 +255,14 @@ const paymentRows = computed(() => {
         };
     });
 });
+
+function paymentReceiptUrl(row) {
+    if (row.journal_entry_row_id) {
+        return `/accounting/journal-entries/${row.journal_entry_row_id}/installment-receipt`;
+    }
+
+    return `/lending/loans/${props.loan.row_id}/card/reprint`;
+}
 
 const verifyForm = useForm({
     verified_at: props.today,
@@ -1264,7 +1273,7 @@ function setAllocatedAmount(memberRowId, value) {
                 </dl>
             </AppCard>
 
-            <AppCard v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)">
+            <AppCard v-if="['draft', 'proposed', 'verified', 'waiting', 'approved'].includes(status)">
                 <template #header>
                     <h2 class="text-lg font-bold text-primary">Jadwal Angsuran</h2>
                     <p class="text-sm text-on-surface-variant">Sisa pokok {{ currency(loan.principal_remaining) }} · Jasa terbayar {{ currency(loan.total_interest_paid) }} / {{ currency(loan.total_interest_due) }}</p>
@@ -1300,7 +1309,7 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
             </AppCard>
 
-            <AppCard v-if="paymentRows.length">
+            <AppCard v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)">
                 <template #header>
                     <h2 class="text-lg font-bold text-primary">Tabel Pembayaran</h2>
                 </template>
@@ -1316,9 +1325,16 @@ function setAllocatedAmount(memberRowId, value) {
                                 <th class="py-3 px-4 text-right">Sum Jasa</th>
                                 <th class="py-3 px-4 text-right">Tunggakan Pokok</th>
                                 <th class="py-3 pl-4 text-right">Tunggakan Jasa</th>
+                                <th class="py-3 pl-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
+                            <tr v-if="paymentRows.length === 0">
+                                <td colspan="8" class="px-3 py-10 text-center">
+                                    <p class="font-semibold text-on-surface">Belum ada pembayaran</p>
+                                    <p class="mt-1 text-sm text-on-surface-variant">Pembayaran angsuran akan muncul di sini setelah dicatat.</p>
+                                </td>
+                            </tr>
                             <tr v-for="(row, idx) in paymentRows" :key="idx">
                                 <td class="py-3 pr-4 text-on-surface-variant">{{ formatDate(row.paid_at) }}</td>
                                 <td class="py-3 px-4 text-right text-primary">{{ currency(row.pokok) }}</td>
@@ -1327,6 +1343,11 @@ function setAllocatedAmount(memberRowId, value) {
                                 <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(row.sum_jasa) }}</td>
                                 <td class="py-3 px-4 text-right text-error">{{ currency(row.tunggakan_pokok) }}</td>
                                 <td class="py-3 pl-4 text-right text-error">{{ currency(row.tunggakan_jasa) }}</td>
+                                <td class="py-3 pl-4 text-right">
+                                    <a :href="paymentReceiptUrl(row)" target="_blank" rel="noopener">
+                                        <AppButton variant="ghost" size="compact" icon="print" icon-only aria-label="Cetak dokumen pembayaran" />
+                                    </a>
+                                </td>
                             </tr>
                         </tbody>
                     </table>

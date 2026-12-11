@@ -312,7 +312,7 @@ final class JournalEntryOptionResolver
         'penghapusan_aset:sumber_dana' => ['starts_with' => ['1.2.02']],
         'penghapusan_aset:disimpan_ke' => ['exact' => '5.3.02.01'],
 
-        'angsuran:sumber_dana' => ['starts_with' => ['1.1.01']],
+        'angsuran:sumber_dana' => ['starts_with' => ['1.1.01', '1.1.02']],
         'angsuran:disimpan_ke' => ['all' => true],
     ];
 
@@ -354,7 +354,7 @@ final class JournalEntryOptionResolver
      */
     public function getOptionsFor(string $type): array
     {
-        if (! isset(self::TYPES[$type])) {
+        if (! isset(self::TYPES[$type]) && ! isset(self::RULES["{$type}:sumber_dana"])) {
             return ['sumber_dana' => [], 'disimpan_ke' => []];
         }
 

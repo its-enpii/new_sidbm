@@ -1,6 +1,5 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
-import { useConfirm } from '../../../composables/useConfirm';
+import { Head, Link } from '@inertiajs/vue3';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -10,19 +9,6 @@ import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../../../composables/useCan';
 
 const { can } = useCan();
-const { confirm: confirmAction } = useConfirm();
-
-async function confirmDelete(row) {
-    if (!await confirmAction({
-        title: 'Hapus Anggota',
-        message: `Apakah Anda yakin ingin menghapus anggota "${row.name}"? Penghapusan hanya berhasil jika anggota tidak terdaftar di kelompok dan tidak memiliki riwayat pinjaman.`,
-        confirmText: 'Ya, Hapus',
-        variant: 'danger',
-    })) return;
-
-    router.delete(`/master-data/members/${row.row_id}`, { preserveScroll: true });
-}
-
 defineProps({
     members: { type: Object, required: true },
     search: { type: String, default: '' },
@@ -34,11 +20,10 @@ defineProps({
 const columns = [
     { key: 'nik', label: 'NIK', sortable: true },
     { key: 'name', label: 'Nama Anggota', sortable: true },
-    { key: 'village', label: 'Desa' },
-    { key: 'phone', label: 'No. HP', sortable: true },
-    { key: 'registered_at', label: 'Terdaftar', sortable: true },
-    { key: 'status', label: 'Status', sortable: true },
+    { key: 'village', label: 'Desa & Kontak' },
+    { key: 'registered_at', label: 'Terdaftar & Status', sortable: true },
 ];
+const rowHref = (row) => `/master-data/members/${row.row_id}`;
 
 const csvColumns = ['nik', 'nama', 'jenis_kelamin', 'alamat', 'desa', 'no_hp', 'status'];
 const statusLabels = { active: 'Aktif', exited: 'Keluar', deceased: 'Meninggal' };
@@ -64,27 +49,20 @@ const statusLabels = { active: 'Aktif', exited: 'Keluar', deceased: 'Meninggal' 
                     <Link href="/master-data/members/create"><AppButton icon="add">Tambah Anggota</AppButton></Link>
                 </div>
             </header>
-            <AppCard :padded="false"><div class="p-6"><SmartDataTable :rows="members.data" :columns="columns" :pagination="members" url="/master-data/members" :search="search" :per-page="perPage" :sort="sort" :direction="direction" search-label="Cari anggota" search-placeholder="NIK, nama, atau nomor HP" empty-title="Belum ada anggota" empty-description="Tambahkan anggota untuk mulai mengelola data anggota."><template #cell-name="{ row }">
-                            <Link :href="`/master-data/members/${row.row_id}`" class="font-semibold text-primary hover:underline">
-                                {{ row.name }}
-                            </Link>
-                            <span class="block text-xs text-on-surface-variant">{{ row.member_number }}</span>
+            <AppCard :padded="false"><div class="p-6"><SmartDataTable :rows="members.data" :columns="columns" :pagination="members" url="/master-data/members" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari anggota" search-placeholder="NIK, nama, atau nomor HP" empty-title="Belum ada anggota" empty-description="Tambahkan anggota untuk mulai mengelola data anggota."><template #cell-name="{ row }">
+                            <span class="font-semibold text-primary">{{ row.name }}</span>
                         </template>
-                        <template #cell-village="{ row }">{{ row.village?.name || '—' }}</template>
-                        <template #cell-status="{ row }">
-                            <AppBadge :tone="row.status === 'active' ? 'success' : 'neutral'">
-                                {{ statusLabels[row.status] || row.status }}
-                            </AppBadge>
+                        <template #cell-village="{ row }">
+                            <span>{{ row.village?.name || '—' }}</span>
+                            <span class="block text-xs text-on-surface-variant">{{ row.phone || 'Tanpa nomor HP' }}</span>
                         </template>
-                        <template #actions="{ row }">
-                            <div class="flex justify-end gap-1">
-                                <Link :href="`/master-data/members/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility" aria-label="Detail anggota">Detail</AppButton>
-                                </Link>
-                                <Link v-if="can('members.manage')" :href="`/master-data/members/${row.row_id}/edit`">
-                                    <AppButton variant="ghost" size="compact" icon="edit" aria-label="Edit anggota">Edit</AppButton>
-                                </Link>
-                            </div>
+                        <template #cell-registered_at="{ row }">
+                            <span>{{ row.registered_at || '—' }}</span>
+                            <span class="mt-1 block">
+                                <AppBadge :tone="row.status === 'active' ? 'success' : 'neutral'">
+                                    {{ statusLabels[row.status] || row.status }}
+                                </AppBadge>
+                            </span>
                         </template>
                     </SmartDataTable>
                 </div>

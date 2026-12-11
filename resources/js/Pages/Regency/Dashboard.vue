@@ -52,7 +52,7 @@ function resetTenantFilter() {
                 <div>
                     <h1 class="text-2xl font-bold text-primary">Dashboard Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
-                        Rekapitulasi dan monitoring keuangan gabungan seluruh kecamatan (UPK DBM).
+                        Rekapitulasi dan monitoring keuangan gabungan seluruh kecamatan (BUMDesma).
                     </p>
                 </div>
 

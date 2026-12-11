@@ -1,6 +1,5 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
-import { useConfirm } from '../../../composables/useConfirm';
+import { Head, Link } from '@inertiajs/vue3';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -10,18 +9,6 @@ import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../../../composables/useCan';
 
 const { can } = useCan();
-const { confirm: confirmAction } = useConfirm();
-
-async function confirmDelete(row) {
-    if (!await confirmAction({
-        title: 'Hapus Kelompok',
-        message: `Apakah Anda yakin ingin menghapus kelompok "${row.name}"? Penghapusan hanya berhasil jika kelompok belum pernah mengajukan pinjaman dan tidak memiliki anggota aktif.`,
-        confirmText: 'Ya, Hapus',
-        variant: 'danger',
-    })) return;
-
-    router.delete(`/master-data/groups/${row.row_id}`, { preserveScroll: true });
-}
 
 defineProps({
     groups: { type: Object, required: true },
@@ -32,14 +19,12 @@ defineProps({
 });
 
 const columns = [
-    { key: 'code', label: 'Kode', sortable: true },
     { key: 'name', label: 'Nama Kelompok', sortable: true },
-    { key: 'village', label: 'Desa' },
-    { key: 'members_count', label: 'Anggota', sortable: true },
-    { key: 'chair', label: 'Ketua' },
-    { key: 'established_at', label: 'Berdiri', sortable: true },
+    { key: 'village', label: 'Desa & Anggota' },
+    { key: 'chair', label: 'Ketua & Berdiri' },
     { key: 'status', label: 'Status', sortable: true },
 ];
+const rowHref = (row) => `/master-data/groups/${row.row_id}`;
 
 const csvColumns = ['nama', 'desa', 'alamat', 'no_hp', 'tanggal_berdiri', 'status'];
 </script>
@@ -63,28 +48,23 @@ const csvColumns = ['nama', 'desa', 'alamat', 'no_hp', 'tanggal_berdiri', 'statu
             </header>
             <AppCard :padded="false">
                 <div class="p-6">
-                    <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Belum ada kelompok" empty-description="Tambahkan kelompok untuk mulai mengelola anggota dan pengurus.">
+                    <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Belum ada kelompok" empty-description="Tambahkan kelompok untuk mulai mengelola anggota dan pengurus.">
                         <template #cell-name="{ row }">
-                            <Link :href="`/master-data/groups/${row.row_id}`" class="font-semibold text-primary hover:underline">
-                                {{ row.name }}
-                            </Link>
+                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="block text-xs text-on-surface-variant">{{ row.code || 'Tanpa kode' }}</span>
                         </template>
-                        <template #cell-village="{ row }">{{ row.village?.name || '—' }}</template>
-                        <template #cell-members_count="{ row }">{{ row.members_count }} orang</template>
+                        <template #cell-village="{ row }">
+                            <span>{{ row.village?.name || '—' }}</span>
+                            <span class="block text-xs text-on-surface-variant">{{ row.members_count }} anggota</span>
+                        </template>
+                        <template #cell-chair="{ row }">
+                            <span>{{ row.chair || '—' }}</span>
+                            <span class="block text-xs text-on-surface-variant">Berdiri {{ row.established_at || '—' }}</span>
+                        </template>
                         <template #cell-status="{ row }">
                             <AppBadge :tone="row.status === 'active' ? 'success' : 'neutral'">
                                 {{ row.status === 'active' ? 'Aktif' : 'Tidak aktif' }}
                             </AppBadge>
-                        </template>
-                        <template #actions="{ row }">
-                            <div class="flex justify-end gap-1">
-                                <Link :href="`/master-data/groups/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
-                                </Link>
-                                <Link v-if="can('groups.manage')" :href="`/master-data/groups/${row.row_id}/edit`">
-                                    <AppButton variant="ghost" size="compact" icon="edit">Edit</AppButton>
-                                </Link>
-                            </div>
                         </template>
                     </SmartDataTable>
                 </div>

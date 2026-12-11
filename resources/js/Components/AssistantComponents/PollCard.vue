@@ -128,7 +128,7 @@ function onSubmitOther() {
                 v-model="otherText"
                 type="text"
                 placeholder="Tulis jawaban…"
-                class="min-h-9 min-w-0 flex-1 rounded-md border border-outline-variant bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="min-h-10 min-w-0 flex-1 rounded-md border border-outline-variant bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                 @keydown.enter.prevent="onSubmitOther"
             />
             <AppButton size="compact" variant="primary" :disabled="!otherText.trim()" @click="onSubmitOther">

@@ -3,9 +3,9 @@ import { Head, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppCheckbox from '../../../Components/AppCheckbox.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
+import AppSwitch from '../../../Components/AppSwitch.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../../../composables/useCan';
 
@@ -122,7 +122,7 @@ const pdfHref = computed(() => {
                     <SmartSelect v-model="selectedGroup" :options="groupOptions" label="Kelompok" />
                 </div>
                 <div class="mt-3 pt-3 border-t border-outline-variant/30 flex items-center">
-                    <AppCheckbox v-model="onlyDue" variant="inline" label="Hanya tampilkan angsuran yang belum lunas (jatuh tempo)" />
+                    <AppSwitch v-model="onlyDue" label="Hanya tampilkan angsuran yang belum lunas (jatuh tempo)" />
                 </div>
             </AppCard>
 

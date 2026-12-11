@@ -294,8 +294,8 @@ watch(() => props.modelValue, (value) => {
                     >
                         <div v-if="effectiveSearchable" class="relative mb-2 shrink-0 bg-surface-container-lowest pb-1">
                             <AppIcon name="search" class="pointer-events-none absolute left-3 top-2.5 text-base text-on-surface-variant" />
-                            <input ref="searchInput" v-model="search" type="search" class="h-9 w-full rounded-lg border border-outline-variant pl-9 pr-8 text-sm text-primary placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Cari..." @input="onSearch" @keydown="onKeydown">
-                            <button v-if="search" type="button" class="absolute right-2 top-1.5 rounded-full p-1 text-on-surface-variant transition-all duration-150 hover:text-primary active:scale-90" @click="search = ''; onSearch()"><AppIcon name="close" class="text-sm" /></button>
+                            <input ref="searchInput" v-model="search" type="search" class="h-10 w-full truncate rounded-lg border border-outline-variant pl-9 pr-8 text-sm text-primary placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Cari..." @input="onSearch" @keydown="onKeydown">
+                            <button v-if="search" type="button" class="absolute right-2 top-2 rounded-full p-1 text-on-surface-variant transition-all duration-150 hover:text-primary active:scale-90" @click="search = ''; onSearch()"><AppIcon name="close" class="text-sm" /></button>
                         </div>
                         <div class="min-h-0 flex-1 overflow-y-auto">
                             <div v-if="loading" class="px-3 py-4 text-center text-sm text-on-surface-variant">Memuat...</div>

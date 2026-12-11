@@ -106,9 +106,9 @@ function submit() {
                     <div class="border-t border-outline-variant pt-5">
                         <h2 class="font-semibold text-primary">Wilayah Tenant</h2>
                         <div class="mt-4 grid gap-4 xl:grid-cols-3">
-                            <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih provinsi" required :error="form.errors.province_code" :loading="loading" searchable />
-                            <SmartSelect v-model="form.regency_code" label="Kabupaten/Kota" :options="regencies.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih kabupaten/kota" required :error="form.errors.regency_code" :disabled="!form.province_code" :loading="loading" searchable />
-                            <SmartSelect v-model="form.district_code" label="Kecamatan" :options="districts.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih kecamatan" required :error="form.errors.district_code" :disabled="!form.regency_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" required :error="form.errors.province_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.regency_code" label="Kabupaten/Kota" :options="regencies.map((item) => ({ value: item.code, label: item.name }))" required :error="form.errors.regency_code" :disabled="!form.province_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.district_code" label="Kecamatan" :options="districts.map((item) => ({ value: item.code, label: item.name }))" required :error="form.errors.district_code" :disabled="!form.regency_code" :loading="loading" searchable />
                         </div>
                     </div>
 

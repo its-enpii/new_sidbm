@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Lending;
 
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Lending\Services\LoanService;
@@ -230,52 +231,39 @@ final class LoanController
      */
     private function columnsFor(string $tab): array
     {
-        $action = [['key' => 'actions', 'label' => '', 'sortable' => false, 'class' => 'text-right']];
-
         return match ($tab) {
             'proposal' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & Desa'],
-                ['key' => 'proposed_at', 'label' => 'Tgl Pengajuan', 'sortable' => true],
+                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'proposed_amount', 'label' => 'Nominal Pengajuan', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa'],
-                ['key' => 'term_months', 'label' => 'Jangka', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
-                ...$action,
             ],
             'verifikasi' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & Desa'],
-                ['key' => 'proposed_at', 'label' => 'Tgl Pengajuan', 'sortable' => true],
-                ['key' => 'verified_at', 'label' => 'Tgl Verifikasi', 'sortable' => true],
+                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'verification_amount', 'label' => 'Nominal Verifikasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa'],
-                ['key' => 'term_months', 'label' => 'Jangka', 'class' => 'text-right'],
-                ...$action,
+                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
             ],
             'waiting' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & Desa'],
-                ['key' => 'funded_at', 'label' => 'Tgl Pendanaan', 'sortable' => true],
+                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'funded_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa'],
-                ['key' => 'term_months', 'label' => 'Jangka', 'class' => 'text-right'],
+                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
-                ...$action,
             ],
             'aktif' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & Desa'],
-                ['key' => 'disbursed_at', 'label' => 'Tgl Pencairan', 'sortable' => true],
+                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'principal_remaining', 'label' => 'Sisa Pokok', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'next_due_date', 'label' => 'Angsuran Berikutnya', 'sortable' => true],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
-                ...$action,
             ],
             'lunas' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & Desa'],
-                ['key' => 'disbursed_at', 'label' => 'Tgl Cair', 'sortable' => true],
-                ['key' => 'completed_at', 'label' => 'Tgl Lunas', 'sortable' => true],
+                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'total_interest_paid', 'label' => 'Total Jasa', 'class' => 'text-right'],
-                ...$action,
             ],
             default => [],
         };
@@ -806,6 +794,24 @@ final class LoanController
             'changed_by_user_name' => $h->changedByUser?->name,
         ])->values()->all();
 
+        $installmentJournalIds = [];
+        JournalEntry::query()
+            ->with('lines')
+            ->where('source_type', 'loan_installment')
+            ->where('source_row_id', (int) $loan->row_id)
+            ->orderBy('transaction_date')
+            ->orderBy('row_id')
+            ->get()
+            ->each(function (JournalEntry $entry) use (&$installmentJournalIds): void {
+                $date = $entry->transaction_date?->toDateString();
+                if ($date === null) {
+                    return;
+                }
+
+                $key = $date.'|'.number_format((float) $entry->lines->sum('debit'), 2, '.', '');
+                $installmentJournalIds[$key][] = (int) $entry->row_id;
+            });
+
         return [
             'row_id' => $loan->row_id,
             // Local/legacy id for display & reports (docs: id lama immutable).
@@ -883,14 +889,24 @@ final class LoanController
                 'status' => $i->status,
                 'paid_at' => $i->paid_at?->format('Y-m-d H:i'),
             ])->values()->all(),
-            'payments' => $loan->payments->map(fn ($p): array => [
-                'row_id' => $p->row_id,
-                'paid_at' => $p->paid_at?->format('Y-m-d'),
-                'amount' => (float) $p->amount,
-                'principal_paid' => (float) $p->allocations->where('component', 'principal')->sum('amount'),
-                'interest_paid' => (float) $p->allocations->where('component', 'interest')->sum('amount'),
-                'payment_method' => $p->payment_method,
-            ])->values()->all(),
+            'payments' => $loan->payments->map(function ($p) use (&$installmentJournalIds): array {
+                $date = $p->paid_at?->toDateString();
+                $key = $date === null ? null : $date.'|'.number_format((float) $p->amount, 2, '.', '');
+                $journalEntryRowId = 0;
+                if ($key !== null && isset($installmentJournalIds[$key]) && $installmentJournalIds[$key] !== []) {
+                    $journalEntryRowId = (int) array_shift($installmentJournalIds[$key]);
+                }
+
+                return [
+                    'row_id' => $p->row_id,
+                    'paid_at' => $date,
+                    'amount' => (float) $p->amount,
+                    'principal_paid' => (float) $p->allocations->where('component', 'principal')->sum('amount'),
+                    'interest_paid' => (float) $p->allocations->where('component', 'interest')->sum('amount'),
+                    'payment_method' => $p->payment_method,
+                    'journal_entry_row_id' => $journalEntryRowId > 0 ? $journalEntryRowId : null,
+                ];
+            })->values()->all(),
             'status_histories' => $histories,
         ];
     }

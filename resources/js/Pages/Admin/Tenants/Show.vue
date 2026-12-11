@@ -103,16 +103,19 @@ async function autoLogin(domain = null, userId = null) {
                         Auto Login Tenant
                     </AppButton>
                     <Link :href="`/admin/tenants/${tenant.row_id}/edit`"><AppButton variant="secondary" icon="edit">Edit</AppButton></Link>
-                    <Link :href="`/admin/tenants/${tenant.row_id}/users`"><AppButton variant="secondary" icon="group">Users</AppButton></Link>
-                    <Link :href="`/admin/tenants/${tenant.row_id}/roles`"><AppButton variant="secondary" icon="shield_person">Roles</AppButton></Link>
-                    <Link :href="`/admin/tenants/${tenant.row_id}/onboarding/import`"><AppButton variant="secondary" icon="account_balance_wallet">Onboarding / Saldo Awal</AppButton></Link>
-                    <Link :href="`/admin/tenants/${tenant.row_id}/data-purifier`"><AppButton variant="secondary" icon="cleaning_services">Data Purifier</AppButton></Link>
-                    <Link :href="`/admin/invoices/create?tenant_id=${tenant.row_id}`"><AppButton variant="secondary" icon="receipt_long">Buat Invoice</AppButton></Link>
-                    <AppButton variant="secondary" icon="build" :loading="repairForm.processing" @click="repair">Lengkapi provision</AppButton>
-                    <AppButton v-if="tenant.status !== 'suspended'" variant="danger" :loading="suspendForm.processing" @click="suspend">Suspend</AppButton>
-                    <AppButton v-else variant="success" :loading="activateForm.processing" @click="activate">Aktifkan</AppButton>
                 </div>
             </header>
+
+            <section class="flex flex-wrap items-center gap-2" aria-label="Aksi tenant">
+                <Link :href="`/admin/tenants/${tenant.row_id}/users`"><AppButton variant="secondary" icon="group">Users</AppButton></Link>
+                <Link :href="`/admin/tenants/${tenant.row_id}/roles`"><AppButton variant="secondary" icon="shield_person">Roles</AppButton></Link>
+                <Link :href="`/admin/tenants/${tenant.row_id}/onboarding/import`"><AppButton variant="secondary" icon="account_balance_wallet">Onboarding / Saldo Awal</AppButton></Link>
+                <Link :href="`/admin/tenants/${tenant.row_id}/data-purifier`"><AppButton variant="secondary" icon="cleaning_services">Data Purifier</AppButton></Link>
+                <Link :href="`/admin/invoices/create?tenant_id=${tenant.row_id}`"><AppButton variant="secondary" icon="receipt_long">Buat Invoice</AppButton></Link>
+                <AppButton variant="secondary" icon="build" :loading="repairForm.processing" @click="repair">Lengkapi provision</AppButton>
+                <AppButton v-if="tenant.status !== 'suspended'" variant="danger" :loading="suspendForm.processing" @click="suspend">Suspend</AppButton>
+                <AppButton v-else variant="success" :loading="activateForm.processing" @click="activate">Aktifkan</AppButton>
+            </section>
 
             <div class="grid gap-6 xl:grid-cols-3">
                 <AppCard class="xl:col-span-2">

@@ -218,9 +218,9 @@ function submit() {
                         <h2 class="font-semibold text-primary">Wilayah Kecamatan (district_code)</h2>
                         <p class="text-xs text-on-surface-variant mb-4">Pilih kecamatan untuk mengasosiasikan tenant dengan kode wilayah resmi Indonesia.</p>
                         <div class="grid gap-4 xl:grid-cols-3">
-                            <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih provinsi" :error="form.errors.province_code" :loading="loading" searchable />
-                            <SmartSelect v-model="form.regency_code" label="Kabupaten/Kota" :options="regencies.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih kabupaten/kota" :error="form.errors.regency_code" :disabled="!form.province_code" :loading="loading" searchable />
-                            <SmartSelect v-model="form.district_code" label="Kecamatan" :options="districts.map((item) => ({ value: item.code, label: item.name }))" placeholder="Pilih kecamatan" :error="form.errors.district_code" :disabled="!form.regency_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" :error="form.errors.province_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.regency_code" label="Kabupaten/Kota" :options="regencies.map((item) => ({ value: item.code, label: item.name }))" :error="form.errors.regency_code" :disabled="!form.province_code" :loading="loading" searchable />
+                            <SmartSelect v-model="form.district_code" label="Kecamatan" :options="districts.map((item) => ({ value: item.code, label: item.name }))" :error="form.errors.district_code" :disabled="!form.regency_code" :loading="loading" searchable />
                         </div>
                     </div>
 

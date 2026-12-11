@@ -68,6 +68,7 @@ final class ReportController
             'reports' => [
                 ['key' => 'loan-portfolio', 'title' => 'Portofolio Pinjaman', 'href' => '/lending/reports/portfolio', 'icon' => 'payments'],
                 ['key' => 'schedule-vs-actual', 'title' => 'Rencana vs Realisasi', 'href' => '/lending/reports/schedule-vs-actual', 'icon' => 'compare_arrows'],
+                ['key' => 'billing-notice', 'title' => 'Surat Tagihan Pinjaman', 'href' => '/lending/reports/billing-notice', 'icon' => 'description'],
                 ['key' => 'lpp-desa', 'title' => 'LPP Rekap Desa', 'href' => '/lending/reports/lpp-desa', 'icon' => 'holiday_village'],
                 ['key' => 'lpp-kelompok', 'title' => 'LPP Rincian Kelompok', 'href' => '/lending/reports/lpp-kelompok', 'icon' => 'groups_2'],
                 ['key' => 'kolek-desa', 'title' => 'Kolektibilitas Pinjaman', 'href' => '/lending/reports/kolek-desa', 'icon' => 'pie_chart'],
@@ -84,6 +85,7 @@ final class ReportController
                 ['key' => 'calk-v2', 'title' => 'Catatan Atas Laporan Keuangan V2', 'href' => '/accounting/reports/calk-v2', 'icon' => 'description'],
                 ['key' => 'general-ledger', 'title' => 'Buku Besar', 'href' => '/accounting/reports/general-ledger', 'icon' => 'menu_book'],
                 ['key' => 'fixed-assets-pdf', 'title' => 'Rekapitulasi Aset Tetap (PDF)', 'href' => '/accounting/reports/assets/fixed/pdf', 'icon' => 'domain', 'external' => true],
+                ['key' => 'intangible-assets-pdf', 'title' => 'Rekapitulasi Aset Tak Berwujud (PDF)', 'href' => '/accounting/reports/assets/intangible/pdf', 'icon' => 'psychology', 'external' => true],
                 ['key' => 'annual-pack', 'title' => 'Dokumen LPJ & Cover Tahunan', 'href' => '/accounting/reports/annual-pack', 'icon' => 'auto_stories'],
             ],
         ]);

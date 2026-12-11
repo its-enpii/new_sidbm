@@ -8,6 +8,7 @@ import AppCheckbox from '../../../../Components/AppCheckbox.vue';
 import AppDatePicker from '../../../../Components/AppDatePicker.vue';
 import AppInput from '../../../../Components/AppInput.vue';
 import AppModal from '../../../../Components/AppModal.vue';
+import AppSwitch from '../../../../Components/AppSwitch.vue';
 import SmartSelect from '../../../../Components/SmartSelect.vue';
 import AdminLayout from '../../../../Layouts/AdminLayout.vue';
 import { useMoney } from '../../../../composables/useMoney.js';
@@ -331,9 +332,8 @@ function submitResetTraining() {
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
-                    <AppCheckbox
+                    <AppSwitch
                         v-model="includeReversalPairs"
-                        variant="inline"
                         class="hidden text-xs sm:inline-flex"
                         label="Hapus juga jurnal pembalik terkait"
                     />
@@ -478,9 +478,8 @@ function submitResetTraining() {
                         </p>
                     </div>
 
-                    <AppCheckbox
+                    <AppSwitch
                         v-model="includeReversalPairs"
-                        variant="inline"
                         label="Hapus juga jurnal pembalik (reversal) terkait secara otomatis"
                     />
 
@@ -548,18 +547,11 @@ function submitResetTraining() {
                     </div>
 
                     <div class="rounded-xl bg-surface-container-low p-4 space-y-3">
-                        <AppCheckbox
+                        <AppSwitch
                             v-model="endTrainingForm.purge_data"
-                            variant="inline"
-                            class="items-start"
-                        >
-                            <div>
-                                <p class="font-bold">Bersihkan {{ stats.training_transactions_count }} transaksi pelatihan sekarang</p>
-                                <p class="text-xs text-on-surface-variant">
-                                    Centang untuk memulai masa live dengan buku besar yang bersih dari transaksi coba-coba saat latihan.
-                                </p>
-                            </div>
-                        </AppCheckbox>
+                            :label="`Bersihkan ${stats.training_transactions_count} transaksi pelatihan sekarang`"
+                            description="Aktifkan untuk memulai masa live dengan buku besar yang bersih dari transaksi coba-coba saat latihan."
+                        />
                     </div>
 
                     <div class="flex justify-end gap-2">

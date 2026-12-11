@@ -550,6 +550,7 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::get('/journals', [JournalBrowseController::class, 'index'])->name('journals.index');
         Route::post('/journals/bulk-reverse', [JournalBrowseController::class, 'bulkReverse'])->name('journals.bulk-reverse');
         Route::get('/journals/{entry}/edit', [JournalBrowseController::class, 'edit'])->name('journals.edit');
+        Route::get('/journals/{entry}/print', [JournalBrowseController::class, 'print'])->name('journals.print');
         Route::put('/journals/{entry}', [JournalBrowseController::class, 'update'])->name('journals.update');
         Route::post('/journals/{entry}/reverse', [JournalBrowseController::class, 'reverse'])->name('journals.reverse');
 

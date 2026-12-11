@@ -3,10 +3,10 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppCheckbox from '../../../Components/AppCheckbox.vue';
 import AppCurrencyInput from '../../../Components/AppCurrencyInput.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppInput from '../../../Components/AppInput.vue';
+import AppSwitch from '../../../Components/AppSwitch.vue';
 import AppTextarea from '../../../Components/AppTextarea.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
 import AdminLayout from '../../../Layouts/AdminLayout.vue';
@@ -123,11 +123,7 @@ function submit() {
 
                     <!-- Blocking Switch Option -->
                     <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4 transition-colors hover:bg-surface-container-low">
-                        <AppCheckbox
-                            v-model="form.blocks_access"
-                            variant="inline"
-                            class="items-start"
-                        >
+                        <div class="flex items-start justify-between gap-4">
                             <div class="space-y-0.5">
                                 <span class="text-sm font-bold text-primary flex items-center gap-1.5">
                                     <span>Blokir Akses Operasional Tenant Jika Belum Lunas</span>
@@ -137,7 +133,8 @@ function submit() {
                                     Jika diaktifkan, pengguna tenant tidak dapat mengakses fitur operasional (hanya dapat membuka halaman pembayaran invoice) sampai tagihan ini diselesaikan.
                                 </p>
                             </div>
-                        </AppCheckbox>
+                            <AppSwitch v-model="form.blocks_access" bare />
+                        </div>
                     </div>
 
                     <AppInput

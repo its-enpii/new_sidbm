@@ -66,7 +66,7 @@ function submit() {
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" :error="form.errors.address" />
                             <AppInput v-model="form.phone" label="No. HP" icon="phone" type="tel" :error="form.errors.phone" />
-                            <SmartSelect v-model="form.village_naming_id" label="Sebutan Desa" :options="villageNamings.map((naming) => ({ value: naming.row_id, label: `${naming.village_name} / ${naming.village_head_name}` }))" placeholder="Pilih sebutan desa" required :error="form.errors.village_naming_id" searchable />
+                            <SmartSelect v-model="form.village_naming_id" label="Sebutan Desa" :options="villageNamings.map((naming) => ({ value: naming.row_id, label: `${naming.village_name} / ${naming.village_head_name}` }))" required :error="form.errors.village_naming_id" searchable />
                         </div>
                     </section>
 

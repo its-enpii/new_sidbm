@@ -297,7 +297,7 @@ function addBeneficiary() {
                         <h2 class="font-semibold text-primary">Produk & Kelompok</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <SmartSelect v-model="selectedProductId" label="Produk Pinjaman" :options="productOptions" placeholder="Pilih produk (SPP/UEP/PL)" required searchable :error="form.errors.loan_product_id" />
-                            <SmartSelect v-model="selectedGroupId" label="Kelompok" :options="groups.map((g) => ({ value: g.value, label: g.label }))" placeholder="Pilih kelompok" required searchable :error="form.errors.group_id" />
+                            <SmartSelect v-model="selectedGroupId" label="Kelompok" :options="groups.map((g) => ({ value: g.value, label: g.label }))" required searchable :error="form.errors.group_id" />
                         </div>
                     </section>
 
@@ -309,7 +309,7 @@ function addBeneficiary() {
                     <section class="border-t border-outline-variant pt-4">
                         <h2 class="font-semibold text-primary">Detail Pengajuan</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                            <AppDatePicker v-model="form.proposed_at" label="Tanggal Pengajuan" icon="event" placeholder="Pilih tanggal" :max="today" required :error="form.errors.proposed_at" />
+                            <AppDatePicker v-model="form.proposed_at" label="Tanggal Pengajuan" :max="today" required :error="form.errors.proposed_at" />
                             <AppCurrencyInput v-model="form.principal_amount" label="Jumlah Pinjaman" icon="payments" :min="0" required :error="form.errors.principal_amount" />
                             <AppInput v-model="form.term_months" label="Jangka Waktu (bulan)" icon="schedule" type="number" inputmode="numeric" min="1" max="120" required :error="form.errors.term_months" />
                             <AppInput
@@ -363,7 +363,7 @@ function addBeneficiary() {
                             <template v-else>
                                 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
                                     <div class="flex-1"><SmartSelect v-model="beneficiaryCandidateId" label="Cari anggota di luar kelompok" :options="beneficiaryCandidateOptions" searchable :loading="beneficiaryLoading" placeholder="Cari NIK atau nama" @search-change="updateBeneficiarySearch" @search="searchBeneficiaries" /></div>
-                                    <AppButton type="button" variant="secondary" icon="person_add" class="min-h-14 w-full sm:w-auto" :disabled="!beneficiaryCandidateId" @click="addBeneficiary">Tambahkan</AppButton>
+                                    <AppButton type="button" variant="secondary" icon="person_add" class="min-h-10 w-full sm:w-auto" :disabled="!beneficiaryCandidateId" @click="addBeneficiary">Tambahkan</AppButton>
                                 </div>
                                 <div v-if="memberOptions.length === 0" class="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada pemanfaat.</div>
                                 <div v-else class="mt-3 overflow-x-auto rounded-xl border border-outline-variant">

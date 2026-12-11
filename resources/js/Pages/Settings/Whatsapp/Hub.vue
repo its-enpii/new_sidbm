@@ -494,7 +494,7 @@ const sourceLabel = {
                                 <td class="px-4 py-4">
                                     <div class="flex flex-col gap-2">
                                         <div class="flex items-center gap-2">
-                                            <AppCheckbox :model-value="instance.is_default" @update:model-value="toggleDefault(instance)" />
+                                            <AppSwitch :model-value="instance.is_default" bare @update:model-value="toggleDefault(instance)" />
                                             <span class="text-sm text-on-surface-variant">Default</span>
                                         </div>
                                         <AppSwitch :model-value="instance.is_active" @update:model-value="toggleActive(instance)" />
@@ -559,8 +559,8 @@ const sourceLabel = {
                 <AppInput v-model="form.phone_number" label="Nomor WhatsApp (opsional)" placeholder="08xxxxxxxxxx" :error="form.errors.phone_number" hint="Boleh diisi setelah nomor tersambung." />
                 <AppInput v-model.number="form.daily_limit" label="Batas Pesan Harian" type="number" min="0" :error="form.errors.daily_limit" hint="Isi 0 untuk tanpa batas." />
                 <div class="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3">
-                    <AppCheckbox v-model="form.is_default" label="Jadikan nomor utama" />
-                    <AppCheckbox v-model="form.is_active" label="Instance aktif" />
+                    <AppSwitch v-model="form.is_default" label="Jadikan nomor utama" />
+                    <AppSwitch v-model="form.is_active" label="Instance aktif" />
                 </div>
             </form>
             <template #footer>
@@ -591,8 +591,8 @@ const sourceLabel = {
                 <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
                     <AppDatePicker v-model="selectedDate" label="Tanggal Jatuh Tempo" />
                     <div class="flex flex-wrap items-end gap-2">
-                        <AppButton variant="secondary" class="h-14" @click="selectSendable">Pilih ber-nomor</AppButton>
-                        <AppButton variant="ghost" class="h-14" @click="clearSelection">Kosongkan</AppButton>
+                        <AppButton variant="secondary" class="h-10" @click="selectSendable">Pilih ber-nomor</AppButton>
+                        <AppButton variant="ghost" class="h-10" @click="clearSelection">Kosongkan</AppButton>
                     </div>
                 </div>
             </AppCard>

@@ -68,6 +68,11 @@ watch(() => form.loan_id, () => {
     form.reference = '';
     form.member_allocations = [];
     resetAllocationModal();
+
+    const ketuaMemberRowId = availablePeminjam.value.find(
+        (p) => p.value === Number(selectedLoan.value?.ketua_member_row_id),
+    )?.value;
+    if (ketuaMemberRowId) form.reference = ketuaMemberRowId;
 });
 
 watch(() => form.transaction_date, () => {

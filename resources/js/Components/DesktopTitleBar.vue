@@ -141,7 +141,7 @@ const tenantName = computed(() => {
 <template>
     <header
         v-if="isDesktop"
-        class="sticky top-0 z-[150] flex h-9 w-full select-none items-center justify-between border-b border-slate-800 bg-slate-950/95 px-3 text-xs text-slate-300 backdrop-blur-md"
+        class="sticky top-0 z-[150] flex h-10 w-full select-none items-center justify-between border-b border-slate-800 bg-slate-950/95 px-3 text-xs text-slate-300 backdrop-blur-md"
         style="-webkit-app-region: drag;"
     >
         <!-- Left Side: App Indicator & Status -->

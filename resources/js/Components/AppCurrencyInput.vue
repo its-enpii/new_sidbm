@@ -210,7 +210,7 @@ watch(model, () => {
                 ].filter(Boolean).join(' ') || undefined"
                 :readonly="readonly"
                 :placeholder="readonly ? undefined : placeholder"
-                class="h-10 w-full rounded-lg border bg-surface-container-lowest px-3 pl-10 text-[13px] text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
+                class="h-10 w-full truncate rounded-lg border bg-surface-container-lowest px-3 pl-10 text-[13px] text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
                 :class="error ? 'border-error' : 'border-outline-variant'"
                 v-bind="$attrs"
                 @input="onInput"

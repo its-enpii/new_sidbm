@@ -150,7 +150,7 @@ function submit() {
                         </div>
                         <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <AppInput v-model="form.birth_place" label="Tempat Lahir" icon="location_on" :error="form.errors.birth_place" />
-                            <AppDatePicker v-model="form.birth_date" label="Tanggal Lahir" icon="calendar_month" placeholder="Pilih tanggal lahir" :max="today" clearable :error="form.errors.birth_date" />
+                            <AppDatePicker v-model="form.birth_date" label="Tanggal Lahir" :max="today" clearable :error="form.errors.birth_date" />
                             <AppInput v-model="form.phone" label="No. HP" icon="phone" type="tel" :error="form.errors.phone" />
                             <SmartSelect v-model="form.status" label="Status" :options="statusOptions" required :error="form.errors.status" />
                         </div>
@@ -160,8 +160,8 @@ function submit() {
                         <h2 class="font-semibold text-primary">Alamat dan Registrasi</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" required :error="form.errors.address" />
-                            <SmartSelect v-model="form.village_id" label="Desa" :options="villages.map((village) => ({ value: village.row_id, label: village.name }))" placeholder="Pilih desa" required :error="form.errors.village_id" searchable />
-                            <AppDatePicker v-model="form.registered_at" label="Tanggal Terdaftar" icon="event" placeholder="Pilih tanggal terdaftar" :max="today" required :error="form.errors.registered_at" />
+                            <SmartSelect v-model="form.village_id" label="Desa" :options="villages.map((village) => ({ value: village.row_id, label: village.name }))" required :error="form.errors.village_id" searchable />
+                            <AppDatePicker v-model="form.registered_at" label="Tanggal Terdaftar" :max="today" required :error="form.errors.registered_at" />
                         </div>
                     </section>
 

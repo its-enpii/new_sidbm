@@ -292,12 +292,10 @@ const sections = [
                 icon: 'receipt_long',
                 children: [
                     { label: 'Riwayat Transaksi', href: '/accounting/journals' },
-                    { label: 'Daftar Barang & Aset', href: '/accounting/assets' },
                     { label: 'Catat Transaksi (Jurnal)', href: '/accounting/journal-entries/create' },
                     { label: 'Catat Pembayaran Angsuran', href: '/accounting/journal-entries/installment' },
                 ],
             },
-            { label: 'Daftar Pos Akun (COA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
             {
                 key: 'finance-periodic',
                 label: 'Periodik',
@@ -314,18 +312,8 @@ const sections = [
                 icon: 'assessment',
                 children: [
                     { label: 'Ringkasan Laporan', href: '/accounting/reports', exact: true },
-                    { label: 'Portofolio Pinjaman', href: '/lending/reports/portfolio' },
-                    { label: 'Rencana vs Realisasi', href: '/lending/reports/schedule-vs-actual' },
-                    { label: 'Surat Tagihan Pinjaman', href: '/lending/reports/billing-notice' },
-                    { label: 'Pinjaman Tidak Layak', href: '/lending/reports/tidak-layak' },
-                    { label: 'Jurnal Transaksi', href: '/accounting/reports/journals' },
-                    { label: 'Neraca Saldo (Cek Saldo Akun)', href: '/accounting/reports/trial-balance' },
-                    { label: 'Neraca', href: '/accounting/reports/balance-sheet' },
-                    { label: 'Laba Rugi', href: '/accounting/reports/income-statement' },
-                    { label: 'Arus Kas', href: '/accounting/reports/cash-flow' },
-                    { label: 'Perubahan Modal (Ekuitas)', href: '/accounting/reports/equity-change' },
                     { label: 'Catatan Laporan (CALK)', href: '/accounting/reports/calk' },
-                    { label: 'Buku Besar (Rincian Akun)', href: '/accounting/reports/general-ledger' },
+                    { label: 'Laba Rugi', href: '/accounting/reports/income-statement' },
                 ],
             },
         ],
@@ -349,6 +337,7 @@ const sections = [
         items: [
             { label: 'Pengaturan', icon: 'settings', href: '/settings' },
             { label: 'WhatsApp Gateway', icon: 'chat', href: '/settings/whatsapp' },
+            { label: 'Daftar Pos Akun (COA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
         ],
     },
 ];
@@ -532,7 +521,7 @@ function logout() {
                 <kbd class="hidden rounded-md border border-outline-variant bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant sm:inline">Ctrl K</kbd>
             </button>
             <p v-if="props.unitName" class="ml-6 hidden items-center gap-2 text-sm font-bold text-primary xl:flex"><AppIcon name="location_on" class="text-secondary" />{{ props.unitName }}</p>
-            <div class="flex shrink-0 items-center gap-1 pl-3">
+            <div class="ml-auto flex shrink-0 items-center gap-1 pl-3">
                 <AppIconButton
                     name="palette"
                     tone="neutral"

@@ -6,7 +6,6 @@ const model = defineModel({ type: String, default: '' });
 const props = defineProps({
     id: { type: String, default: null },
     label: { type: String, required: true },
-    icon: { type: String, default: 'calendar_month' },
     placeholder: { type: String, default: null },
     error: { type: String, default: null },
     hint: { type: String, default: null },
@@ -338,7 +337,7 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                 ref="trigger"
                 type="button"
                 class="flex h-10 w-full items-center rounded-lg border bg-surface-container-lowest px-3 text-left text-[13px] text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                :class="[icon && 'pl-10', 'pr-10', error ? 'border-error' : 'border-outline-variant']"
+                :class="['pr-10', error ? 'border-error' : 'border-outline-variant']"
                 :disabled="disabled"
                 :aria-expanded="open"
                 :aria-controls="`${inputId}-calendar`"
@@ -347,7 +346,6 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                 @click="open ? closeCalendar() : openCalendar()"
                 @keydown.esc="closeCalendar(true)"
             >
-                <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-3 text-lg text-outline" />
                 <span class="min-w-0 flex-1 truncate whitespace-nowrap" :class="displayValue ? 'text-primary' : 'text-outline'">{{ displayValue || (placeholder ?? '—') }}</span>
                 <AppIcon :name="triggerIcon" class="pointer-events-none absolute right-3 text-lg text-outline transition-transform duration-200" :class="{ 'scale-110 text-primary': open }" />
             </button>

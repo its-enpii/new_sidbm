@@ -53,13 +53,12 @@ const categoryOptions = [
 ];
 
 const columns = [
-    { key: 'asset_code', label: 'Kode' },
-    { key: 'name', label: 'Nama' },
+    { key: 'name', label: 'Nama / Kode' },
     { key: 'purchased_at', label: 'Tgl beli' },
-    { key: 'acquisition', label: 'Harga Beli', class: 'text-right' },
-    { key: 'book_value', label: 'Nilai Sekarang', class: 'text-right' },
+    { key: 'acquisition', label: 'Harga / Nilai', class: 'text-right' },
     { key: 'status_label', label: 'Status' },
 ];
+const assetRowHref = (row) => `/accounting/assets/${row.row_id}`;
 
 function apply(page = 1) {
     if (syncing.value) return;
@@ -139,29 +138,23 @@ watch([status, category, asOf], () => {
                         :columns="columns"
                         :pagination="assets"
                         url="/accounting/assets"
+                        :row-href="assetRowHref"
                         :search="q"
                         search-placeholder="Cari kode atau nama..."
                         search-label="Cari inventaris"
                         empty-title="Belum ada inventaris"
                         empty-description="Catat pembelian aset melalui Jurnal Umum — pilih jenis Pembelian Aset."
                     >
-                        <template #cell-asset_code="{ row }">
-                            <span class="whitespace-nowrap font-mono text-xs">{{ row.asset_code || '—' }}</span>
-                        </template>
                         <template #cell-name="{ row }">
-                            <Link :href="`/accounting/assets/${row.row_id}`" class="font-semibold text-primary hover:underline">
-                                {{ row.name }}
-                            </Link>
-                            <span v-if="row.category" class="block text-xs text-on-surface-variant">{{ row.category.name }}</span>
+                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="block text-xs text-on-surface-variant">{{ row.asset_code || '—' }}<template v-if="row.category"> · {{ row.category.name }}</template></span>
                         </template>
                         <template #cell-purchased_at="{ row }">
                             {{ row.purchased_at || '—' }}
                         </template>
                         <template #cell-acquisition="{ row }">
-                            {{ formatMoney(row.acquisition) }}
-                        </template>
-                        <template #cell-book_value="{ row }">
-                            {{ formatMoney(row.book_value) }}
+                            <span>{{ formatMoney(row.acquisition) }}</span>
+                            <span class="block text-xs text-on-surface-variant">Nilai buku: {{ formatMoney(row.book_value) }}</span>
                         </template>
                         <template #cell-status_label="{ row }">
                             <AppBadge :tone="row.status === 'good' ? 'success' : row.status === 'damaged' ? 'warning' : 'neutral'">
@@ -170,11 +163,8 @@ watch([status, category, asOf], () => {
                         </template>
                         <template #actions="{ row }">
                             <div class="flex justify-end gap-1">
-                                <Link :href="`/accounting/assets/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
-                                </Link>
                                 <Link v-if="can('assets.manage')" :href="`/accounting/assets/${row.row_id}/edit`">
-                                    <AppButton variant="ghost" size="compact" icon="edit">Edit</AppButton>
+                                    <AppButton variant="ghost" size="compact" icon="edit" @click.stop>Edit</AppButton>
                                 </Link>
                             </div>
                         </template>

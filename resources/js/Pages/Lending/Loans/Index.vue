@@ -119,6 +119,16 @@ function formatDate(value) {
     return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
 }
 
+function loanPrintUrl(row) {
+    if (['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(row.status)) {
+        return `/lending/loans/${row.row_id}/card/reprint`;
+    }
+
+    const params = new URLSearchParams({ tab: props.tab });
+    if (row.loan_number) params.append('search', row.loan_number);
+    return `/lending/loans/pdf?${params.toString()}`;
+}
+
 const emptyMessages = {
     proposal: { title: 'Belum ada proposal', description: 'Belum ada pengajuan pinjaman kelompok yang baru didaftarkan.' },
     verifikasi: { title: 'Belum ada verifikasi', description: 'Tidak ada pinjaman yang sedang menunggu verifikasi.' },
@@ -258,6 +268,9 @@ const emptyMessages = {
                                 <Link :href="`/lending/loans/${row.row_id}`">
                                     <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
                                 </Link>
+                                <a :href="loanPrintUrl(row)" target="_blank" rel="noopener">
+                                    <AppButton variant="ghost" size="compact" icon="print" icon-only aria-label="Cetak dokumen pinjaman" />
+                                </a>
                                 <AppButton
                                     v-if="row.status === 'draft' && (can('loans.manage') || can('loans.propose'))"
                                     variant="danger"

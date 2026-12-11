@@ -103,7 +103,7 @@ final class LoanSimulationController extends Controller
             'roundingOptions' => [
                 ['value' => 0, 'label' => 'Tanpa Pembulatan (Desimal / Rp 1)'],
                 ['value' => 100, 'label' => 'Pembulatan Ratusan (Rp 100)'],
-                ['value' => 500, 'label' => 'Pembulatan Rp 500 (Standar UPK)'],
+                ['value' => 500, 'label' => 'Pembulatan Rp 500 (Standar)'],
                 ['value' => 1000, 'label' => 'Pembulatan Ribuan (Rp 1.000)'],
                 ['value' => 5000, 'label' => 'Pembulatan Rp 5.000'],
                 ['value' => 10000, 'label' => 'Pembulatan Puluhan Ribu (Rp 10.000)'],

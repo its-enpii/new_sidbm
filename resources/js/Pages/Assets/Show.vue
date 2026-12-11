@@ -46,9 +46,12 @@ async function destroy() {
                 <div class="flex flex-wrap gap-2">
                     <Link href="/accounting/assets"><AppButton variant="ghost" icon="arrow_back">Daftar</AppButton></Link>
                     <Link v-if="can('assets.manage')" :href="`/accounting/assets/${asset.row_id}/edit`"><AppButton icon="edit">Edit</AppButton></Link>
-                    <AppButton v-if="can('assets.manage')" variant="ghost" icon="delete" @click="destroy">Hapus</AppButton>
                 </div>
             </header>
+
+            <div v-if="can('assets.manage')" class="flex justify-end">
+                <AppButton variant="ghost" icon="delete" @click="destroy">Hapus</AppButton>
+            </div>
 
             <div class="grid gap-3 sm:grid-cols-3">
                 <div class="rounded-xl bg-surface-container-low px-4 py-3">
