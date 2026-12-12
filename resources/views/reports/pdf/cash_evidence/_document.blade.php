@@ -1,11 +1,9 @@
 @php
     use App\Domain\Accounting\Services\Reports\DocumentKindClassifier;
 
-    // Wrapper bkm/bkk/bm.blade.php hanya meng-include view ini tanpa variabel pengikat,
-    // sedangkan `@include` membaca argumen dari `get_defined_vars()` view induk — variabel
-    // lokal (termasuk `$kind`) tidak ikut terbawa. Karena itu wrapper menyimpan `$kind` lewat
-    // view()->instance('__cash_evidence_kind', ...) dan nilai itu dipakai di sini.
-    $kind = (string) (\$kind ?? view()->shared('__cash_evidence_kind') ?? DocumentKindClassifier::KIND_BM);
+    // Wrapper bkm/bkk/bm.blade.php meneruskan `$kind` eksplisit lewat @include(['kind' => ...]),
+    // jadi nilai itu selalu tersedia di sini. Fallback hanya jaring pengaman untuk render langsung.
+    $kind = (string) ($kind ?? DocumentKindClassifier::KIND_BM);
     $isCashIn = $kind === DocumentKindClassifier::KIND_BKM;
     $isCashOut = $kind === DocumentKindClassifier::KIND_BKK;
     $isMemorial = ! $isCashIn && ! $isCashOut;

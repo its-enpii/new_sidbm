@@ -47,7 +47,7 @@ final class GroupTest extends TestCase
             'name' => 'Group User', 'email' => 'group@example.test', 'username' => 'group_user',
             'password' => 'password', 'status' => 'active',
         ]);
-        $this->village = OrganizationUnit::query()->create(['id' => 1, 'code' => 'V001', 'name' => 'Desa Induk', 'type' => 'village', 'is_active' => true]);
+        $this->village = OrganizationUnit::query()->create(['id' => 1, 'code' => '33.08.19.2001', 'name' => 'Desa Induk', 'type' => 'village', 'is_active' => true]);
         app(TenantGroupMasterDataProvisioner::class)->ensureDefaults();
         $service = app(MemberService::class);
         $this->members = [];

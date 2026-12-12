@@ -1,6 +1,4 @@
 @php
     use App\Domain\Accounting\Services\Reports\DocumentKindClassifier;
-    $kind = DocumentKindClassifier::KIND_BM;
-    view()->instance('__cash_evidence_kind', $kind);
 @endphp
-@include('reports.pdf.cash_evidence._document')
+@include('reports.pdf.cash_evidence._document', ['kind' => DocumentKindClassifier::KIND_BM])
