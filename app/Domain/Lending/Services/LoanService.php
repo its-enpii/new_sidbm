@@ -13,6 +13,7 @@ use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanBeneficiaryWriteOff;
 use App\Domain\Lending\Models\LoanCommittee;
 use App\Domain\Lending\Models\LoanInstallment;
+use App\Domain\Lending\Models\LoanInstallmentTracking;
 use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Lending\Models\LoanWriteOff;
 use App\Domain\Membership\Models\Group;
@@ -542,6 +543,45 @@ final class LoanService
             defaultCodes: self::DEFAULT_RECEIVABLE_CODES,
             label: 'receivable',
         );
+    }
+
+    private function resolveSettlementCashAccount(Loan $loan, mixed $cashAccountRowId = null): Account
+    {
+        if ($cashAccountRowId !== null && (int) $cashAccountRowId > 0) {
+            return Account::on('tenant')
+                ->where('row_id', (int) $cashAccountRowId)
+                ->where('is_active', true)
+                ->where('is_postable', true)
+                ->firstOr(function (): never {
+                    throw new RuntimeException('Akun kas/bank pelunasan tidak ditemukan atau tidak aktif.');
+                });
+        }
+
+        if ($loan->disbursement_account_row_id !== null) {
+            $account = Account::on('tenant')
+                ->where('row_id', (int) $loan->disbursement_account_row_id)
+                ->where('is_active', true)
+                ->where('is_postable', true)
+                ->first();
+
+            if ($account !== null) {
+                return $account;
+            }
+        }
+
+        $account = Account::on('tenant')
+            ->where('is_active', true)
+            ->where('is_postable', true)
+            ->where('code', 'like', '1.1.01.__')
+            ->where('code', '!=', '1.1.01.00')
+            ->orderBy('code')
+            ->first();
+
+        if ($account === null) {
+            throw new RuntimeException('Akun kas/bank untuk pelunasan pemanfaat tidak ditemukan.');
+        }
+
+        return $account;
     }
 
     private function optionalInteger(array $data, string $key, int $fallback): int
@@ -1106,6 +1146,114 @@ final class LoanService
 
             return $loan->fresh(['installments', 'beneficiaries', 'product']);
         });
+    }
+
+    /**
+     * Settle one beneficiary's remaining principal without changing the group loan status.
+     * The schema does not have a dedicated beneficiary status column, so full per-member
+     * installment tracking is used as the durable "lunas" state.
+     */
+    public function settleBeneficiary(Loan $loan, LoanBeneficiary $beneficiary, array $data, int $userId): Loan
+    {
+        if (! in_array($loan->status, ['active', 'disbursed'], true)) {
+            throw new DomainException('Pelunasan pemanfaat hanya untuk pinjaman aktif.');
+        }
+
+        if ((int) $beneficiary->loan_row_id !== (int) $loan->row_id) {
+            throw new DomainException('Pemanfaat tidak terdaftar pada pinjaman ini.');
+        }
+
+        if ($beneficiary->written_off_at !== null) {
+            throw new DomainException('Pemanfaat yang sudah dihapusbukukan tidak dapat dilunaskan.');
+        }
+
+        return DB::connection('tenant')->transaction(function () use ($loan, $beneficiary, $data, $userId): Loan {
+            $loan->loadMissing(['product', 'installments']);
+            $lockedBeneficiary = LoanBeneficiary::query()
+                ->whereKey($beneficiary->row_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($this->principalRemaining($loan) <= 0) {
+                throw new DomainException('Pinjaman sudah lunas.');
+            }
+
+            $allocated = (float) $lockedBeneficiary->allocated_amount;
+            $principalPaid = (float) DB::connection('tenant')
+                ->table('loan_installment_tracking')
+                ->where('loan_row_id', (int) $loan->row_id)
+                ->where('member_row_id', (int) $lockedBeneficiary->member_row_id)
+                ->sum('principal_paid');
+            $remaining = round($allocated - $principalPaid, 2);
+
+            if ($remaining <= 0) {
+                throw new DomainException('Pemanfaat sudah lunas.');
+            }
+
+            $settledAt = CarbonImmutable::parse((string) ($data['settled_at'] ?? now()->toDateString()))->toDateString();
+            $cashAccount = $this->resolveSettlementCashAccount($loan, $data['cash_account_row_id'] ?? null);
+            $receivableAccount = $this->resolveReceivableAccount((string) ($loan->product?->code ?? ''));
+            $this->ensureFiscalPeriod($settledAt);
+
+            $entry = JournalEntry::query()->create([
+                'journal_number' => null,
+                'transaction_date' => $settledAt,
+                'sequence_number' => 0,
+                'source_type' => 'loan_beneficiary_settlement',
+                'source_row_id' => (int) $loan->row_id,
+                'transaction_type' => 'pelunasan_pemanfaat',
+                'description' => sprintf(
+                    'Pelunasan pemanfaat #%d (%s) pada pinjaman #%s',
+                    (int) $lockedBeneficiary->member_row_id,
+                    $lockedBeneficiary->member?->person?->full_name ?? '—',
+                    $loan->loan_number ?? (string) $loan->row_id,
+                ),
+                'status' => 'draft',
+                'created_by_user_id' => $userId,
+            ]);
+
+            $entry->lines()->create([
+                'line_number' => 1,
+                'account_row_id' => (int) $cashAccount->row_id,
+                'organization_unit_row_id' => null,
+                'description' => 'Kas/Bank penerimaan pelunasan',
+                'debit' => $remaining,
+                'credit' => 0,
+            ]);
+            $entry->lines()->create([
+                'line_number' => 2,
+                'account_row_id' => (int) $receivableAccount->row_id,
+                'organization_unit_row_id' => null,
+                'description' => 'Piutang pemanfaat dilunasi',
+                'debit' => 0,
+                'credit' => $remaining,
+            ]);
+
+            $posted = $this->journalPosting->post($entry, $userId);
+            $this->recordBeneficiarySettlementTracking(
+                $loan,
+                (int) $lockedBeneficiary->member_row_id,
+                $remaining,
+                (int) $posted->row_id,
+                $settledAt,
+            );
+
+            return $loan->fresh(['installments', 'beneficiaries', 'product']);
+        });
+    }
+
+    private function recordBeneficiarySettlementTracking(Loan $loan, int $memberRowId, float $amount, int $journalEntryRowId, string $settledAt): void
+    {
+        LoanInstallmentTracking::query()->create([
+            'loan_row_id' => (int) $loan->row_id,
+            'installment_number' => 0,
+            'member_row_id' => $memberRowId,
+            'principal_paid' => $amount,
+            'interest_paid' => 0,
+            'penalty_paid' => 0,
+            'journal_entry_row_id' => $journalEntryRowId,
+            'recorded_at' => $settledAt,
+        ]);
     }
 
     /**

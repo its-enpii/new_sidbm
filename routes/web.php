@@ -486,6 +486,9 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::post('/lending/loans/{loan}/beneficiaries/{member}/write-off', [LoanController::class, 'writeOffBeneficiary'])
             ->whereNumber('member')
             ->name('lending.loans.beneficiaries.write-off');
+        Route::post('/lending/loans/{loan}/beneficiaries/{beneficiary}/settle', [LoanController::class, 'settleBeneficiary'])
+            ->whereNumber('beneficiary')
+            ->name('lending.loans.beneficiaries.settle');
         Route::patch('/lending/loans/{loan}/complete', [LoanController::class, 'complete'])->name('lending.loans.complete');
         Route::patch('/lending/loans/{loan}/unfeasible', [LoanController::class, 'unfeasible'])->name('lending.loans.unfeasible');
     });

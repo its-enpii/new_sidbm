@@ -342,11 +342,29 @@ const canVerifyBeneficiary = computed(() => can('loans.verify') && props.loan.st
 const canAllocatePerBeneficiary = computed(() => can('loans.approve') && props.loan.status === 'verified');
 const canShowAllocatedAmount = computed(() => ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(props.loan.status));
 const canShowVerifiedAmount = computed(() => ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(props.loan.status));
-const beneficiaryColumnCount = computed(() => 1 + 1 + (canShowVerifiedAmount.value ? 1 : 0) + (canShowAllocatedAmount.value ? 1 : 0) + (canRemoveBeneficiary.value ? 1 : 0) + (canWriteOffBeneficiary.value ? 1 : 0));
+const beneficiaryColumnCount = computed(() => 1 + 1 + (canShowVerifiedAmount.value ? 1 : 0) + (canShowAllocatedAmount.value ? 1 : 0) + (canRemoveBeneficiary.value ? 1 : 0) + (canWriteOffBeneficiary.value ? 1 : 0) + (canSettleBeneficiary.value ? 1 : 0));
 const verifiedTotalColspan = computed(() => beneficiaryColumnCount.value - 1);
 const removeError = ref('');
+const settleError = ref('');
 
 const { confirm: confirmAction } = useConfirm();
+
+async function confirmSettleBeneficiary(beneficiary) {
+    if (!await confirmAction({
+        title: 'Lunaskan Pemanfaat',
+        message: `Tandai ${beneficiary.name || 'pemanfaat ini'} sebagai lunas? Sisa pokok ${currency(beneficiary.principal_remaining ?? beneficiary.allocated_amount)} akan dicatat sebagai jurnal pelunasan.`,
+        confirmLabel: 'Ya, Lunaskan',
+        variant: 'primary',
+        icon: 'task_alt',
+    })) return;
+
+    settleError.value = '';
+    router.post(`/lending/loans/${props.loan.row_id}/beneficiaries/${beneficiary.row_id}/settle`, {}, {
+        preserveScroll: true,
+        onSuccess: () => router.reload({ only: ['loan'], preserveScroll: true }),
+        onError: (errors) => { settleError.value = errors?.error || 'Gagal melunaskan pemanfaat.'; },
+    });
+}
 
 async function confirmRemoveBeneficiary(beneficiary) {
     if (!await confirmAction({ title: 'Hapus Pemanfaat', message: `Hapus ${beneficiary.name} dari daftar pemanfaat?` })) return;
@@ -416,6 +434,7 @@ const isActiveLoan = computed(() => ['active', 'disbursed'].includes(props.loan.
 const canReschedule = computed(() => can('loans.manage') && isActiveLoan.value && Number(props.loan.principal_remaining) > 0);
 const canWriteOff = computed(() => can('loans.manage') && isActiveLoan.value && Number(props.loan.principal_remaining) > 0);
 const canWriteOffBeneficiary = computed(() => can('loans.manage') && isActiveLoan.value && Number(props.loan.principal_remaining) > 0);
+const canSettleBeneficiary = computed(() => can('loans.manage') && isActiveLoan.value && Number(props.loan.principal_remaining) > 0);
 const canCancelReschedule = computed(() =>
     can('loans.manage')
     && props.loan.rescheduled_from_loan_row_id !== null
@@ -1193,6 +1212,7 @@ function setAllocatedAmount(memberRowId, value) {
                                 <th v-if="canShowAllocatedAmount" class="py-3 px-4 text-right">Alokasi (Rp)</th>
                                 <th v-if="canRemoveBeneficiary" class="py-3 px-4 text-right">Aksi</th>
                                 <th v-if="canWriteOffBeneficiary" class="py-3 px-4 text-right">Penghapusan</th>
+                                <th v-if="canSettleBeneficiary" class="py-3 px-4 text-right">Pelunasan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
@@ -1221,6 +1241,11 @@ function setAllocatedAmount(memberRowId, value) {
                                     </div>
                                     <AppIconButton v-else size="sm" rounded="full" name="delete_sweep" tone="danger" :tooltip="`Hapus bukukan ${b.name}`" @click="openBeneficiaryWriteOffModal(b)" />
                                 </td>
+                                <td v-if="canSettleBeneficiary" class="py-3 px-4 text-right">
+                                    <AppBadge v-if="b.settled" tone="success">Lunas</AppBadge>
+                                    <AppButton v-else-if="!b.written_off_at" variant="success" size="compact" icon="task_alt" @click="confirmSettleBeneficiary(b)">Lunaskan</AppButton>
+                                    <span v-else class="text-xs text-on-surface-variant">—</span>
+                                </td>
                             </tr>
                         </tbody>
                         <tfoot v-if="canShowVerifiedAmount">
@@ -1237,11 +1262,13 @@ function setAllocatedAmount(memberRowId, value) {
                                 </td>
                                 <td v-if="canRemoveBeneficiary"></td>
                                 <td v-if="canWriteOffBeneficiary"></td>
+                                <td v-if="canSettleBeneficiary"></td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
                 <p v-if="removeError" class="mt-3 text-sm text-error">{{ removeError }}</p>
+                <p v-if="settleError" class="mt-3 text-sm text-error">{{ settleError }}</p>
             </AppCard>
 
             <AppCard v-if="['completed', 'written_off', 'rescheduled'].includes(status)">

@@ -8,6 +8,7 @@ use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Lending\Models\Loan;
+use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Lending\Services\LoanService;
 use App\Domain\Lending\Services\Reports\LoanCardService;
@@ -31,6 +32,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -619,6 +621,32 @@ final class LoanController
             ->with('success', 'Penghapusan piutang pemanfaat berhasil dicatat.');
     }
 
+    public function settleBeneficiary(
+        Request $request,
+        Loan $loan,
+        LoanBeneficiary $beneficiary,
+        LoanService $loans,
+        PermissionChecker $permissions,
+    ): RedirectResponse {
+        if (! $permissions->allows($request->user(), 'loans.manage')) {
+            abort(403, 'Missing permission: loans.manage');
+        }
+
+        $validated = $request->validate([
+            'settled_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'cash_account_row_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        try {
+            $loans->settleBeneficiary($loan, $beneficiary, $validated, (int) $request->user()->row_id);
+        } catch (DomainException|\RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return to_route('lending.loans.show', ['loan' => $loan->row_id])
+            ->with('success', 'Pemanfaat berhasil dilunaskan.');
+    }
+
     public function unfeasible(Request $request, Loan $loan, LoanService $loans, PermissionChecker $permissions): RedirectResponse
     {
         if (! $permissions->allows($request->user(), 'loans.verify') && ! $permissions->allows($request->user(), 'loans.approve')) {
@@ -777,6 +805,13 @@ final class LoanController
 
         $group = $loan->borrower?->group;
         $committeeByPosition = $loan->committee->keyBy('position');
+        $beneficiaryPaidPrincipal = DB::connection('tenant')
+            ->table('loan_installment_tracking')
+            ->where('loan_row_id', (int) $loan->row_id)
+            ->groupBy('member_row_id')
+            ->pluck(DB::raw('SUM(principal_paid)'), 'member_row_id')
+            ->map(fn ($amount): float => (float) $amount)
+            ->all();
 
         $histories = $loan->statusHistories->map(fn ($h): array => [
             'from_status' => $h->from_status,
@@ -865,18 +900,27 @@ final class LoanController
             ],
             'committee_editable' => $loan->committee->isEmpty(),
             'committee_member_options' => $this->committeeMemberOptions($loan),
-            'beneficiaries' => $loan->beneficiaries->map(fn ($b): array => [
-                'row_id' => $b->row_id,
-                'member_row_id' => $b->member_row_id,
-                'member_id' => $b->member?->id,
-                'name' => $b->member?->person?->full_name,
-                'nik' => $b->member?->person?->national_identity_number,
-                'proposed_amount' => (float) ($b->proposed_amount ?? $b->allocated_amount),
-                'verified_amount' => $b->verified_amount !== null ? (float) $b->verified_amount : null,
-                'allocated_amount' => (float) $b->allocated_amount,
-                'written_off_at' => $b->written_off_at?->format('Y-m-d H:i:s'),
-                'written_off_amount' => $b->written_off_amount !== null ? (float) $b->written_off_amount : null,
-            ])->values()->all(),
+            'beneficiaries' => $loan->beneficiaries->map(function ($b) use ($beneficiaryPaidPrincipal): array {
+                $allocated = (float) $b->allocated_amount;
+                $paid = (float) ($beneficiaryPaidPrincipal[(int) $b->member_row_id] ?? 0);
+                $remaining = round(max(0, $allocated - $paid), 2);
+
+                return [
+                    'row_id' => $b->row_id,
+                    'member_row_id' => $b->member_row_id,
+                    'member_id' => $b->member?->id,
+                    'name' => $b->member?->person?->full_name,
+                    'nik' => $b->member?->person?->national_identity_number,
+                    'proposed_amount' => (float) ($b->proposed_amount ?? $b->allocated_amount),
+                    'verified_amount' => $b->verified_amount !== null ? (float) $b->verified_amount : null,
+                    'allocated_amount' => $allocated,
+                    'principal_paid' => $paid,
+                    'principal_remaining' => $remaining,
+                    'settled' => $remaining <= 0.009,
+                    'written_off_at' => $b->written_off_at?->format('Y-m-d H:i:s'),
+                    'written_off_amount' => $b->written_off_amount !== null ? (float) $b->written_off_amount : null,
+                ];
+            })->values()->all(),
             'installments' => $loan->installments->map(fn ($i): array => [
                 'row_id' => $i->row_id,
                 'installment_number' => (int) $i->installment_number,
