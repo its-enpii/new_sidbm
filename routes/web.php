@@ -553,6 +553,7 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
     Route::prefix('accounting')->name('accounting.')->group(function (): void {
         Route::get('/journals', [JournalBrowseController::class, 'index'])->name('journals.index');
         Route::post('/journals/bulk-reverse', [JournalBrowseController::class, 'bulkReverse'])->name('journals.bulk-reverse');
+        Route::get('/journals/cash-evidence-batch', [CashEvidenceController::class, 'documentBatch'])->name('journals.cash-evidence.batch');
         Route::get('/journals/{entry}/edit', [JournalBrowseController::class, 'edit'])->name('journals.edit');
         Route::get('/journals/{entry}/print', [JournalBrowseController::class, 'print'])->name('journals.print');
         Route::put('/journals/{entry}', [JournalBrowseController::class, 'update'])->name('journals.update');

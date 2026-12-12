@@ -33,7 +33,7 @@ const source = ref(props.filters.source || 'all');
 const syncing = ref(false);
 
 const columns = computed(() => [
-    ...(allowReverse.value ? [{ key: 'selected', label: 'Pilih', class: 'text-center' }] : []),
+    { key: 'selected', label: 'Pilih', class: 'text-center' },
     { key: 'journal_number', label: 'No / ID' },
     { key: 'transaction_date', label: 'Tanggal' },
     { key: 'source_type', label: 'Sumber' },
@@ -48,28 +48,40 @@ const selectedRowIds = ref([]);
 const reversableRowsOnPage = computed(() => props.rows.filter((r) => r.can_reverse));
 
 const allSelected = computed(() =>
-    reversableRowsOnPage.value.length > 0 &&
-    reversableRowsOnPage.value.every((r) => selectedRowIds.value.includes(r.row_id)),
+    props.rows.length > 0 &&
+    props.rows.every((r) => selectedRowIds.value.includes(r.row_id)),
 );
 
 const isIndeterminate = computed(() =>
     selectedRowIds.value.length > 0 &&
     !allSelected.value &&
-    reversableRowsOnPage.value.some((r) => selectedRowIds.value.includes(r.row_id)),
+    props.rows.some((r) => selectedRowIds.value.includes(r.row_id)),
 );
 
 function toggleSelectAll(checked) {
     if (checked) {
-        const idsToAdd = reversableRowsOnPage.value.map((r) => r.row_id);
+        const idsToAdd = props.rows.map((r) => r.row_id);
         selectedRowIds.value = Array.from(new Set([...selectedRowIds.value, ...idsToAdd]));
     } else {
-        const pageIds = new Set(reversableRowsOnPage.value.map((r) => r.row_id));
+        const pageIds = new Set(props.rows.map((r) => r.row_id));
         selectedRowIds.value = selectedRowIds.value.filter((id) => !pageIds.has(id));
     }
 }
 
+const selectedReversableRowIds = computed(() =>
+    reversableRowsOnPage.value
+        .filter((r) => selectedRowIds.value.includes(r.row_id))
+        .map((r) => r.row_id),
+);
+
 const selectedTotalAmount = computed(() =>
     props.rows
+        .filter((r) => selectedRowIds.value.includes(r.row_id))
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0),
+);
+
+const selectedReversableTotalAmount = computed(() =>
+    reversableRowsOnPage.value
         .filter((r) => selectedRowIds.value.includes(r.row_id))
         .reduce((sum, r) => sum + Number(r.amount || 0), 0),
 );
@@ -210,16 +222,16 @@ const bulkReverseForm = useForm({
 });
 
 function openBulkReverse() {
-    if (selectedRowIds.value.length === 0) return;
-    bulkReverseForm.entry_ids = [...selectedRowIds.value];
+    if (selectedReversableRowIds.value.length === 0) return;
+    bulkReverseForm.entry_ids = [...selectedReversableRowIds.value];
     bulkReverseForm.reversal_date = new Date().toISOString().slice(0, 10);
-    bulkReverseForm.reason = `Pembatalan massal ${selectedRowIds.value.length} transaksi`;
+    bulkReverseForm.reason = `Pembatalan massal ${selectedReversableRowIds.value.length} transaksi`;
     bulkReverseForm.clearErrors();
     bulkReverseOpen.value = true;
 }
 
 function submitBulkReverse() {
-    bulkReverseForm.entry_ids = [...selectedRowIds.value];
+    bulkReverseForm.entry_ids = [...selectedReversableRowIds.value];
     bulkReverseForm.post('/accounting/journals/bulk-reverse', {
         preserveScroll: true,
         onSuccess: () => {
@@ -227,6 +239,15 @@ function submitBulkReverse() {
             selectedRowIds.value = [];
         },
     });
+}
+
+function printSelectedDocuments() {
+    if (selectedRowIds.value.length === 0 || selectedRowIds.value.length > 50) return;
+
+    const parameters = new URLSearchParams();
+    selectedRowIds.value.forEach((rowId) => parameters.append('row_ids[]', String(rowId)));
+
+    window.open(`/accounting/journals/cash-evidence-batch?${parameters.toString()}`, '_blank', 'noopener');
 }
 </script>
 
@@ -269,7 +290,7 @@ function submitBulkReverse() {
 
             <!-- Floating / Inline Bulk Action Toolbar -->
             <div
-                v-if="allowReverse && selectedRowIds.length > 0"
+                v-if="selectedRowIds.length > 0"
                 class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/30 bg-error-container/20 px-4 py-3 shadow-sm"
             >
                 <div class="flex items-center gap-3">
@@ -284,6 +305,15 @@ function submitBulkReverse() {
                 <div class="flex items-center gap-2">
                     <AppButton
                         type="button"
+                        variant="secondary"
+                        size="compact"
+                        icon="print"
+                        @click="printSelectedDocuments"
+                    >
+                        Cetak Dokumen Terpilih
+                    </AppButton>
+                    <AppButton
+                        type="button"
                         variant="ghost"
                         size="compact"
                         @click="selectedRowIds = []"
@@ -291,7 +321,7 @@ function submitBulkReverse() {
                         Batal Pilih
                     </AppButton>
                     <AppButton
-                        v-if="allowReverse"
+                        v-if="allowReverse && selectedReversableRowIds.length > 0"
                         type="button"
                         variant="danger"
                         size="compact"
@@ -318,12 +348,10 @@ function submitBulkReverse() {
                     >
                         <template #cell-selected="{ row }">
                             <AppCheckbox
-                                v-if="row.can_reverse"
                                 v-model="selectedRowIds"
                                 :value="row.row_id"
                                 :aria-label="`Pilih jurnal #${row.id}`"
                             />
-                            <span v-else class="text-xs text-outline">—</span>
                         </template>
                         <template #cell-journal_number="{ row }">
                             <span class="font-bold text-primary">{{ row.journal_number }}</span>
@@ -419,8 +447,8 @@ function submitBulkReverse() {
             <AppModal v-model="bulkReverseOpen" title="Hapus transaksi terpilih (reverse massal)">
                 <form class="space-y-4" @submit.prevent="submitBulkReverse">
                     <p class="text-sm text-on-surface-variant">
-                        Sebanyak <span class="font-semibold text-primary">{{ selectedRowIds.length }} transaksi</span>
-                        (Total nominal <span class="font-semibold text-primary">{{ formatMoney(selectedTotalAmount) }}</span>)
+                        Sebanyak <span class="font-semibold text-primary">{{ selectedReversableRowIds.length }} transaksi</span>
+                        (Total nominal <span class="font-semibold text-primary">{{ formatMoney(selectedReversableTotalAmount) }}</span>)
                         akan dibatalkan secara bersamaan dengan membuat transaksi pembalik. Data transaksi asli tetap tersimpan agar riwayat pembukuan tetap lengkap.
                     </p>
                     <AppDatePicker v-model="bulkReverseForm.reversal_date" mode="day" label="Tanggal Pembatalan" required />
@@ -433,7 +461,7 @@ function submitBulkReverse() {
                     <div class="flex justify-end gap-2">
                         <AppButton type="button" variant="secondary" @click="bulkReverseOpen = false">Batal</AppButton>
                         <AppButton type="submit" variant="danger" icon="delete_sweep" :loading="bulkReverseForm.processing">
-                            Hapus {{ selectedRowIds.length }} Transaksi
+                            Hapus {{ selectedReversableRowIds.length }} Transaksi
                         </AppButton>
                     </div>
                 </form>

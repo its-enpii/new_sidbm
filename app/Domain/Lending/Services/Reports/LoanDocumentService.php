@@ -73,6 +73,7 @@ final class LoanDocumentService
         ['key' => 'rekening_koran',               'label' => 'Rekening Koran Pinjaman',       'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.rekening_koran',               'signature' => null,                'orientation' => 'portrait',  'icon' => 'account_balance'],
         ['key' => 'pernyataan_peminjam',          'label' => 'Surat Pengakuan Utang Peminjam', 'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.pernyataan_peminjam',          'signature' => 'default',           'orientation' => 'portrait',  'icon' => 'history_edu'],
         ['key' => 'daftar_hadir_pencairan',       'label' => 'Daftar Hadir Pencairan',        'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.daftar_hadir_pencairan',       'signature' => null,                'orientation' => 'portrait',  'icon' => 'event_available'],
+        ['key' => 'keterangan_lunas',             'label' => 'Surat Keterangan Lunas',        'stage' => 'completion',   'view' => 'reports.pdf.loan_documents.keterangan_lunas',             'signature' => 'default',           'orientation' => 'portrait',  'icon' => 'task_alt'],
 
         // Iterasi 5 — Restrukturisasi (alur reschedule)
         ['key' => 'spk_restrukturisasi',          'label' => 'Surat Perjanjian Pinjaman Restrukturisasi', 'stage' => 'disbursement', 'view' => 'reports.pdf.loan_documents.spk_restrukturisasi', 'signature' => 'perjanjian_kredit', 'orientation' => 'portrait',  'icon' => 'sync_alt'],
@@ -87,6 +88,7 @@ final class LoanDocumentService
         'proposal' => ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'],
         'verification' => ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'],
         'disbursement' => ['waiting', 'approved', 'active', 'disbursed', 'completed'],
+        'completion' => ['completed'],
     ];
 
     public static function disbursementStageStatuses(): array
@@ -359,7 +361,11 @@ final class LoanDocumentService
             'verified_at' => $loan->verified_at?->toDateString(),
             'approved_at' => $loan->approved_at?->toDateString(),
             'disbursed_at' => $loan->disbursed_at?->toDateString(),
+            'completed_at' => $loan->completed_at?->toDateString(),
             'verification_notes' => $loan->verification_notes,
+            'principal_paid' => round((float) $loan->installments->sum('principal_paid'), 2),
+            'total_interest_due' => round((float) $loan->installments->sum('interest_due'), 2),
+            'total_interest_paid' => round((float) $loan->installments->sum('interest_paid'), 2),
         ];
     }
 

@@ -449,6 +449,7 @@ const canPrintDocument = computed(() => can('loans.view'));
 const STAGE_PROPOSAL = ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'];
 const STAGE_VERIFICATION = ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'];
 const STAGE_DISBURSEMENT = ['waiting', 'approved', 'active', 'disbursed', 'completed'];
+const STAGE_COMPLETION = ['completed'];
 
 const LOAN_DOCUMENTS = [
     { key: 'cover_proposal',               label: 'Cover Proposal',                stage: 'proposal',     icon: 'auto_stories' },
@@ -487,6 +488,7 @@ const LOAN_DOCUMENTS = [
     { key: 'rekening_koran',               label: 'Rekening Koran Pinjaman',       stage: 'disbursement', icon: 'account_balance' },
     { key: 'pernyataan_peminjam',          label: 'Surat Pengakuan Utang Peminjam','stage': 'disbursement', icon: 'history_edu' },
     { key: 'daftar_hadir_pencairan',       label: 'Daftar Hadir Pencairan',        stage: 'disbursement', icon: 'event_available' },
+    { key: 'keterangan_lunas',             label: 'Surat Keterangan Lunas',        stage: 'completion',   icon: 'task_alt' },
 ];
 
 
@@ -505,18 +507,21 @@ const STAGE_META = {
     proposal:     { label: 'Proposal',     description: 'Dokumen yang disiapkan pada tahap pengajuan proposal.', tone: 'warning' },
     verification: { label: 'Verifikasi',   description: 'Dokumen yang disiapkan pada tahap verifikasi lapangan.', tone: 'primary' },
     disbursement: { label: 'Pencairan',    description: 'Dokumen yang disiapkan pada tahap pencairan & penyaluran.', tone: 'success' },
+    completion:   { label: 'Pelunasan',    description: 'Dokumen yang diterbitkan setelah pinjaman dinyatakan lunas.', tone: 'success' },
 };
 
 const STAGE_ICON = {
     proposal:     'inventory_2',
     verification: 'task_alt',
     disbursement: 'payments',
+    completion:   'verified',
 };
 
 const STAGE_ICON_BG = {
     proposal:     'bg-warning-container text-on-warning-container',
     verification: 'bg-primary-container text-on-primary-container',
     disbursement: 'bg-success-container text-on-success-container',
+    completion:   'bg-secondary-container text-on-secondary-container',
 };
 
 const availableDocuments = computed(() => {
@@ -525,6 +530,7 @@ const availableDocuments = computed(() => {
         if (stage === 'proposal') return STAGE_PROPOSAL.includes(status);
         if (stage === 'verification') return STAGE_VERIFICATION.includes(status);
         if (stage === 'disbursement') return STAGE_DISBURSEMENT.includes(status);
+        if (stage === 'completion') return STAGE_COMPLETION.includes(status);
         return false;
     };
     return LOAN_DOCUMENTS
@@ -541,7 +547,7 @@ const documentsByStage = computed(() => {
     const filtered = query
         ? docs.filter((d) => d.label.toLowerCase().includes(query) || d.key.includes(query))
         : docs;
-    const buckets = { proposal: [], verification: [], disbursement: [] };
+    const buckets = { proposal: [], verification: [], disbursement: [], completion: [] };
     for (const d of filtered) {
         if (docStageFilter.value !== 'all' && docStageFilter.value !== d.stage) continue;
         buckets[d.stage].push(d);
@@ -550,16 +556,26 @@ const documentsByStage = computed(() => {
 });
 
 const visibleStageKeys = computed(() => {
-    return ['proposal', 'verification', 'disbursement'].filter(
+    return ['proposal', 'verification', 'disbursement', 'completion'].filter(
         (stage) => documentsByStage.value[stage].length > 0,
     );
 });
 
 const documentStageCounts = computed(() => {
-    const counts = { proposal: 0, verification: 0, disbursement: 0 };
+    const counts = { proposal: 0, verification: 0, disbursement: 0, completion: 0 };
     for (const d of availableDocuments.value) counts[d.stage] += 1;
     return counts;
 });
+const documentStagePills = computed(() => [
+    { value: 'all', label: 'Semua', count: availableDocuments.value.length },
+    ...['proposal', 'verification', 'disbursement', 'completion']
+        .filter((stage) => documentStageCounts.value[stage] > 0)
+        .map((stage) => ({
+            value: stage,
+            label: STAGE_META[stage].label,
+            count: documentStageCounts.value[stage],
+        })),
+]);
 const canCommitteeSave = computed(() => can('loans.manage'));
 const canShowVerifyForm = computed(() => can('loans.verify') && props.loan.status === 'draft');
 const canShowApproveForm = computed(() => can('loans.approve') && props.loan.status === 'verified');
