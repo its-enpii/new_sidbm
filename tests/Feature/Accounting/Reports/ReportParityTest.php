@@ -140,23 +140,26 @@ final class ReportParityTest extends TestCase
         foreach (['bkm' => DocumentKindClassifier::KIND_BKM, 'bkk' => DocumentKindClassifier::KIND_BKK, 'bm' => DocumentKindClassifier::KIND_BM] as $file => $kind) {
             $blade = $this->bladeContents("reports/pdf/cash_evidence/{$file}.blade.php");
             self::assertStringContainsString("DocumentKindClassifier::KIND_{$kind}", $blade);
-            // @include tidak membawa variabel lokal induk: wrapper wajib menyimpan kind ke view instance.
-            self::assertStringContainsString("view()->instance('__cash_evidence_kind'", $blade);
+            // @include meneruskan data eksplisit — satu-satunya cara yang bekerja, karena
+            // Illuminate\View\Factory tidak punya instance() (dulu 500 di seluruh cetak bukti kas).
+            self::assertStringContainsString("['kind' => DocumentKindClassifier::KIND_{$kind}]", $blade);
+            self::assertStringNotContainsString('view()->instance(', $blade);
         }
 
         $document = $this->bladeContents('reports/pdf/cash_evidence/_document.blade.php');
-        self::assertStringContainsString("view()->shared('__cash_evidence_kind')", $document);
+        self::assertStringContainsString('$kind ?? DocumentKindClassifier::KIND_BM', $document);
+        self::assertStringNotContainsString("view()->shared('__cash_evidence_kind')", $document);
     }
 
     public function test_cash_evidence_document_falls_back_to_requested_kind(): void
     {
         // Render di dalam test membutuhkan tempnam() yang diblokir sandbox (FileSystemException),
-        // sehingga perilaku include diverifikasi dari Blade terkompilasi: `$kind` lokal wrapper
-        // tidak terbawa @include, jadi dokumen WAJIB membaca kind dari view instance (nilai lokal
-        // `$kind` yang dikirim via data tetap diprioritaskan untuk jurnal).
+        // sehingga perilaku include diverifikasi dari Blade terkompilasi: `$kind` diteruskan
+        // wrapper lewat @include(['kind' => ...]) dan dipakai langsung oleh dokumen.
         $compiled = $this->compileBlade('reports/pdf/cash_evidence/_document');
 
-        self::assertStringContainsString("view()->shared('__cash_evidence_kind')", $compiled);
+        self::assertStringContainsString('$kind ??', $compiled);
+        self::assertStringNotContainsString('view()->shared', $compiled);
         self::assertStringContainsString('isMemorial = ! $isCashIn && ! $isCashOut', $compiled);
         self::assertStringContainsString(self::KIND_NEEDLE_TERIMA, $compiled);
         self::assertStringContainsString(self::KIND_NEEDLE_BAYAR, $compiled);
