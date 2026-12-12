@@ -19,6 +19,7 @@ const props = defineProps({
     activityTypes: { type: Array, required: true },
     groupLevels: { type: Array, required: true },
     groupFunctions: { type: Array, required: true },
+    preview_code: { type: String, default: '' },
 });
 
 const { can } = useCan();
@@ -26,6 +27,8 @@ const { can } = useCan();
 const editing = Boolean(props.group);
 const path = '/master-data/groups';
 const today = localIsoDate();
+const defaultVillageId = props.villages[0]?.row_id || '';
+const generatedCode = ref(props.preview_code || '');
 const selectedMembers = ref([...(props.group?.members || [])]);
 const memberOptions = ref([...(props.group?.members || [])]);
 const candidateId = ref('');
@@ -44,7 +47,7 @@ const genderOptions = [
 let searchController = null;
 
 const form = useForm({
-    village_id: props.group?.village_id || '',
+    village_id: props.group?.village_id || defaultVillageId,
     business_type_id: props.group?.business_type_id || '',
     activity_type_id: props.group?.activity_type_id || '',
     group_level_id: props.group?.group_level_id || '',
@@ -154,6 +157,15 @@ function removeMember(memberId) {
 }
 
 function submit() { editing ? form.put(`${path}/${props.group.row_id}`) : form.post(path); }
+watch(() => form.village_id, async (villageId) => {
+    if (editing || !villageId) return;
+    try {
+        const response = await window.axios.get(`${path}/preview-code`, { params: { village_id: villageId } });
+        generatedCode.value = response.data.code;
+    } catch {
+        generatedCode.value = '';
+    }
+});
 watch(selectedMembers, () => searchMembers(memberSearch.value), { deep: true });
 onBeforeUnmount(() => searchController?.abort());
 searchMembers();
@@ -168,8 +180,8 @@ searchMembers();
                 <form class="space-y-5" @submit.prevent="submit">
                     <section>
                         <h2 class="font-semibold text-primary">Identitas Kelompok</h2>
-                        <div class="mt-3 grid gap-4 sm:grid-cols-2" :class="editing ? 'xl:grid-cols-4' : 'xl:grid-cols-3'">
-                            <AppInput v-if="editing" :model-value="group.code" label="Kode Kelompok" icon="tag" readonly />
+                        <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                            <AppInput :model-value="editing ? group.code : generatedCode" label="Kode Kelompok" icon="tag" readonly />
                             <AppInput v-model="form.name" label="Nama Kelompok" icon="groups" required :error="form.errors.name" />
                             <SmartSelect v-model="form.village_id" label="Desa" :options="villageOptions" searchable required :error="form.errors.village_id" />
                             <AppDatePicker v-model="form.established_at" label="Tanggal Berdiri" :max="today" clearable :error="form.errors.established_at" />

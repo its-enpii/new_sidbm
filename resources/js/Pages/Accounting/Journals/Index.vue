@@ -100,26 +100,47 @@ function formatDate(v) {
     return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d);
 }
 
-const cashEvidenceLabels = {
-    BKM: 'BKM',
-    BKK: 'BKK',
-    BM: 'BM',
-};
-function cashEvidenceLabel(kind) {
-    return cashEvidenceLabels[kind] || 'Bukti';
+const documentMenuOpen = ref(false);
+const documentMenuTarget = ref(null);
+
+function isInstallmentJournal(row) {
+    return row.source_type === 'loan_installment'
+        || (row.source_type === 'legacy_transaksi' && /\bAngs\.?\b/iu.test(row.description || ''));
 }
 
-function journalPrintUrl(row) {
-    if (row.receipt_url) return row.receipt_url;
-    if (['BKM', 'BKK'].includes(row.cash_evidence_kind)) return row.cash_evidence_url;
-    return `/accounting/journals/${row.row_id}/print`;
+function journalDocuments(row) {
+    const entryId = row.row_id;
+    const documents = [];
+
+    if (isInstallmentJournal(row)) {
+        documents.push(
+            { label: 'Kuitansi', icon: 'receipt', url: `/accounting/journal-entries/${entryId}/installment-receipt` },
+            { label: 'Kuitansi Dot Matrix', icon: 'print', url: `/accounting/journal-entries/${entryId}/installment-receipt/matrix` },
+            { label: 'Kuitansi Thermal', icon: 'receipt', url: `/accounting/journal-entries/${entryId}/installment-receipt/thermal` },
+        );
+    } else if (row.source_type === 'legacy_transaksi') {
+        documents.push(
+            { label: 'Kuitansi', icon: 'receipt', url: `/accounting/journal-entries/${entryId}/installment-receipt` },
+            { label: 'Kuitansi Thermal', icon: 'receipt', url: `/accounting/journal-entries/${entryId}/installment-receipt/thermal` },
+        );
+    }
+
+    documents.push(
+        { label: 'Bukti Kas Masuk', icon: 'receipt_long', url: `/accounting/journals/${entryId}/cash-evidence/BKM` },
+        { label: 'Bukti Kas Keluar', icon: 'receipt_long', url: `/accounting/journals/${entryId}/cash-evidence/BKK` },
+        { label: 'Bukti Memorial', icon: 'receipt_long', url: `/accounting/journals/${entryId}/cash-evidence/BM` },
+        { label: 'Cetak Jurnal', icon: 'description', url: `/accounting/journals/${entryId}/print` },
+    );
+
+    return documents;
 }
 
-function journalPrintTitle(row) {
-    if (row.receipt_url) return 'Cetak Kuitansi Angsuran';
-    if (['BKM', 'BKK'].includes(row.cash_evidence_kind)) return `Cetak ${cashEvidenceLabel(row.cash_evidence_kind)}`;
-    return 'Cetak Jurnal';
+function openDocuments(row) {
+    documentMenuTarget.value = row;
+    documentMenuOpen.value = true;
 }
+
+const documentMenuItems = computed(() => documentMenuTarget.value ? journalDocuments(documentMenuTarget.value) : []);
 
 function apply(page = 1) {
     if (syncing.value) return;
@@ -333,20 +354,14 @@ function submitBulkReverse() {
                         </template>
                         <template #actions="{ row }">
                             <div class="inline-flex items-center gap-1">
-                                <a
-                                    :href="journalPrintUrl(row)"
-                                    target="_blank"
-                                    rel="noopener"
+                                <AppButton
+                                    variant="ghost"
+                                    size="compact"
+                                    icon="description"
+                                    @click="openDocuments(row)"
                                 >
-                                    <AppButton
-                                        variant="ghost"
-                                        size="compact"
-                                        icon="print"
-                                        icon-only
-                                        :title="journalPrintTitle(row)"
-                                        :aria-label="journalPrintTitle(row)"
-                                    />
-                                </a>
+                                    Dokumen
+                                </AppButton>
                                 <a
                                     v-if="can('journals.create') && allowReverse && row.can_edit"
                                     :href="`/accounting/journals/${row.row_id}/edit`"
@@ -422,6 +437,22 @@ function submitBulkReverse() {
                         </AppButton>
                     </div>
                 </form>
+            </AppModal>
+
+            <AppModal v-model="documentMenuOpen" :title="`Dokumen Jurnal #${documentMenuTarget?.id || ''}`" size="sm">
+                <div class="grid gap-2">
+                    <a
+                        v-for="documentItem in documentMenuItems"
+                        :key="documentItem.url"
+                        :href="documentItem.url"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <AppButton variant="secondary" size="compact" class="w-full justify-start" :icon="documentItem.icon">
+                            {{ documentItem.label }}
+                        </AppButton>
+                    </a>
+                </div>
             </AppModal>
         </div>
     </AuthenticatedLayout>

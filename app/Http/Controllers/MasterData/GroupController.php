@@ -58,13 +58,16 @@ final class GroupController
         return Inertia::render('MasterData/Groups/Index', compact('groups', 'search', 'perPage', 'sort', 'direction'));
     }
 
-    public function create(TenantGroupMasterDataProvisioner $masterData): Response
+    public function create(TenantGroupMasterDataProvisioner $masterData, GroupService $groups): Response
     {
         $masterData->ensureDefaults();
+        $options = $this->formOptions();
+        $villageId = (int) ($options['villages'][0]['row_id'] ?? 0);
 
         return Inertia::render('MasterData/Groups/Form', [
             'group' => null,
-            ...$this->formOptions(),
+            'preview_code' => $villageId > 0 ? $groups->previewCode($villageId) : '',
+            ...$options,
         ]);
     }
 
@@ -156,6 +159,7 @@ final class GroupController
 
         return Inertia::render('MasterData/Groups/Form', [
             'group' => $this->formGroup($group),
+            'preview_code' => $group->code,
             ...$this->formOptions(),
         ]);
     }
