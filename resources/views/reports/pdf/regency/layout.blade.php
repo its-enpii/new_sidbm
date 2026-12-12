@@ -35,7 +35,7 @@
                     @if (! empty($official_name))
                         <div style="font-size: 11px; font-weight: bold; color: #1f2937;">{{ strtoupper($official_name) }}</div>
                     @endif
-                    <div style="font-size: 10px; color: #374151;">SISTEM INFORMASI KEUANGAN GABUNGAN KECAMATAN / UPK DBM</div>
+                    <div style="font-size: 10px; color: #374151;">SISTEM INFORMASI KEUANGAN GABUNGAN KECAMATAN</div>
                     @if (! empty($regency_address))
                         <div style="font-size: 9px; color: #6b7280;">{{ $regency_address }}</div>
                     @endif

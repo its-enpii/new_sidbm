@@ -25,6 +25,8 @@ const columns = [
     { key: 'status', label: 'Status', sortable: true },
 ];
 
+const rowHref = (row) => `/billing/invoices/${row.row_id}`;
+
 const purposeLabels = {
     subscription: 'Langganan',
     setup: 'Setup',
@@ -92,6 +94,7 @@ function statusLabel(status) {
                         :columns="columns"
                         :pagination="invoices"
                         url="/billing/invoices"
+                        :row-href="rowHref"
                         :search="search"
                         :per-page="perPage"
                         :sort="sort"
@@ -119,11 +122,6 @@ function statusLabel(status) {
                         </template>
                         <template #cell-status="{ row }">
                             <AppBadge :tone="tone(row.status)">{{ statusLabel(row.status) }}</AppBadge>
-                        </template>
-                        <template #actions="{ row }">
-                            <Link :href="`/billing/invoices/${row.row_id}`">
-                                <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
-                            </Link>
                         </template>
                     </SmartDataTable>
                 </div>

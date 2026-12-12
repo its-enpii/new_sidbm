@@ -18,6 +18,9 @@ import { useConfirm } from '../../../composables/useConfirm';
 const { can } = useCan();
 const { confirm: confirmAction } = useConfirm();
 
+// Catatan #9: tombol Detail dihapus, klik baris membuka detail.
+const rowHref = (row) => `/lending/loans/${row.row_id}`;
+
 async function confirmDelete(row) {
     if (!await confirmAction({
         title: 'Hapus Proposal Pinjaman',
@@ -183,6 +186,7 @@ const emptyMessages = {
                         :columns="columns"
                         :pagination="loans"
                         :url="`/lending/loans?tab=${tab}`"
+                        :row-href="rowHref"
                         :search="search"
                         :per-page="perPage"
                         :sort="sort"
@@ -265,9 +269,6 @@ const emptyMessages = {
 
                         <template #actions="{ row }">
                             <div class="flex items-center justify-end gap-1">
-                                <Link :href="`/lending/loans/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
-                                </Link>
                                 <a :href="loanPrintUrl(row)" target="_blank" rel="noopener">
                                     <AppButton variant="ghost" size="compact" icon="print" icon-only aria-label="Cetak dokumen pinjaman" />
                                 </a>
