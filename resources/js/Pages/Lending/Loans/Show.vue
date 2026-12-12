@@ -246,6 +246,7 @@ const paymentRows = computed(() => {
         return {
             paid_at: p.paid_at,
             journal_entry_row_id: p.journal_entry_row_id ?? null,
+            member_row_id: p.member_row_id ?? null,
             pokok: Number(p.principal_paid || 0),
             jasa: Number(p.interest_paid || 0),
             sum_pokok: sumPokok,
@@ -262,6 +263,12 @@ function paymentReceiptUrl(row) {
     }
 
     return `/lending/loans/${props.loan.row_id}/card/reprint`;
+}
+
+function paymentCardMemberUrl(row) {
+    if (!row.member_row_id) return null;
+
+    return (props.card_member_urls ?? []).find((entry) => String(entry.member_row_id) === String(row.member_row_id))?.url ?? null;
 }
 
 const verifyForm = useForm({
@@ -1344,9 +1351,17 @@ function setAllocatedAmount(memberRowId, value) {
                                 <td class="py-3 px-4 text-right text-error">{{ currency(row.tunggakan_pokok) }}</td>
                                 <td class="py-3 pl-4 text-right text-error">{{ currency(row.tunggakan_jasa) }}</td>
                                 <td class="py-3 pl-4 text-right">
-                                    <a :href="paymentReceiptUrl(row)" target="_blank" rel="noopener">
-                                        <AppButton variant="ghost" size="compact" icon="print" icon-only aria-label="Cetak dokumen pembayaran" />
-                                    </a>
+                                    <div class="flex gap-1 justify-end">
+                                        <a :href="paymentReceiptUrl(row)" target="_blank" rel="noopener">
+                                            <AppButton variant="ghost" size="compact" icon="receipt" icon-only aria-label="Cetak kuitansi pembayaran" />
+                                        </a>
+                                        <a v-if="paymentCardMemberUrl(row)" :href="paymentCardMemberUrl(row)" target="_blank" rel="noopener">
+                                            <AppButton variant="ghost" size="compact" icon="badge" icon-only aria-label="Cetak kartu angsuran anggota" />
+                                        </a>
+                                        <a v-if="card_url" :href="card_url" target="_blank" rel="noopener">
+                                            <AppButton variant="ghost" size="compact" icon="credit_card" icon-only aria-label="Cetak kartu angsuran kelompok" />
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>

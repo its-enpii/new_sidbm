@@ -94,11 +94,14 @@ final class EntityLoanHistoryService
         }
         foreach ($asBeneficiary as $r) {
             $id = (int) $r->row_id;
+            $allocated = $r->allocated_amount !== null ? round((float) $r->allocated_amount, 2) : null;
             if (isset($byRowId[$id])) {
                 $byRowId[$id]['role'] = 'borrower+beneficiary';
-                $byRowId[$id]['allocated_amount'] = $r->allocated_amount !== null
-                    ? round((float) $r->allocated_amount, 2)
-                    : $byRowId[$id]['allocated_amount'];
+                $byRowId[$id]['allocated_amount'] = $allocated ?? $byRowId[$id]['allocated_amount'];
+                if ($allocated !== null) {
+                    $byRowId[$id]['principal_amount'] = $allocated;
+                    $byRowId[$id]['loan_principal_amount'] = round((float) ($r->principal_amount ?? 0), 2);
+                }
                 if (empty($byRowId[$id]['group_name']) && $r->group_name) {
                     $byRowId[$id]['group_name'] = (string) $r->group_name;
                 }
@@ -106,7 +109,7 @@ final class EntityLoanHistoryService
                 $byRowId[$id] = $this->presentLoan(
                     $r,
                     role: 'beneficiary',
-                    allocated: $r->allocated_amount !== null ? (float) $r->allocated_amount : null,
+                    allocated: $allocated,
                     groupName: $r->group_name ? (string) $r->group_name : null,
                 );
             }
@@ -165,6 +168,9 @@ final class EntityLoanHistoryService
      */
     private function presentLoan(object $r, string $role, ?float $allocated, ?string $groupName): array
     {
+        $loanPrincipalAmount = round((float) ($r->principal_amount ?? 0), 2);
+        $allocatedAmount = $allocated !== null ? round($allocated, 2) : null;
+
         return [
             'row_id' => (int) $r->row_id,
             'id' => (int) $r->id,
@@ -172,8 +178,9 @@ final class EntityLoanHistoryService
             'status' => (string) ($r->status ?? ''),
             'product_code' => $r->product_code ? (string) $r->product_code : null,
             'product_name' => $r->product_name ? (string) $r->product_name : null,
-            'principal_amount' => round((float) ($r->principal_amount ?? 0), 2),
-            'allocated_amount' => $allocated !== null ? round($allocated, 2) : null,
+            'principal_amount' => $role === 'beneficiary' && $allocatedAmount !== null ? $allocatedAmount : $loanPrincipalAmount,
+            'loan_principal_amount' => $loanPrincipalAmount,
+            'allocated_amount' => $allocatedAmount,
             'principal_remaining' => null,
             'disbursed_at' => $r->disbursed_at ? substr((string) $r->disbursed_at, 0, 10) : null,
             'completed_at' => $r->completed_at ? substr((string) $r->completed_at, 0, 10) : null,
