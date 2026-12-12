@@ -7,6 +7,7 @@ namespace App\Domain\Membership\Services;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupMember;
 use App\Domain\Membership\Models\GroupOfficer;
+use App\Models\Tenant\OrganizationUnit;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -16,10 +17,10 @@ final class GroupService
     {
         foreach (range(1, 3) as $attempt) {
             try {
-                return DB::connection('tenant')->transaction(function () use ($data): Group {
+                return DB::connection('tenant')->transaction(function () use ($data, $attempt): Group {
                     $group = Group::query()->create([
                         ...$this->attributes($data),
-                        'code' => $this->randomCode(),
+                        'code' => $this->generateCode((int) $data['village_id'], $attempt - 1),
                     ]);
                     $this->sync($group, $data);
 
@@ -44,6 +45,11 @@ final class GroupService
 
             return $locked->fresh()->load($this->relations());
         });
+    }
+
+    public function previewCode(int $villageId): string
+    {
+        return $this->generateCode($villageId);
     }
 
     private function attributes(array $data): array
@@ -117,14 +123,18 @@ final class GroupService
         }
     }
 
-    private function randomCode(): string
+    private function generateCode(int $villageId, int $offset = 0): string
     {
-        $code = '';
-        foreach (range(1, 14) as $_) {
-            $code .= (string) random_int(0, 9);
-        }
+        $villageCode = OrganizationUnit::query()
+            ->where('row_id', $villageId)
+            ->where('type', 'village')
+            ->value('code');
+        $prefix = preg_replace('/\D+/', '', (string) $villageCode) ?? '';
+        $sequence = Group::withTrashed()
+            ->where('organization_unit_row_id', $villageId)
+            ->count() + 1 + $offset;
 
-        return $code;
+        return $prefix.sprintf('%04d', $sequence);
     }
 
     private function relations(): array

@@ -75,6 +75,17 @@ final class GroupController
         return to_route('master-data.groups.index')->with('success', 'Kelompok berhasil ditambahkan.');
     }
 
+    public function previewCode(Request $request, GroupService $groups): JsonResponse
+    {
+        $villageId = (int) $request->query('village_id', 0);
+
+        if ($villageId < 1 || ! OrganizationUnit::query()->villages()->active()->whereKey($villageId)->exists()) {
+            throw ValidationException::withMessages(['village_id' => 'Desa tidak valid.']);
+        }
+
+        return response()->json(['code' => $groups->previewCode($villageId)]);
+    }
+
     public function show(Group $group, EntityLoanHistoryService $loanHistory): Response
     {
         $group->load([
@@ -319,12 +330,16 @@ final class GroupController
 
     private function memberOption(Member $member): array
     {
+        $name = $member->person?->full_name;
+        $nik = $member->person?->national_identity_number;
+        $identifier = filled($nik) ? $nik : $member->member_number;
+
         return [
             'value' => $member->row_id,
-            'label' => $member->person?->full_name.' · '.$member->member_number,
+            'label' => ($name ?? '—').' · '.($identifier ?? '—'),
             'member_number' => $member->member_number,
-            'name' => $member->person?->full_name,
-            'nik' => $member->person?->national_identity_number,
+            'name' => $name,
+            'nik' => $nik,
         ];
     }
 

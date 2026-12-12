@@ -401,6 +401,7 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
 
         Route::get('/groups', [GroupController::class, 'index'])->name('groups.index');
         Route::get('/groups/create', [GroupController::class, 'create'])->name('groups.create');
+        Route::get('/groups/preview-code', [GroupController::class, 'previewCode'])->name('groups.preview-code');
         Route::get('/groups/export', [GroupController::class, 'export'])->name('groups.export');
         Route::post('/groups/import', [GroupController::class, 'import'])->name('groups.import');
         Route::get('/groups/member-options', [GroupController::class, 'memberOptions'])->name('groups.member-options');
