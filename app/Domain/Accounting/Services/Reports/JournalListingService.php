@@ -147,6 +147,9 @@ final readonly class JournalListingService
                 'per_page' => $perPage,
                 'total' => $totalLines,
                 'last_page' => $lastPage,
+                // SmartDataTable merender "Menampilkan from–to dari total data".
+                'from' => $totalLines > 0 ? ($page - 1) * $perPage + 1 : null,
+                'to' => $totalLines > 0 ? min($page * $perPage, $totalLines) : null,
             ],
             'totals' => $periodTotals,
             'page_totals' => [

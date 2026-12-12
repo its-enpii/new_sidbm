@@ -174,6 +174,10 @@ final class JournalBrowseService
                 'per_page' => $perPage,
                 'total' => $total,
                 'last_page' => $lastPage,
+                // SmartDataTable merender "Menampilkan from–to dari total data".
+                // Tanpa from/to pager selalu jatuh ke fallback 0–0 walau baris terisi.
+                'from' => $total > 0 ? ($page - 1) * $perPage + 1 : null,
+                'to' => $total > 0 ? min($page * $perPage, $total) : null,
             ],
             'filters' => [
                 'from' => $fromDate,

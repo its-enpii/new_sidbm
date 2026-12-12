@@ -27,8 +27,10 @@ const props = defineProps({
 const query = ref(props.search);
 let timer;
 const processing = computed(() => router.processing);
-const currentPage = computed(() => Number(props.pagination.current_page || 1));
-const lastPage = computed(() => Number(props.pagination.last_page || 1));
+// Sebagian service mengirim `page`, sebagian `current_page`. Terima keduanya agar
+// nomor halaman aktif tidak selalu jatuh ke 1 (pager jadi bohong).
+const currentPage = computed(() => Number(props.pagination.current_page ?? props.pagination.page ?? 1));
+const lastPage = computed(() => Number(props.pagination.last_page ?? 1));
 const pages = computed(() => {
     const start = Math.max(1, Math.min(currentPage.value - 2, lastPage.value - 4));
     const end = Math.min(lastPage.value, start + 4);
