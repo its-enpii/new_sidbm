@@ -392,7 +392,7 @@ function balanceAllocationRemainder(field) {
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
-                    <SmartSelect v-model="form.loan_id" :options="props.loanOptions" label="Pinjaman" placeholder="Cari pinjaman..." required searchable search-placeholder="Cari pinjaman..." hint="Pilih pinjaman yang sedang berjalan" />
+                    <SmartSelect v-model="form.loan_id" :options="props.loanOptions" label="Pinjaman" placeholder="Cari pinjaman..." required searchable search-placeholder="Cari pinjaman..." />
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppDatePicker v-model="form.transaction_date" label="Tanggal Angsuran" required :error="form.errors.transaction_date" />

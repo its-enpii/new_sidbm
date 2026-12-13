@@ -108,7 +108,6 @@ function submit() {
                         v-model="form.status_notes"
                         label="Catatan perubahan status"
                         :error="form.errors.status_notes"
-                        hint="Diisi jika status berubah"
                     />
                     <div class="flex justify-end gap-2 pt-2">
                         <Link :href="`/accounting/assets/${asset.row_id}`">
