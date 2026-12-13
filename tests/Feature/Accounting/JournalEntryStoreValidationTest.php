@@ -88,6 +88,23 @@ final class JournalEntryStoreValidationTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_create_form_renders_existing_contract(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/accounting/journal-entries/create')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Accounting/JournalEntries/Create')
+                ->has('transactionTypes')
+                ->has('labels')
+                ->has('options')
+                ->has('accountOptions')
+                ->has('today')
+                ->has('history')
+                ->has('presetType')
+            );
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
