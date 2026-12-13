@@ -7,7 +7,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
     modelValue: { type: [String, Number], default: '' },
     options: { type: Array, default: () => [] },
-    label: { type: String, required: true },
+    label: { type: String, default: '' },
     placeholder: { type: String, default: null },
     error: { type: String, default: null },
     hint: { type: String, default: null },
@@ -256,7 +256,8 @@ watch(() => props.modelValue, (value) => {
 
 <template>
     <div class="space-y-2" :data-smart-select="selectId">
-        <label v-if="!hideLabel" :for="selectId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
+        <label v-if="label && !hideLabel" :for="selectId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
+        <label v-else-if="label" :for="selectId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <button
                 :id="selectId"
@@ -267,7 +268,7 @@ watch(() => props.modelValue, (value) => {
                 :aria-controls="`${selectId}-listbox`"
                 :aria-invalid="Boolean(error)"
                 :aria-required="required"
-                :aria-label="label"
+                :aria-label="label || placeholder || undefined"
                 :disabled="disabled"
                 class="flex h-10 w-full items-center justify-between rounded-lg border bg-surface-container-lowest px-3 pr-12 text-left text-[13px] text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
                 :class="error ? 'border-error' : 'border-outline-variant'"

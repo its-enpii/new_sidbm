@@ -26,9 +26,9 @@ const variants = {
 
 const sizes = {
     compact: 'h-10 px-3 text-sm',
-    sm: 'h-8 px-3 text-sm',
+    sm: 'h-10 px-3 text-sm',
     default: 'h-10 px-5',
-    large: 'h-12 px-6 text-lg',
+    large: 'h-10 px-6 text-base',
 };
 </script>
 

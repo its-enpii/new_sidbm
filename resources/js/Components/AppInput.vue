@@ -8,7 +8,7 @@ import AppTooltip from './AppTooltip.vue';
 const model = defineModel({ type: [String, Number], default: '' });
 const props = defineProps({
     id: { type: String, default: null },
-    label: { type: String, required: true },
+    label: { type: String, default: '' },
     type: { type: String, default: 'text' },
     icon: { type: String, default: null },
     error: { type: String, default: null },
@@ -25,17 +25,18 @@ const inputId = props.id || generatedId;
 
 <template>
     <div class="space-y-2">
-        <div v-if="!hideLabel" class="flex items-center gap-1.5 ml-1">
+        <div v-if="label && !hideLabel" class="flex items-center gap-1.5 ml-1">
             <label :for="inputId" class="block text-sm font-medium text-primary">{{ label }}</label>
             <AppTooltip v-if="tooltip" :id="`${inputId}-tooltip`" :text="tooltip" />
         </div>
-        <label v-else :for="inputId" class="sr-only">{{ label }}</label>
+        <label v-else-if="label" :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-outline" />
             <input
                 :id="inputId"
                 v-model="model"
                 :type="type"
+                :aria-label="label || placeholder || undefined"
                 :aria-invalid="Boolean(error)"
                 :aria-describedby="[
                     error && `${inputId}-error`,
