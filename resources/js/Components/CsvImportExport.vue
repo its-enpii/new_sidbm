@@ -42,6 +42,8 @@ function submitImport() {
         },
     });
 }
+
+defineExpose({ exportCsv, openImport });
 </script>
 
 <template>

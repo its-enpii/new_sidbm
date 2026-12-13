@@ -554,7 +554,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <div class="space-y-4">
                             <!-- Sistem Bunga (Segmented Card Selection) -->
                             <div>
-                                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                                <label class="mb-1.5 block text-xs font-medium text-on-surface-variant">
                                     Sistem Perhitungan Bunga
                                 </label>
                                 <AppFilterPill
@@ -571,7 +571,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                             <!-- Suku Bunga & Rate Unit Switcher -->
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <label class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                                    <label class="text-xs font-medium text-on-surface-variant">
                                         Suku Bunga / Jasa
                                     </label>
                                     <AppFilterPill

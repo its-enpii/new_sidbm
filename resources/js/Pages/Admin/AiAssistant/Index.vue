@@ -942,7 +942,7 @@ onBeforeUnmount(() => {
                     <form class="space-y-4" @submit.prevent="submitUpload">
                         <AppInput v-model="uploadForm.title" label="Judul (opsional)" placeholder="Mis. Buku Pedoman Koperasi 2024" />
                         <div>
-                            <label class="mb-1 block text-sm font-bold uppercase tracking-wider text-primary">File</label>
+                            <label class="mb-1 block text-sm font-medium text-primary">File</label>
                             <label
                                 class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-lowest px-4 py-6 text-center transition-colors hover:border-primary"
                                 :class="uploadDragOver ? 'border-primary bg-primary/5' : ''"
