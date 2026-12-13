@@ -122,33 +122,28 @@ const social = computed(() => props.settings?.social ?? {});
 
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-sm font-medium text-primary">Nama <span class="text-error">*</span></label>
-                                    <AppInput v-model="form.name" label="Nama" type="text" maxlength="120" required placeholder="Nama lengkap" hide-label :error="form.errors.name" />
+                                    <AppInput v-model="form.name" label="Nama" type="text" maxlength="120" required placeholder="Nama lengkap" :error="form.errors.name" />
                                     <p v-if="form.errors.name" class="mt-1 text-xs text-error">{{ form.errors.name }}</p>
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-sm font-medium text-primary">Email</label>
-                                    <AppInput v-model="form.email" label="Email" type="email" maxlength="255" placeholder="nama@email.com" hide-label :error="form.errors.email" />
+                                    <AppInput v-model="form.email" label="Email" type="email" maxlength="255" placeholder="nama@email.com" :error="form.errors.email" />
                                     <p v-if="form.errors.email" class="mt-1 text-xs text-error">{{ form.errors.email }}</p>
                                 </div>
                             </div>
 
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-sm font-medium text-primary">Telepon</label>
-                                    <AppInput v-model="form.phone" label="Telepon" type="text" maxlength="40" placeholder="08xx-xxxx-xxxx" hide-label :error="form.errors.phone" />
+                                    <AppInput v-model="form.phone" label="Telepon" type="text" maxlength="40" placeholder="08xx-xxxx-xxxx" :error="form.errors.phone" />
                                     <p v-if="form.errors.phone" class="mt-1 text-xs text-error">{{ form.errors.phone }}</p>
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-sm font-medium text-primary">Subjek</label>
-                                    <AppInput v-model="form.subject" label="Subjek" type="text" maxlength="200" placeholder="Perihal pesan" hide-label :error="form.errors.subject" />
+                                    <AppInput v-model="form.subject" label="Subjek" type="text" maxlength="200" placeholder="Perihal pesan" :error="form.errors.subject" />
                                     <p v-if="form.errors.subject" class="mt-1 text-xs text-error">{{ form.errors.subject }}</p>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="mb-1 block text-sm font-medium text-primary">Pesan <span class="text-error">*</span></label>
-                                <AppTextarea v-model="form.message" label="Pesan" rows="5" maxlength="5000" required placeholder="Tuliskan pesan Anda di sini..." hide-label :error="form.errors.message" />
+                                <AppTextarea v-model="form.message" label="Pesan" rows="5" maxlength="5000" required placeholder="Tuliskan pesan Anda di sini..." :error="form.errors.message" />
                                 <p v-if="form.errors.message" class="mt-1 text-xs text-error">{{ form.errors.message }}</p>
                             </div>
 
