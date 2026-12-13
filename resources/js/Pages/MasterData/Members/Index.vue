@@ -72,7 +72,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                 <div v-if="can('members.manage')" class="flex items-center gap-2">
                     <Link href="/master-data/members/create"><AppButton icon="add">Tambah Anggota</AppButton></Link>
                     <div ref="actionsRef" class="relative" @click.stop>
-                        <AppIconButton name="more_vert" tooltip="Aksi lainnya" aria-label="Aksi lainnya" @click="toggleActions" />
+                        <AppIconButton name="more_vert" aria-label="Aksi lainnya" @click="toggleActions" />
                         <Transition
                             enter-active-class="transition duration-150 ease-out"
                             enter-from-class="transform scale-95 opacity-0 -translate-y-1"

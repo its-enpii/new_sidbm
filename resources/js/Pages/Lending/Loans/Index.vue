@@ -172,7 +172,7 @@ const emptyMessages = {
                 <div class="flex items-center gap-2">
                     <Link v-if="can('loans.propose')" href="/lending/loans/create"><AppButton icon="add">Ajukan Pinjaman</AppButton></Link>
                     <div ref="actionsRef" class="relative" @click.stop>
-                        <AppIconButton name="more_vert" tooltip="Aksi lainnya" aria-label="Aksi lainnya" @click="toggleActions" />
+                        <AppIconButton name="more_vert" aria-label="Aksi lainnya" @click="toggleActions" />
                         <Transition
                             enter-active-class="transition duration-150 ease-out"
                             enter-from-class="transform scale-95 opacity-0 -translate-y-1"

@@ -366,7 +366,51 @@ final class JournalEntryController
             ->pluck('lb.member_row_id')
             ->all();
 
-        $memberIdSet = array_unique(array_merge($memberIds, $beneficiaryMemberIds));
+        $loanGroupRows = DB::connection('tenant')
+            ->table('loan_borrowers as b')
+            ->where('b.tenant_id', $tenantId)
+            ->whereIn('b.loan_row_id', $loanRowIds)
+            ->whereNotNull('b.group_row_id')
+            ->get(['b.loan_row_id', 'b.group_row_id']);
+
+        $groupRowIds = $loanGroupRows->pluck('group_row_id')->unique()->values()->all();
+
+        $ketuaByGroup = [];
+        if ($groupRowIds !== []) {
+            $ketuaMinRowIds = DB::connection('tenant')
+                ->table('group_officers')
+                ->where('tenant_id', $tenantId)
+                ->whereIn('group_row_id', $groupRowIds)
+                ->whereRaw("LOWER(position) IN ('ketua','chief','chair')")
+                ->groupBy('group_row_id')
+                ->selectRaw('group_row_id, MIN(row_id) as row_id');
+
+            $ketuaByGroup = DB::connection('tenant')
+                ->table('group_officers as go')
+                ->joinSub($ketuaMinRowIds, 'picked', function ($j): void {
+                    $j->on('picked.row_id', '=', 'go.row_id');
+                })
+                ->where('go.tenant_id', $tenantId)
+                ->get(['go.group_row_id', 'go.member_row_id'])
+                ->keyBy('group_row_id')
+                ->all();
+        }
+
+        $ketuaRows = [];
+        $ketuaMemberIds = [];
+        foreach ($loanGroupRows as $loanGroupRow) {
+            $ketua = $ketuaByGroup[(int) $loanGroupRow->group_row_id] ?? null;
+            if ($ketua === null || $ketua->member_row_id === null) {
+                continue;
+            }
+            $ketuaMemberIds[] = (int) $ketua->member_row_id;
+            $ketuaRows[] = (object) [
+                'loan_row_id' => (int) $loanGroupRow->loan_row_id,
+                'member_row_id' => (int) $ketua->member_row_id,
+            ];
+        }
+
+        $memberIdSet = array_unique(array_merge($memberIds, $beneficiaryMemberIds, $ketuaMemberIds));
 
         if ($memberIdSet === []) {
             return [];
@@ -402,7 +446,7 @@ final class JournalEntryController
         $seen = [];
         $options = [];
 
-        foreach (array_merge($borrowerRows->all(), $beneficiaryRows->all()) as $row) {
+        foreach (array_merge($borrowerRows->all(), $beneficiaryRows->all(), $ketuaRows) as $row) {
             $loanRowId = (int) $row->loan_row_id;
             $memberRowId = (int) $row->member_row_id;
             $member = $memberById->get($memberRowId);
