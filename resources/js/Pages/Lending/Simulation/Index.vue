@@ -634,7 +634,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                 <!-- Right Column: KPIs & Schedule Table (7 cols on lg) -->
                 <div class="lg:col-span-7 space-y-5">
                     <!-- 4 Summary KPI Cards -->
-                    <div class="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+                    <div class="grid grid-cols-2 gap-3.5 2xl:grid-cols-4">
                         <!-- Card 1: Pokok Pinjaman -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
