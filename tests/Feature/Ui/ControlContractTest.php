@@ -73,9 +73,12 @@ final class ControlContractTest extends TestCase
     {
         foreach (['Create.vue', 'Edit.vue'] as $name) {
             $source = (string) file_get_contents($this->pages.'/Accounting/JournalEntries/'.$name);
+            $templatePos = strpos($source, '<template>');
+            self::assertIsInt($templatePos, $name.' tidak memuat blok template');
+            $template = substr($source, $templatePos);
 
-            $accountPos = strpos($source, 'form.sumber_dana_row_id');
-            $descriptionPos = strpos($source, 'form.description');
+            $accountPos = strpos($template, 'form.sumber_dana_row_id');
+            $descriptionPos = strpos($template, 'form.description');
 
             self::assertIsInt($accountPos, $name.' tidak memuat pemilih akun');
             self::assertIsInt($descriptionPos, $name.' tidak memuat keterangan');
