@@ -22,25 +22,12 @@ final class AssetController
         private readonly AssetService $assets,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): RedirectResponse
     {
         $this->permissions->denyUnless($request->user(), 'assets.view');
 
-        $q = $request->query('q', $request->query('search'));
-        $status = $request->query('status');
-        $category = $request->query('category');
-        $perPage = max(10, min(100, (int) $request->query('per_page', 15)));
-        $asOf = (string) $request->query('as_of', '');
-
-        $payload = $this->assets->index(
-            q: is_string($q) ? $q : null,
-            status: is_string($status) ? $status : null,
-            categoryId: is_numeric($category) ? (int) $category : null,
-            perPage: $perPage,
-            asOf: $asOf,
-        );
-
-        return Inertia::render('Assets/Index', $payload);
+        // Catatan #10b: halaman daftar aset dihapus; aset dilihat dari laporan (Rekap Aset Tetap).
+        return to_route('accounting.reports.index');
     }
 
     public function show(Request $request, Asset $asset): Response
@@ -88,7 +75,7 @@ final class AssetController
 
         $this->assets->delete($asset);
 
-        return to_route('accounting.assets.index')->with('success', 'Inventaris dihapus.');
+        return to_route('accounting.reports.index')->with('success', 'Inventaris dihapus.');
     }
 
     /**

@@ -292,7 +292,7 @@ Format cetak dirancang berukuran standar ringkas (14 cm x 9 cm) lengkap dengan k
 
 ## 7. Inventaris & Aset Tetap
 
-**Menu:** `Transaksi -> Daftar Inventaris` (`/accounting/assets`)
+**Menu:** Aset dilihat dari laporan - `Pelaporan -> Rekap Aset Tetap`. Halaman daftar `/accounting/assets` dihapus (dialihkan ke halaman laporan); detail aset tetap dapat dibuka dari tautan internal.
 
 ### 7.1 Pencatatan Aset
 Mencatat seluruh kekayaan aset tetap lembaga (Gedung kantor, Komputer, Laptop, Sepeda Motor operasional, Meja/Kursi kantor, Brankas):

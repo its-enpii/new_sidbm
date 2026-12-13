@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Assets;
 
 use App\Domain\Assets\Models\Asset;
-use App\Domain\Assets\Models\AssetCategory;
 use App\Domain\Assets\Services\AssetService;
 use App\Models\User;
 use App\Tenancy\Middleware\ResolveTenant;
@@ -47,18 +46,15 @@ final class AssetTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_index_seeds_categories_and_lists(): void
+    public function test_index_redirects_to_reports(): void
     {
+        // Catatan #10b: halaman daftar aset dihapus; aset dilihat dari laporan (Rekap Aset Tetap).
         $this->actingAs($this->user)
             ->get('/accounting/assets')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Assets/Index')
-                ->has('categories')
-                ->where('counts.total', 0)
-            );
+            ->assertRedirect(route('accounting.reports.index'));
 
-        self::assertGreaterThanOrEqual(5, AssetCategory::query()->count());
+        // Register aset tetap berfungsi: kategori default disemai lewat service, bukan lewat halaman daftar.
+        self::assertGreaterThanOrEqual(5, count(app(AssetService::class)->categoryOptions()));
     }
 
     public function test_show_with_book_value(): void

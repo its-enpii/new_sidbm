@@ -8,7 +8,7 @@
 | 4 | 5.4 Period close page | GET /accounting/period-close | status < 500 | status=200 | PASS |
 | 5 | 5.5 Tax estimate | GET /accounting/tax-estimate | status < 500 | status=200 | PASS |
 | 6 | 5.6 Reports hub (10) | GET /accounting/reports/{10 reports} | all 2xx/3xx | trial-balance=200, balance-sheet=200, income-statement=200, general-ledger=200, cash-flow=200, equity-change=200, calk=200, journals=200, financial-health=200, annual-pack=200 | PASS |
-| 7 | 5.7 Assets list | GET /accounting/assets | status < 500 | status=200 | PASS |
+| 7 | 5.7 Assets list | GET /accounting/assets | dialihkan ke `/accounting/reports` (Catatan #10b) | status=302 | PASS |
 | 8 | 5.1 COA list | GET /accounting/chart-of-accounts | status < 500 | status=200 | PASS |
 | 9 | 5.2 Journal create form | GET /accounting/journal-entries/create | status < 500 | status=200 | PASS |
 | 10 | 5.3 Journals browse | GET /accounting/journals | status < 500 | status=200 | PASS |

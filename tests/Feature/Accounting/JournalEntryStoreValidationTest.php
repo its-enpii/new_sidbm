@@ -206,15 +206,14 @@ final class JournalEntryStoreValidationTest extends TestCase
         self::assertSame(48, (int) $asset->useful_life_months);
         self::assertSame((int) $asset->row_id, (int) $entry->source_row_id);
 
-        // Muncul di halaman inventaris.
+        // Aset tercatat di register dan tetap dapat dibuka detailnya (daftar aset dihapus, Catatan #10b).
         $this->actingAs($this->user)
-            ->get('/accounting/assets')
+            ->get('/accounting/assets/'.$asset->row_id)
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('Assets/Index')
-                ->where('counts.total', 1)
-                ->where('assets.data.0.name', 'Laptop Uji')
-                ->where('assets.data.0.row_id', (int) $asset->row_id)
+                ->component('Assets/Show')
+                ->where('asset.name', 'Laptop Uji')
+                ->where('asset.row_id', (int) $asset->row_id)
             );
     }
 }

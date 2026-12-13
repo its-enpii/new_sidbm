@@ -22,7 +22,7 @@ Dokumentasi Arsitektur: PROJECT_OVERVIEW.md, DATABASE_STRUCTURE.md, CUTOVER_RUNB
 | Paket LPJ Tahunan | ✅ Selesai | Cover Buku LPJ, Surat Pengantar, Berita Acara, MoU, Hub LPJ Pack |
 | Dokumen Perguliran (37 Dokumen) | ✅ Selesai | SPK, Cover Proposal, Rekomendasi Kredit, Surat Kuasa, Tanggung Renteng, Jadwal Angsuran, Kartu Pinjaman, dll. |
 | Tutup Buku & Alokasi Laba | ✅ Selesai | Tutup/Buka periode fiskal + Jurnal alokasi laba otomatis |
-| Inventaris / Aset Tetap | ✅ Selesai | Register aset, Jurnal pembelian inventaris, Nilai buku & akumulasi penyusutan |
+| Inventaris / Aset Tetap | ✅ Selesai | Register aset dan jurnal pembelian inventaris tetap ada; daftar aset dihapus — aset dilihat dari laporan (Catatan #10b) |
 | E-Budgeting / RAPB | ✅ Selesai | Input anggaran per akun per bulan, navigasi tahun, simpan RAPB |
 | Global Search | ✅ Selesai | Omnibox search header (anggota, kelompok, pinjaman, jurnal, aset) |
 | SaaS Billing & Payment Gateway | ✅ Selesai | Multi Payment Gateway (Duitku & Tripay) dengan In-app Payment Channel (QRIS, E-Wallet, VA Bank, Credit Card), Auto-Invoice Scheduler, Active Gateway Switcher, dan Overdue Grace Period Suspension |

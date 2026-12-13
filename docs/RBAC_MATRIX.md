@@ -16,7 +16,7 @@ Platform `/admin/*` = **superadmin only** (bukan role tenant).
 | SIDBM | Register Proposal | `/lending/loans/create` | `loans.propose` |
 | SIDBM | Tahapan Perguliran | `/lending/loans` | `loans.view` |
 | Transaksi | Daftar Jurnal | `/accounting/journals` | `journals.view` |
-| Transaksi | Daftar Inventaris | `/accounting/assets` | `assets.view` |
+| Transaksi | Daftar Inventaris (dialihkan ke laporan) | `/accounting/assets` → `/accounting/reports` | `assets.view` |
 | Transaksi | Jurnal Umum | `/accounting/journal-entries/create` | `journals.create` |
 | Transaksi | Jurnal Angsuran | `/accounting/journal-entries/installment` | `installments.record` |
 | Keuangan | Bagan Akun | `/accounting/chart-of-accounts` | `journals.view` |

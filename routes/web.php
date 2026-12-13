@@ -587,8 +587,9 @@ Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function ():
         Route::put('/accounts/{account}', [ChartOfAccountsController::class, 'update'])->name('accounts.update');
 
         // Assets -> gerbang `feature:assets`
+        // Catatan #10b: halaman daftar aset dihapus (aset dilihat dari laporan). URL lama dialihkan.
         Route::middleware('feature:assets')->group(function (): void {
-            Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
+            Route::get('/assets', fn () => to_route('accounting.reports.index'))->name('assets.index');
             Route::get('/assets/{asset}', [AssetController::class, 'show'])->whereNumber('asset')->name('assets.show');
             Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->whereNumber('asset')->name('assets.edit');
             Route::put('/assets/{asset}', [AssetController::class, 'update'])->whereNumber('asset')->name('assets.update');
