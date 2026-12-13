@@ -426,8 +426,16 @@ final class LoanController
         return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Pemanfaat berhasil dihapus dari proposal.');
     }
 
-    public function show(Loan $loan): Response
+    public function show(Request $request, Loan $loan): Response
     {
+        $returnTo = $request->query('from');
+        $returnTo = is_string($returnTo)
+            && strlen($returnTo) <= 512
+            && str_starts_with($returnTo, '/')
+            && ! str_starts_with($returnTo, '//')
+                ? $returnTo
+                : null;
+
         $loan->load([
             'product:row_id,code,name,default_interest_rate,default_term_months',
             'borrower.group.village:row_id,name',
@@ -446,6 +454,7 @@ final class LoanController
 
         return Inertia::render('Lending/Loans/Show', [
             'loan' => $this->presentLoanDetail($loan),
+            'return_to' => $returnTo,
             'card_url' => $loan->installments->isNotEmpty()
                 ? route('lending.loans.card', ['loan' => $loan->row_id])
                 : null,
