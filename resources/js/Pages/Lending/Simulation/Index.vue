@@ -637,9 +637,9 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     <div class="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
                         <!-- Card 1: Pokok Pinjaman -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pokok Pinjaman</span>
-                                <span class="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="min-w-0 text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Pokok Pinjaman</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                                     <AppIcon name="account_balance_wallet" class="text-base" />
                                 </span>
                             </div>
@@ -653,9 +653,9 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
 
                         <!-- Card 2: Total Jasa -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Jasa</span>
-                                <span class="grid size-7 place-items-center rounded-lg bg-secondary/15 text-secondary">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="min-w-0 text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Total Jasa</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary/15 text-secondary">
                                     <AppIcon name="trending_up" class="text-base" />
                                 </span>
                             </div>
@@ -671,9 +671,9 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
 
                         <!-- Card 3: Total Pengembalian -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pengembalian</span>
-                                <span class="grid size-7 place-items-center rounded-lg bg-tertiary/15 text-tertiary">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="min-w-0 text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Pengembalian</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-tertiary/15 text-tertiary">
                                     <AppIcon name="receipt_long" class="text-base" />
                                 </span>
                             </div>
@@ -687,9 +687,9 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
 
                         <!-- Card 4: Est. Angsuran -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-on-surface-variant">Est. Angsuran</span>
-                                <span class="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="min-w-0 text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Est. Angsuran</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                                     <AppIcon name="event_repeat" class="text-base" />
                                 </span>
                             </div>
