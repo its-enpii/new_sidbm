@@ -29,7 +29,7 @@ const props = defineProps({
 });
 
 const sizeClasses = {
-    sm: 'size-8',
+    sm: 'size-10',
     md: 'size-10',
     lg: 'size-12',
 };

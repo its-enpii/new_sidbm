@@ -61,8 +61,8 @@ function logout() {
                 <div v-if="page.props.regency_logo_url" class="mb-3 flex items-center">
                     <img :src="page.props.regency_logo_url" :alt="user?.regency_name || 'Kabupaten'" class="h-10 max-w-[140px] object-contain brightness-0 invert" />
                 </div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-on-primary-container">Portal Kabupaten</p>
-                <p class="mt-1 text-lg font-bold text-on-primary">{{ user?.regency_name || 'Kabupaten' }}</p>
+                <p class="text-xs font-medium text-on-primary-container">Portal Kabupaten</p>
+                <p class="mt-1 text-lg font-medium text-on-primary">{{ user?.regency_name || 'Kabupaten' }}</p>
                 <p class="text-xs text-primary-fixed-dim">Konsolidasi Multi-Kecamatan</p>
             </div>
 
@@ -71,8 +71,8 @@ function logout() {
                     v-for="item in navigation"
                     :key="item.label"
                     :href="item.href"
-                    class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition-colors"
-                    :class="isActive(item) ? 'bg-primary-container text-on-primary font-semibold' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'"
+                    class="flex h-10 items-center gap-3 rounded-lg px-4 transition-colors"
+                    :class="isActive(item) ? 'bg-primary-container text-on-primary font-medium' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'"
                     @click="mobileMenuOpen = false"
                 >
                     <AppIcon :name="item.icon" :filled="isActive(item)" />
@@ -82,9 +82,9 @@ function logout() {
 
             <div class="mt-4 border-t border-primary-container px-4 pt-4">
                 <div class="flex items-center gap-3 rounded-xl bg-primary-container/50 p-3">
-                    <div class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-bold text-primary"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'Kabupaten'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'K' }}</span></div>
+                    <div class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-semibold text-primary"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'Kabupaten'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'K' }}</span></div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-bold text-on-primary">{{ user?.name || 'Supervisor' }}</p>
+                        <p class="truncate font-medium text-on-primary">{{ user?.name || 'Supervisor' }}</p>
                         <p class="truncate text-xs text-primary-fixed-dim">Level Kabupaten</p>
                     </div>
                     <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Keluar" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="logout" />
@@ -96,7 +96,7 @@ function logout() {
             <div class="flex items-center gap-3">
                 <AppIconButton name="menu" tone="primary" size="sm" rounded="lg" aria-label="Buka navigasi" class="lg:hidden" @click="mobileMenuOpen = true" />
                 <div>
-                    <p class="text-sm font-bold text-primary">Monitoring & Konsolidasi Keuangan Kabupaten</p>
+                    <p class="text-sm font-medium text-primary">Monitoring & Konsolidasi Keuangan Kabupaten</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -109,7 +109,7 @@ function logout() {
                 >
                     <AppIcon name="history_edu" class="text-2xl leading-none" />
                 </Link>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-fixed px-3 py-1 text-xs font-semibold text-primary">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-fixed px-3 py-1 text-xs font-medium text-primary">
                     <span class="size-1.5 rounded-full bg-primary"></span>
                     {{ user?.regency_name || 'Kabupaten' }}
                 </span>

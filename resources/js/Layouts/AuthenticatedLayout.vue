@@ -415,18 +415,18 @@ function logout() {
                     <img v-if="logoPath" :src="logoPath" alt="Logo lembaga" class="size-full object-contain" />
                     <AppIcon v-else name="account_balance" />
                 </div>
-                <div><p class="font-bold leading-none text-on-primary">BUMDesma/LKD</p><p class="mt-1 text-[10px] font-semibold uppercase tracking-widest text-primary-fixed-dim">Financial Management</p></div>
+                <div><p class="font-medium leading-none text-on-primary">BUMDesma/LKD</p><p class="mt-1 text-[10px] font-medium text-primary-fixed-dim">Financial Management</p></div>
             </div>
 
             <nav ref="sidebarNav" class="scrollbar-hidden flex-1 space-y-5 overflow-y-auto px-2" aria-label="Navigasi utama">
                 <section v-for="section in visibleSections" :key="section.label">
-                    <h2 class="mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-fixed-dim/70">{{ section.label }}</h2>
+                    <h2 class="mb-1 px-4 text-[10px] font-medium text-primary-fixed-dim/70">{{ section.label }}</h2>
                     <div class="space-y-1">
                         <template v-for="item in section.items" :key="item.key || item.label">
                             <button
                                 v-if="item.children"
                                 type="button"
-                                class="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left transition-colors hover:bg-primary-container hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-fixed/30"
+                                class="flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left transition-colors hover:bg-primary-container hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-fixed/30"
                                 :class="isActive(item) ? 'text-on-primary' : 'text-primary-fixed-dim'"
                                 :aria-expanded="Boolean(expanded[item.key])"
                                 @click="toggle(item.key)"
@@ -438,13 +438,13 @@ function logout() {
                             <Link
                                 v-else-if="item.href"
                                 :href="item.href"
-                                class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition-colors"
+                                class="flex h-10 items-center gap-3 rounded-lg px-4 transition-colors"
                                 :class="isActive(item) ? 'bg-primary-container text-on-primary' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'"
                                 @click="mobileMenuOpen = false"
                             >
                                 <AppIcon :name="item.icon" :filled="isActive(item)" /><span>{{ item.label }}</span>
                             </Link>
-                            <button v-else type="button" disabled class="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left text-primary-fixed-dim/45" :title="`${item.label} belum tersedia`"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></button>
+                            <button v-else type="button" disabled class="flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-primary-fixed-dim/45" :title="`${item.label} belum tersedia`"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></button>
 
                             <Transition name="sidebar-menu">
                                 <div v-if="item.children && expanded[item.key]" class="ml-5 space-y-1 overflow-hidden border-l border-primary-container pl-2">
@@ -494,15 +494,15 @@ function logout() {
                 </section>
 
                 <section v-if="user?.is_superadmin">
-                    <h2 class="mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-fixed-dim/70">Platform</h2>
-                    <Link v-for="item in platformNavigation" :key="item.label" :href="item.href" class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition-colors" :class="isActive(item) ? 'bg-primary-container text-on-primary' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'" @click="mobileMenuOpen = false"><AppIcon :name="item.icon" :filled="isActive(item)" /><span>{{ item.label }}</span></Link>
+                    <h2 class="mb-1 px-4 text-[10px] font-medium text-primary-fixed-dim/70">Platform</h2>
+                    <Link v-for="item in platformNavigation" :key="item.label" :href="item.href" class="flex h-10 items-center gap-3 rounded-lg px-4 transition-colors" :class="isActive(item) ? 'bg-primary-container text-on-primary' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'" @click="mobileMenuOpen = false"><AppIcon :name="item.icon" :filled="isActive(item)" /><span>{{ item.label }}</span></Link>
                 </section>
             </nav>
 
             <div class="mt-4 border-t border-primary-container px-4 pt-4">
                 <div class="flex items-center gap-3 rounded-xl bg-primary-container/50 p-3">
-                    <Link href="/profile" class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-bold text-primary transition hover:opacity-85" aria-label="Buka Profil"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'User'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'U' }}</span></Link>
-                    <Link href="/profile" class="min-w-0 flex-1 group" aria-label="Buka Profil"><p class="truncate font-bold text-on-primary group-hover:underline">{{ user?.name || 'Pengguna' }}</p><p class="truncate text-xs text-primary-fixed-dim">{{ props.unitName || 'Unit belum dipilih' }}</p></Link>
+                    <Link href="/profile" class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-semibold text-primary transition hover:opacity-85" aria-label="Buka Profil"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'User'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'U' }}</span></Link>
+                    <Link href="/profile" class="min-w-0 flex-1 group" aria-label="Buka Profil"><p class="truncate font-medium text-on-primary group-hover:underline">{{ user?.name || 'Pengguna' }}</p><p class="truncate text-xs text-primary-fixed-dim">{{ props.unitName || 'Unit belum dipilih' }}</p></Link>
                     <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Keluar" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="askLogout" />
                 </div>
             </div>
@@ -518,9 +518,9 @@ function logout() {
             >
                 <AppIcon name="search" class="text-on-surface-variant" />
                 <span class="min-w-0 flex-1 truncate">Cari anggota, kelompok, pinjaman...</span>
-                <kbd class="hidden rounded-md border border-outline-variant bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant sm:inline">Ctrl K</kbd>
+                <kbd class="hidden rounded-md border border-outline-variant bg-surface px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant sm:inline">Ctrl K</kbd>
             </button>
-            <p v-if="props.unitName" class="ml-6 hidden items-center gap-2 text-sm font-bold text-primary xl:flex"><AppIcon name="location_on" class="text-secondary" />{{ props.unitName }}</p>
+            <p v-if="props.unitName" class="ml-6 hidden items-center gap-2 text-sm font-medium text-primary xl:flex"><AppIcon name="location_on" class="text-secondary" />{{ props.unitName }}</p>
             <div class="ml-auto flex shrink-0 items-center gap-1 pl-3">
                 <AppIconButton
                     name="palette"
@@ -566,8 +566,8 @@ function logout() {
                     <div class="flex items-center gap-2.5">
                         <AppIcon name="admin_panel_settings" tone="primary" />
                         <p class="font-medium">
-                            <span class="font-bold">Mode Impersonasi Superadmin:</span>
-                            Anda sedang mengakses tenant sebagai <span class="font-bold">{{ user?.name }}</span> (diinisiasi oleh Superadmin <span class="font-bold">{{ impersonatorName || 'Superadmin' }}</span>).
+                            <span class="font-medium">Mode Impersonasi Superadmin:</span>
+                            Anda sedang mengakses tenant sebagai <span class="font-medium">{{ user?.name }}</span> (diinisiasi oleh Superadmin <span class="font-medium">{{ impersonatorName || 'Superadmin' }}</span>).
                         </p>
                     </div>
                     <form @submit.prevent="leaveImpersonation">
@@ -583,7 +583,7 @@ function logout() {
                     <div class="flex items-center gap-2.5">
                         <span class="inline-block size-2.5 rounded-full bg-warning animate-pulse" />
                         <p class="font-medium">
-                            <span class="font-bold">Mode Pelatihan Aktif:</span>
+                            <span class="font-medium">Mode Pelatihan Aktif:</span>
                             Transaksi yang di-input pada periode ini adalah data simulasi latihan dan dapat dibersihkan oleh Superadmin.
                         </p>
                     </div>
@@ -602,7 +602,7 @@ function logout() {
 
         <AppModal v-model="logoutOpen" title="Keluar dari aplikasi?" size="sm">
             <p class="text-sm text-on-surface-variant">
-                Sesi <span class="font-semibold text-primary">{{ user?.name || 'Anda' }}</span> akan diakhiri.
+                Sesi <span class="font-medium text-primary">{{ user?.name || 'Anda' }}</span> akan diakhiri.
                 Lanjutkan?
             </p>
             <template #footer>
@@ -670,7 +670,7 @@ function logout() {
                             <p v-else-if="searchLoading" class="px-4 py-10 text-center text-sm text-on-surface-variant">Mencari...</p>
                             <template v-else-if="searchGroups.length">
                                 <div v-for="group in searchGroups" :key="group.key" class="mb-1">
-                                    <p class="px-4 py-1.5 text-xs font-semibold text-on-surface-variant">{{ group.label }}</p>
+                                    <p class="px-4 py-1.5 text-xs font-medium text-on-surface-variant">{{ group.label }}</p>
                                     <Link
                                         v-for="(item, idx) in group.items"
                                         :key="`${group.key}-${idx}`"
@@ -685,7 +685,7 @@ function logout() {
                                     >
                                         <AppIcon :name="item.icon || 'search'" class="shrink-0 text-xl text-primary" />
                                         <span class="min-w-0 flex-1">
-                                            <span class="block truncate text-sm font-semibold">{{ item.title }}</span>
+                                            <span class="block truncate text-sm font-medium">{{ item.title }}</span>
                                             <span v-if="item.subtitle" class="block truncate text-xs text-on-surface-variant">{{ item.subtitle }}</span>
                                         </span>
                                     </Link>

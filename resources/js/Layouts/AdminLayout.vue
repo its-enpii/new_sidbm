@@ -65,8 +65,8 @@ function logout() {
             :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="mb-8 px-6">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary-fixed-dim">Platform Admin</p>
-                <p class="mt-1 text-lg font-bold text-on-primary">{{ appName }}</p>
+                <p class="text-xs font-medium text-primary-fixed-dim">Platform Admin</p>
+                <p class="mt-1 text-lg font-medium text-on-primary">{{ appName }}</p>
             </div>
 
             <nav class="flex-1 space-y-1 overflow-y-auto px-3">
@@ -74,7 +74,7 @@ function logout() {
                     v-for="item in navigation"
                     :key="item.label"
                     :href="item.href"
-                    class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition-colors"
+                    class="flex h-10 items-center gap-3 rounded-lg px-4 transition-colors"
                     :class="isActive(item) ? 'bg-primary-container text-on-primary' : 'text-primary-fixed-dim hover:bg-primary-container hover:text-on-primary'"
                     @click="mobileMenuOpen = false"
                 >
@@ -85,9 +85,9 @@ function logout() {
 
             <div class="mt-4 border-t border-primary-container px-4 pt-4">
                 <div class="flex items-center gap-3 rounded-xl bg-primary-container/50 p-3">
-                    <div class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-bold text-primary"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'Admin'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'A' }}</span></div>
+                    <div class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-semibold text-primary"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'Admin'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'A' }}</span></div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-bold text-on-primary">{{ user?.name || 'Admin' }}</p>
+                        <p class="truncate font-medium text-on-primary">{{ user?.name || 'Admin' }}</p>
                         <p class="truncate text-xs text-primary-fixed-dim">Superadmin</p>
                     </div>
                     <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Keluar" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="logout" />
@@ -98,7 +98,7 @@ function logout() {
         <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-outline-variant bg-surface px-4 lg:ml-64 lg:px-6">
             <div class="flex items-center gap-3">
                 <AppIconButton name="menu" tone="primary" size="sm" rounded="lg" aria-label="Buka navigasi" class="lg:hidden" @click="mobileMenuOpen = true" />
-                <p class="text-sm font-bold text-primary">Panel Admin Platform</p>
+                <p class="text-sm font-medium text-primary">Panel Admin Platform</p>
             </div>
             <div class="flex items-center gap-1">
                 <Link
