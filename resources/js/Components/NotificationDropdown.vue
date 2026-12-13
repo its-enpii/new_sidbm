@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
             <AppIcon name="notifications" class="text-2xl leading-none" />
             <span
                 v-if="unreadCount > 0"
-                class="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-error text-[10px] font-bold text-white shadow-sm ring-2 ring-surface"
+                class="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-error text-[10px] font-medium text-white shadow-sm ring-2 ring-surface"
             >
                 {{ unreadCount > 9 ? '9+' : unreadCount }}
             </span>
@@ -178,15 +178,15 @@ onBeforeUnmount(() => {
                 <div class="flex items-center justify-between border-b border-outline-variant bg-surface-container-low/80 px-4 py-3">
                     <div class="flex items-center gap-2">
                         <AppIcon name="notifications" class="text-lg text-primary" />
-                        <h3 class="text-sm font-bold text-primary">Notifikasi</h3>
-                        <span v-if="unreadCount > 0" class="rounded-full bg-error/15 px-2 py-0.5 text-[10px] font-bold text-error">
+                        <h3 class="text-sm font-medium text-primary">Notifikasi</h3>
+                        <span v-if="unreadCount > 0" class="rounded-full bg-error/15 px-2 py-0.5 text-[10px] font-medium text-error">
                             {{ unreadCount }} baru
                         </span>
                     </div>
                     <button
                         v-if="unreadCount > 0"
                         type="button"
-                        class="text-xs font-semibold text-primary hover:underline focus:outline-none cursor-pointer"
+                        class="text-xs font-medium text-primary hover:underline focus:outline-none cursor-pointer"
                         @click.stop="markAsRead(null)"
                     >
                         Tandai semua dibaca
@@ -194,11 +194,11 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Tabs Filter -->
-                <div class="flex border-b border-outline-variant bg-surface-container-lowest text-xs font-semibold px-2">
+                <div class="flex border-b border-outline-variant bg-surface-container-lowest text-xs font-medium px-2">
                     <button
                         type="button"
                         class="flex-1 py-2.5 text-center transition-colors border-b-2 cursor-pointer"
-                        :class="activeTab === 'all' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-primary'"
+                        :class="activeTab === 'all' ? 'border-primary text-primary font-medium' : 'border-transparent text-on-surface-variant hover:text-primary'"
                         @click.stop="activeTab = 'all'"
                     >
                         Semua ({{ items.length }})
@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
                     <button
                         type="button"
                         class="flex-1 py-2.5 text-center transition-colors border-b-2 cursor-pointer"
-                        :class="activeTab === 'unread' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-primary'"
+                        :class="activeTab === 'unread' ? 'border-primary text-primary font-medium' : 'border-transparent text-on-surface-variant hover:text-primary'"
                         @click.stop="activeTab = 'unread'"
                     >
                         Belum Dibaca ({{ unreadCount }})
@@ -240,14 +240,14 @@ onBeforeUnmount(() => {
                         <!-- Main Content -->
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-bold text-primary truncate group-hover:text-primary-container transition-colors">{{ item.title }}</p>
+                                <p class="text-xs font-medium text-primary truncate group-hover:text-primary-container transition-colors">{{ item.title }}</p>
                                 <span class="text-[10px] text-on-surface-variant shrink-0 whitespace-nowrap">{{ item.time }}</span>
                             </div>
                             <p class="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">{{ item.message }}</p>
 
                             <!-- Subtle metadata (actor if recorded by someone) -->
                             <div v-if="item.actor" class="pt-0.5 text-[10px] text-outline">
-                                Oleh <span class="font-semibold text-on-surface-variant">{{ item.actor }}</span>
+                                Oleh <span class="font-medium text-on-surface-variant">{{ item.actor }}</span>
                             </div>
                         </div>
 
@@ -260,7 +260,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Footer -->
-                <div class="border-t border-outline-variant bg-surface-container-low/50 px-4 py-2.5 flex items-center justify-between text-xs font-semibold">
+                <div class="border-t border-outline-variant bg-surface-container-low/50 px-4 py-2.5 flex items-center justify-between text-xs font-medium">
                     <Link
                         href="/notifications/billing"
                         class="text-primary hover:underline flex items-center gap-1.5"

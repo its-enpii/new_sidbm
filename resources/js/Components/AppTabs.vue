@@ -42,12 +42,12 @@ const wrapperClass = {
 const tabBase = {
     underline: 'flex items-center gap-2 border-b-2 px-1 pb-3 pt-2 text-sm font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
     pill: 'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low',
-    'pills-bar': 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
+    'pills-bar': 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
 };
 
 const tabActive = {
-    underline: 'border-primary text-primary font-bold',
-    pill: 'bg-primary-container font-bold text-on-primary-container shadow-xs',
+    underline: 'border-primary text-primary font-medium',
+    pill: 'bg-primary-container font-medium text-on-primary-container shadow-xs',
     'pills-bar': 'bg-primary text-on-primary shadow-sm',
 };
 
@@ -86,7 +86,7 @@ function tabClass(item) {
             <span class="truncate">{{ item.label }}</span>
             <span
                 v-if="item.badge !== undefined && item.badge !== null"
-                class="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-error/15 px-1.5 text-[10px] font-bold leading-4 text-error"
+                class="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-error/15 px-1.5 text-[10px] font-medium leading-4 text-error"
             >{{ item.badge }}</span>
         </button>
     </nav>

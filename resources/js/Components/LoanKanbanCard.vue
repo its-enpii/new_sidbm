@@ -22,13 +22,13 @@ const { money } = useMoney();
     >
         <div class="flex items-start justify-between gap-2">
             <div>
-                <p class="font-bold text-primary">{{ loan.loan_number || `#${loan.row_id}` }}</p>
+                <p class="font-medium text-primary">{{ loan.loan_number || `#${loan.row_id}` }}</p>
                 <p class="text-xs text-on-surface-variant">{{ loan.group_name }}</p>
             </div>
             <AppBadge tone="neutral">{{ stageLabel }}</AppBadge>
         </div>
 
-        <p class="mt-2 text-sm font-semibold tabular-nums text-primary">
+        <p class="mt-2 text-sm font-medium tabular-nums text-primary">
             {{ money(loan.principal_amount || loan.proposed_amount || 0) }}
         </p>
         <p class="text-xs text-on-surface-variant">{{ (loan.beneficiaries ?? []).length }} pemanfaat</p>

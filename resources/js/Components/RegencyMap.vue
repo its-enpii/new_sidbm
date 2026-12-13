@@ -144,7 +144,7 @@ function renderMarkers() {
                 <div class="flex items-center gap-1.5 px-2 py-1 rounded-full shadow-md transition-all duration-200 ${isSelected ? 'ring-2 ring-offset-2 ring-primary scale-110' : 'hover:scale-105'}"
                      style="background-color: ${color.bg}; color: #ffffff; border: 1.5px solid ${color.border}; white-space: nowrap;">
                     <span class="size-2 rounded-full bg-white animate-pulse"></span>
-                    <span class="text-[11px] font-bold tracking-tight">${kec.name}</span>
+                    <span class="text-[11px] font-medium tracking-tight">${kec.name}</span>
                     <span class="text-[10px] opacity-90 font-medium px-1 rounded bg-black/20">${badgeText}</span>
                 </div>
                 <div class="w-0.5 h-2" style="background-color: ${color.bg};"></div>
@@ -263,7 +263,7 @@ onUnmounted(() => {
                     <AppIcon name="map" tone="primary" :container-size="9" />
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="font-bold text-primary">Peta Sebaran BUMDesma {{ regencyName }}</h2>
+                            <h2 class="font-medium text-primary">Peta Sebaran BUMDesma {{ regencyName }}</h2>
                             <AppBadge tone="primary-soft">{{ kecamatans.length }} Kecamatan</AppBadge>
                         </div>
                         <p class="text-xs text-on-surface-variant">
@@ -273,7 +273,7 @@ onUnmounted(() => {
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-semibold text-on-surface-variant mr-1 hidden sm:inline">Metrik Peta:</span>
+                    <span class="text-xs font-medium text-on-surface-variant mr-1 hidden sm:inline">Metrik Peta:</span>
                     <button
                         v-for="opt in metricOptions"
                         :key="opt.key"
@@ -335,7 +335,7 @@ onUnmounted(() => {
 
             <div class="absolute bottom-3 left-3 z-10 hidden sm:block max-w-xs rounded-xl border border-outline-variant bg-surface-container-lowest/95 p-3 shadow-md backdrop-blur-xs">
                 <div class="flex items-center justify-between gap-2 border-b border-outline-variant/50 pb-1.5 mb-2">
-                    <span class="text-[11px] font-bold text-primary uppercase tracking-wider">Legenda Indikator</span>
+                    <span class="text-[11px] font-medium text-primary uppercase tracking-wider">Legenda Indikator</span>
                     <span class="text-[10px] text-on-surface-variant font-medium">{{ metricOptions.find(m => m.key === activeMetric)?.label }}</span>
                 </div>
 
@@ -373,10 +373,10 @@ onUnmounted(() => {
             >
                 <div class="flex items-start justify-between gap-2 border-b border-outline-variant/60 pb-3">
                     <div>
-                        <span class="font-mono text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
+                        <span class="font-mono text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">
                             KODE: {{ selectedKecamatan.district_code || selectedKecamatan.code }}
                         </span>
-                        <h3 class="text-base font-bold text-primary">{{ selectedKecamatan.name }}</h3>
+                        <h3 class="text-base font-medium text-primary">{{ selectedKecamatan.name }}</h3>
                     </div>
                     <button
                         type="button"
@@ -397,19 +397,19 @@ onUnmounted(() => {
                 <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <div class="rounded-lg bg-surface-container-low p-2.5">
                         <span class="text-[10px] text-on-surface-variant font-medium">Perputaran Dana</span>
-                        <p class="mt-0.5 font-bold text-primary">{{ money(selectedKecamatan.turnover) }}</p>
+                        <p class="mt-0.5 font-medium text-primary">{{ money(selectedKecamatan.turnover) }}</p>
                     </div>
                     <div class="rounded-lg bg-surface-container-low p-2.5">
                         <span class="text-[10px] text-on-surface-variant font-medium">Total Aset</span>
-                        <p class="mt-0.5 font-bold text-primary">{{ money(selectedKecamatan.total_assets) }}</p>
+                        <p class="mt-0.5 font-medium text-primary">{{ money(selectedKecamatan.total_assets) }}</p>
                     </div>
                     <div class="rounded-lg bg-surface-container-low p-2.5">
                         <span class="text-[10px] text-on-surface-variant font-medium">Pinjaman Aktif</span>
-                        <p class="mt-0.5 font-bold text-primary">{{ selectedKecamatan.active_loans }} Pinjaman</p>
+                        <p class="mt-0.5 font-medium text-primary">{{ selectedKecamatan.active_loans }} Pinjaman</p>
                     </div>
                     <div class="rounded-lg bg-surface-container-low p-2.5">
                         <span class="text-[10px] text-on-surface-variant font-medium">Kas & Bank</span>
-                        <p class="mt-0.5 font-bold text-primary">{{ money(selectedKecamatan.cash) }}</p>
+                        <p class="mt-0.5 font-medium text-primary">{{ money(selectedKecamatan.cash) }}</p>
                     </div>
                 </div>
 

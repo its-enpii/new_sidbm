@@ -31,7 +31,7 @@ function submitRequest() {
                     <AppIcon name="smart_toy" tone="primary" container-size="8" container-shape="pill" />
                     <div>
                         <div class="flex items-center gap-2">
-                            <p class="text-xs sm:text-sm font-bold text-primary">Fitur AI Belum Aktif</p>
+                            <p class="text-xs sm:text-sm font-medium text-primary">Fitur AI Belum Aktif</p>
                             <AppBadge tone="primary-soft">Langganan</AppBadge>
                         </div>
                         <p class="mt-0.5 text-xs text-on-surface-variant">

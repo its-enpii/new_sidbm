@@ -42,7 +42,7 @@ function onChange(event) {
         <p v-if="error" :id="`${inputId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
         <p v-else-if="model" class="ml-1 flex items-center gap-2 text-sm text-on-surface-variant">
             {{ model.name }}
-            <button type="button" class="font-semibold text-primary hover:underline" @click="clearFile">Hapus</button>
+            <button type="button" class="font-medium text-primary hover:underline" @click="clearFile">Hapus</button>
         </p>
     </div>
 </template>

@@ -46,8 +46,8 @@ const base = {
 };
 
 const sizeCls = {
-    default: 'px-3 py-2 text-sm font-semibold',
-    compact: 'rounded-full px-3 py-1.5 text-xs font-semibold',
+    default: 'px-3 py-2 text-sm font-medium',
+    compact: 'rounded-full px-3 py-1.5 text-xs font-medium',
 };
 
 const activeCls = {

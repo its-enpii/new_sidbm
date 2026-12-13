@@ -30,7 +30,7 @@ const icon = iconMap[kind] ?? 'description';
             <AppIcon :name="icon" class="text-lg" />
         </span>
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-semibold text-primary">{{ block.title }}</p>
+            <p class="truncate text-sm font-medium text-primary">{{ block.title }}</p>
             <p v-if="block.summary" class="line-clamp-1 text-xs text-on-surface-variant">{{ block.summary }}</p>
         </div>
         <span class="ml-1 shrink-0 text-on-surface-variant transition-transform duration-150 group-hover:translate-x-0.5">

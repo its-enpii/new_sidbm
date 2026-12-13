@@ -84,7 +84,7 @@ onUnmounted(() => {
                 <div class="flex items-center gap-3">
                     <AppIcon name="wifi_off" tone="warning" container-size="9" container-shape="pill" class="shrink-0" />
                     <div class="min-w-0">
-                        <p class="text-xs font-bold sm:text-sm">Mode Offline — Input Diizinkan</p>
+                        <p class="text-xs font-medium sm:text-sm">Mode Offline — Input Diizinkan</p>
                         <p class="truncate text-[11px] opacity-90 sm:text-xs">
                             {{ customMessage || 'Data tetap dapat dibaca & dicetak dari database lokal. Fitur penambahan/perubahan data dinonaktifkan.' }}
                         </p>
@@ -112,7 +112,7 @@ onUnmounted(() => {
             >
                 <AppIcon name="wifi" tone="success" container-size="9" container-shape="pill" filled class="shrink-0" />
                 <div class="min-w-0">
-                    <p class="text-xs font-bold sm:text-sm">Koneksi Pulih</p>
+                    <p class="text-xs font-medium sm:text-sm">Koneksi Pulih</p>
                     <p class="truncate text-[11px] opacity-90 sm:text-xs">Anda telah terhubung kembali ke server utama.</p>
                 </div>
             </div>
