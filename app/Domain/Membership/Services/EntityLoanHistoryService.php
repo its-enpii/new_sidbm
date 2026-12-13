@@ -90,7 +90,13 @@ final class EntityLoanHistoryService
 
         $byRowId = [];
         foreach ($asBorrower as $r) {
-            $byRowId[(int) $r->row_id] = $this->presentLoan($r, role: 'borrower', allocated: null, groupName: null);
+            $byRowId[(int) $r->row_id] = $this->presentLoan(
+                $r,
+                role: 'borrower',
+                allocated: null,
+                groupName: null,
+                fromContext: '/master-data/members/'.$memberRowId,
+            );
         }
         foreach ($asBeneficiary as $r) {
             $id = (int) $r->row_id;
@@ -111,6 +117,7 @@ final class EntityLoanHistoryService
                     role: 'beneficiary',
                     allocated: $allocated,
                     groupName: $r->group_name ? (string) $r->group_name : null,
+                    fromContext: '/master-data/members/'.$memberRowId,
                 );
             }
         }
@@ -155,7 +162,13 @@ final class EntityLoanHistoryService
 
         $byRowId = [];
         foreach ($rows as $r) {
-            $byRowId[(int) $r->row_id] = $this->presentLoan($r, role: 'group', allocated: null, groupName: null);
+            $byRowId[(int) $r->row_id] = $this->presentLoan(
+                $r,
+                role: 'group',
+                allocated: null,
+                groupName: null,
+                fromContext: '/master-data/groups/'.$groupRowId,
+            );
         }
 
         $this->attachRemaining($byRowId);
@@ -166,7 +179,13 @@ final class EntityLoanHistoryService
     /**
      * @return array<string, mixed>
      */
-    private function presentLoan(object $r, string $role, ?float $allocated, ?string $groupName): array
+    private function presentLoan(
+        object $r,
+        string $role,
+        ?float $allocated,
+        ?string $groupName,
+        ?string $fromContext = null,
+    ): array
     {
         $loanPrincipalAmount = round((float) ($r->principal_amount ?? 0), 2);
         $allocatedAmount = $allocated !== null ? round($allocated, 2) : null;
@@ -187,7 +206,8 @@ final class EntityLoanHistoryService
             'proposed_at' => $r->proposed_at ? substr((string) $r->proposed_at, 0, 10) : null,
             'group_name' => $groupName,
             'role' => $role,
-            'href' => '/lending/loans/'.(int) $r->row_id,
+            'href' => '/lending/loans/'.(int) $r->row_id
+                .($fromContext !== null ? '?from='.rawurlencode($fromContext) : ''),
         ];
     }
 

@@ -26,6 +26,7 @@ const props = defineProps({
     disbursement_account: { type: Object, default: null },
     disbursementAccounts: { type: Array, default: () => [] },
     today: { type: String, required: true },
+    return_to: { type: String, default: null },
 });
 
 const { can } = useCan();
@@ -758,7 +759,16 @@ const backTab = computed(() => {
         default: return 'proposal';
     }
 });
-const backUrl = computed(() => `/lending/loans?tab=${backTab.value}`);
+const validReturnTo = computed(() => {
+    const target = props.return_to;
+    return typeof target === 'string'
+        && target.length <= 512
+        && target.startsWith('/')
+        && !target.startsWith('//')
+            ? target
+            : null;
+});
+const backUrl = computed(() => validReturnTo.value ?? `/lending/loans?tab=${backTab.value}`);
 
 function getAllocatedAmount(memberRowId) {
     const row = approveForm.beneficiaries.find((entry) => entry.member_row_id === memberRowId);
@@ -777,7 +787,9 @@ function setAllocatedAmount(memberRowId, value) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <Link :href="backUrl" class="text-sm font-semibold text-primary hover:underline">← Kembali ke daftar pinjaman</Link>
+                    <Link :href="backUrl" class="text-sm font-semibold text-primary hover:underline">
+                        {{ validReturnTo ? '← Kembali' : '← Kembali ke daftar pinjaman' }}
+                    </Link>
                     <h1 class="mt-2 text-2xl font-bold text-primary">Detail Pinjaman</h1>
                     <p class="text-on-surface-variant"><span class="text-on-surface-variant">ID #{{ loan.id ?? loan.row_id }}</span> · <span class="font-semibold text-primary">SPK {{ loan.loan_number || 'belum ada' }}</span> · {{ loan.product?.name || '—' }} · {{ loan.product?.code || '' }}</p>
                 </div>
