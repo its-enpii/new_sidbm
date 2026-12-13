@@ -779,7 +779,7 @@ function setAllocatedAmount(memberRowId, value) {
                 <div>
                     <Link :href="backUrl" class="text-sm font-semibold text-primary hover:underline">← Kembali ke daftar pinjaman</Link>
                     <h1 class="mt-2 text-2xl font-bold text-primary">Detail Pinjaman</h1>
-                    <p class="text-on-surface-variant">#{{ loan.id ?? loan.row_id }} · {{ loan.loan_number || '—' }} · {{ loan.product?.name || '—' }} · {{ loan.product?.code || '' }}</p>
+                    <p class="text-on-surface-variant"><span class="text-on-surface-variant">ID #{{ loan.id ?? loan.row_id }}</span> · <span class="font-semibold text-primary">SPK {{ loan.loan_number || 'belum ada' }}</span> · {{ loan.product?.name || '—' }} · {{ loan.product?.code || '' }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <AppBadge :tone="statusMeta.tone">{{ statusMeta.label }}</AppBadge>
@@ -867,6 +867,7 @@ function setAllocatedAmount(memberRowId, value) {
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nomor SPK</dt>
                         <dd class="text-sm font-semibold text-primary">{{ loan.loan_number || '—' }}</dd>
+                        <dd class="text-xs text-on-surface-variant">ID internal: #{{ loan.id ?? loan.row_id }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Produk</dt>

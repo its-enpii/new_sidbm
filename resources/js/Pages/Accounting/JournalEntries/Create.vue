@@ -322,6 +322,13 @@ function openHistoryModal() {
                         <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" required :error="form.errors.transaction_type" />
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <SmartSelect v-model="form.sumber_dana_row_id" :options="sumberDanaOptions" :label="sumberDanaLabel + ' (Asal Dana / Kredit)'" placeholder="Pilih akun" :disabled="!currentType" required :error="form.errors.sumber_dana_row_id" />
+                        <SmartSelect v-model="form.disimpan_ke_row_id" :options="disimpanKeOptions" :label="disimpanKeLabel + ' (Tujuan Dana / Debit)'" placeholder="Pilih akun" :disabled="!currentType" required :error="form.errors.disimpan_ke_row_id" />
+                    </div>
+
+                    <p v-if="form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id" class="text-sm text-error">{{ form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id }}</p>
+
                     <AppTextarea
                         v-if="!isInventory"
                         v-model="form.description"
@@ -330,13 +337,6 @@ function openHistoryModal() {
                         :error="form.errors.description"
                         placeholder="Contoh: Pembayaran listrik dan internet kantor"
                     />
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <SmartSelect v-model="form.sumber_dana_row_id" :options="sumberDanaOptions" :label="sumberDanaLabel + ' (Asal Dana / Kredit)'" placeholder="Pilih akun" :disabled="!currentType" required :error="form.errors.sumber_dana_row_id" />
-                        <SmartSelect v-model="form.disimpan_ke_row_id" :options="disimpanKeOptions" :label="disimpanKeLabel + ' (Tujuan Dana / Debit)'" placeholder="Pilih akun" :disabled="!currentType" required :error="form.errors.disimpan_ke_row_id" />
-                    </div>
-
-                    <p v-if="form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id" class="text-sm text-error">{{ form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id }}</p>
 
                     <template v-if="isInventory">
                         <div class="grid gap-4 sm:grid-cols-3">

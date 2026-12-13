@@ -123,6 +123,8 @@ final class LoanLifecycleTest extends TestCase
                 ->component('Lending/Loans/Show')
                 ->where('loan.status', 'draft')
                 ->where('loan.row_id', $loan->row_id)
+                ->where('loan.id', $loan->id)
+                ->where('loan.loan_number', $loan->loan_number)
                 ->has('loan.principal_amount')
                 ->has('loan.committee')
                 ->has('loan.beneficiaries', 3)
