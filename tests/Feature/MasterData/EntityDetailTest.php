@@ -166,7 +166,10 @@ final class EntityDetailTest extends TestCase
                 ->where('summary.loan_count', 1)
                 ->has('loans', 1)
                 ->where('loans.0.id', $this->loan->id)
-                ->where('loans.0.href', '/lending/loans/'.$this->loan->row_id)
+                ->where(
+                    'loans.0.href',
+                    '/lending/loans/'.$this->loan->row_id.'?from='.rawurlencode('/master-data/members/'.$this->member->row_id),
+                )
             );
     }
 
