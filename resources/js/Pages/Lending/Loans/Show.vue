@@ -787,11 +787,11 @@ function setAllocatedAmount(memberRowId, value) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <Link :href="backUrl" class="text-sm font-semibold text-primary hover:underline">
+                    <Link :href="backUrl" class="text-sm font-medium text-primary hover:underline">
                         {{ validReturnTo ? '← Kembali' : '← Kembali ke daftar pinjaman' }}
                     </Link>
-                    <h1 class="mt-2 text-2xl font-bold text-primary">Detail Pinjaman</h1>
-                    <p class="text-on-surface-variant"><span class="text-on-surface-variant">ID #{{ loan.id ?? loan.row_id }}</span> · <span class="font-semibold text-primary">SPK {{ loan.loan_number || 'belum ada' }}</span> · {{ loan.product?.name || '—' }} · {{ loan.product?.code || '' }}</p>
+                    <h1 class="mt-2 text-2xl font-medium text-primary">Detail Pinjaman</h1>
+                    <p class="text-on-surface-variant"><span class="text-on-surface-variant">ID #{{ loan.id ?? loan.row_id }}</span> · <span class="font-medium text-primary">SPK {{ loan.loan_number || 'belum ada' }}</span> · {{ loan.product?.name || '—' }} · {{ loan.product?.code || '' }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <AppBadge :tone="statusMeta.tone">{{ statusMeta.label }}</AppBadge>
@@ -833,34 +833,34 @@ function setAllocatedAmount(memberRowId, value) {
             <section class="overflow-hidden rounded-2xl shadow-md" :class="heroToneClass">
                 <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
                     <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-widest opacity-80">Kelompok & Produk</p>
-                        <h2 class="text-2xl font-bold leading-tight">{{ loan.group?.name || '—' }}</h2>
+                        <p class="text-xs font-medium uppercase tracking-widest opacity-80">Kelompok & Produk</p>
+                        <h2 class="text-2xl font-medium leading-tight">{{ loan.group?.name || '—' }}</h2>
                         <p class="text-sm opacity-90">{{ loan.group?.village?.name || '—' }}</p>
                         <p class="mt-2 text-xs opacity-75">{{ statusMeta.description }}</p>
                     </div>
                     <div class="space-y-4">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-widest opacity-80">Plafon</p>
-                            <p class="text-3xl font-bold">{{ currency(loan.proposed_amount) }}</p>
+                            <p class="text-xs font-medium uppercase tracking-widest opacity-80">Plafon</p>
+                            <p class="text-3xl font-medium">{{ currency(loan.proposed_amount) }}</p>
                         </div>
                         <div class="grid grid-cols-3 gap-3 text-center">
                             <div class="rounded-xl bg-on-primary/15 p-3">
                                 <p class="text-[10px] uppercase tracking-widest opacity-80">Jangka</p>
-                                <p class="text-lg font-bold">{{ loan.term_months }} bln</p>
+                                <p class="text-lg font-medium">{{ loan.term_months }} bln</p>
                             </div>
                             <div class="rounded-xl bg-on-primary/15 p-3">
                                 <p class="text-[10px] uppercase tracking-widest opacity-80">Jasa</p>
-                                <p class="text-lg font-bold">{{ percent(loan.service_rate_total) }}</p>
+                                <p class="text-lg font-medium">{{ percent(loan.service_rate_total) }}</p>
                             </div>
                             <div class="rounded-xl bg-on-primary/15 p-3">
                                 <p class="text-[10px] uppercase tracking-widest opacity-80">Metode</p>
-                                <p class="text-lg font-bold capitalize">{{ loan.installment_method || '—' }}</p>
+                                <p class="text-lg font-medium capitalize">{{ loan.installment_method || '—' }}</p>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)" class="bg-on-primary/15 px-6 py-3 sm:px-8">
-                    <div class="flex items-center justify-between text-xs font-semibold">
+                    <div class="flex items-center justify-between text-xs font-medium">
                         <span>Progress {{ loan.paid_installments }}/{{ loan.total_installments }} angsuran</span>
                         <span>{{ loan.progress_percent }}%</span>
                     </div>
@@ -872,43 +872,43 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard>
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Identitas Pinjaman</h2>
+                    <h2 class="text-lg font-medium text-primary">Identitas Pinjaman</h2>
                     <p class="text-sm text-on-surface-variant">Diajukan {{ formatDate(loan.proposed_at) }}.</p>
                 </template>
                 <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nomor SPK</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ loan.loan_number || '—' }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Nomor SPK</dt>
+                        <dd class="text-sm font-medium text-primary">{{ loan.loan_number || '—' }}</dd>
                         <dd class="text-xs text-on-surface-variant">ID internal: #{{ loan.id ?? loan.row_id }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Produk</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ loan.product?.name }} · {{ loan.product?.code }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Produk</dt>
+                        <dd class="text-sm font-medium text-primary">{{ loan.product?.name }} · {{ loan.product?.code }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Kelompok</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ loan.group?.name }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Kelompok</dt>
+                        <dd class="text-sm font-medium text-primary">{{ loan.group?.name }}</dd>
                         <dd class="text-xs text-on-surface-variant">{{ loan.group?.address }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Desa</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ loan.group?.village?.name || '—' }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Desa</dt>
+                        <dd class="text-sm font-medium text-primary">{{ loan.group?.village?.name || '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Frekuensi Pokok</dt>
-                        <dd class="text-sm font-semibold text-primary capitalize">{{ loan.principal_frequency?.replace('_', ' ') }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Frekuensi Pokok</dt>
+                        <dd class="text-sm font-medium text-primary capitalize">{{ loan.principal_frequency?.replace('_', ' ') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Frekuensi Jasa</dt>
-                        <dd class="text-sm font-semibold text-primary capitalize">{{ loan.interest_frequency?.replace('_', ' ') }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Frekuensi Jasa</dt>
+                        <dd class="text-sm font-medium text-primary capitalize">{{ loan.interest_frequency?.replace('_', ' ') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Jasa Periode</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ percent(loan.interest_rate) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jasa Periode</dt>
+                        <dd class="text-sm font-medium text-primary">{{ percent(loan.interest_rate) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pembulatan</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ roundingLabel(loan.rounding_step, loan.product?.rounding_method) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Pembulatan</dt>
+                        <dd class="text-sm font-medium text-primary">{{ roundingLabel(loan.rounding_step, loan.product?.rounding_method) }}</dd>
                     </div>
                 </dl>
             </AppCard>
@@ -916,7 +916,7 @@ function setAllocatedAmount(memberRowId, value) {
             <AppCard>
                 <template #header>
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Pengurus Kelompok</h2>
+                        <h2 class="text-lg font-medium text-primary">Pengurus Kelompok</h2>
                         <p class="text-sm text-on-surface-variant">
                             {{ committeeEditable ? 'Belum terisi (data legacy). Pilih lalu simpan — setelah disimpan tidak dapat diganti.' : 'Snapshot pengurus pinjaman.' }}
                         </p>
@@ -962,8 +962,8 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
                 <div v-else class="grid gap-4 sm:grid-cols-3">
                     <div v-for="(entry, position) in loan.committee" :key="position" class="rounded-xl border border-outline-variant p-4">
-                        <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">{{ committeeLabels[position] || position }}</p>
-                        <p class="mt-1 text-base font-bold text-primary">{{ entry?.name || '—' }}</p>
+                        <p class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">{{ committeeLabels[position] || position }}</p>
+                        <p class="mt-1 text-base font-medium text-primary">{{ entry?.name || '—' }}</p>
                         <p v-if="entry?.snapshot_at" class="mt-1 text-xs text-on-surface-variant">Sejak {{ formatDate(entry.snapshot_at) }}</p>
                     </div>
                 </div>
@@ -975,7 +975,7 @@ function setAllocatedAmount(memberRowId, value) {
                     <template #header>
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-semibold text-primary">Dokumen Cetak</h2>
+                                <h2 class="text-lg font-medium text-primary">Dokumen Cetak</h2>
                                 <p class="mt-1 text-sm text-on-surface-variant">
                                     Pilih dokumen untuk membuka PDF di tab baru. Dokumen mengikuti tahap pinjamanan saat ini
                                     (<strong>{{ statusMeta.label }}</strong>) — total tersedia
@@ -1017,10 +1017,10 @@ function setAllocatedAmount(memberRowId, value) {
                                 <AppIcon :name="STAGE_ICON[stage]" class="text-lg" />
                             </span>
                             <div class="min-w-0 flex-1">
-                                <h3 class="text-base font-semibold text-on-surface">{{ STAGE_META[stage].label }}</h3>
+                                <h3 class="text-base font-medium text-on-surface">{{ STAGE_META[stage].label }}</h3>
                                 <p class="text-xs text-on-surface-variant">{{ STAGE_META[stage].description }}</p>
                             </div>
-                            <span class="text-sm font-semibold text-primary">{{ documentsByStage[stage].length }}</span>
+                            <span class="text-sm font-medium text-primary">{{ documentsByStage[stage].length }}</span>
                         </div>
                     </template>
 
@@ -1070,9 +1070,9 @@ function setAllocatedAmount(memberRowId, value) {
                     Setelah disimpan, pengurus pinjaman <strong>tidak dapat diganti</strong>.
                 </p>
                 <ul class="mt-3 space-y-1 text-sm text-on-surface">
-                    <li><span class="font-semibold">Ketua:</span> {{ memberLabel(committeeForm.chair_id) }}</li>
-                    <li><span class="font-semibold">Sekretaris:</span> {{ memberLabel(committeeForm.secretary_id) }}</li>
-                    <li><span class="font-semibold">Bendahara:</span> {{ memberLabel(committeeForm.treasurer_id) }}</li>
+                    <li><span class="font-medium">Ketua:</span> {{ memberLabel(committeeForm.chair_id) }}</li>
+                    <li><span class="font-medium">Sekretaris:</span> {{ memberLabel(committeeForm.secretary_id) }}</li>
+                    <li><span class="font-medium">Bendahara:</span> {{ memberLabel(committeeForm.treasurer_id) }}</li>
                 </ul>
                 <template #footer>
                     <AppButton variant="secondary" :disabled="committeeForm.processing" @click="committeeConfirmOpen = false">Batal</AppButton>
@@ -1085,7 +1085,7 @@ function setAllocatedAmount(memberRowId, value) {
                     <div class="overflow-x-auto">
                         <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                         <table class="w-full min-w-[56rem] text-left text-sm">
-                            <thead class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                            <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                                 <tr>
                                     <th class="py-3 pr-4">Parameter</th>
                                     <th class="py-3 px-4">1. Proposal (P)</th>
@@ -1096,7 +1096,7 @@ function setAllocatedAmount(memberRowId, value) {
                             </thead>
                             <tbody class="divide-y divide-outline-variant">
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tanggal &amp; Status</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tanggal &amp; Status</th>
                                     <td v-for="history in auditStageHistories" :key="`status-${history.to_status}-${history.changed_at}`" class="py-3 px-4 first:pl-4 last:pl-4">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <AppBadge :tone="history.to_status === 'draft' ? 'warning' : history.to_status === 'verified' ? 'primary' : history.to_status === 'waiting' ? 'secondary' : 'success'">
@@ -1108,43 +1108,43 @@ function setAllocatedAmount(memberRowId, value) {
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">Belum tersedia</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Plafon / Nominal</th>
-                                    <td v-for="history in auditStageHistories" :key="`amount-${history.to_status}-${history.changed_at}`" class="py-3 px-4 font-semibold text-primary">{{ currency(history.principal_amount) }}</td>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Plafon / Nominal</th>
+                                    <td v-for="history in auditStageHistories" :key="`amount-${history.to_status}-${history.changed_at}`" class="py-3 px-4 font-medium text-primary">{{ currency(history.principal_amount) }}</td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Jangka Waktu</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jangka Waktu</th>
                                     <td v-for="history in auditStageHistories" :key="`term-${history.to_status}-${history.changed_at}`" class="py-3 px-4">{{ history.term_months ?? '—' }} Bulan</td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pros Jasa / Bunga</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Pros Jasa / Bunga</th>
                                     <td v-for="history in auditStageHistories" :key="`rate-${history.to_status}-${history.changed_at}`" class="py-3 px-4">
                                         {{ percent(history.service_rate_total) }} total · {{ monthlyRate(history.service_rate_total, history.term_months) }}
                                     </td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sistem Pokok</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sistem Pokok</th>
                                     <td v-for="history in auditStageHistories" :key="`principal-system-${history.to_status}-${history.changed_at}`" class="py-3 px-4">
                                         {{ systemLabel(history.principal_frequency, history.principal_grace_months) }}
                                     </td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sistem Jasa</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sistem Jasa</th>
                                     <td v-for="history in auditStageHistories" :key="`interest-system-${history.to_status}-${history.changed_at}`" class="py-3 px-4">
                                         {{ systemLabel(history.interest_frequency, history.interest_grace_months) }}
                                     </td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Petugas / Penanggung Jawab</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Petugas / Penanggung Jawab</th>
                                     <td v-for="history in auditStageHistories" :key="`user-${history.to_status}-${history.changed_at}`" class="py-3 px-4">{{ history.changed_by_user_name || (history.changed_by_user_id ? `#${history.changed_by_user_id}` : '—') }}</td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Catatan / Hasil Keputusan</th>
+                                    <th class="py-3 pr-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">Catatan / Hasil Keputusan</th>
                                     <td v-for="history in auditStageHistories" :key="`notes-${history.to_status}-${history.changed_at}`" class="py-3 px-4 text-on-surface-variant">{{ history.notes || '—' }}</td>
                                     <td v-if="auditStageHistories.length < 4" class="py-3 pl-4 text-on-surface-variant" :colspan="4 - auditStageHistories.length">—</td>
                                 </tr>
@@ -1153,11 +1153,11 @@ function setAllocatedAmount(memberRowId, value) {
                     </div>
 
                     <div v-if="auditOtherHistories.length > 0">
-                        <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Timeline Tambahan</h3>
+                        <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Timeline Tambahan</h3>
                         <ol class="relative mt-4 ml-3 space-y-4 border-l-2 border-outline-variant pl-6">
                             <li v-for="history in auditOtherHistories" :key="`other-${history.to_status}-${history.changed_at}`" class="relative">
-                                <span class="absolute -left-[37px] top-0 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">·</span>
-                                <p class="text-sm font-semibold text-primary">{{ history.from_status || 'awal' }} → {{ history.to_status }}</p>
+                                <span class="absolute -left-[37px] top-0 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-medium text-on-primary">·</span>
+                                <p class="text-sm font-medium text-primary">{{ history.from_status || 'awal' }} → {{ history.to_status }}</p>
                                 <p class="text-xs text-on-surface-variant">{{ formatDateTime(history.changed_at) }}</p>
                                 <p v-if="history.notes" class="mt-1 text-sm text-primary">{{ history.notes }}</p>
                             </li>
@@ -1172,19 +1172,19 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="status === 'verified'">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Hasil Verifikasi</h2>
+                    <h2 class="text-lg font-medium text-primary">Hasil Verifikasi</h2>
                 </template>
                 <dl class="grid gap-4 sm:grid-cols-3">
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tanggal Verifikasi</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ formatDate(loan.verified_at) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tanggal Verifikasi</dt>
+                        <dd class="text-sm font-medium text-primary">{{ formatDate(loan.verified_at) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Verifikasi</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ currency(verifiedAmountTotal) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Verifikasi</dt>
+                        <dd class="text-sm font-medium text-primary">{{ currency(verifiedAmountTotal) }}</dd>
                     </div>
                     <div class="sm:col-span-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Catatan</dt>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Catatan</dt>
                         <dd class="text-sm text-primary">{{ loan.verification_notes || '—' }}</dd>
                     </div>
                 </dl>
@@ -1192,34 +1192,34 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="['waiting', 'approved', 'active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Rencana &amp; Realisasi Pencairan</h2>
+                    <h2 class="text-lg font-medium text-primary">Rencana &amp; Realisasi Pencairan</h2>
                 </template>
                 <dl class="grid gap-4 sm:grid-cols-3">
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tanggal Penetapan</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ formatDate(loan.approved_at) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tanggal Penetapan</dt>
+                        <dd class="text-sm font-medium text-primary">{{ formatDate(loan.approved_at) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Rencana Pencairan</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ formatDate(loan.funded_at) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Rencana Pencairan</dt>
+                        <dd class="text-sm font-medium text-primary">{{ formatDate(loan.funded_at) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tanggal Cair</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ formatDate(loan.disbursed_at) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tanggal Cair</dt>
+                        <dd class="text-sm font-medium text-primary">{{ formatDate(loan.disbursed_at) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Alokasi</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ currency(totalAllocation) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Alokasi</dt>
+                        <dd class="text-sm font-medium text-primary">{{ currency(totalAllocation) }}</dd>
                     </div>
                     <div v-if="loan.disbursement_account_row_id" class="sm:col-span-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Akun Sumber Dana</dt>
-                        <dd class="text-sm font-semibold text-primary">
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Akun Sumber Dana</dt>
+                        <dd class="text-sm font-medium text-primary">
                             #{{ disbursement_account?.id ?? loan.disbursement_account_row_id }}
                             <span v-if="disbursement_account" class="text-on-surface-variant"> · {{ disbursement_account.code }} {{ disbursement_account.name }}</span>
                         </dd>
                     </div>
                     <div v-if="loan.disbursement_notes" class="sm:col-span-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Catatan Pencairan</dt>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Catatan Pencairan</dt>
                         <dd class="text-sm text-primary">{{ loan.disbursement_notes }}</dd>
                     </div>
                 </dl>
@@ -1227,13 +1227,13 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard>
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Daftar Pemanfaat</h2>
+                    <h2 class="text-lg font-medium text-primary">Daftar Pemanfaat</h2>
                     <p class="text-sm text-on-surface-variant">{{ loan.beneficiaries.length }} anggota terdaftar.</p>
                 </template>
                 <div class="overflow-x-auto rounded-xl border border-outline-variant">
                     <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                     <table class="w-full text-left text-sm">
-                        <thead class="bg-surface-container-low text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                        <thead class="bg-surface-container-low text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                             <tr>
                                 <th class="py-3 px-4">Nama / NIK</th>
                                 <th class="py-3 px-4 text-right">Pengajuan (Rp)</th>
@@ -1247,17 +1247,17 @@ function setAllocatedAmount(memberRowId, value) {
                         <tbody class="divide-y divide-outline-variant">
                             <tr v-for="b in loan.beneficiaries" :key="b.row_id">
                                 <td class="py-3 px-4">
-                                    <p class="font-semibold text-primary">{{ b.name || '—' }}</p>
+                                    <p class="font-medium text-primary">{{ b.name || '—' }}</p>
                                     <p class="text-xs text-on-surface-variant">{{ b.nik || '' }} · #{{ b.member_id ?? b.member_row_id }}</p>
                                 </td>
                                 <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(b.proposed_amount ?? b.allocated_amount) }}</td>
                                 <td v-if="canShowVerifiedAmount" class="py-3 px-4 text-right">
                                     <AppCurrencyInput v-if="canVerifyBeneficiary" v-model="verifyForm.verified_amounts[String(b.member_row_id)]" label="" hide-label :min="0" :error="verifyForm.errors[`verified_amounts.${b.member_row_id}`]" />
-                                    <span v-else class="font-semibold text-primary">{{ currency(b.verified_amount ?? 0) }}</span>
+                                    <span v-else class="font-medium text-primary">{{ currency(b.verified_amount ?? 0) }}</span>
                                 </td>
                                 <td v-if="canShowAllocatedAmount" class="py-3 px-4 text-right">
                                     <AppCurrencyInput v-if="canAllocatePerBeneficiary" :model-value="getAllocatedAmount(b.member_row_id)" @update:model-value="(value) => setAllocatedAmount(b.member_row_id, value)" label="" hide-label :min="0" :max="loan.principal_amount" :error="approveForm.errors[`beneficiaries.${b.member_row_id}.allocated_amount`]" placeholder="0" />
-                                    <span v-else class="font-semibold text-primary">{{ currency(b.allocated_amount ?? 0) }}</span>
+                                    <span v-else class="font-medium text-primary">{{ currency(b.allocated_amount ?? 0) }}</span>
                                 </td>
                                 <td v-if="canRemoveBeneficiary" class="py-3 px-4 text-right">
                                     <AppIconButton size="sm" rounded="full" name="delete_outline" tone="danger" :tooltip="`Hapus ${b.name}`" @click="confirmRemoveBeneficiary(b)" />
@@ -1266,7 +1266,7 @@ function setAllocatedAmount(memberRowId, value) {
                                     <div v-if="b.written_off_at" class="flex flex-col items-end gap-1">
                                         <AppBadge tone="error">Dihapus</AppBadge>
                                         <span class="text-xs text-on-surface-variant">{{ formatDate(b.written_off_at) }}</span>
-                                        <span class="text-xs font-semibold text-primary">{{ currency(b.written_off_amount) }}</span>
+                                        <span class="text-xs font-medium text-primary">{{ currency(b.written_off_amount) }}</span>
                                     </div>
                                     <AppIconButton v-else size="sm" rounded="full" name="delete_sweep" tone="danger" :tooltip="`Hapus bukukan ${b.name}`" @click="openBeneficiaryWriteOffModal(b)" />
                                 </td>
@@ -1279,13 +1279,13 @@ function setAllocatedAmount(memberRowId, value) {
                         </tbody>
                         <tfoot v-if="canShowVerifiedAmount">
                             <tr class="bg-surface-container-low">
-                                <td class="py-3 px-4 text-right text-xs font-bold uppercase tracking-widest text-on-surface-variant">Total</td>
-                                <td class="py-3 px-4 text-right text-base font-bold text-primary">{{ currency(totalProposal) }}</td>
-                                <td class="py-3 px-4 text-right text-base font-bold text-primary">
+                                <td class="py-3 px-4 text-right text-xs font-medium uppercase tracking-widest text-on-surface-variant">Total</td>
+                                <td class="py-3 px-4 text-right text-base font-medium text-primary">{{ currency(totalProposal) }}</td>
+                                <td class="py-3 px-4 text-right text-base font-medium text-primary">
                                     <span v-if="status === 'draft'">{{ currency(verifiedTotal) }}</span>
                                     <span v-else>{{ currency(verifiedAmountTotal) }}</span>
                                 </td>
-                                <td v-if="canShowAllocatedAmount" class="py-3 px-4 text-right text-base font-bold text-primary">
+                                <td v-if="canShowAllocatedAmount" class="py-3 px-4 text-right text-base font-medium text-primary">
                                     <span v-if="canAllocatePerBeneficiary">{{ currency(approveTotal) }}</span>
                                     <span v-else>{{ currency(totalAllocation) }}</span>
                                 </td>
@@ -1302,35 +1302,35 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="['completed', 'written_off', 'rescheduled'].includes(status)">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">
+                    <h2 class="text-lg font-medium text-primary">
                         {{ status === 'written_off' ? 'Ringkasan Penghapusan' : status === 'rescheduled' ? 'Ringkasan Reschedule' : 'Ringkasan Pelunasan' }}
                     </h2>
                 </template>
                 <dl class="grid gap-4 sm:grid-cols-3">
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                             {{ status === 'written_off' ? 'Tanggal Penghapusan' : status === 'rescheduled' ? 'Tanggal Reschedule' : 'Tanggal Lunas' }}
                         </dt>
-                        <dd class="text-sm font-semibold text-primary">{{ formatDate(loan.completed_at) }}</dd>
+                        <dd class="text-sm font-medium text-primary">{{ formatDate(loan.completed_at) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Pokok Dibayar</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ currency(loan.principal_paid) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Pokok Dibayar</dt>
+                        <dd class="text-sm font-medium text-primary">{{ currency(loan.principal_paid) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Jasa Dibayar</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ currency(loan.total_interest_paid) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Jasa Dibayar</dt>
+                        <dd class="text-sm font-medium text-primary">{{ currency(loan.total_interest_paid) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sisa Pokok</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ currency(loan.principal_remaining) }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sisa Pokok</dt>
+                        <dd class="text-sm font-medium text-primary">{{ currency(loan.principal_remaining) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Angsuran Lunas</dt>
-                        <dd class="text-sm font-semibold text-primary">{{ loan.paid_installments }} / {{ loan.total_installments }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Angsuran Lunas</dt>
+                        <dd class="text-sm font-medium text-primary">{{ loan.paid_installments }} / {{ loan.total_installments }}</dd>
                     </div>
                     <div v-if="status === 'written_off' && loan.guidance_notes" class="sm:col-span-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Alasan Penghapusan</dt>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Alasan Penghapusan</dt>
                         <dd class="text-sm text-primary">{{ loan.guidance_notes }}</dd>
                     </div>
                 </dl>
@@ -1338,13 +1338,13 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="['draft', 'proposed', 'verified', 'waiting', 'approved'].includes(status)">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Jadwal Angsuran</h2>
+                    <h2 class="text-lg font-medium text-primary">Jadwal Angsuran</h2>
                     <p class="text-sm text-on-surface-variant">Sisa pokok {{ currency(loan.principal_remaining) }} · Jasa terbayar {{ currency(loan.total_interest_paid) }} / {{ currency(loan.total_interest_due) }}</p>
                 </template>
                 <div class="overflow-x-auto">
                     <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                     <table class="w-full text-left text-sm">
-                        <thead class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                        <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                             <tr>
                                 <th class="py-3 pr-4">#</th>
                                 <th class="py-3 px-4">Jatuh Tempo</th>
@@ -1374,12 +1374,12 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Tabel Pembayaran</h2>
+                    <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
                 </template>
                 <div class="overflow-x-auto">
                     <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                     <table class="w-full text-left text-sm">
-                        <thead class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                        <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                             <tr>
                                 <th class="py-3 pr-4">Tanggal Pembayaran</th>
                                 <th class="py-3 px-4 text-right">Pokok</th>
@@ -1394,7 +1394,7 @@ function setAllocatedAmount(memberRowId, value) {
                         <tbody class="divide-y divide-outline-variant">
                             <tr v-if="paymentRows.length === 0">
                                 <td colspan="8" class="px-3 py-10 text-center">
-                                    <p class="font-semibold text-on-surface">Belum ada pembayaran</p>
+                                    <p class="font-medium text-on-surface">Belum ada pembayaran</p>
                                     <p class="mt-1 text-sm text-on-surface-variant">Pembayaran angsuran akan muncul di sini setelah dicatat.</p>
                                 </td>
                             </tr>
@@ -1427,7 +1427,7 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="canShowVerifyForm">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Form Verifikasi</h2>
+                    <h2 class="text-lg font-medium text-primary">Form Verifikasi</h2>
                     <p class="text-sm text-on-surface-variant">Lengkapi tanggal dan catatan. Nominal verifikasi per pemanfaat dapat diatur langsung di Daftar Pemanfaat di atas.</p>
                 </template>
                 <form class="space-y-5" @submit.prevent="submitVerify">
@@ -1452,7 +1452,7 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="canShowApproveForm">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Form Penetapan Alokasi</h2>
+                    <h2 class="text-lg font-medium text-primary">Form Penetapan Alokasi</h2>
                     <p class="text-sm text-on-surface-variant">Atur alokasi kelompok (plafon) dan nominal per anggota di Daftar Pemanfaat di atas. Standar mengikuti nilai verifikasi ({{ currency(verifiedAmountTotal) }}).</p>
                 </template>
                 <form class="space-y-5" @submit.prevent="submitApprove">
@@ -1486,7 +1486,7 @@ function setAllocatedAmount(memberRowId, value) {
 
             <AppCard v-if="canShowDisburseForm">
                 <template #header>
-                    <h2 class="text-lg font-bold text-primary">Form Pencairan</h2>
+                    <h2 class="text-lg font-medium text-primary">Form Pencairan</h2>
                     <p class="text-sm text-on-surface-variant">Catat tanggal dan akun sumber dana saat pinjaman dicairkan.</p>
                 </template>
                 <form class="space-y-5" @submit.prevent="submitDisburse">
@@ -1631,13 +1631,13 @@ function setAllocatedAmount(memberRowId, value) {
                         <SmartSelect v-model="editForm.interest_grace_months" label="Grace Period Jasa" :options="graceOptions" required :error="editForm.errors.interest_grace_months" />
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold uppercase tracking-wider text-primary">Pengajuan per Pemanfaat</h3>
+                        <h3 class="text-sm font-medium uppercase tracking-wider text-primary">Pengajuan per Pemanfaat</h3>
                         <p class="mt-1 text-xs text-on-surface-variant">Sesuaikan nominal pengajuan masing-masing pemanfaat. Total pengajuan tidak boleh melebihi plafon pinjaman.</p>
                         <div v-if="loan.beneficiaries.length === 0" class="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada pemanfaat.</div>
                         <div v-else class="mt-3 overflow-x-auto rounded-xl border border-outline-variant">
                             <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                             <table class="w-full text-left text-sm">
-                                <thead class="bg-surface-container-low text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                                <thead class="bg-surface-container-low text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                                     <tr>
                                         <th class="py-3 px-4">Nama / NIK</th>
                                         <th class="py-3 px-4 text-right">Pengajuan (Rp)</th>
@@ -1646,7 +1646,7 @@ function setAllocatedAmount(memberRowId, value) {
                                 <tbody class="divide-y divide-outline-variant">
                                     <tr v-for="b in loan.beneficiaries" :key="b.member_row_id">
                                         <td class="py-3 px-4">
-                                            <p class="font-semibold text-primary">{{ b.name || '—' }}</p>
+                                            <p class="font-medium text-primary">{{ b.name || '—' }}</p>
                                             <p class="text-xs text-on-surface-variant">{{ b.nik || '' }} · #{{ b.member_id ?? b.member_row_id }}</p>
                                         </td>
                                         <td class="py-3 px-4 text-right">
@@ -1656,8 +1656,8 @@ function setAllocatedAmount(memberRowId, value) {
                                 </tbody>
                                 <tfoot>
                                     <tr class="bg-surface-container-low">
-                                        <td class="py-3 px-4 text-right text-xs font-bold uppercase tracking-widest text-on-surface-variant">Total Pengajuan</td>
-                                        <td class="py-3 px-4 text-right text-base font-bold text-primary">{{ currency(editTotal) }}</td>
+                                        <td class="py-3 px-4 text-right text-xs font-medium uppercase tracking-widest text-on-surface-variant">Total Pengajuan</td>
+                                        <td class="py-3 px-4 text-right text-base font-medium text-primary">{{ currency(editTotal) }}</td>
                                     </tr>
                                 </tfoot>
                             </table>

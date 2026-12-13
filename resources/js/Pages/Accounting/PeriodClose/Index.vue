@@ -203,8 +203,8 @@ async function submitAllocation() {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Keuangan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Tutup Buku</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Keuangan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Tutup Buku</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Kunci pembukuan bulanan, pindahkan saldo ke tahun berikutnya, dan atur pembagian laba hasil usaha.
                     </p>
@@ -222,22 +222,22 @@ async function submitAllocation() {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Terbuka</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ open_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Terbuka</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ open_count }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Ditutup</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ closed_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Ditutup</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ closed_count }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Transaksi Draft (Belum Selesai)</p>
-                    <p class="mt-2 text-2xl font-bold" :class="draft_journals > 0 ? 'text-error' : 'text-primary'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Transaksi Draft (Belum Selesai)</p>
+                    <p class="mt-2 text-2xl font-medium" :class="draft_journals > 0 ? 'text-error' : 'text-primary'">
                         {{ draft_journals }}
                     </p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Laba/rugi {{ year }}</p>
-                    <p class="mt-2 text-2xl font-bold" :class="net_income < 0 ? 'text-error' : 'text-primary'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Laba/rugi {{ year }}</p>
+                    <p class="mt-2 text-2xl font-medium" :class="net_income < 0 ? 'text-error' : 'text-primary'">
                         {{ formatMoney(net_income) }}
                     </p>
                 </AppCard>
@@ -256,7 +256,7 @@ async function submitAllocation() {
             <!-- TAB 1: periods -->
             <AppCard v-show="tab === 'periods'" class="overflow-hidden p-0">
                 <div class="border-b border-outline-variant px-4 py-3">
-                    <h2 class="text-sm font-bold text-primary">Periode bulanan {{ year }}</h2>
+                    <h2 class="text-sm font-medium text-primary">Periode bulanan {{ year }}</h2>
                     <p class="text-xs text-on-surface-variant">
                         Bulan yang sudah ditutup tidak bisa ditambahkan transaksi baru agar angka laporan tidak berubah.
                     </p>
@@ -286,7 +286,7 @@ async function submitAllocation() {
                                 </td>
                                 <td
                                     class="px-3 py-2 text-right tabular-nums"
-                                    :class="m.draft_journals > 0 ? 'font-semibold text-error' : ''"
+                                    :class="m.draft_journals > 0 ? 'font-medium text-error' : ''"
                                 >
                                     {{ m.draft_journals }}
                                 </td>
@@ -324,7 +324,7 @@ async function submitAllocation() {
             <AppCard v-show="tab === 'trial_balance'" class="overflow-hidden p-0">
                 <div class="flex flex-wrap items-start justify-between gap-2 border-b border-outline-variant px-4 py-3">
                     <div>
-                        <h2 class="text-sm font-bold text-primary">Neraca Saldo per 31-12-{{ year }}</h2>
+                        <h2 class="text-sm font-medium text-primary">Neraca Saldo per 31-12-{{ year }}</h2>
                         <p class="text-xs text-on-surface-variant">
                             Saldo akun pada akhir tahun buku — debit/kredit seimbang sebagai syarat tutup tahun.
                         </p>
@@ -376,7 +376,7 @@ async function submitAllocation() {
                             </tr>
                         </tbody>
                         <tfoot v-if="trial_balance.rows.length">
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2">Jumlah</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoneyDecimal(trial_balance.totals.ns_debit) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoneyDecimal(trial_balance.totals.ns_credit) }}</td>
@@ -390,7 +390,7 @@ async function submitAllocation() {
                 </div>
 
                 <p class="border-t border-outline-variant/40 px-4 py-2 text-xs text-on-surface-variant">
-                    Laba/Rugi berjalan: <span class="font-semibold text-on-surface">{{ formatMoneyDecimal(trial_balance.net_income) }}</span>
+                    Laba/Rugi berjalan: <span class="font-medium text-on-surface">{{ formatMoneyDecimal(trial_balance.net_income) }}</span>
                 </p>
 
                 <div
@@ -427,7 +427,7 @@ async function submitAllocation() {
             <!-- TAB 3: allocate -->
             <AppCard v-show="tab === 'allocate'" class="overflow-hidden p-0">
                 <div class="border-b border-outline-variant px-4 py-3">
-                    <h2 class="text-sm font-bold text-primary">Bagi Hasil Laba tahun {{ year }}</h2>
+                    <h2 class="text-sm font-medium text-primary">Bagi Hasil Laba tahun {{ year }}</h2>
                     <p class="text-xs text-on-surface-variant">
                         Dr {{ allocation.accounts?.earnings?.code || '3.2.02.01' }} → Cr utang laba / laba ditahan.
                         Tanggal biasanya 1 Jan tahun berikutnya (periode harus terbuka).
@@ -439,26 +439,26 @@ async function submitAllocation() {
                 <template v-else>
                     <div class="grid gap-3 border-b border-outline-variant p-4 sm:grid-cols-3">
                         <div>
-                            <p class="text-xs font-bold uppercase text-on-surface-variant">Laba tersedia</p>
-                            <p class="mt-1 text-xl font-bold text-primary">{{ formatMoney(allocation.available) }}</p>
+                            <p class="text-xs font-medium uppercase text-on-surface-variant">Laba tersedia</p>
+                            <p class="mt-1 text-xl font-medium text-primary">{{ formatMoney(allocation.available) }}</p>
                         </div>
                         <div>
-                            <p class="text-xs font-bold uppercase text-on-surface-variant">Sudah dialokasi</p>
-                            <p class="mt-1 text-xl font-bold">{{ formatMoney(allocation.already_allocated) }}</p>
+                            <p class="text-xs font-medium uppercase text-on-surface-variant">Sudah dialokasi</p>
+                            <p class="mt-1 text-xl font-medium">{{ formatMoney(allocation.already_allocated) }}</p>
                         </div>
                         <div>
-                            <p class="text-xs font-bold uppercase text-on-surface-variant">Sisa</p>
-                            <p class="mt-1 text-xl font-bold" :class="allocation.remaining > 0 ? 'text-primary' : ''">
+                            <p class="text-xs font-medium uppercase text-on-surface-variant">Sisa</p>
+                            <p class="mt-1 text-xl font-medium" :class="allocation.remaining > 0 ? 'text-primary' : ''">
                                 {{ formatMoney(allocation.remaining) }}
                             </p>
                         </div>
                     </div>
 
                     <div v-if="allocation.existing?.length" class="border-b border-outline-variant px-4 py-3">
-                        <p class="mb-2 text-xs font-bold uppercase text-on-surface-variant">Jurnal alokasi sebelumnya</p>
+                        <p class="mb-2 text-xs font-medium uppercase text-on-surface-variant">Jurnal alokasi sebelumnya</p>
                         <ul class="space-y-1 text-sm">
                             <li v-for="e in allocation.existing" :key="e.row_id">
-                                <Link :href="e.href" class="font-semibold text-primary hover:underline">
+                                <Link :href="e.href" class="font-medium text-primary hover:underline">
                                     #{{ e.id }}
                                 </Link>
                                 <span class="text-on-surface-variant">
@@ -485,13 +485,13 @@ async function submitAllocation() {
                         <section class="rounded-2xl border border-outline-variant/70 bg-surface-container-low/30 p-4">
                             <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                                 <div>
-                                    <p class="font-mono text-[11px] font-semibold tracking-wide text-on-surface-variant">
+                                    <p class="font-mono text-[11px] font-medium tracking-wide text-on-surface-variant">
                                         {{ allocation.accounts.community.code }}
                                     </p>
-                                    <h3 class="text-sm font-bold text-primary">Bagian masyarakat</h3>
+                                    <h3 class="text-sm font-medium text-primary">Bagian masyarakat</h3>
                                 </div>
                                 <p class="text-sm tabular-nums text-on-surface-variant">
-                                    Î£ <span class="font-semibold text-primary">{{ formatMoney(communityTotal) }}</span>
+                                    Î£ <span class="font-medium text-primary">{{ formatMoney(communityTotal) }}</span>
                                 </p>
                             </div>
                             <div class="divide-y divide-outline-variant/50">
@@ -519,13 +519,13 @@ async function submitAllocation() {
                         >
                             <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                                 <div>
-                                    <p class="font-mono text-[11px] font-semibold tracking-wide text-on-surface-variant">
+                                    <p class="font-mono text-[11px] font-medium tracking-wide text-on-surface-variant">
                                         {{ allocation.accounts.village.code }}
                                     </p>
-                                    <h3 class="text-sm font-bold text-primary">Bagian desa</h3>
+                                    <h3 class="text-sm font-medium text-primary">Bagian desa</h3>
                                 </div>
                                 <p class="text-sm tabular-nums text-on-surface-variant">
-                                    Î£ <span class="font-semibold text-primary">{{ formatMoney(villageTotal) }}</span>
+                                    Î£ <span class="font-medium text-primary">{{ formatMoney(villageTotal) }}</span>
                                 </p>
                             </div>
                             <div class="max-h-80 divide-y divide-outline-variant/50 overflow-y-auto pr-1">
@@ -549,10 +549,10 @@ async function submitAllocation() {
 
                         <div class="grid gap-4 lg:grid-cols-2">
                             <section class="rounded-2xl border border-outline-variant/70 bg-surface-container-low/30 p-4">
-                                <p class="font-mono text-[11px] font-semibold tracking-wide text-on-surface-variant">
+                                <p class="font-mono text-[11px] font-medium tracking-wide text-on-surface-variant">
                                     {{ allocation.accounts.investor.code }}
                                 </p>
-                                <h3 class="mb-3 text-sm font-bold text-primary">Penyerta modal</h3>
+                                <h3 class="mb-3 text-sm font-medium text-primary">Penyerta modal</h3>
                                 <AppCurrencyInput
                                     v-model="allocForm.investor"
                                     label="Jumlah penyerta modal"
@@ -565,10 +565,10 @@ async function submitAllocation() {
                             <section class="rounded-2xl border border-outline-variant/70 bg-surface-container-low/30 p-4">
                                 <div class="mb-3 flex items-start justify-between gap-2">
                                     <div>
-                                        <p class="font-mono text-[11px] font-semibold tracking-wide text-on-surface-variant">
+                                        <p class="font-mono text-[11px] font-medium tracking-wide text-on-surface-variant">
                                             {{ allocation.accounts.retained.code }}
                                         </p>
-                                        <h3 class="text-sm font-bold text-primary">Laba ditahan</h3>
+                                        <h3 class="text-sm font-medium text-primary">Laba ditahan</h3>
                                     </div>
                                     <AppButton
                                         v-if="allowClose"
@@ -598,13 +598,13 @@ async function submitAllocation() {
                             <div class="text-sm">
                                 <p class="text-on-surface-variant">
                                     Total alokasi
-                                    <span class="ml-1 text-lg font-bold tabular-nums text-primary">
+                                    <span class="ml-1 text-lg font-medium tabular-nums text-primary">
                                         {{ formatMoney(allocTotal) }}
                                     </span>
                                 </p>
                                 <p
                                     class="mt-0.5 text-xs"
-                                    :class="allocOver ? 'font-semibold text-error' : 'text-on-surface-variant'"
+                                    :class="allocOver ? 'font-medium text-error' : 'text-on-surface-variant'"
                                 >
                                     <template v-if="allocOver">
                                         Melebihi sisa {{ formatMoney(allocation.remaining) }}

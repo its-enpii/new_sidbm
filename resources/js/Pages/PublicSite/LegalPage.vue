@@ -75,7 +75,7 @@ function scrollToSection(id) {
                         <AppIcon v-else name="account_balance" class="text-2xl text-on-primary-container" />
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-base font-bold leading-tight text-on-surface">{{ brandName }}</p>
+                        <p class="truncate text-base font-medium leading-tight text-on-surface">{{ brandName }}</p>
                         <p class="truncate text-xs text-on-surface-variant">{{ brandSubtitle }}</p>
                     </div>
                 </Link>
@@ -84,7 +84,7 @@ function scrollToSection(id) {
                     <Link
                         v-if="isTenantHost"
                         href="/berita"
-                        class="hidden min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary-container sm:inline-flex"
+                        class="hidden min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-medium text-on-primary-container sm:inline-flex"
                     >
                         <AppIcon name="article" />
                         Berita
@@ -92,12 +92,12 @@ function scrollToSection(id) {
                     <Link
                         v-if="isTenantHost"
                         href="/kontak"
-                        class="hidden min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary-container sm:inline-flex"
+                        class="hidden min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-medium text-on-primary-container sm:inline-flex"
                     >
                         <AppIcon name="mail" />
                         Kontak
                     </Link>
-                    <Link href="/login" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary shadow-md transition hover:bg-primary-deep">
+                    <Link href="/login" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-on-primary shadow-md transition hover:bg-primary-deep">
                         <AppIcon name="login" />
                         <span class="hidden sm:inline">Masuk Sistem</span>
                         <span class="sm:hidden">Masuk</span>
@@ -110,18 +110,18 @@ function scrollToSection(id) {
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <!-- Breadcrumb + back to home -->
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-sm text-on-surface-variant">
-                    <Link href="/" class="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                    <Link href="/" class="inline-flex items-center gap-1 font-medium text-primary hover:underline">
                         <AppIcon name="home" class="text-lg" />
                         Beranda
                     </Link>
                     <AppIcon name="chevron_right" class="text-lg text-outline" />
-                    <span class="font-semibold text-on-surface">{{ document.title }}</span>
+                    <span class="font-medium text-on-surface">{{ document.title }}</span>
                 </nav>
 
                 <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
                         <AppBadge tone="primary-soft">{{ document.document_kind }}</AppBadge>
-                        <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl">
+                        <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tight text-primary sm:text-4xl">
                             {{ document.heading }}
                         </h1>
                         <p class="mt-3 text-sm leading-relaxed text-on-surface-variant sm:text-base">
@@ -139,7 +139,7 @@ function scrollToSection(id) {
                         v-for="item in legalDocuments"
                         :key="item.type"
                         :href="item.path"
-                        class="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition"
+                        class="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition"
                         :class="item.type === document.type
                             ? 'bg-primary text-on-primary shadow-sm'
                             : 'bg-primary-container text-on-primary-container hover:bg-primary/20'"
@@ -156,25 +156,25 @@ function scrollToSection(id) {
                         <AppCard :padded="false">
                             <div class="space-y-3 p-5">
                                 <div class="flex items-center justify-between gap-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-outline">Status Dokumen</span>
+                                    <span class="text-xs font-medium uppercase tracking-wider text-outline">Status Dokumen</span>
                                     <AppBadge tone="success-soft">Berlaku</AppBadge>
                                 </div>
                                 <dl class="space-y-2 text-sm">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="text-on-surface-variant">Terakhir diperbarui</dt>
-                                        <dd class="text-right font-semibold text-on-surface">{{ document.last_updated_label }}</dd>
+                                        <dd class="text-right font-medium text-on-surface">{{ document.last_updated_label }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="text-on-surface-variant">Penerbit</dt>
-                                        <dd class="text-right font-semibold text-on-surface">{{ document.publisher }}</dd>
+                                        <dd class="text-right font-medium text-on-surface">{{ document.publisher }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="text-on-surface-variant">Bahasa</dt>
-                                        <dd class="text-right font-semibold text-on-surface">Bahasa Indonesia</dd>
+                                        <dd class="text-right font-medium text-on-surface">Bahasa Indonesia</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="text-on-surface-variant">{{ document.article_label }}</dt>
-                                        <dd class="text-right font-semibold text-on-surface">{{ document.sections.length }} bagian</dd>
+                                        <dd class="text-right font-medium text-on-surface">{{ document.sections.length }} bagian</dd>
                                     </div>
                                 </dl>
                             </div>
@@ -182,7 +182,7 @@ function scrollToSection(id) {
 
                         <AppCard :padded="false">
                             <div class="border-b border-outline-variant/60 px-5 py-4">
-                                <p class="text-xs font-bold uppercase tracking-wider text-outline">Daftar Isi</p>
+                                <p class="text-xs font-medium uppercase tracking-wider text-outline">Daftar Isi</p>
                             </div>
                             <ol class="max-h-[26rem] overflow-y-auto p-2">
                                 <li v-for="item in tocItems" :key="item.id">
@@ -191,7 +191,7 @@ function scrollToSection(id) {
                                         class="flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
                                         @click="scrollToSection(item.id)"
                                     >
-                                        <span class="mt-0.5 w-5 shrink-0 text-xs font-bold text-outline tabular-nums">{{ item.number }}.</span>
+                                        <span class="mt-0.5 w-5 shrink-0 text-xs font-medium text-outline tabular-nums">{{ item.number }}.</span>
                                         <span class="leading-snug">{{ item.title }}</span>
                                     </button>
                                 </li>
@@ -200,7 +200,7 @@ function scrollToSection(id) {
 
                         <p v-if="sibling" class="px-1 text-xs leading-relaxed text-on-surface-variant">
                             Ketentuan ini dibaca bersama
-                            <Link :href="sibling.path" class="font-semibold text-primary hover:underline">{{ sibling.title }}</Link>
+                            <Link :href="sibling.path" class="font-medium text-primary hover:underline">{{ sibling.title }}</Link>
                             yang merupakan bagian tidak terpisahkan darinya.
                         </p>
                     </aside>
@@ -224,10 +224,10 @@ function scrollToSection(id) {
                                         container-shape="rounded"
                                     />
                                     <div class="min-w-0">
-                                        <p class="text-xs font-bold uppercase tracking-wider text-outline">
+                                        <p class="text-xs font-medium uppercase tracking-wider text-outline">
                                             {{ document.article_label }} {{ item.number }}
                                         </p>
-                                        <h2 class="mt-0.5 text-lg font-bold leading-snug text-on-surface sm:text-xl">
+                                        <h2 class="mt-0.5 text-lg font-medium leading-snug text-on-surface sm:text-xl">
                                             {{ item.title }}
                                         </h2>
                                     </div>
@@ -244,7 +244,7 @@ function scrollToSection(id) {
                                     <p v-if="block.type === 'paragraph'" class="text-sm leading-relaxed text-on-surface-variant sm:text-[0.95rem]" v-html="block.text" />
                                     <h3
                                         v-else-if="block.type === 'subheading'"
-                                        class="text-sm font-bold uppercase tracking-wide text-primary"
+                                        class="text-sm font-medium uppercase tracking-wide text-primary"
                                     >
                                         {{ block.text }}
                                     </h3>
@@ -263,13 +263,13 @@ function scrollToSection(id) {
                                         v-else-if="block.type === 'contact'"
                                         class="rounded-xl bg-surface-container-low p-4 sm:p-5"
                                     >
-                                        <p class="text-sm font-bold text-on-surface">{{ block.contact.name }}</p>
+                                        <p class="text-sm font-medium text-on-surface">{{ block.contact.name }}</p>
                                         <dl class="mt-3 space-y-2 text-sm text-on-surface-variant">
                                             <div v-if="block.contact.email" class="flex items-start gap-2.5">
                                                 <dt class="sr-only">Email</dt>
                                                 <AppIcon name="mail" class="mt-0.5 shrink-0 text-lg text-primary" />
                                                 <dd>
-                                                    <a :href="`mailto:${block.contact.email}`" class="font-semibold text-primary hover:underline">
+                                                    <a :href="`mailto:${block.contact.email}`" class="font-medium text-primary hover:underline">
                                                         {{ block.contact.email }}
                                                     </a>
                                                 </dd>
@@ -278,7 +278,7 @@ function scrollToSection(id) {
                                                 <dt class="sr-only">Telepon</dt>
                                                 <AppIcon name="phone" class="mt-0.5 shrink-0 text-lg text-primary" />
                                                 <dd>
-                                                    <a :href="`tel:${block.contact.phone}`" class="font-semibold text-primary hover:underline">
+                                                    <a :href="`tel:${block.contact.phone}`" class="font-medium text-primary hover:underline">
                                                         {{ block.contact.phone }}
                                                     </a>
                                                 </dd>
@@ -303,7 +303,7 @@ function scrollToSection(id) {
                             <div class="flex items-start gap-4">
                                 <AppIcon name="info" tone="info" container-size="10" />
                                 <div class="min-w-0 space-y-2">
-                                    <h2 class="text-base font-bold text-on-surface">Ketentuan Ini Bersifat Lengkap</h2>
+                                    <h2 class="text-base font-medium text-on-surface">Ketentuan Ini Bersifat Lengkap</h2>
                                     <p class="text-sm leading-relaxed text-on-surface-variant">
                                         Dokumen ini merupakan perjanjian antara Pengguna, Entitas, dan pengelola Platform.
                                         Apabila ada ketentuan di dalamnya yang dinyatakan tidak sah oleh otoritas yang
@@ -331,17 +331,17 @@ function scrollToSection(id) {
         <!-- Footer -->
         <footer class="border-t border-outline-variant/60 bg-surface-container-lowest py-8">
             <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                <p class="text-sm font-semibold text-on-surface">
+                <p class="text-sm font-medium text-on-surface">
                     © {{ new Date().getFullYear() }} {{ organization?.legal_name ?? brandName }}
                 </p>
                 <p class="mt-1.5 text-xs text-on-surface-variant">
-                    <Link href="/privacy" class="font-semibold text-primary hover:underline">Kebijakan Privasi</Link>
+                    <Link href="/privacy" class="font-medium text-primary hover:underline">Kebijakan Privasi</Link>
                     <span class="px-1.5 text-outline">&bull;</span>
-                    <Link href="/terms" class="font-semibold text-primary hover:underline">Syarat Layanan</Link>
+                    <Link href="/terms" class="font-medium text-primary hover:underline">Syarat Layanan</Link>
                 </p>
                 <p class="mt-1.5 text-xs text-on-surface-variant">
                     Dikelola dengan
-                    <a href="/" class="font-semibold text-primary hover:underline">SIDBM Next</a>
+                    <a href="/" class="font-medium text-primary hover:underline">SIDBM Next</a>
                     — Sistem Informasi Dana Bergulir Masyarakat
                 </p>
             </div>

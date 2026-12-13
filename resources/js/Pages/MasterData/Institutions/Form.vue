@@ -38,15 +38,15 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-semibold text-primary">← Kembali ke daftar lembaga</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">{{ editing ? 'Edit Lembaga' : 'Tambah Lembaga' }}</h1>
+                <Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar lembaga</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Lembaga' : 'Tambah Lembaga' }}</h1>
                 <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan penanggungjawab lembaga.' : 'Lengkapi identitas dan penanggungjawab lembaga.' }}</p>
             </header>
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <section>
-                        <h2 class="font-semibold text-primary">Identitas Lembaga</h2>
+                        <h2 class="font-medium text-primary">Identitas Lembaga</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2" :class="editing ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
                             <AppInput v-if="editing" :model-value="institution.code" label="Kode Lembaga" icon="tag" readonly />
                             <AppInput v-model="form.name" label="Nama Lembaga" icon="business" required :error="form.errors.name" />
@@ -62,7 +62,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Kontak Lembaga</h2>
+                        <h2 class="font-medium text-primary">Kontak Lembaga</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <AppInput v-model="form.address" label="Alamat Lembaga" icon="home" :error="form.errors.address" />
                             <AppInput v-model="form.phone" label="No. HP" icon="phone" type="tel" inputmode="numeric" pattern="[0-9]*" :error="form.errors.phone" />
@@ -70,7 +70,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Penanggung Jawab</h2>
+                        <h2 class="font-medium text-primary">Penanggung Jawab</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <AppInput v-model="form.leader_name" label="Nama Pimpinan" icon="person" required :error="form.errors.leader_name" />
                             <AppInput v-model="form.responsible_name" label="Nama Penanggungjawab" icon="person_check" required :error="form.errors.responsible_name" />
@@ -78,7 +78,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Identitas Tambahan</h2>
+                        <h2 class="font-medium text-primary">Identitas Tambahan</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <AppInput v-model="form.institution_identity_number" label="Nomor Identitas Lembaga" icon="badge" required :error="form.errors.institution_identity_number" />
                             <AppSwitch v-model="form.is_active" label="Lembaga aktif" description="Lembaga tersedia untuk perguliran." icon="toggle_on" />

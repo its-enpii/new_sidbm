@@ -286,15 +286,15 @@ function addBeneficiary() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-semibold text-primary">← Kembali</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">Register Proposal Pinjaman</h1>
+                <Link :href="path" class="text-sm font-medium text-primary">← Kembali</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">Register Proposal Pinjaman</h1>
                 <p class="mt-1 text-on-surface-variant">Daftarkan proposal pinjaman baru untuk kelompok. Pemanfaat adalah anggota terdaftar pada kelompok tersebut.</p>
             </header>
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <section>
-                        <h2 class="font-semibold text-primary">Produk & Kelompok</h2>
+                        <h2 class="font-medium text-primary">Produk & Kelompok</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <SmartSelect v-model="selectedProductId" label="Produk Pinjaman" :options="productOptions" placeholder="Pilih produk (SPP/UEP/PL)" required searchable :error="form.errors.loan_product_id" />
                             <SmartSelect v-model="selectedGroupId" label="Kelompok" :options="groups.map((g) => ({ value: g.value, label: g.label }))" required searchable :error="form.errors.group_id" />
@@ -302,12 +302,12 @@ function addBeneficiary() {
                     </section>
 
                     <section v-if="selectedProduct" class="rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-primary">
-                        <p class="font-semibold">{{ selectedProduct.name }} ({{ selectedProduct.code }})</p>
+                        <p class="font-medium">{{ selectedProduct.name }} ({{ selectedProduct.code }})</p>
                         <p class="mt-1 text-on-surface-variant">Default: suku jasa {{ formatRate(selectedProduct.default_interest_rate) }}% per periode · Tenor {{ selectedProduct.default_term_months }} bulan.</p>
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Detail Pengajuan</h2>
+                        <h2 class="font-medium text-primary">Detail Pengajuan</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <AppDatePicker v-model="form.proposed_at" label="Tanggal Pengajuan" :max="today" required :error="form.errors.proposed_at" />
                             <AppCurrencyInput v-model="form.principal_amount" label="Jumlah Pinjaman" icon="payments" :min="0" required :error="form.errors.principal_amount" />
@@ -337,7 +337,7 @@ function addBeneficiary() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Struktur Kelompok (Snapshot)</h2>
+                        <h2 class="font-medium text-primary">Struktur Kelompok (Snapshot)</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Pengurus saat proposal didaftarkan. Disimpan sebagai snapshot.</p>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <div>
@@ -356,7 +356,7 @@ function addBeneficiary() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Pemanfaat</h2>
+                        <h2 class="font-medium text-primary">Pemanfaat</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Pilih anggota yang menerima bagian pinjaman. Pinjaman dibagi rata ke seluruh pemanfaat aktif.</p>
                         <div class="mt-3">
                             <div v-if="!selectedGroup" class="rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Pilih kelompok terlebih dahulu.</div>
@@ -368,7 +368,7 @@ function addBeneficiary() {
                                 <div v-if="memberOptions.length === 0" class="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada pemanfaat.</div>
                                 <div v-else class="mt-3 overflow-x-auto rounded-xl border border-outline-variant">
                                     <table class="w-full text-left text-sm">
-                                        <thead class="bg-surface-container-low text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                                        <thead class="bg-surface-container-low text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                                             <tr>
                                                 <th class="py-3 px-4">Nama</th>
                                                 <th class="py-3 px-4 text-right">Pengajuan (Rp)</th>
@@ -377,7 +377,7 @@ function addBeneficiary() {
                                         </thead>
                                         <tbody class="divide-y divide-outline-variant">
                                             <tr v-for="member in memberOptions" :key="member.value">
-                                                <td class="py-2 px-4"><span class="font-semibold text-primary">{{ member.label }}</span></td>
+                                                <td class="py-2 px-4"><span class="font-medium text-primary">{{ member.label }}</span></td>
                                                 <td class="py-2 px-4">
                                                     <AppCurrencyInput v-model="form.beneficiary_amounts[member.value]" label="" hide-label :min="0" :error="form.errors[`beneficiary_amounts.${member.value}`]" placeholder="0" />
                                                 </td>
@@ -388,8 +388,8 @@ function addBeneficiary() {
                                         </tbody>
                                         <tfoot>
                                             <tr class="bg-surface-container-low">
-                                                <td class="py-3 px-4 text-right text-xs font-bold uppercase tracking-widest text-on-surface-variant">Total Pengajuan</td>
-                                                <td class="py-3 px-4 text-right text-base font-bold text-primary">{{ currency(beneficiaryTotal) }}</td>
+                                                <td class="py-3 px-4 text-right text-xs font-medium uppercase tracking-widest text-on-surface-variant">Total Pengajuan</td>
+                                                <td class="py-3 px-4 text-right text-base font-medium text-primary">{{ currency(beneficiaryTotal) }}</td>
                                                 <td class="py-3 px-4"></td>
                                             </tr>
                                         </tfoot>

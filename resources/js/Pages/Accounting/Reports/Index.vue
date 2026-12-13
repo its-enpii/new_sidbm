@@ -14,8 +14,8 @@ defineProps({
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Keuangan</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary">Pelaporan Akuntansi</h1>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Keuangan</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary">Pelaporan Akuntansi</h1>
                 <p class="mt-1 text-sm text-on-surface-variant">
                     Seluruh laporan keuangan dihitung otomatis dari transaksi yang sudah tercatat secara akurat.
                 </p>
@@ -34,7 +34,7 @@ defineProps({
                                 <AppIcon :name="report.icon" class="text-xl" />
                             </div>
                             <div>
-                                <h2 class="font-semibold text-on-surface">{{ report.title }}</h2>
+                                <h2 class="font-medium text-on-surface">{{ report.title }}</h2>
                                 <p class="mt-1 text-xs text-on-surface-variant">Buka laporan</p>
                             </div>
                         </div>

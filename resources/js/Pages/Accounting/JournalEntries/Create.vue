@@ -261,7 +261,7 @@ function openHistoryModal() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary sm:text-3xl">Input Jurnal Umum</h1>
+                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Input Jurnal Umum</h1>
                 <p class="mt-1 text-on-surface-variant">Catat transaksi pengeluaran, pemasukan, atau mutasi keuangan secara langsung.</p>
             </header>
 
@@ -271,9 +271,9 @@ function openHistoryModal() {
                         <AppIcon name="check_circle" class="text-2xl" />
                     </div>
                     <div class="flex-1">
-                        <p class="text-base font-bold text-primary">{{ flashEntry.message }}</p>
+                        <p class="text-base font-medium text-primary">{{ flashEntry.message }}</p>
                         <p class="mt-1 text-sm text-on-surface-variant">
-                            <span class="font-semibold">{{ flashEntry.entry.transaction_date }}</span>
+                            <span class="font-medium">{{ flashEntry.entry.transaction_date }}</span>
                             <span v-if="flashEntry.entry.journal_number"> · No. {{ flashEntry.entry.journal_number }}</span>
                             · {{ transactionTypeLabel(flashEntry.entry.transaction_type) }}
                         </p>
@@ -285,12 +285,12 @@ function openHistoryModal() {
                     <div class="rounded-xl border border-secondary/30 bg-secondary-container/40 p-4">
                         <div class="mb-3 flex items-center gap-2">
                             <AppIcon name="arrow_downward" class="text-secondary" />
-                            <p class="text-xs font-bold uppercase tracking-wider text-secondary">Uang Masuk / Akun Bertambah (Debit)</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-secondary">Uang Masuk / Akun Bertambah (Debit)</p>
                         </div>
                         <ul class="space-y-2">
                             <li v-for="line in debitedLines" :key="`d-${line.account_code}`" class="rounded-lg bg-surface-container-lowest p-3">
-                                <p class="text-sm font-bold text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
-                                <p class="mt-1 text-base font-bold text-secondary">{{ currency(line.debit) }}</p>
+                                <p class="text-sm font-medium text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
+                                <p class="mt-1 text-base font-medium text-secondary">{{ currency(line.debit) }}</p>
                             </li>
                             <li v-if="!debitedLines.length" class="text-sm text-on-surface-variant">Belum ada akun bertambah.</li>
                         </ul>
@@ -298,12 +298,12 @@ function openHistoryModal() {
                     <div class="rounded-xl border border-error/30 bg-error-container/40 p-4">
                         <div class="mb-3 flex items-center gap-2">
                             <AppIcon name="arrow_outward" class="text-error" />
-                            <p class="text-xs font-bold uppercase tracking-wider text-error">Uang Keluar / Akun Berkurang (Kredit)</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-error">Uang Keluar / Akun Berkurang (Kredit)</p>
                         </div>
                         <ul class="space-y-2">
                             <li v-for="line in creditedLines" :key="`c-${line.account_code}`" class="rounded-lg bg-surface-container-lowest p-3">
-                                <p class="text-sm font-bold text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
-                                <p class="mt-1 text-base font-bold text-error">{{ currency(line.credit) }}</p>
+                                <p class="text-sm font-medium text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
+                                <p class="mt-1 text-base font-medium text-error">{{ currency(line.credit) }}</p>
                             </li>
                             <li v-if="!creditedLines.length" class="text-sm text-on-surface-variant">Belum ada akun berkurang.</li>
                         </ul>
@@ -375,7 +375,7 @@ function openHistoryModal() {
             <AppCard>
                 <template #header>
                     <div>
-                        <h2 class="text-xl font-bold text-primary">Riwayat Transaksi Akun</h2>
+                        <h2 class="text-xl font-medium text-primary">Riwayat Transaksi Akun</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Lihat pergerakan debit/kredit suatu akun pada periode tertentu.</p>
                     </div>
                 </template>
@@ -409,26 +409,26 @@ function openHistoryModal() {
 
                 <div v-if="historySummary" class="grid gap-3 sm:grid-cols-4">
                     <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Transaksi</p>
-                        <p class="mt-1 text-xl font-bold text-primary">{{ historySummary.count }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Transaksi</p>
+                        <p class="mt-1 text-xl font-medium text-primary">{{ historySummary.count }}</p>
                     </div>
                     <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Debit</p>
-                        <p class="mt-1 text-xl font-bold text-secondary">{{ currency(historySummary.totalDebit) }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Debit</p>
+                        <p class="mt-1 text-xl font-medium text-secondary">{{ currency(historySummary.totalDebit) }}</p>
                     </div>
                     <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Kredit</p>
-                        <p class="mt-1 text-xl font-bold text-error">{{ currency(historySummary.totalCredit) }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Kredit</p>
+                        <p class="mt-1 text-xl font-medium text-error">{{ currency(historySummary.totalCredit) }}</p>
                     </div>
                     <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Saldo Akhir</p>
-                        <p class="mt-1 text-xl font-bold text-primary">{{ currency(historySummary.closingBalance) }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Saldo Akhir</p>
+                        <p class="mt-1 text-xl font-medium text-primary">{{ currency(historySummary.closingBalance) }}</p>
                     </div>
                 </div>
 
                 <div v-if="historyRows.length" class="overflow-x-auto rounded-xl border border-outline-variant">
                     <table class="w-full text-left text-sm">
-                        <thead class="bg-surface-container-low text-xs font-bold uppercase tracking-wider text-primary">
+                        <thead class="bg-surface-container-low text-xs font-medium uppercase tracking-wider text-primary">
                             <tr>
                                 <th class="px-4 py-3">Nomor</th>
                                 <th class="px-4 py-3">Tanggal</th>
@@ -441,13 +441,13 @@ function openHistoryModal() {
                         </thead>
                         <tbody>
                             <tr v-for="(row, index) in historyRows" :key="`${row.entry_public_id}-${index}`" class="border-t border-outline-variant">
-                                <td class="px-4 py-3 font-bold text-primary">{{ row.row_sequence }}</td>
+                                <td class="px-4 py-3 font-medium text-primary">{{ row.row_sequence }}</td>
                                 <td class="px-4 py-3 text-on-surface-variant">{{ row.transaction_date }}</td>
-                                <td class="px-4 py-3"><a v-if="row.entry_public_id" :href="entryHref(row.entry_public_id)" class="font-semibold text-primary hover:underline">{{ row.entry_id }}</a><span v-else class="text-on-surface-variant">—</span></td>
+                                <td class="px-4 py-3"><a v-if="row.entry_public_id" :href="entryHref(row.entry_public_id)" class="font-medium text-primary hover:underline">{{ row.entry_id }}</a><span v-else class="text-on-surface-variant">—</span></td>
                                 <td class="px-4 py-3">{{ row.description || '—' }}</td>
-                                <td class="px-4 py-3 text-right font-semibold text-secondary">{{ row.debit > 0 ? currency(row.debit) : '—' }}</td>
-                                <td class="px-4 py-3 text-right font-semibold text-error">{{ row.credit > 0 ? currency(row.credit) : '—' }}</td>
-                                <td class="px-4 py-3 text-right font-bold text-primary">{{ currency(row.running_balance) }}</td>
+                                <td class="px-4 py-3 text-right font-medium text-secondary">{{ row.debit > 0 ? currency(row.debit) : '—' }}</td>
+                                <td class="px-4 py-3 text-right font-medium text-error">{{ row.credit > 0 ? currency(row.credit) : '—' }}</td>
+                                <td class="px-4 py-3 text-right font-medium text-primary">{{ currency(row.running_balance) }}</td>
                             </tr>
                         </tbody>
                     </table>

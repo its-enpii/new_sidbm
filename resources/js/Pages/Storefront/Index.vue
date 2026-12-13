@@ -400,7 +400,7 @@ onBeforeUnmount(() => {
                     <span class="grid size-9 place-items-center rounded-lg bg-primary text-on-primary">
                         <AppIcon name="account_balance" class="text-xl" />
                     </span>
-                    <span class="text-lg font-bold tracking-tight text-primary">SIDBM Next</span>
+                    <span class="text-lg font-medium tracking-tight text-primary">SIDBM Next</span>
                 </Link>
 
                 <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
                 </nav>
 
                 <div class="flex items-center gap-2">
-                    <Link :href="route('login')" class="hidden text-sm font-semibold text-primary hover:text-primary-container sm:inline-flex sm:items-center sm:px-3 sm:py-2.5">
+                    <Link :href="route('login')" class="hidden text-sm font-medium text-primary hover:text-primary-container sm:inline-flex sm:items-center sm:px-3 sm:py-2.5">
                         Masuk
                     </Link>
                     <Link :href="route('login')" class="hidden sm:inline-flex">
@@ -468,7 +468,7 @@ onBeforeUnmount(() => {
                     <div>
                         <!-- Pill status hidup -->
                         <span
-                            class="mb-6 inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest/80 px-3 py-1.5 text-xs font-semibold text-on-surface-variant backdrop-blur-sm"
+                            class="mb-6 inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest/80 px-3 py-1.5 text-xs font-medium text-on-surface-variant backdrop-blur-sm"
                             data-anim="hero-pill"
                         >
                             <span class="relative flex size-2" aria-hidden="true">
@@ -478,7 +478,7 @@ onBeforeUnmount(() => {
                             BUMDesma LKD Pengelola DBM &bull; Sesuai Regulasi Kemendesa
                         </span>
 
-                        <h1 class="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.25rem]">
+                        <h1 class="text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.25rem]">
                             <span class="text-on-surface">Tata Kelola DBM BUMDesma LKD, </span>
                             <span class="relative inline-block text-primary">
                                 patuh regulasi &amp; standar akuntansi
@@ -503,15 +503,15 @@ onBeforeUnmount(() => {
                         <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-outline-variant/60 pt-6">
                             <div class="flex items-center gap-2">
                                 <AppIcon name="verified" class="text-base text-secondary" />
-                                <span class="text-sm font-semibold text-secondary">SAK EP Compliant</span>
+                                <span class="text-sm font-medium text-secondary">SAK EP Compliant</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <AppIcon name="gavel" class="text-base text-primary" />
-                                <span class="text-sm font-semibold text-primary">Amanat Regulasi</span>
+                                <span class="text-sm font-medium text-primary">Amanat Regulasi</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <AppIcon name="assessment" class="text-base text-tertiary" />
-                                <span class="text-sm font-semibold text-tertiary">LPJ Siap Sidang MAD</span>
+                                <span class="text-sm font-medium text-tertiary">LPJ Siap Sidang MAD</span>
                             </div>
                         </div>
                     </div>
@@ -528,57 +528,57 @@ onBeforeUnmount(() => {
                                 <div class="grid grid-cols-3 gap-2">
                                     <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5">
                                         <p class="text-[10px] leading-tight text-on-surface-variant">Plafon Bergulir Aktif</p>
-                                        <p class="mt-1 font-mono text-xs font-bold tabular-nums text-on-surface">Rp 1.480.000.000</p>
+                                        <p class="mt-1 font-mono text-xs font-medium tabular-nums text-on-surface">Rp 1.480.000.000</p>
                                     </div>
                                     <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5">
                                         <p class="text-[10px] leading-tight text-on-surface-variant">Kelancaran Angsuran</p>
-                                        <p class="mt-1 font-mono text-xs font-bold tabular-nums text-secondary">98.6%</p>
+                                        <p class="mt-1 font-mono text-xs font-medium tabular-nums text-secondary">98.6%</p>
                                     </div>
                                     <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5">
                                         <p class="text-[10px] leading-tight text-on-surface-variant">NPL Terkendali</p>
-                                        <p class="mt-1 text-xs font-semibold text-on-surface-variant">1.4%</p>
+                                        <p class="mt-1 text-xs font-medium text-on-surface-variant">1.4%</p>
                                     </div>
                                 </div>
 
                                 <!-- Alur pinjaman aktif (stage tracker) -->
                                 <div class="mt-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
-                                    <p class="mb-3 text-xs font-bold text-primary">Alur pinjaman aktif</p>
+                                    <p class="mb-3 text-xs font-medium text-primary">Alur pinjaman aktif</p>
                                     <div class="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
-                                        <span class="inline-flex items-center gap-1 font-semibold text-on-surface-variant">
+                                        <span class="inline-flex items-center gap-1 font-medium text-on-surface-variant">
                                             <AppIcon name="check_circle" class="text-sm text-secondary" />Pengajuan
                                         </span>
                                         <AppIcon name="chevron_right" class="text-sm text-outline" />
-                                        <span class="inline-flex items-center gap-1 font-semibold text-on-surface-variant">
+                                        <span class="inline-flex items-center gap-1 font-medium text-on-surface-variant">
                                             <AppIcon name="check_circle" class="text-sm text-secondary" />Verifikasi
                                         </span>
                                         <AppIcon name="chevron_right" class="text-sm text-outline" />
                                         <AppBadge tone="warning-soft">Sidang MAD (Aktif)</AppBadge>
                                         <AppIcon name="chevron_right" class="text-sm text-outline" />
-                                        <span class="font-semibold text-on-surface-variant">Pencairan</span>
+                                        <span class="font-medium text-on-surface-variant">Pencairan</span>
                                     </div>
                                 </div>
 
                                 <!-- Riwayat transaksi terverifikasi -->
                                 <div class="mt-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
-                                    <p class="mb-2 text-xs font-bold text-primary">Riwayat transaksi terverifikasi</p>
+                                    <p class="mb-2 text-xs font-medium text-primary">Riwayat transaksi terverifikasi</p>
                                     <div class="space-y-2">
                                         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant py-2 first:border-t-0 first:pt-0">
                                             <div class="min-w-0">
-                                                <p class="font-mono text-xs font-bold tabular-nums text-on-surface">SPK-2025-0142</p>
+                                                <p class="font-mono text-xs font-medium tabular-nums text-on-surface">SPK-2025-0142</p>
                                                 <p class="text-[11px] text-on-surface-variant">Kelompok Melati III</p>
                                             </div>
                                             <div class="flex items-center gap-2">
-                                                <span class="font-mono text-xs font-bold tabular-nums text-on-surface">Rp 48.000.000</span>
+                                                <span class="font-mono text-xs font-medium tabular-nums text-on-surface">Rp 48.000.000</span>
                                                 <AppBadge tone="primary-soft">Sidang MAD Disetujui</AppBadge>
                                             </div>
                                         </div>
                                         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant py-2">
                                             <div class="min-w-0">
-                                                <p class="text-xs font-bold text-on-surface">Kasir Masuk</p>
+                                                <p class="text-xs font-medium text-on-surface">Kasir Masuk</p>
                                                 <p class="text-[11px] text-on-surface-variant">Kelompok Mawar IV</p>
                                             </div>
                                             <div class="flex items-center gap-2">
-                                                <span class="font-mono text-xs font-bold tabular-nums text-on-surface">Rp 983.333</span>
+                                                <span class="font-mono text-xs font-medium tabular-nums text-on-surface">Rp 983.333</span>
                                                 <AppBadge tone="success-soft">Kuitansi WA Terkirim</AppBadge>
                                             </div>
                                         </div>
@@ -596,7 +596,7 @@ onBeforeUnmount(() => {
                         >
                             <AppIcon name="verified" tone="secondary" :containerSize="9" containerShape="rounded" />
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-on-surface">Sidang MAD Disetujui</p>
+                                <p class="text-xs font-medium text-on-surface">Sidang MAD Disetujui</p>
                                 <p class="text-[11px] text-on-surface-variant">Plafon Rp 50.000.000</p>
                             </div>
                         </AppCard>
@@ -610,7 +610,7 @@ onBeforeUnmount(() => {
                         >
                             <AppIcon name="receipt_long" tone="primary" :containerSize="9" containerShape="rounded" />
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-on-surface">Setoran Kas Masuk</p>
+                                <p class="text-xs font-medium text-on-surface">Setoran Kas Masuk</p>
                                 <p class="font-mono text-[11px] tabular-nums text-on-surface-variant">Rp 12.500.000</p>
                             </div>
                         </AppCard>
@@ -624,7 +624,7 @@ onBeforeUnmount(() => {
                     ref="audienceStripRef"
                     class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-5 text-on-primary-container sm:px-6 lg:px-8"
                 >
-                    <span class="text-sm font-bold tracking-wide text-on-primary-container">Untuk siapa</span>
+                    <span class="text-sm font-medium tracking-wide text-on-primary-container">Untuk siapa</span>
                     <ul class="flex flex-wrap items-center gap-2 sm:gap-3">
                         <li
                             v-for="audience in audiences"
@@ -635,7 +635,7 @@ onBeforeUnmount(() => {
                             <span class="grid size-7 shrink-0 place-items-center rounded-full bg-on-primary-container/12">
                                 <AppIcon :name="audience.icon" class="text-base text-on-primary-container" />
                             </span>
-                            <span class="text-sm font-semibold text-on-primary-container">{{ audience.label }}</span>
+                            <span class="text-sm font-medium text-on-primary-container">{{ audience.label }}</span>
                         </li>
                     </ul>
                 </div>
@@ -645,7 +645,7 @@ onBeforeUnmount(() => {
             <section data-anim="section" class="border-b border-outline-variant bg-surface-container-low">
                 <div class="mx-auto grid max-w-7xl grid-cols-1 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
                     <div class="lg:pr-10">
-                        <h2 class="text-xl font-bold text-on-surface">Yang biasanya terjadi</h2>
+                        <h2 class="text-xl font-medium text-on-surface">Yang biasanya terjadi</h2>
                         <ul class="mt-5 space-y-1">
                             <li v-for="item in problems" :key="item" class="flex items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-container">
                                 <AppIcon name="close" class="mt-0.5 text-lg text-outline" />
@@ -655,7 +655,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div class="mt-10 border-outline-variant lg:mt-0 lg:border-l lg:pl-10">
-                        <h2 class="text-xl font-bold text-primary">Dengan SIDBM Next</h2>
+                        <h2 class="text-xl font-medium text-primary">Dengan SIDBM Next</h2>
                         <ul class="mt-5 space-y-1">
                             <li v-for="item in solutions" :key="item" class="flex items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-container">
                                 <AppIcon name="check" class="mt-0.5 text-lg text-secondary" />
@@ -675,7 +675,7 @@ onBeforeUnmount(() => {
                         class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14"
                     >
                         <div :class="index % 2 === 1 ? 'lg:order-2' : ''">
-                            <h3 class="text-3xl font-bold leading-snug tracking-tight text-primary lg:text-4xl">{{ feature.title }}</h3>
+                            <h3 class="text-3xl font-medium leading-snug tracking-tight text-primary lg:text-4xl">{{ feature.title }}</h3>
                             <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">{{ feature.body }}</p>
                             <ul class="mt-6 space-y-1">
                                 <li v-for="point in feature.points" :key="point" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-base text-on-surface transition-colors hover:bg-surface-container-low">
@@ -696,7 +696,7 @@ onBeforeUnmount(() => {
             <!-- 6 · SIMULASI ANGSURAN — band bertona (act) -->
             <section data-anim="section" id="simulasi" class="border-b border-outline-variant bg-primary-container">
                 <div class="mx-auto max-w-5xl px-4 py-20 text-on-primary-container sm:px-6 lg:px-8 lg:py-28">
-                    <h2 class="text-3xl font-bold tracking-tight text-on-primary lg:text-4xl">Simulasi angsuran</h2>
+                    <h2 class="text-3xl font-medium tracking-tight text-on-primary lg:text-4xl">Simulasi angsuran</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-primary">
                         Hitung angsuran metode flat untuk melihat gambaran sebelum mengajukan.
@@ -705,7 +705,7 @@ onBeforeUnmount(() => {
                     <AppCard :padded="false" class="mt-8 overflow-hidden">
                         <div class="grid grid-cols-1 lg:grid-cols-2">
                             <div class="p-6 sm:p-8">
-                                <p class="text-sm font-bold text-primary">Parameter pinjaman</p>
+                                <p class="text-sm font-medium text-primary">Parameter pinjaman</p>
 
                                 <div class="mt-6 grid grid-cols-1 gap-6">
                                     <!-- Jumlah pinjaman — komponen katalog AppCurrencyInput -->
@@ -727,27 +727,27 @@ onBeforeUnmount(() => {
                             </div>
 
                             <div class="border-t border-outline-variant bg-surface-container-low p-6 sm:p-8 lg:border-l lg:border-t-0">
-                                <p class="text-sm font-bold text-on-surface-variant">Angsuran per bulan</p>
-                                <p ref="simValueRef" class="mt-1 text-4xl font-bold leading-tight tabular-nums tracking-tight text-primary sm:text-5xl">
+                                <p class="text-sm font-medium text-on-surface-variant">Angsuran per bulan</p>
+                                <p ref="simValueRef" class="mt-1 text-4xl font-medium leading-tight tabular-nums tracking-tight text-primary sm:text-5xl">
                                     {{ money(sim.angsuran) }}
                                 </p>
 
                                 <dl class="mt-6 space-y-2.5 border-t border-outline-variant pt-5 text-sm">
                                     <div class="flex items-center justify-between gap-4">
                                         <dt class="text-on-surface-variant">Pokok per bulan</dt>
-                                        <dd class="font-bold tabular-nums text-on-surface">{{ money(sim.pokokPerBulan) }}</dd>
+                                        <dd class="font-medium tabular-nums text-on-surface">{{ money(sim.pokokPerBulan) }}</dd>
                                     </div>
                                     <div class="flex items-center justify-between gap-4">
                                         <dt class="text-on-surface-variant">Jasa per bulan</dt>
-                                        <dd class="font-bold tabular-nums text-on-surface">{{ money(sim.jasaPerBulan) }}</dd>
+                                        <dd class="font-medium tabular-nums text-on-surface">{{ money(sim.jasaPerBulan) }}</dd>
                                     </div>
                                     <div class="flex items-center justify-between gap-4">
                                         <dt class="text-on-surface-variant">Total jasa</dt>
-                                        <dd class="font-bold tabular-nums text-on-surface">{{ money(sim.totalJasa) }}</dd>
+                                        <dd class="font-medium tabular-nums text-on-surface">{{ money(sim.totalJasa) }}</dd>
                                     </div>
                                     <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-2.5">
                                         <dt class="text-on-surface-variant">Total kembali</dt>
-                                        <dd class="font-bold tabular-nums text-primary">{{ money(sim.totalKembali) }}</dd>
+                                        <dd class="font-medium tabular-nums text-primary">{{ money(sim.totalKembali) }}</dd>
                                     </div>
                                 </dl>
 
@@ -764,7 +764,7 @@ onBeforeUnmount(() => {
             <!-- 7 · FITUR TAMBAHAN — daftar 2 kolom polos -->
             <section data-anim="section" id="fitur" class="border-b border-outline-variant bg-surface-container-lowest">
                 <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-                    <h2 class="text-3xl font-bold tracking-tight text-primary lg:text-4xl">Yang juga ada di dalamnya</h2>
+                    <h2 class="text-3xl font-medium tracking-tight text-primary lg:text-4xl">Yang juga ada di dalamnya</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">
                         Fitur pendukung yang menyertai alur utama, dari kuitansi sampai asisten keuangan.
@@ -777,7 +777,7 @@ onBeforeUnmount(() => {
                         >
                             <AppIcon :name="extra.icon" class="mt-0.5 text-xl text-primary" />
                             <div>
-                                <p class="text-base font-bold text-on-surface">{{ extra.title }}</p>
+                                <p class="text-base font-medium text-on-surface">{{ extra.title }}</p>
                                 <p class="mt-1 text-sm leading-relaxed text-on-surface-variant">{{ extra.body }}</p>
                             </div>
                         </div>
@@ -788,7 +788,7 @@ onBeforeUnmount(() => {
             <!-- 8 · CARA KERJA — 3 langkah -->
             <section data-anim="section" id="cara-kerja" class="border-b border-outline-variant bg-surface-container">
                 <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-                    <h2 class="text-3xl font-bold tracking-tight text-primary lg:text-4xl">Cara mulai</h2>
+                    <h2 class="text-3xl font-medium tracking-tight text-primary lg:text-4xl">Cara mulai</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">
                         Tiga langkah dari data lama sampai laporan siap serah.
@@ -801,8 +801,8 @@ onBeforeUnmount(() => {
                             bordered
                             class="list-none h-full p-6 transition-colors hover:border-primary/40"
                         >
-                            <span class="font-mono text-5xl font-bold tabular-nums text-tertiary-fixed-dim">{{ step.no }}</span>
-                            <h3 class="mt-3 text-lg font-bold text-primary">{{ step.title }}</h3>
+                            <span class="font-mono text-5xl font-medium tabular-nums text-tertiary-fixed-dim">{{ step.no }}</span>
+                            <h3 class="mt-3 text-lg font-medium text-primary">{{ step.title }}</h3>
                             <p class="mt-2 text-base leading-relaxed text-on-surface-variant">{{ step.body }}</p>
                         </AppCard>
                     </ol>
@@ -812,7 +812,7 @@ onBeforeUnmount(() => {
             <!-- 9 · HARGA -->
             <section data-anim="section" id="harga" class="border-b border-outline-variant bg-surface-container-lowest">
                 <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-                    <h2 class="text-3xl font-bold tracking-tight text-primary lg:text-4xl">Harga</h2>
+                    <h2 class="text-3xl font-medium tracking-tight text-primary lg:text-4xl">Harga</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">
                         Satu paket untuk seluruh fitur; harga per tenant, tagihan bulanan.
@@ -821,9 +821,9 @@ onBeforeUnmount(() => {
                     <div class="mx-auto mt-8 max-w-[30rem]">
                         <AppCard bordered class="relative overflow-hidden transition-colors hover:border-primary/60">
                             <span class="absolute inset-x-0 top-0 h-[3px] bg-tertiary-fixed-dim" aria-hidden="true" />
-                            <p class="text-base font-bold text-on-surface">Paket SIDBM</p>
+                            <p class="text-base font-medium text-on-surface">Paket SIDBM</p>
 
-                            <p class="mt-3 text-2xl font-bold text-primary">
+                            <p class="mt-3 text-2xl font-medium text-primary">
                                 Hubungi kami untuk penawaran
                             </p>
 
@@ -845,7 +845,7 @@ onBeforeUnmount(() => {
             <!-- 10 · FAQ -->
             <section data-anim="section" id="faq" class="border-b border-outline-variant bg-surface-container-low">
                 <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-                    <h2 class="text-3xl font-bold tracking-tight text-primary lg:text-4xl">Tanya jawab</h2>
+                    <h2 class="text-3xl font-medium tracking-tight text-primary lg:text-4xl">Tanya jawab</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">
                         Pertanyaan yang paling sering muncul sebelum memulai.
@@ -861,7 +861,7 @@ onBeforeUnmount(() => {
                 <div class="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
                     <div class="max-w-2xl">
                         <span class="mb-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
-                        <p class="text-2xl font-bold leading-snug text-on-primary sm:text-3xl">
+                        <p class="text-2xl font-medium leading-snug text-on-primary sm:text-3xl">
                             Mulai tertibkan dana bergulir dari pengajuan pertama Anda.
                         </p>
                     </div>
@@ -881,7 +881,7 @@ onBeforeUnmount(() => {
                             <span class="grid size-9 place-items-center rounded-lg bg-primary text-on-primary">
                                 <AppIcon name="account_balance" class="text-xl" />
                             </span>
-                            <span class="text-lg font-bold tracking-tight text-primary">SIDBM Next</span>
+                            <span class="text-lg font-medium tracking-tight text-primary">SIDBM Next</span>
                         </div>
                         <p class="mt-4 max-w-sm text-sm leading-relaxed text-on-surface-variant">
                             Sistem informasi pengelolaan Dana Bergulir Masyarakat (DBM) dan akuntansi SAK EP untuk BUMDesma LKD.
@@ -889,7 +889,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div>
-                        <p class="text-sm font-bold text-primary">Produk</p>
+                        <p class="text-sm font-medium text-primary">Produk</p>
                         <ul class="mt-3 space-y-2">
                             <li v-for="link in navLinks" :key="`f-${link.anchor}`">
                                 <AppButton variant="ghost" size="compact" class="px-0" @click="scrollTo(link.anchor)">
@@ -900,7 +900,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div>
-                        <p class="text-sm font-bold text-primary">Masuk</p>
+                        <p class="text-sm font-medium text-primary">Masuk</p>
                         <ul class="mt-3 space-y-2">
                             <li>
                                 <Link :href="route('login')" class="text-sm text-on-surface-variant transition-colors hover:text-primary">Masuk aplikasi</Link>
@@ -915,7 +915,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div>
-                        <p class="text-sm font-bold text-primary">Dasar hukum</p>
+                        <p class="text-sm font-medium text-primary">Dasar hukum</p>
                         <ul class="mt-3 space-y-2 text-sm text-on-surface-variant">
                             <li>Sistem Informasi Bumdesma LKD sesuai PP No. 11/2021, Permendesa PDTT No. 15/2021 dan Kepmendesa PDTT No. 136/2022</li>
                         </ul>

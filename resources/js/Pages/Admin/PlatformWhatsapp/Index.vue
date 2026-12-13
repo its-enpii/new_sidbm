@@ -249,11 +249,11 @@ onBeforeUnmount(stopPolling);
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <p class="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
+                    <p class="mb-1 flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-on-surface-variant">
                         <AppIcon name="chat" class="text-primary" />
                         Platform
                     </p>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">WhatsApp Platform</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">WhatsApp Platform</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Kelola nomor WhatsApp platform untuk OTP lupa password dan pengiriman system-level.
                     </p>
@@ -266,22 +266,22 @@ onBeforeUnmount(stopPolling);
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Total Instance</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.total }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.total }}</p>
                 </div>
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Instance Aktif</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.active }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.active }}</p>
                 </div>
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Terhubung</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.connected }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.connected }}</p>
                 </div>
             </div>
 
             <AppCard bordered>
                 <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Daftar Instance Platform</h2>
+                        <h2 class="text-lg font-medium text-primary">Daftar Instance Platform</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Instance ini dipakai OTP lupa password sebelum fallback ke instance tenant.</p>
                     </div>
                     <AppButton icon="add" :disabled="!props.configured" @click="openCreate">Tambah Instance</AppButton>
@@ -291,17 +291,17 @@ onBeforeUnmount(stopPolling);
                     <table class="w-full min-w-[900px] text-left text-sm">
                         <thead class="bg-surface-container-low">
                             <tr>
-                                <th class="px-4 py-3 font-bold text-primary">Instance</th>
-                                <th class="px-4 py-3 font-bold text-primary">Nomor</th>
-                                <th class="px-4 py-3 font-bold text-primary">Status</th>
-                                <th class="px-4 py-3 font-bold text-primary">Default</th>
-                                <th class="px-4 py-3 text-right font-bold text-primary">Aksi</th>
+                                <th class="px-4 py-3 font-medium text-primary">Instance</th>
+                                <th class="px-4 py-3 font-medium text-primary">Nomor</th>
+                                <th class="px-4 py-3 font-medium text-primary">Status</th>
+                                <th class="px-4 py-3 font-medium text-primary">Default</th>
+                                <th class="px-4 py-3 text-right font-medium text-primary">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="instance in props.instances" :key="instance.row_id" class="border-t border-outline-variant align-top">
                                 <td class="px-4 py-4">
-                                    <p class="font-semibold text-primary">{{ instance.name }}</p>
+                                    <p class="font-medium text-primary">{{ instance.name }}</p>
                                     <p class="mt-1 font-mono text-xs text-on-surface-variant">{{ instance.instance_name }}</p>
                                 </td>
                                 <td class="px-4 py-4 text-on-surface-variant">{{ instance.phone || 'Belum tersambung' }}</td>

@@ -25,8 +25,8 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Neraca Saldo</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Neraca Saldo</h1>
                     <p class="text-sm text-on-surface-variant">{{ period.period_label }} · per {{ period.as_of }}</p>
                 </div>
                 <AppBadge :tone="balanced ? 'success' : 'error'">
@@ -81,7 +81,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2">Jumlah</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.ns_debit) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.ns_credit) }}</td>
@@ -94,7 +94,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                     </table>
                 </div>
                 <p class="border-t border-outline-variant/40 px-4 py-3 text-xs text-on-surface-variant">
-                    Laba/Rugi berjalan: <span class="font-semibold text-on-surface">{{ money.format(net_income) }}</span>
+                    Laba/Rugi berjalan: <span class="font-medium text-on-surface">{{ money.format(net_income) }}</span>
                     (plug ke footer agar kolom seimbang, seperti legacy)
                 </p>
             </AppCard>

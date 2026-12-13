@@ -36,7 +36,7 @@ function confirmDelete(role) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">Manajemen Role & Hak Akses</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">Manajemen Role & Hak Akses</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">Atur paket peran (roles) dan perizinan modul (permissions) untuk staf unit tenant.</p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -64,7 +64,7 @@ function confirmDelete(role) {
                         <template #cell-name="{ row }">
                             <div class="flex items-center gap-2">
                                 <AppIcon v-if="row.is_locked" name="lock" class="text-sm text-primary" />
-                                <span class="font-bold text-primary">{{ row.name }}</span>
+                                <span class="font-medium text-primary">{{ row.name }}</span>
                             </div>
                             <p v-if="row.description" class="mt-0.5 text-xs text-on-surface-variant">{{ row.description }}</p>
                         </template>
@@ -77,10 +77,10 @@ function confirmDelete(role) {
                             <AppBadge v-else tone="info">Kustom</AppBadge>
                         </template>
                         <template #cell-user_count="{ row }">
-                            <span class="inline-flex size-7 items-center justify-center rounded-full bg-surface-container text-xs font-semibold">{{ row.user_count }}</span>
+                            <span class="inline-flex size-7 items-center justify-center rounded-full bg-surface-container text-xs font-medium">{{ row.user_count }}</span>
                         </template>
                         <template #cell-permissions_count="{ row }">
-                            <span v-if="row.is_locked" class="text-xs font-semibold text-primary">Semua Akses (*)</span>
+                            <span v-if="row.is_locked" class="text-xs font-medium text-primary">Semua Akses (*)</span>
                             <span v-else class="text-xs font-medium text-on-surface-variant">{{ row.permissions_count }} izin</span>
                         </template>
                         <template #actions="{ row }">

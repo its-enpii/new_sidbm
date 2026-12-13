@@ -103,8 +103,8 @@ const pdfHref = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan Lending</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Surat Tagihan Pinjaman</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan Lending</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Surat Tagihan Pinjaman</h1>
                     <p class="text-sm text-on-surface-variant">
                         Daftar tagihan angsuran per kelompok &amp; pemanfaat periode {{ period.period_label }}
                     </p>
@@ -128,20 +128,20 @@ const pdfHref = computed(() => {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
-                    <p class="mt-2 text-xl font-bold text-primary">{{ totals.members_count }} orang ({{ totals.groups_count }} kelompok)</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
+                    <p class="mt-2 text-xl font-medium text-primary">{{ totals.members_count }} orang ({{ totals.groups_count }} kelompok)</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tagihan Pokok</p>
-                    <p class="mt-2 text-xl font-bold text-primary">Rp {{ formatMoney(totals.principal) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tagihan Pokok</p>
+                    <p class="mt-2 text-xl font-medium text-primary">Rp {{ formatMoney(totals.principal) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tagihan Jasa</p>
-                    <p class="mt-2 text-xl font-bold text-primary">Rp {{ formatMoney(totals.interest) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tagihan Jasa</p>
+                    <p class="mt-2 text-xl font-medium text-primary">Rp {{ formatMoney(totals.interest) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Grand Total Tagihan</p>
-                    <p class="mt-2 text-xl font-bold text-error">Rp {{ formatMoney(totals.total) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Grand Total Tagihan</p>
+                    <p class="mt-2 text-xl font-medium text-error">Rp {{ formatMoney(totals.total) }}</p>
                 </AppCard>
             </div>
 
@@ -155,10 +155,10 @@ const pdfHref = computed(() => {
                 <AppCard v-for="group in groups" :key="group.group_name" class="overflow-hidden p-0">
                     <div class="bg-surface-container-low px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/30">
                         <div>
-                            <span class="font-bold text-primary text-base">{{ group.group_name }}</span>
+                            <span class="font-medium text-primary text-base">{{ group.group_name }}</span>
                             <span class="ml-2 text-xs text-on-surface-variant">Desa {{ group.village_name }}</span>
                         </div>
-                        <div class="text-xs font-semibold text-primary">
+                        <div class="text-xs font-medium text-primary">
                             Subtotal: Rp {{ formatMoney(group.totals.total) }} ({{ group.totals.members_count }} anggota)
                         </div>
                     </div>
@@ -173,7 +173,7 @@ const pdfHref = computed(() => {
                                     <th class="px-3 py-2 text-right">Pokok</th>
                                     <th class="px-3 py-2 text-right">Jasa</th>
                                     <th class="px-3 py-2 text-right">Denda</th>
-                                    <th class="px-3 py-2 text-right font-bold">Total</th>
+                                    <th class="px-3 py-2 text-right font-medium">Total</th>
                                     <th class="px-3 py-2 text-left">No. HP</th>
                                     <th class="px-3 py-2 text-center">Status</th>
                                 </tr>
@@ -195,7 +195,7 @@ const pdfHref = computed(() => {
                                         <td class="px-3 py-2 text-right tabular-nums font-bold text-primary">Rp {{ formatMoney(item.total_due) }}</td>
                                         <td class="px-3 py-2 text-xs font-mono text-on-surface-variant">{{ item.phone || '—' }}</td>
                                         <td class="px-3 py-2 text-center">
-                                            <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-on-surface">
+                                            <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider bg-surface-container-high text-on-surface">
                                                 {{ item.status }}
                                             </span>
                                         </td>

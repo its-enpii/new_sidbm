@@ -70,7 +70,7 @@ watch([type, status], () => {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Bagan Akun</h1>
+                    <h1 class="text-2xl font-medium text-primary">Bagan Akun</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Daftar pos akun keuangan untuk pencatatan transaksi masuk dan keluar.
                     </p>
@@ -78,15 +78,15 @@ watch([type, status], () => {
                 <div class="flex flex-wrap gap-3 text-sm">
                     <div class="rounded-xl bg-surface-container-low px-3 py-2">
                         <span class="text-on-surface-variant">Total</span>
-                        <span class="ml-2 font-bold text-primary">{{ counts.total }}</span>
+                        <span class="ml-2 font-medium text-primary">{{ counts.total }}</span>
                     </div>
                     <div class="rounded-xl bg-surface-container-low px-3 py-2">
                         <span class="text-on-surface-variant">Aktif</span>
-                        <span class="ml-2 font-bold text-primary">{{ counts.active }}</span>
+                        <span class="ml-2 font-medium text-primary">{{ counts.active }}</span>
                     </div>
                     <div class="rounded-xl bg-surface-container-low px-3 py-2">
                         <span class="text-on-surface-variant">Akun Transaksi</span>
-                        <span class="ml-2 font-bold text-primary">{{ counts.postable }}</span>
+                        <span class="ml-2 font-medium text-primary">{{ counts.postable }}</span>
                     </div>
                 </div>
             </header>
@@ -104,14 +104,14 @@ watch([type, status], () => {
                     <table class="min-w-full text-sm">
                         <thead class="sticky top-0 bg-surface-container-low text-left text-xs uppercase tracking-wide text-on-surface-variant">
                             <tr>
-                                <th class="px-4 py-3 font-semibold">Kode</th>
-                                <th class="px-4 py-3 font-semibold">Nama</th>
-                                <th class="px-4 py-3 font-semibold">Jenis</th>
-                                <th class="px-4 py-3 font-semibold">Posisi Standar (Debit/Kredit)</th>
-                                <th class="px-4 py-3 font-semibold">Bisa Dipakai</th>
-                                <th class="px-4 py-3 font-semibold">Status</th>
-                                <th class="px-4 py-3 font-semibold">Tgl Ditambah</th>
-                                <th class="px-4 py-3 font-semibold">Tgl Nonaktif</th>
+                                <th class="px-4 py-3 font-medium">Kode</th>
+                                <th class="px-4 py-3 font-medium">Nama</th>
+                                <th class="px-4 py-3 font-medium">Jenis</th>
+                                <th class="px-4 py-3 font-medium">Posisi Standar (Debit/Kredit)</th>
+                                <th class="px-4 py-3 font-medium">Bisa Dipakai</th>
+                                <th class="px-4 py-3 font-medium">Status</th>
+                                <th class="px-4 py-3 font-medium">Tgl Ditambah</th>
+                                <th class="px-4 py-3 font-medium">Tgl Nonaktif</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -126,11 +126,11 @@ watch([type, status], () => {
                                 class="border-t border-outline-variant/20"
                                 :class="row.is_active ? '' : 'opacity-60'"
                             >
-                                <td class="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold text-primary">
+                                <td class="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-medium text-primary">
                                     {{ row.code }}
                                 </td>
                                 <td class="px-4 py-2.5" :style="{ paddingLeft: `${12 + Math.max(0, row.level - 1) * 16}px` }">
-                                    <span :class="row.is_postable ? 'font-medium' : 'font-semibold text-on-surface'">
+                                    <span :class="row.is_postable ? 'font-medium' : 'font-medium text-on-surface'">
                                         {{ row.name }}
                                     </span>
                                 </td>

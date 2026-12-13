@@ -88,8 +88,8 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Kolektibilitas Rekap Kelompok{{ weekly ? ' (Mingguan)' : '' }}</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Kolektibilitas Rekap Kelompok{{ weekly ? ' (Mingguan)' : '' }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Lancar (menunggak 1-3), Diragukan (4-5), Macet (6+) — {{ period_label }}
                     </p>
@@ -101,16 +101,16 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.loans_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.loans_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Saldo</p>
-                    <p class="mt-2 text-2xl font-bold text-on-surface">{{ money(totals.saldo) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Saldo</p>
+                    <p class="mt-2 text-2xl font-medium text-on-surface">{{ money(totals.saldo) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Resiko Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-error">{{ money(riskOf(totals)) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Resiko Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ money(riskOf(totals)) }}</p>
                 </AppCard>
             </div>
 
@@ -132,7 +132,7 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold text-on-surface">DAFTAR KOLEKTIBILITAS REKAP KELOMPOK {{ prod.product_name.toUpperCase() }}{{ weekly ? ' MINGGUAN' : '' }}</h2>
+                        <h2 class="text-lg font-medium text-on-surface">DAFTAR KOLEKTIBILITAS REKAP KELOMPOK {{ prod.product_name.toUpperCase() }}{{ weekly ? ' MINGGUAN' : '' }}</h2>
                         <p class="text-xs text-on-surface-variant">Kode Produk: {{ prod.product_code }} · Periode {{ formatDate(periode_mulai) }} – {{ formatDate(periode_akhir) }}</p>
                     </div>
                     <AppBadge tone="error-soft">Resiko {{ money(riskOf(prod.totals)) }}</AppBadge>
@@ -141,7 +141,7 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
                     <AppCard class="overflow-x-auto p-0">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
-                            <p class="text-xs font-semibold text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
+                            <p class="text-xs font-medium text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
                             <AppBadge tone="neutral">{{ village.loans.length }} Pinjaman</AppBadge>
                         </div>
 
@@ -149,31 +149,31 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
                         <table class="w-full border-collapse text-left text-xs">
                             <thead class="bg-surface-container-low text-on-surface-variant">
                                 <tr>
-                                    <th class="p-3 font-semibold" rowspan="2">No</th>
-                                    <th class="p-3 font-semibold" rowspan="2">Kelompok - Loan ID</th>
-                                    <th class="p-3 text-center font-semibold" rowspan="2">Tanggal Cair</th>
-                                    <th class="p-3 text-right font-semibold" rowspan="2">Alokasi</th>
-                                    <th class="p-3 text-right font-semibold" rowspan="2">Saldo</th>
-                                    <th class="p-3 text-center font-semibold" rowspan="2">%</th>
-                                    <th class="p-3 text-center font-semibold" colspan="2">Tunggakan</th>
-                                    <th class="p-3 text-center font-semibold" rowspan="2">Nb</th>
-                                    <th class="p-3 text-right font-semibold">Lancar</th>
-                                    <th class="p-3 text-right font-semibold">Diragukan</th>
-                                    <th class="p-3 text-right font-semibold">Macet</th>
+                                    <th class="p-3 font-medium" rowspan="2">No</th>
+                                    <th class="p-3 font-medium" rowspan="2">Kelompok - Loan ID</th>
+                                    <th class="p-3 text-center font-medium" rowspan="2">Tanggal Cair</th>
+                                    <th class="p-3 text-right font-medium" rowspan="2">Alokasi</th>
+                                    <th class="p-3 text-right font-medium" rowspan="2">Saldo</th>
+                                    <th class="p-3 text-center font-medium" rowspan="2">%</th>
+                                    <th class="p-3 text-center font-medium" colspan="2">Tunggakan</th>
+                                    <th class="p-3 text-center font-medium" rowspan="2">Nb</th>
+                                    <th class="p-3 text-right font-medium">Lancar</th>
+                                    <th class="p-3 text-right font-medium">Diragukan</th>
+                                    <th class="p-3 text-right font-medium">Macet</th>
                                 </tr>
                                 <tr>
-                                    <th class="p-3 text-right font-semibold">Pokok</th>
-                                    <th class="p-3 text-right font-semibold">Jasa</th>
-                                    <th class="p-3 text-right font-semibold">(Menunggak 1-3)</th>
-                                    <th class="p-3 text-right font-semibold">(Menunggak 4-5)</th>
-                                    <th class="p-3 text-right font-semibold">(Menunggak 6+)</th>
+                                    <th class="p-3 text-right font-medium">Pokok</th>
+                                    <th class="p-3 text-right font-medium">Jasa</th>
+                                    <th class="p-3 text-right font-medium">(Menunggak 1-3)</th>
+                                    <th class="p-3 text-right font-medium">(Menunggak 4-5)</th>
+                                    <th class="p-3 text-right font-medium">(Menunggak 6+)</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant/20">
                                 <tr v-for="(loan, idx) in village.loans" :key="loan.loan_id" class="hover:bg-surface-container-low">
                                     <td class="p-3 text-on-surface-variant">{{ idx + 1 }}</td>
                                     <td class="p-3">
-                                        <p class="font-semibold text-on-surface">{{ loan.group_name }}</p>
+                                        <p class="font-medium text-on-surface">{{ loan.group_name }}</p>
                                         <p class="text-[11px] text-on-surface-variant">#{{ loan.loan_id }}</p>
                                     </td>
                                     <td class="p-3 text-center text-on-surface-variant">{{ formatDate(loan.disbursed_at) }}</td>
@@ -188,7 +188,7 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
                                     <td class="p-3 text-right text-on-surface-variant">{{ money(loan.kolek3_macet) }}</td>
                                 </tr>
                             </tbody>
-                            <tfoot class="bg-surface-container-low font-bold text-on-surface">
+                            <tfoot class="bg-surface-container-low font-medium text-on-surface">
                                 <tr class="border-t border-outline-variant/40">
                                     <td colspan="3" class="p-3">Jumlah {{ village.village_name }}</td>
                                     <td class="p-3 text-right">{{ money(village.subtotal.alokasi) }}</td>
@@ -208,31 +208,31 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
 
                 <AppCard class="bg-surface-container-low">
                     <div class="flex flex-wrap items-center justify-between gap-4">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah {{ prod.product_code }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah {{ prod.product_code }}</p>
                         <div class="flex flex-wrap items-center gap-6">
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Alokasi</p>
-                                <p class="text-sm font-bold text-on-surface">{{ money(prod.totals.alokasi) }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ money(prod.totals.alokasi) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Saldo</p>
-                                <p class="text-sm font-bold text-on-surface">{{ money(prod.totals.saldo) }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ money(prod.totals.saldo) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Lancar</p>
-                                <p class="text-sm font-bold text-on-surface">{{ money(prod.totals.kolek1_lancar) }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ money(prod.totals.kolek1_lancar) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Diragukan</p>
-                                <p class="text-sm font-bold text-warning">{{ money(prod.totals.kolek2_diragukan) }}</p>
+                                <p class="text-sm font-medium text-warning">{{ money(prod.totals.kolek2_diragukan) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Macet</p>
-                                <p class="text-sm font-bold text-error">{{ money(prod.totals.kolek3_macet) }}</p>
+                                <p class="text-sm font-medium text-error">{{ money(prod.totals.kolek3_macet) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Resiko Pinjaman</p>
-                                <p class="text-sm font-bold text-error">{{ money(riskOf(prod.totals)) }}</p>
+                                <p class="text-sm font-medium text-error">{{ money(riskOf(prod.totals)) }}</p>
                             </div>
                         </div>
                     </div>

@@ -36,8 +36,8 @@ function sectionTotalLabel(l1) {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Neraca</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Neraca</h1>
                     <p class="text-sm text-on-surface-variant">{{ period.period_label }} · per {{ period.as_of }}</p>
                 </div>
                 <AppBadge :tone="balanced ? 'success' : 'error'">
@@ -70,10 +70,10 @@ function sectionTotalLabel(l1) {
                         </tr>
                         <template v-for="l1 in sections" :key="l1.code">
                             <tr class="bg-primary text-on-primary">
-                                <td class="px-3 py-2 font-bold" colspan="3">{{ l1.code }}. {{ l1.name }}</td>
+                                <td class="px-3 py-2 font-medium" colspan="3">{{ l1.code }}. {{ l1.name }}</td>
                             </tr>
                             <template v-for="l2 in l1.children" :key="l2.code">
-                                <tr class="bg-surface-container-high font-semibold">
+                                <tr class="bg-surface-container-high font-medium">
                                     <td class="px-3 py-1.5">{{ l2.code }}</td>
                                     <td class="px-3 py-1.5" colspan="2">{{ l2.name }}</td>
                                 </tr>
@@ -89,7 +89,7 @@ function sectionTotalLabel(l1) {
                                     </td>
                                 </tr>
                             </template>
-                            <tr class="border-t border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2" colspan="2">{{ sectionTotalLabel(l1) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums" :class="l1.balance < 0 ? 'text-error' : ''">
                                     {{ fmt(l1.balance) }}
@@ -98,7 +98,7 @@ function sectionTotalLabel(l1) {
                         </template>
                     </tbody>
                     <tfoot>
-                        <tr class="border-t-2 border-outline bg-surface-container font-bold">
+                        <tr class="border-t-2 border-outline bg-surface-container font-medium">
                             <td class="px-3 py-2" colspan="2">Jumlah Kewajiban + Modal (Ekuitas)</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ fmt(totals.liabilities_equity) }}</td>
                         </tr>
@@ -106,7 +106,7 @@ function sectionTotalLabel(l1) {
                 </table>
                 <p class="border-t border-outline-variant/40 px-4 py-3 text-xs text-on-surface-variant">
                     Laba/Rugi tahun berjalan ({{ '3.2.02.01' }}):
-                    <span class="font-semibold text-on-surface">{{ fmt(totals.net_income) }}</span>
+                    <span class="font-medium text-on-surface">{{ fmt(totals.net_income) }}</span>
                 </p>
             </AppCard>
         </div>

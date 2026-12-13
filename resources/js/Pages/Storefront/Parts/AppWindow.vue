@@ -46,7 +46,7 @@ const breadcrumb = ['Kasir', 'Pinjaman'];
                 <span
                     v-for="(tab, index) in headerTabs"
                     :key="tab"
-                    class="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                    class="rounded-md px-2 py-0.5 text-[11px] font-medium"
                     :class="index === 1 ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'"
                 >
                     {{ tab }}
@@ -54,7 +54,7 @@ const breadcrumb = ['Kasir', 'Pinjaman'];
             </nav>
 
             <!-- Breadcrumb pendek -->
-            <nav v-else-if="context === 'breadcrumb'" class="ml-2 flex items-center gap-1.5 truncate text-[11px] font-semibold text-on-surface-variant" aria-hidden="true">
+            <nav v-else-if="context === 'breadcrumb'" class="ml-2 flex items-center gap-1.5 truncate text-[11px] font-medium text-on-surface-variant" aria-hidden="true">
                 <span v-for="(crumb, index) in breadcrumb" :key="crumb" class="flex items-center gap-1.5">
                     <AppIcon v-if="index > 0" name="chevron_right" class="text-sm text-outline" />
                     <span :class="index === breadcrumb.length - 1 ? 'text-primary' : ''">{{ crumb }}</span>
@@ -62,14 +62,14 @@ const breadcrumb = ['Kasir', 'Pinjaman'];
             </nav>
 
             <!-- Chip ringkas -->
-            <span v-else-if="context === 'chip'" class="ml-2 rounded-md bg-surface-container px-2 py-0.5 text-[11px] font-semibold text-on-surface-variant">
+            <span v-else-if="context === 'chip'" class="ml-2 rounded-md bg-surface-container px-2 py-0.5 text-[11px] font-medium text-on-surface-variant">
                 17 format
             </span>
 
             <!-- Label judul biasa -->
-            <span v-else class="ml-2 truncate text-xs font-semibold text-on-surface-variant">{{ title }}</span>
+            <span v-else class="ml-2 truncate text-xs font-medium text-on-surface-variant">{{ title }}</span>
 
-            <span class="ml-auto shrink-0 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-on-surface-variant">
+            <span class="ml-auto shrink-0 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-medium text-on-surface-variant">
                 Data contoh
             </span>
         </div>
@@ -81,12 +81,12 @@ const breadcrumb = ['Kasir', 'Pinjaman'];
                     <span class="grid size-7 place-items-center rounded-lg bg-primary text-on-primary">
                         <AppIcon name="account_balance" class="text-base" />
                     </span>
-                    <span class="text-xs font-bold text-primary">SIDBM Next</span>
+                    <span class="text-xs font-medium text-primary">SIDBM Next</span>
                 </div>
                 <span
                     v-for="item in sidebarItems"
                     :key="item.key"
-                    class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors"
+                    class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors"
                     :class="item.key === activeSection ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container'"
                 >
                     <AppIcon :name="item.icon" class="text-base" />

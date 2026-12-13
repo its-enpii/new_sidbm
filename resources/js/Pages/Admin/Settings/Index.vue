@@ -92,7 +92,7 @@ async function removeSetting(key) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Pengaturan Platform</h1>
+                    <h1 class="text-2xl font-medium text-primary">Pengaturan Platform</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Key-value store tingkat instalasi yang berlaku untuk semua tenant — kredensial payment
                         gateway, template WhatsApp, dan konfigurasi integrasi lainnya.
@@ -105,17 +105,17 @@ async function removeSetting(key) {
             <div class="grid gap-4 sm:grid-cols-2">
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Setting</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Setting</p>
                         <AppIcon name="tune" tone="primary" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold tabular-nums text-primary">{{ summary.total }}</p>
+                    <p class="mt-2 text-2xl font-medium tabular-nums text-primary">{{ summary.total }}</p>
                 </AppCard>
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nilai Sensitif (terenkripsi)</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Nilai Sensitif (terenkripsi)</p>
                         <AppIcon name="encrypted" :tone="summary.sensitive > 0 ? 'success' : 'neutral'" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold tabular-nums text-primary">{{ summary.sensitive }}</p>
+                    <p class="mt-2 text-2xl font-medium tabular-nums text-primary">{{ summary.sensitive }}</p>
                     <p class="mt-1.5 text-xs text-on-surface-variant">Disimpan terenkripsi & tidak pernah tampil di layar</p>
                 </AppCard>
             </div>
@@ -158,7 +158,7 @@ async function removeSetting(key) {
                         empty-description="Setting akan muncul otomatis saat fitur pertama kali menyimpan konfigurasi."
                     >
                         <template #cell-key="{ row }">
-                            <span class="font-mono text-sm font-semibold text-primary">{{ row.key }}</span>
+                            <span class="font-mono text-sm font-medium text-primary">{{ row.key }}</span>
                             <AppBadge v-if="row.is_sensitive" tone="warning-soft" class="ml-1.5">terenkripsi</AppBadge>
                         </template>
                         <template #cell-value_type="{ row }">

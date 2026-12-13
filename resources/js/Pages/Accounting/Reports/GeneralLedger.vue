@@ -59,10 +59,10 @@ function onAccountChange() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary">
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary">
                     Buku Besar
-                    <span v-if="account" class="text-lg font-semibold text-on-surface-variant">— {{ account.name }}</span>
+                    <span v-if="account" class="text-lg font-medium text-on-surface-variant">— {{ account.name }}</span>
                 </h1>
                 <p class="text-sm text-on-surface-variant">
                     {{ period.period_label }}
@@ -148,20 +148,20 @@ function onAccountChange() {
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2" colspan="4">{{ totals.period?.label || 'Total Transaksi Periode' }}</td>
                                 <!-- gl-footer-v2 -->
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.period?.debit ?? totals.debit) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.period?.credit ?? totals.credit) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums"></td>
                             </tr>
-                            <tr class="bg-surface-container-low font-semibold">
+                            <tr class="bg-surface-container-low font-medium">
                                 <td class="px-3 py-2" colspan="4">{{ totals.ytd?.label || 'Total Transaksi s/d Periode' }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.ytd?.debit ?? 0) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.ytd?.credit ?? 0) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.ytd?.balance ?? totals.closing_balance) }}</td>
                             </tr>
-                            <tr class="bg-surface-container font-bold">
+                            <tr class="bg-surface-container font-medium">
                                 <td class="px-3 py-2" colspan="4">{{ totals.cumulative?.label || 'Total Transaksi Kumulatif Tahun' }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.cumulative?.debit ?? 0) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.cumulative?.credit ?? 0) }}</td>

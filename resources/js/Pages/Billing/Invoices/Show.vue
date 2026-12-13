@@ -141,11 +141,11 @@ const paymentColumns = [
             <!-- Header -->
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <Link href="/billing/invoices" class="text-sm font-semibold text-primary hover:underline">
+                    <Link href="/billing/invoices" class="text-sm font-medium text-primary hover:underline">
                         ← Kembali ke Daftar Tagihan
                     </Link>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <h1 class="text-2xl font-bold text-primary">{{ invoice.number }}</h1>
+                        <h1 class="text-2xl font-medium text-primary">{{ invoice.number }}</h1>
                         <AppBadge :tone="tone(invoice.status)">{{ statusLabel(invoice.status) }}</AppBadge>
                     </div>
                     <p class="mt-1 text-sm text-on-surface-variant">
@@ -176,10 +176,10 @@ const paymentColumns = [
                                 <AppIcon :name="active_payment.qr_url ? 'qr_code_scanner' : 'account_balance'" size="24" />
                             </span>
                             <div class="min-w-0">
-                                <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                                <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                                     {{ active_payment.qr_url ? 'QRIS' : 'Virtual Account' }}
                                 </p>
-                                <h2 class="truncate text-lg font-bold text-primary">{{ active_payment.payment_name }}</h2>
+                                <h2 class="truncate text-lg font-medium text-primary">{{ active_payment.payment_name }}</h2>
                             </div>
                         </div>
                         <AppBadge :tone="tone(invoice.status)">{{ statusLabel(invoice.status) }}</AppBadge>
@@ -205,12 +205,12 @@ const paymentColumns = [
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="rounded-xl bg-surface-container-low p-4">
-                            <span class="text-xs font-semibold text-on-surface-variant">Nominal Pembayaran</span>
-                            <p class="mt-1 text-2xl font-bold tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
+                            <span class="text-xs font-medium text-on-surface-variant">Nominal Pembayaran</span>
+                            <p class="mt-1 text-2xl font-medium tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
                         </div>
                         <div class="rounded-xl bg-surface-container-low p-4">
-                            <span class="text-xs font-semibold text-on-surface-variant">Batas Waktu Pembayaran</span>
-                            <p class="mt-1 text-2xl font-bold tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
+                            <span class="text-xs font-medium text-on-surface-variant">Batas Waktu Pembayaran</span>
+                            <p class="mt-1 text-2xl font-medium tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
                         </div>
                     </div>
 
@@ -264,8 +264,8 @@ const paymentColumns = [
                 <!-- Virtual Account -->
                 <div v-else-if="active_payment.pay_code" class="space-y-4">
                     <div class="rounded-xl border border-outline-variant bg-surface-container-low p-4">
-                        <span class="text-xs font-semibold text-on-surface-variant">Nomor Virtual Account</span>
-                        <p class="mt-1 break-all font-mono text-xl font-bold tabular-nums tracking-wider text-primary sm:text-2xl">
+                        <span class="text-xs font-medium text-on-surface-variant">Nomor Virtual Account</span>
+                        <p class="mt-1 break-all font-mono text-xl font-medium tabular-nums tracking-wider text-primary sm:text-2xl">
                             {{ active_payment.pay_code }}
                         </p>
                         <AppButton
@@ -280,12 +280,12 @@ const paymentColumns = [
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="rounded-xl bg-surface-container-low p-4">
-                            <span class="text-xs font-semibold text-on-surface-variant">Nominal Transfer</span>
-                            <p class="mt-1 text-2xl font-bold tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
+                            <span class="text-xs font-medium text-on-surface-variant">Nominal Transfer</span>
+                            <p class="mt-1 text-2xl font-medium tabular-nums text-primary">{{ money(active_payment.total_amount) }}</p>
                         </div>
                         <div class="rounded-xl bg-surface-container-low p-4">
-                            <span class="text-xs font-semibold text-on-surface-variant">Batas Waktu Pembayaran</span>
-                            <p class="mt-1 text-2xl font-bold tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
+                            <span class="text-xs font-medium text-on-surface-variant">Batas Waktu Pembayaran</span>
+                            <p class="mt-1 text-2xl font-medium tabular-nums text-error">{{ active_payment.expired_time || '24 Jam' }}</p>
                         </div>
                     </div>
 
@@ -320,23 +320,23 @@ const paymentColumns = [
             <div class="grid gap-6 lg:grid-cols-3">
                 <!-- Summary Card -->
                 <AppCard class="lg:col-span-1 h-fit">
-                    <h2 class="font-bold text-primary text-lg">Rincian Tagihan</h2>
+                    <h2 class="font-medium text-primary text-lg">Rincian Tagihan</h2>
                     <dl class="mt-4 divide-y divide-outline-variant text-sm">
                         <div class="py-2.5 flex justify-between">
                             <dt class="text-on-surface-variant">Nominal Tagihan</dt>
-                            <dd class="font-bold text-on-surface">{{ money(invoice.amount, invoice.currency) }}</dd>
+                            <dd class="font-medium text-on-surface">{{ money(invoice.amount, invoice.currency) }}</dd>
                         </div>
                         <div class="py-2.5 flex justify-between">
                             <dt class="text-on-surface-variant">Sudah Dibayar</dt>
-                            <dd class="font-bold text-secondary">{{ money(invoice.amount_paid, invoice.currency) }}</dd>
+                            <dd class="font-medium text-secondary">{{ money(invoice.amount_paid, invoice.currency) }}</dd>
                         </div>
                         <div class="py-2.5 flex justify-between">
-                            <dt class="text-on-surface-variant font-semibold">Sisa Kewajiban</dt>
-                            <dd class="text-lg font-black text-primary">{{ money(invoice.remaining, invoice.currency) }}</dd>
+                            <dt class="text-on-surface-variant font-medium">Sisa Kewajiban</dt>
+                            <dd class="text-lg font-medium text-primary">{{ money(invoice.remaining, invoice.currency) }}</dd>
                         </div>
                         <div class="py-2.5">
                             <dt class="text-on-surface-variant">Keperluan</dt>
-                            <dd class="font-semibold text-primary">{{ purposeLabels[invoice.purpose] || invoice.purpose }}</dd>
+                            <dd class="font-medium text-primary">{{ purposeLabels[invoice.purpose] || invoice.purpose }}</dd>
                         </div>
                         <div class="py-2.5">
                             <dt class="text-on-surface-variant">Deskripsi</dt>
@@ -352,7 +352,7 @@ const paymentColumns = [
                 <!-- Payment Channels Card -->
                 <AppCard v-if="invoice.is_open" class="lg:col-span-2 space-y-6">
                     <div>
-                        <h2 class="font-bold text-primary text-lg">
+                        <h2 class="font-medium text-primary text-lg">
                             {{ active_payment ? 'Pilih Metode Lain' : 'Pilih Metode Pembayaran Online' }}
                         </h2>
                         <p class="mt-1 text-sm text-on-surface-variant">
@@ -380,7 +380,7 @@ const paymentColumns = [
                                     <AppIcon name="qr_code_scanner" size="24" />
                                 </span>
                                 <div>
-                                    <p class="font-bold text-sm text-primary">{{ ch.name }}</p>
+                                    <p class="font-medium text-sm text-primary">{{ ch.name }}</p>
                                     <p class="text-xs text-on-surface-variant">Semua Mobile Banking & E-Wallet (BCA, Mandiri, BRI, GoPay, Dana, dll.)</p>
                                 </div>
                             </div>
@@ -404,11 +404,11 @@ const paymentColumns = [
                             @click="selectChannel(ch.code, 'virtual_account')"
                         >
                             <div class="flex items-center gap-3">
-                                <span class="grid size-9 place-items-center rounded-lg bg-surface-container text-primary font-bold text-xs">
+                                <span class="grid size-9 place-items-center rounded-lg bg-surface-container text-primary font-medium text-xs">
                                     {{ ch.code.replace('VA', '') }}
                                 </span>
                                 <div>
-                                    <p class="font-bold text-xs text-primary">{{ ch.name }}</p>
+                                    <p class="font-medium text-xs text-primary">{{ ch.name }}</p>
                                     <p class="text-[10px] text-on-surface-variant">Verifikasi Otomatis</p>
                                 </div>
                             </div>
@@ -451,7 +451,7 @@ const paymentColumns = [
                     <div class="flex items-center gap-3">
                         <AppIcon name="check_circle" tone="success" size="28" container-size="12" container-shape="pill" />
                         <div>
-                            <h2 class="text-xl font-bold text-secondary">Tagihan Telah Lunas</h2>
+                            <h2 class="text-xl font-medium text-secondary">Tagihan Telah Lunas</h2>
                             <p class="text-sm text-on-secondary-container">
                                 Pembayaran telah diterima{{ invoice.paid_at ? ` pada ${invoice.paid_at}` : '' }}. Masa langganan aktif.
                             </p>
@@ -463,7 +463,7 @@ const paymentColumns = [
             <!-- Payment History Table -->
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant px-6 py-4">
-                    <h2 class="font-bold text-primary">Riwayat Transaksi Pembayaran</h2>
+                    <h2 class="font-medium text-primary">Riwayat Transaksi Pembayaran</h2>
                 </div>
                 <div class="p-4">
                     <SmartDataTable
@@ -477,16 +477,16 @@ const paymentColumns = [
                         empty-description="Riwayat transaksi pembayaran akan muncul di sini."
                     >
                         <template #cell-method="{ row }">
-                            <span class="font-semibold text-primary">{{ methodLabel(row) }}</span>
+                            <span class="font-medium text-primary">{{ methodLabel(row) }}</span>
                         </template>
                         <template #cell-status="{ row }">
                             <AppBadge :tone="tone(row.status)">{{ statusLabel(row.status) }}</AppBadge>
                         </template>
                         <template #cell-amount="{ row }">
-                            <span class="font-bold">{{ money(row.amount, invoice.currency) }}</span>
+                            <span class="font-medium">{{ money(row.amount, invoice.currency) }}</span>
                         </template>
                         <template #cell-reference="{ row }">
-                            <span v-if="row.pay_code" class="font-mono text-xs font-bold text-primary">{{ row.pay_code }}</span>
+                            <span v-if="row.pay_code" class="font-mono text-xs font-medium text-primary">{{ row.pay_code }}</span>
                             <span v-else class="font-mono text-xs">{{ row.reference || row.tripay_reference || '—' }}</span>
                         </template>
                         <template #cell-paid_at="{ row }">

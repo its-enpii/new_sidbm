@@ -127,7 +127,7 @@ const orgName = computed(() => props.identity.short_name || props.identity.legal
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Taksiran Pajak</h1>
+                    <h1 class="text-2xl font-medium text-primary">Taksiran Pajak</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Hitung PPh dari mutasi jurnal posted. Pilih akun pendapatan yang masuk basis pajak.
                     </p>
@@ -141,18 +141,18 @@ const orgName = computed(() => props.identity.short_name || props.identity.legal
 
             <div class="grid gap-4 lg:grid-cols-3">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Lembaga</p>
-                    <p class="mt-2 text-lg font-bold text-primary">{{ orgName }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Lembaga</p>
+                    <p class="mt-2 text-lg font-medium text-primary">{{ orgName }}</p>
                     <p class="mt-1 text-sm text-on-surface-variant">NPWP: {{ identity.tax_number || 'Belum diisi (Pengaturan)' }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">PPh Final {{ rates.final }}%</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(live.pph_final) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">PPh Final {{ rates.final }}%</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(live.pph_final) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Dari total pendapatan terpilih</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">PPh Badan {{ rates.corporate }}%</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(live.pph_corporate) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">PPh Badan {{ rates.corporate }}%</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(live.pph_corporate) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Dari laba (min. 0)</p>
                 </AppCard>
             </div>
@@ -171,16 +171,16 @@ const orgName = computed(() => props.identity.short_name || props.identity.legal
 
             <div class="grid gap-4 md:grid-cols-3">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pendapatan terpilih</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(live.revenue) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Pendapatan terpilih</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(live.revenue) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Beban (non-pajak)</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(live.expense) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Beban (non-pajak)</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(live.expense) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Laba sebelum pajak</p>
-                    <p class="mt-2 text-2xl font-bold" :class="live.profit >= 0 ? 'text-primary' : 'text-error'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Laba sebelum pajak</p>
+                    <p class="mt-2 text-2xl font-medium" :class="live.profit >= 0 ? 'text-primary' : 'text-error'">
                         {{ formatMoney(live.profit) }}
                     </p>
                 </AppCard>
@@ -189,7 +189,7 @@ const orgName = computed(() => props.identity.short_name || props.identity.legal
             <AppCard :padded="false">
                 <div class="flex flex-col gap-3 border-b border-outline-variant px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Akun Pendapatan</h2>
+                        <h2 class="text-lg font-medium text-primary">Akun Pendapatan</h2>
                         <p class="text-sm text-on-surface-variant">Centang akun yang masuk perhitungan PPh.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -209,10 +209,10 @@ const orgName = computed(() => props.identity.short_name || props.identity.legal
                         class="grid gap-3 px-6 py-4 md:grid-cols-[1fr_160px_auto] md:items-center"
                     >
                         <div>
-                            <p class="font-semibold text-primary">{{ account.code }} · {{ account.name }}</p>
+                            <p class="font-medium text-primary">{{ account.code }} · {{ account.name }}</p>
                             <p class="text-xs text-on-surface-variant">Mutasi periode ini</p>
                         </div>
-                        <p class="text-right font-semibold text-primary md:text-left">{{ formatMoney(account.amount) }}</p>
+                        <p class="text-right font-medium text-primary md:text-left">{{ formatMoney(account.amount) }}</p>
                         <div class="md:justify-self-end">
                             <AppSwitch v-model="selected[account.row_id]" :label="`Sertakan ${account.code}`" />
                         </div>

@@ -56,7 +56,7 @@ watch([selectedTenant, selectedAccountId], () => {
             <!-- Header & Filter -->
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Buku Besar Kabupaten {{ regency_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Buku Besar Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         {{ report.account?.code }} - {{ report.account?.name }} · {{ report.period?.period_label }}
                     </p>
@@ -92,20 +92,20 @@ watch([selectedTenant, selectedAccountId], () => {
             <!-- Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Saldo Awal</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.opening_balance) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Saldo Awal</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.opening_balance) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Total Debit</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.total_debit) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Total Debit</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.total_debit) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Total Kredit</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.total_credit) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Total Kredit</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.total_credit) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Saldo Akhir</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.closing_balance) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Saldo Akhir</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.closing_balance) }}</p>
                 </AppCard>
             </div>
 
@@ -125,14 +125,14 @@ watch([selectedTenant, selectedAccountId], () => {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
-                            <tr class="bg-surface-container-low/40 font-semibold">
+                            <tr class="bg-surface-container-low/40 font-medium">
                                 <td class="px-4 py-2 text-xs font-mono">{{ report.period?.from }}</td>
                                 <td class="px-4 py-2">—</td>
                                 <td v-if="report.is_consolidated" class="px-4 py-2">—</td>
                                 <td class="px-4 py-2">Saldo Awal Periode</td>
                                 <td class="px-4 py-2 text-right">—</td>
                                 <td class="px-4 py-2 text-right">—</td>
-                                <td class="px-4 py-2 text-right font-bold text-primary">{{ money(report.opening_balance) }}</td>
+                                <td class="px-4 py-2 text-right font-medium text-primary">{{ money(report.opening_balance) }}</td>
                             </tr>
                             <tr
                                 v-for="(entry, idx) in report.entries"
@@ -141,7 +141,7 @@ watch([selectedTenant, selectedAccountId], () => {
                             >
                                 <td class="px-4 py-2 text-xs font-mono text-on-surface-variant">{{ entry.date }}</td>
                                 <td class="px-4 py-2 text-xs font-mono">{{ entry.voucher_number }}</td>
-                                <td v-if="report.is_consolidated" class="px-4 py-2 text-xs font-semibold text-primary">{{ entry.kecamatan_name }}</td>
+                                <td v-if="report.is_consolidated" class="px-4 py-2 text-xs font-medium text-primary">{{ entry.kecamatan_name }}</td>
                                 <td class="px-4 py-2 text-on-surface">{{ entry.description }}</td>
                                 <td class="px-4 py-2 text-right tabular-nums">{{ entry.debit ? money(entry.debit) : '—' }}</td>
                                 <td class="px-4 py-2 text-right tabular-nums">{{ entry.credit ? money(entry.credit) : '—' }}</td>
@@ -153,7 +153,7 @@ watch([selectedTenant, selectedAccountId], () => {
                                 </td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-surface-container-low font-bold text-primary">
+                        <tfoot class="bg-surface-container-low font-medium text-primary">
                             <tr>
                                 <td class="px-4 py-3" :colspan="report.is_consolidated ? 4 : 3">TOTAL MUTASI PERIODE</td>
                                 <td class="px-4 py-3 text-right">{{ money(report.total_debit) }}</td>

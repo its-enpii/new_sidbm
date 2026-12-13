@@ -93,16 +93,16 @@ const paymentColumns = [
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <Link href="/admin/invoices" class="text-sm font-semibold text-primary">← Daftar invoice</Link>
+                    <Link href="/admin/invoices" class="text-sm font-medium text-primary">← Daftar invoice</Link>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <h1 class="text-2xl font-bold text-primary">{{ invoice.number }}</h1>
+                        <h1 class="text-2xl font-medium text-primary">{{ invoice.number }}</h1>
                         <AppBadge :tone="tone(invoice.status)">{{ invoice.status }}</AppBadge>
-                        <span v-if="invoice.blocks_access" class="rounded bg-error/15 px-2 py-0.5 text-xs font-bold text-error">
+                        <span v-if="invoice.blocks_access" class="rounded bg-error/15 px-2 py-0.5 text-xs font-medium text-error">
                             ⛔ Memblokir Akses Tenant
                         </span>
                     </div>
                     <p class="mt-1 text-on-surface-variant">
-                        <Link v-if="invoice.tenant" :href="`/admin/tenants/${invoice.tenant.row_id}`" class="font-semibold text-primary">{{ invoice.tenant.name }}</Link>
+                        <Link v-if="invoice.tenant" :href="`/admin/tenants/${invoice.tenant.row_id}`" class="font-medium text-primary">{{ invoice.tenant.name }}</Link>
                         <span v-else>—</span>
                         · jatuh tempo {{ invoice.due_at || '—' }}
                     </p>
@@ -131,7 +131,7 @@ const paymentColumns = [
                 <div class="flex items-center gap-3">
                     <AppIcon :name="invoice.blocks_access ? 'block' : 'check_circle'" :class="invoice.blocks_access ? 'text-error' : 'text-on-surface-variant'" class="text-2xl" />
                     <div>
-                        <h4 class="text-sm font-bold" :class="invoice.blocks_access ? 'text-error' : 'text-primary'">
+                        <h4 class="text-sm font-medium" :class="invoice.blocks_access ? 'text-error' : 'text-primary'">
                             {{ invoice.blocks_access ? 'Opsi Blokir Akses: AKTIF' : 'Opsi Blokir Akses: Nonaktif' }}
                         </h4>
                         <p class="text-xs text-on-surface-variant">
@@ -148,21 +148,21 @@ const paymentColumns = [
 
             <div class="grid gap-6 lg:grid-cols-3">
                 <AppCard class="lg:col-span-2">
-                    <h2 class="font-bold text-primary">Ringkasan</h2>
+                    <h2 class="font-medium text-primary">Ringkasan</h2>
                     <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                        <div><dt class="text-sm text-on-surface-variant">Nominal</dt><dd class="text-xl font-bold text-primary">{{ money(invoice.amount, invoice.currency) }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Dibayar</dt><dd class="text-xl font-bold text-primary">{{ money(invoice.amount_paid, invoice.currency) }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Sisa</dt><dd class="text-xl font-bold text-primary">{{ money(invoice.remaining, invoice.currency) }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Keperluan</dt><dd class="font-semibold text-primary">{{ purposeLabels[invoice.purpose] || invoice.purpose || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Diterbitkan</dt><dd class="font-semibold text-primary">{{ invoice.issued_at || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Dibuat oleh</dt><dd class="font-semibold text-primary">{{ invoice.creator?.name || 'Sistem' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Nominal</dt><dd class="text-xl font-medium text-primary">{{ money(invoice.amount, invoice.currency) }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Dibayar</dt><dd class="text-xl font-medium text-primary">{{ money(invoice.amount_paid, invoice.currency) }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Sisa</dt><dd class="text-xl font-medium text-primary">{{ money(invoice.remaining, invoice.currency) }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Keperluan</dt><dd class="font-medium text-primary">{{ purposeLabels[invoice.purpose] || invoice.purpose || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Diterbitkan</dt><dd class="font-medium text-primary">{{ invoice.issued_at || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Dibuat oleh</dt><dd class="font-medium text-primary">{{ invoice.creator?.name || 'Sistem' }}</dd></div>
                         <div v-if="invoice.description" class="sm:col-span-2"><dt class="text-sm text-on-surface-variant">Deskripsi</dt><dd class="text-primary">{{ invoice.description }}</dd></div>
                         <div v-if="invoice.notes" class="sm:col-span-2"><dt class="text-sm text-on-surface-variant">Catatan internal</dt><dd class="whitespace-pre-line text-sm text-primary">{{ invoice.notes }}</dd></div>
                     </dl>
                 </AppCard>
 
                 <AppCard v-if="invoice.is_open" class="space-y-4">
-                    <h2 class="font-bold text-primary">Catat Pembayaran Manual</h2>
+                    <h2 class="font-medium text-primary">Catat Pembayaran Manual</h2>
                     <form class="space-y-3" @submit.prevent="recordManual">
                         <AppCurrencyInput
                             v-model="manualForm.amount"
@@ -193,7 +193,7 @@ const paymentColumns = [
 
             <!-- Payments List -->
             <AppCard v-if="payments.length" class="space-y-4">
-                <h2 class="font-bold text-primary">Riwayat Pembayaran</h2>
+                <h2 class="font-medium text-primary">Riwayat Pembayaran</h2>
                 <SmartDataTable
                     :rows="payments"
                     :columns="paymentColumns"
@@ -206,10 +206,10 @@ const paymentColumns = [
                 >
                     <template #cell-paid_at="{ row }">{{ row.paid_at || '—' }}</template>
                     <template #cell-method="{ row }">
-                        <span class="font-semibold text-primary">{{ row.method }}</span>
+                        <span class="font-medium text-primary">{{ row.method }}</span>
                     </template>
                     <template #cell-amount="{ row }">
-                        <span class="font-bold">{{ money(row.amount) }}</span>
+                        <span class="font-medium">{{ money(row.amount) }}</span>
                     </template>
                     <template #cell-status="{ row }">
                         <AppBadge :tone="tone(row.status)">{{ row.status }}</AppBadge>

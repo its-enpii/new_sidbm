@@ -189,14 +189,14 @@ async function confirmUnlinkGoogle() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary sm:text-3xl">Profil Pengguna</h1>
+                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Profil Pengguna</h1>
                 <p class="mt-1 text-on-surface-variant">Data pribadi, akun login, dan foto profil Anda.</p>
             </header>
 
             <AppCard v-if="flash">
                 <div class="flex items-center gap-3">
                     <div class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary-container text-secondary">✓</div>
-                    <p class="font-bold text-primary">{{ flash.message }}</p>
+                    <p class="font-medium text-primary">{{ flash.message }}</p>
                 </div>
             </AppCard>
 
@@ -214,7 +214,7 @@ async function confirmUnlinkGoogle() {
 
                 <div class="space-y-6">
                     <AppCard v-show="activeTab === 'personal'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Data Pribadi</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Data Pribadi</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">Informasi identitas Anda.</p>
                         <form class="space-y-4" @submit.prevent="submitPersonal">
                             <div class="grid gap-4 sm:grid-cols-2">
@@ -310,7 +310,7 @@ async function confirmUnlinkGoogle() {
                     </AppCard>
 
                     <AppCard v-show="activeTab === 'account'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Pengaturan Akun</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Pengaturan Akun</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">Ubah username atau password login Anda.</p>
                         <form class="space-y-4" @submit.prevent="submitAccount">
                             <AppInput
@@ -356,7 +356,7 @@ async function confirmUnlinkGoogle() {
                     <AppCard v-show="activeTab === 'account'" bordered class="space-y-5">
                         <template #header>
                             <div>
-                                <h2 class="text-lg font-bold text-primary">Integrasi Akun Google</h2>
+                                <h2 class="text-lg font-medium text-primary">Integrasi Akun Google</h2>
                                 <p class="text-sm text-on-surface-variant">Hubungkan akun Google untuk login lebih cepat, pengiriman tagihan langganan/pelatihan melalui email, dan pemberitahuan fitur mendatang.</p>
                             </div>
                             <AppBadge :tone="props.google.connected ? 'success' : 'neutral'">
@@ -373,7 +373,7 @@ async function confirmUnlinkGoogle() {
                                 <div class="mb-3 grid size-10 place-items-center rounded-xl bg-primary-container/40 text-primary">
                                     <AppIcon :name="benefit.icon" class="text-xl" />
                                 </div>
-                                <p class="text-sm font-bold text-primary">{{ benefit.title }}</p>
+                                <p class="text-sm font-medium text-primary">{{ benefit.title }}</p>
                                 <p class="mt-1 text-xs leading-relaxed text-on-surface-variant">{{ benefit.desc }}</p>
                             </div>
                         </div>
@@ -390,7 +390,7 @@ async function confirmUnlinkGoogle() {
                                     <AppIcon name="person" class="text-2xl" />
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="truncate text-sm font-bold text-primary">{{ props.google.email }}</p>
+                                    <p class="truncate text-sm font-medium text-primary">{{ props.google.email }}</p>
                                     <p v-if="props.google.linked_at" class="text-xs text-on-surface-variant">
                                         Terhubung sejak {{ props.google.linked_at }}
                                     </p>
@@ -398,7 +398,7 @@ async function confirmUnlinkGoogle() {
                             </div>
 
                             <div class="space-y-3 border-t border-outline-variant pt-4">
-                                <p class="text-sm font-bold text-primary">Preferensi Notifikasi Email</p>
+                                <p class="text-sm font-medium text-primary">Preferensi Notifikasi Email</p>
                                 <form class="space-y-3" @submit.prevent="submitNotificationSettings">
                                     <AppSwitch
                                         v-model="notificationForm.billing"
@@ -430,7 +430,7 @@ async function confirmUnlinkGoogle() {
                                 href="/auth/google/redirect?action=link"
                                 class="inline-flex"
                             >
-                                <AppButton type="button" variant="secondary" size="base" class="font-bold shadow-xs transition-all hover:shadow-md">
+                                <AppButton type="button" variant="secondary" size="base" class="font-medium shadow-xs transition-all hover:shadow-md">
                                     <template #icon>
                                         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -456,7 +456,7 @@ async function confirmUnlinkGoogle() {
                     </AppCard>
 
                     <AppCard v-show="activeTab === 'photo'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Foto Profil</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Foto Profil</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">PNG, JPG, atau WebP. Maks 2 MB.</p>
                         <div class="flex flex-col items-center gap-5">
                             <div class="grid size-40 place-items-center overflow-hidden rounded-full border border-outline-variant bg-surface-container-lowest shadow-inner">
@@ -479,7 +479,7 @@ async function confirmUnlinkGoogle() {
                                 >
                                     <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="onPhotoChange" />
                                     <AppIcon name="upload" class="text-2xl text-on-surface-variant" />
-                                    <p class="mt-2 text-sm font-bold text-primary">Tarik foto ke sini atau klik untuk pilih</p>
+                                    <p class="mt-2 text-sm font-medium text-primary">Tarik foto ke sini atau klik untuk pilih</p>
                                     <p class="mt-1 text-xs text-on-surface-variant">PNG / JPG / WebP · Maks 2 MB</p>
                                 </label>
                                 <p v-if="photoForm.errors.photo" class="text-sm text-error">{{ photoForm.errors.photo }}</p>

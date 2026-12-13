@@ -72,7 +72,7 @@ function tone(status) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Invoice</h1>
+                    <h1 class="text-2xl font-medium text-primary">Invoice</h1>
                     <p class="mt-1 text-on-surface-variant">Tagihan tenant: langganan, setup, support, training, custom, dll.</p>
                 </div>
                 <Link href="/admin/invoices/create"><AppButton icon="add">Buat Invoice</AppButton></Link>
@@ -99,18 +99,18 @@ function tone(status) {
                             </div>
                         </template>
                         <template #cell-tenant="{ row }">
-                            <span class="font-semibold text-primary">{{ row.tenant?.name || '—' }}</span>
+                            <span class="font-medium text-primary">{{ row.tenant?.name || '—' }}</span>
                             <span class="block text-xs text-on-surface-variant">{{ row.tenant?.code }}</span>
                         </template>
                         <template #cell-purpose="{ row }">
-                            <span class="font-semibold text-primary">{{ purposeLabels[row.purpose] || row.purpose || '—' }}</span>
+                            <span class="font-medium text-primary">{{ purposeLabels[row.purpose] || row.purpose || '—' }}</span>
                             <span v-if="row.description" class="block truncate text-xs text-on-surface-variant">{{ row.description }}</span>
                         </template>
                         <template #cell-amount="{ row }">{{ money(row.amount, row.currency) }}</template>
                         <template #cell-status="{ row }">
     <div class="flex items-center gap-1.5 flex-wrap">
         <AppBadge :tone="tone(row.status)">{{ row.status }}</AppBadge>
-        <span v-if="row.blocks_access" class="rounded bg-error/15 px-1.5 py-0.5 text-[10px] font-bold text-error" title="Tagihan memblokir akses jika belum lunas">
+        <span v-if="row.blocks_access" class="rounded bg-error/15 px-1.5 py-0.5 text-[10px] font-medium text-error" title="Tagihan memblokir akses jika belum lunas">
             Blokir
         </span>
     </div>

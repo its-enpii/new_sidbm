@@ -215,8 +215,8 @@ const parameters = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Keuangan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Penilaian Tingkat Kesehatan POJK</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Keuangan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Penilaian Tingkat Kesehatan POJK</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Berdasarkan Parameter POJK tentang Penilaian Tingkat Kesehatan Lembaga — {{ sub_judul }}
                     </p>
@@ -228,19 +228,19 @@ const parameters = computed(() => {
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Peringkat Komposit</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Peringkat Komposit</p>
                     <div class="mt-2 flex items-center gap-3">
-                        <p class="text-2xl font-bold text-primary">PK {{ a.pk }}</p>
+                        <p class="text-2xl font-medium text-primary">PK {{ a.pk }}</p>
                         <AppBadge :tone="statusTone">{{ a.pk_label }}</AppBadge>
                     </div>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Skor Komposit</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ Number(a.skor_komposit).toFixed(2) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Skor Komposit</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ Number(a.skor_komposit).toFixed(2) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Status Pengawasan</p>
-                    <p class="mt-2 text-lg font-bold text-on-surface">{{ a.status_pengawasan_label }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Status Pengawasan</p>
+                    <p class="mt-2 text-lg font-medium text-on-surface">{{ a.status_pengawasan_label }}</p>
                 </AppCard>
             </div>
 
@@ -253,19 +253,19 @@ const parameters = computed(() => {
 
             <AppCard>
                 <template #header>
-                    <p class="font-bold text-on-surface">A. Parameter Keuangan</p>
+                    <p class="font-medium text-on-surface">A. Parameter Keuangan</p>
                 </template>
                 <div class="divide-y divide-outline-variant/20">
                     <div v-for="p in parameters" :key="p.key" class="flex items-center justify-between py-2 text-sm">
                         <span class="text-on-surface-variant">{{ p.no }}. {{ p.label }}</span>
-                        <span class="font-semibold text-on-surface">{{ money(p.value) }}</span>
+                        <span class="font-medium text-on-surface">{{ money(p.value) }}</span>
                     </div>
                 </div>
             </AppCard>
 
             <AppCard class="p-0">
                 <template #header>
-                    <p class="font-bold text-on-surface">B. Analisis Rasio Kuantitatif &amp; Skoring (SEOJK No. 21/SEOJK.06/2015)</p>
+                    <p class="font-medium text-on-surface">B. Analisis Rasio Kuantitatif &amp; Skoring (SEOJK No. 21/SEOJK.06/2015)</p>
                 </template>
                 <SmartDataTable
                     :rows="ratioRows"
@@ -284,7 +284,7 @@ const parameters = computed(() => {
 
             <AppCard class="p-0">
                 <template #header>
-                    <p class="font-bold text-on-surface">C. Ringkasan Cadangan PPAP per Kolektibilitas POJK</p>
+                    <p class="font-medium text-on-surface">C. Ringkasan Cadangan PPAP per Kolektibilitas POJK</p>
                 </template>
                 <SmartDataTable
                     :rows="kolekRows"
@@ -305,7 +305,7 @@ const parameters = computed(() => {
 
             <AppCard>
                 <template #header>
-                    <p class="font-bold text-on-surface">D. Status Pengawasan</p>
+                    <p class="font-medium text-on-surface">D. Status Pengawasan</p>
                 </template>
                 <div class="space-y-3 text-sm">
                     <div class="flex flex-wrap items-center gap-2">
@@ -321,11 +321,11 @@ const parameters = computed(() => {
 
             <AppCard>
                 <template #header>
-                    <p class="font-bold text-on-surface">E. Rekomendasi Perbaikan</p>
+                    <p class="font-medium text-on-surface">E. Rekomendasi Perbaikan</p>
                 </template>
                 <div class="space-y-4">
                     <div v-for="(rek, idx) in a.rekomendasi" :key="idx" class="rounded-xl border border-outline-variant/40 p-3">
-                        <p class="text-sm font-bold text-on-surface">{{ idx + 1 }}. {{ rek.aspek }}: {{ rek.temuan }}</p>
+                        <p class="text-sm font-medium text-on-surface">{{ idx + 1 }}. {{ rek.aspek }}: {{ rek.temuan }}</p>
                         <p class="mt-1 text-xs text-on-surface-variant">{{ rek.perbaikan }}</p>
                     </div>
                 </div>
@@ -334,7 +334,7 @@ const parameters = computed(() => {
             <AppCard class="p-0">
                 <template #header>
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="font-bold text-on-surface">F. Lampiran Kolektibilitas Detail POJK</p>
+                        <p class="font-medium text-on-surface">F. Lampiran Kolektibilitas Detail POJK</p>
                         <AppBadge tone="error-soft">NPL Neto {{ formatPercent(a.rasio_npl_neto) }}</AppBadge>
                     </div>
                 </template>

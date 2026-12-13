@@ -145,8 +145,8 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-semibold text-primary">← Kembali</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">Edit Tenant</h1>
+                <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-medium text-primary">← Kembali</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">Edit Tenant</h1>
                 <p class="mt-1 text-on-surface-variant">{{ tenant.code }} · {{ tenant.name }}</p>
             </header>
 
@@ -160,7 +160,7 @@ function submit() {
                     <div class="border-t border-outline-variant pt-5">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <h2 class="font-semibold text-primary">Custom Domain</h2>
+                                <h2 class="font-medium text-primary">Custom Domain</h2>
                                 <p class="text-xs text-on-surface-variant">
                                     Daftarkan domain atau subdomain untuk tenant ini (misal: <code>bumdesma-sukamaju.id</code> atau <code>app.sukamaju.desa.id</code>). Arahkan DNS domain ke IP server SIDBM.
                                 </p>
@@ -206,7 +206,7 @@ function submit() {
 
                         <div v-if="Object.keys(form.errors).some(k => k.startsWith('custom_domains.'))" class="mt-2 space-y-1">
                             <template v-for="(err, key) in form.errors" :key="key">
-                                <p v-if="key.startsWith('custom_domains.')" class="text-xs font-semibold text-error">
+                                <p v-if="key.startsWith('custom_domains.')" class="text-xs font-medium text-error">
                                     {{ err }}
                                 </p>
                             </template>
@@ -215,7 +215,7 @@ function submit() {
 
                     <!-- Wilayah Kecamatan Section -->
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Wilayah Kecamatan (district_code)</h2>
+                        <h2 class="font-medium text-primary">Wilayah Kecamatan (district_code)</h2>
                         <p class="text-xs text-on-surface-variant mb-4">Pilih kecamatan untuk mengasosiasikan tenant dengan kode wilayah resmi Indonesia.</p>
                         <div class="grid gap-4 xl:grid-cols-3">
                             <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" :error="form.errors.province_code" :loading="loading" searchable />
@@ -226,7 +226,7 @@ function submit() {
 
                     <!-- Fitur AI Section -->
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Fitur AI</h2>
+                        <h2 class="font-medium text-primary">Fitur AI</h2>
                         <p class="text-xs text-on-surface-variant mb-4">Tentukan status aktivasi fitur asisten AI Ariel untuk tenant ini.</p>
                         <div class="max-w-md">
                             <SmartSelect
@@ -241,7 +241,7 @@ function submit() {
 
                     <!-- Titik Koordinat & Peta Lokasi Section -->
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Titik Koordinat & Peta Lokasi</h2>
+                        <h2 class="font-medium text-primary">Titik Koordinat & Peta Lokasi</h2>
                         <p class="text-xs text-on-surface-variant mb-4">Tentukan titik koordinat kantor / wilayah tenant untuk keperluan pemetaan konsolidasi.</p>
                         <LocationMapPicker
                             v-model:latitude="form.map_latitude"

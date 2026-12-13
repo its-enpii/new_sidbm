@@ -45,7 +45,7 @@ watch(selectedTenant, () => {
             <!-- Header & Filters -->
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Laba Rugi Konsolidasi Kabupaten {{ regency_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Laba Rugi Konsolidasi Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         {{ report.period?.period_label }} · {{ report.is_consolidated ? 'Gabungan Seluruh Kecamatan' : 'Kecamatan Terpilih' }}
                     </p>
@@ -74,17 +74,17 @@ watch(selectedTenant, () => {
             <!-- Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-3">
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Pendapatan Operasional (YTD)</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.summary?.revenue_ops?.ytd) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Pendapatan Operasional (YTD)</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.summary?.revenue_ops?.ytd) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Beban Operasional (YTD)</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.summary?.expense_ops?.ytd) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Beban Operasional (YTD)</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.summary?.expense_ops?.ytd) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Laba (Rugi) Bersih (YTD)</span>
+                    <span class="text-sm font-medium text-on-surface-variant">Laba (Rugi) Bersih (YTD)</span>
                     <p
-                        class="mt-2 text-2xl font-bold"
+                        class="mt-2 text-2xl font-medium"
                         :class="(report.summary?.after_tax?.ytd || 0) >= 0 ? 'text-primary' : 'text-error'"
                     >
                         {{ money(report.summary?.after_tax?.ytd) }}
@@ -110,7 +110,7 @@ watch(selectedTenant, () => {
                                 >
                                     {{ kec.name }}
                                 </th>
-                                <th class="px-6 py-3 text-right font-bold text-primary">s.d. {{ report.header_sekarang }}</th>
+                                <th class="px-6 py-3 text-right font-medium text-primary">s.d. {{ report.header_sekarang }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
@@ -120,7 +120,7 @@ watch(selectedTenant, () => {
                                 </td>
                             </tr>
                             <template v-for="group in report.groups" :key="group.code">
-                                <tr class="bg-surface-container-low font-bold text-primary">
+                                <tr class="bg-surface-container-low font-medium text-primary">
                                     <td class="px-6 py-2.5 font-mono text-xs">{{ group.code }}</td>
                                     <td class="px-6 py-2.5">{{ group.name }}</td>
                                     <td class="px-4 py-2.5 text-right">{{ money(group.prior) }}</td>
@@ -150,7 +150,7 @@ watch(selectedTenant, () => {
                                 </tr>
                             </template>
                         </tbody>
-                        <tfoot class="bg-surface-container-low font-bold">
+                        <tfoot class="bg-surface-container-low font-medium">
                             <tr class="border-t border-outline-variant">
                                 <td class="px-6 py-2.5" colspan="2">Laba (Rugi) Operasional (A)</td>
                                 <td class="px-4 py-2.5 text-right text-xs">{{ money(report.summary?.operating?.prior) }}</td>
@@ -184,7 +184,7 @@ watch(selectedTenant, () => {
                                 <td class="px-4 py-3 text-right text-sm">{{ money(report.summary?.after_tax?.prior) }}</td>
                                 <td class="px-4 py-3 text-right text-sm">{{ money(report.summary?.after_tax?.current) }}</td>
                                 <td v-if="report.is_consolidated && report.kecamatans.length > 1" :colspan="report.kecamatans.length"></td>
-                                <td class="px-6 py-3 text-right font-black">{{ money(report.summary?.after_tax?.ytd) }}</td>
+                                <td class="px-6 py-3 text-right font-medium">{{ money(report.summary?.after_tax?.ytd) }}</td>
                             </tr>
                         </tfoot>
                     </table>

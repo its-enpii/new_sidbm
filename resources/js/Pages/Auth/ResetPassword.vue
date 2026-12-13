@@ -33,7 +33,7 @@ function submit() {
                 <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-container text-on-primary shadow-md">
                     <AppIcon name="lock_reset" class="text-3xl" />
                 </div>
-                <h1 class="text-3xl font-black tracking-tight text-primary">Buat Password Baru</h1>
+                <h1 class="text-3xl font-medium tracking-tight text-primary">Buat Password Baru</h1>
                 <p class="text-sm text-on-surface-variant">Gunakan password baru yang kuat dan belum pernah dipakai sebelumnya.</p>
             </header>
 
@@ -41,7 +41,7 @@ function submit() {
                 <form class="space-y-6" @submit.prevent="submit">
                     <div
                         v-if="flash.error"
-                        class="rounded-xl border border-error/20 bg-error-container/30 p-4 text-sm font-semibold text-error"
+                        class="rounded-xl border border-error/20 bg-error-container/30 p-4 text-sm font-medium text-error"
                         role="alert"
                     >
                         {{ flash.error }}
@@ -75,7 +75,7 @@ function submit() {
                         type="submit"
                         variant="success"
                         size="large"
-                        class="w-full font-bold"
+                        class="w-full font-medium"
                         :loading="form.processing"
                         icon="save"
                     >
@@ -84,7 +84,7 @@ function submit() {
 
                     <Link
                         :href="route('login')"
-                        class="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                        class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-primary hover:underline"
                     >
                         <AppIcon name="arrow_back" class="text-base" />
                         Kembali ke halaman masuk

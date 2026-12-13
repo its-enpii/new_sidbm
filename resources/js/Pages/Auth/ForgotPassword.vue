@@ -28,7 +28,7 @@ function submit() {
                 >
                     <AppIcon name="account_balance" class="text-3xl" />
                 </Link>
-                <h1 class="text-3xl font-black tracking-tight text-primary">Lupa Password</h1>
+                <h1 class="text-3xl font-medium tracking-tight text-primary">Lupa Password</h1>
                 <p class="text-sm text-on-surface-variant">
                     Masukkan username, email, atau nomor WhatsApp terdaftar untuk menerima kode OTP.
                 </p>
@@ -38,7 +38,7 @@ function submit() {
                 <form class="space-y-6" @submit.prevent="submit">
                     <div
                         v-if="flash.info"
-                        class="rounded-xl border border-primary/20 bg-primary-container/20 p-4 text-sm font-semibold text-primary"
+                        class="rounded-xl border border-primary/20 bg-primary-container/20 p-4 text-sm font-medium text-primary"
                         role="status"
                     >
                         {{ flash.info }}
@@ -59,7 +59,7 @@ function submit() {
                         type="submit"
                         variant="success"
                         size="large"
-                        class="w-full font-bold"
+                        class="w-full font-medium"
                         :loading="form.processing"
                         icon="send"
                     >
@@ -68,7 +68,7 @@ function submit() {
 
                     <Link
                         :href="route('login')"
-                        class="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                        class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-primary hover:underline"
                     >
                         <AppIcon name="arrow_back" class="text-base" />
                         Kembali ke halaman masuk

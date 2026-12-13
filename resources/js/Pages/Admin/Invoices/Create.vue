@@ -60,8 +60,8 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <Link href="/admin/invoices" class="text-sm font-semibold text-primary">← Daftar invoice</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">Buat Invoice</h1>
+                <Link href="/admin/invoices" class="text-sm font-medium text-primary">← Daftar invoice</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">Buat Invoice</h1>
                 <p class="mt-1 text-on-surface-variant">Tagihan ke tenant untuk setup, support, training, custom, atau keperluan lain.</p>
             </header>
 
@@ -125,9 +125,9 @@ function submit() {
                     <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4 transition-colors hover:bg-surface-container-low">
                         <div class="flex items-start justify-between gap-4">
                             <div class="space-y-0.5">
-                                <span class="text-sm font-bold text-primary flex items-center gap-1.5">
+                                <span class="text-sm font-medium text-primary flex items-center gap-1.5">
                                     <span>Blokir Akses Operasional Tenant Jika Belum Lunas</span>
-                                    <span v-if="form.blocks_access" class="rounded bg-error/10 px-1.5 py-0.2 text-[10px] font-bold text-error">Blokir Aktif</span>
+                                    <span v-if="form.blocks_access" class="rounded bg-error/10 px-1.5 py-0.2 text-[10px] font-medium text-error">Blokir Aktif</span>
                                 </span>
                                 <p class="text-xs text-on-surface-variant leading-relaxed">
                                     Jika diaktifkan, pengguna tenant tidak dapat mengakses fitur operasional (hanya dapat membuka halaman pembayaran invoice) sampai tagihan ini diselesaikan.

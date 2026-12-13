@@ -74,7 +74,7 @@ function subjectLink(row) {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary">Log Audit Platform</h1>
+                <h1 class="text-2xl font-medium text-primary">Log Audit Platform</h1>
                 <p class="mt-1 text-on-surface-variant">Jejak semua aksi sensitif superadmin: perubahan tenant, impersonasi, penagihan, dan penghapusan data.</p>
             </header>
 
@@ -119,7 +119,7 @@ function subjectLink(row) {
                             <span class="whitespace-nowrap font-medium tabular-nums text-on-surface">{{ row.created_at }}</span>
                         </template>
                         <template #cell-actor_name="{ row }">
-                            <span class="font-semibold text-primary">{{ row.actor_name }}</span>
+                            <span class="font-medium text-primary">{{ row.actor_name }}</span>
                             <AppBadge v-if="row.actor_type === 'superadmin'" :tone="'primary-soft'" class="ml-1.5">
                                 Superadmin
                             </AppBadge>
@@ -128,7 +128,7 @@ function subjectLink(row) {
                             <AppBadge :tone="tone(row.action)" class="whitespace-nowrap">{{ label(row.action) }}</AppBadge>
                         </template>
                         <template #cell-tenant="{ row }">
-                            <span v-if="row.tenant" class="font-semibold text-primary">{{ row.tenant.name }}</span>
+                            <span v-if="row.tenant" class="font-medium text-primary">{{ row.tenant.name }}</span>
                             <span v-if="row.tenant" class="block text-xs text-on-surface-variant">{{ row.tenant.code }}</span>
                             <span v-if="!row.tenant" class="text-on-surface-variant">—</span>
                         </template>

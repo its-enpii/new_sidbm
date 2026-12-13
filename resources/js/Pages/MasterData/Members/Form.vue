@@ -128,20 +128,20 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-semibold text-primary">← Kembali ke daftar anggota</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">{{ editing ? 'Edit Anggota' : 'Tambah Anggota' }}</h1>
+                <Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar anggota</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Anggota' : 'Tambah Anggota' }}</h1>
                 <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan data pendukung anggota.' : 'Lengkapi identitas dan data pendukung anggota.' }}</p>
             </header>
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
-                    <div v-if="memberFound" role="status" class="flex items-center gap-3 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm font-semibold text-primary">
+                    <div v-if="memberFound" role="status" class="flex items-center gap-3 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm font-medium text-primary">
                         <span class="material-symbols-outlined text-secondary" aria-hidden="true">person_check</span>
                         NIK sudah terdaftar. Data anggota telah dimuat dan akan diperbarui saat disimpan.
                     </div>
 
                     <section>
-                        <h2 class="font-semibold text-primary">Identitas Anggota</h2>
+                        <h2 class="font-medium text-primary">Identitas Anggota</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <AppInput v-model="form.nik" label="NIK" icon="badge" inputmode="numeric" maxlength="16" required :hint="lookupLoading ? 'Memeriksa data anggota…' : null" :error="form.errors.nik || lookupError" />
                             <AppInput v-model="form.name" label="Nama Lengkap" icon="person" required :error="form.errors.name" />
@@ -157,7 +157,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Alamat dan Registrasi</h2>
+                        <h2 class="font-medium text-primary">Alamat dan Registrasi</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" required :error="form.errors.address" />
                             <SmartSelect v-model="form.village_id" label="Desa" :options="villages.map((village) => ({ value: village.row_id, label: village.name }))" required :error="form.errors.village_id" searchable />

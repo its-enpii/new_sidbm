@@ -175,11 +175,11 @@ searchMembers();
     <Head :title="editing ? 'Edit Kelompok' : 'Tambah Kelompok'" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
-            <header class="mb-6"><Link :href="path" class="text-sm font-semibold text-primary">← Kembali ke daftar kelompok</Link><h1 class="mt-3 text-2xl font-bold text-primary">{{ editing ? 'Edit Kelompok' : 'Tambah Kelompok' }}</h1><p class="mt-1 text-on-surface-variant">Kelola identitas, anggota, dan pengurus kelompok.</p></header>
+            <header class="mb-6"><Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar kelompok</Link><h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Kelompok' : 'Tambah Kelompok' }}</h1><p class="mt-1 text-on-surface-variant">Kelola identitas, anggota, dan pengurus kelompok.</p></header>
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <section>
-                        <h2 class="font-semibold text-primary">Identitas Kelompok</h2>
+                        <h2 class="font-medium text-primary">Identitas Kelompok</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <AppInput :model-value="editing ? group.code : generatedCode" label="Kode Kelompok" icon="tag" readonly />
                             <AppInput v-model="form.name" label="Nama Kelompok" icon="groups" required :error="form.errors.name" />
@@ -194,7 +194,7 @@ searchMembers();
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Klasifikasi</h2>
+                        <h2 class="font-medium text-primary">Klasifikasi</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <SmartSelect v-model="form.business_type_id" label="Jenis Usaha" :options="businessOptions" required :error="form.errors.business_type_id" />
                             <SmartSelect v-model="form.activity_type_id" label="Jenis Kegiatan" :options="activityOptions" required :error="form.errors.activity_type_id" />
@@ -204,7 +204,7 @@ searchMembers();
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Anggota Kelompok</h2>
+                        <h2 class="font-medium text-primary">Anggota Kelompok</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Tambahkan minimal tiga anggota aktif.</p>
                         <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
                             <div class="flex-1"><SmartSelect v-model="candidateId" label="Cari Anggota" :options="memberOptions" searchable :loading="memberLoading" :empty-action-label="memberSearchEmpty && memberSearch ? 'Daftarkan anggota baru' : null" placeholder="Cari NIK atau nama" @search-change="updateMemberSearch" @search="searchMembers" @empty-action="openQuickMember" /></div>
@@ -212,12 +212,12 @@ searchMembers();
                         </div>
                         <p v-if="memberError" class="mt-2 text-sm text-error">{{ memberError }}</p>
                         <div class="mt-3 overflow-x-auto rounded-xl border border-outline-variant">
-                            <table class="w-full text-left text-sm"><thead class="bg-surface-container-low"><tr><th class="px-4 py-3">NIK</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody><tr v-for="member in selectedMembers" :key="member.value" class="border-t border-outline-variant"><td class="px-4 py-3">{{ member.nik }}</td><td class="px-4 py-3 font-semibold">{{ member.name }}</td><td class="px-4 py-3 text-right"><AppButton variant="ghost" size="compact" icon="close" aria-label="Hapus anggota" @click="removeMember(member.value)">Hapus</AppButton></td></tr><tr v-if="!selectedMembers.length"><td colspan="3" class="px-4 py-6 text-center text-on-surface-variant">Belum ada anggota dipilih.</td></tr></tbody></table>
+                            <table class="w-full text-left text-sm"><thead class="bg-surface-container-low"><tr><th class="px-4 py-3">NIK</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody><tr v-for="member in selectedMembers" :key="member.value" class="border-t border-outline-variant"><td class="px-4 py-3">{{ member.nik }}</td><td class="px-4 py-3 font-medium">{{ member.name }}</td><td class="px-4 py-3 text-right"><AppButton variant="ghost" size="compact" icon="close" aria-label="Hapus anggota" @click="removeMember(member.value)">Hapus</AppButton></td></tr><tr v-if="!selectedMembers.length"><td colspan="3" class="px-4 py-6 text-center text-on-surface-variant">Belum ada anggota dipilih.</td></tr></tbody></table>
                         </div>
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Pengurus Kelompok</h2>
+                        <h2 class="font-medium text-primary">Pengurus Kelompok</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Ketua, sekretaris, dan bendahara wajib berbeda.</p>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <SmartSelect v-model="form.chair_id" label="Ketua" :options="selectedOptions" :excluded-values="[form.secretary_id, form.treasurer_id].filter(Boolean)" searchable required :error="form.errors.chair_id" />

@@ -92,8 +92,8 @@ const pagination = computed(() => ({
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary">Catatan Atas Laporan Keuangan V2</h1>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary">Catatan Atas Laporan Keuangan V2</h1>
                 <p class="text-sm text-on-surface-variant">
                     {{ period.period_label }} · daftar akun bertingkat s.d. tanggal kondisi
                 </p>
@@ -109,9 +109,9 @@ const pagination = computed(() => ({
             </AppCard>
 
             <AppCard class="p-5">
-                <p class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">Catatan Atas Laporan Keuangan</p>
-                <p class="mt-2 text-lg font-bold uppercase text-primary">{{ identity.legal_name }}</p>
-                <p class="text-base font-bold uppercase text-on-surface">{{ sub_judul }}</p>
+                <p class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Catatan Atas Laporan Keuangan</p>
+                <p class="mt-2 text-lg font-medium uppercase text-primary">{{ identity.legal_name }}</p>
+                <p class="text-base font-medium uppercase text-on-surface">{{ sub_judul }}</p>
             </AppCard>
 
             <AppCard class="p-0">
@@ -125,10 +125,10 @@ const pagination = computed(() => ({
                     empty-title="Tidak ada data akun"
                 >
                     <template #cell-kode="{ row }">
-                        <span :class="row.level <= 2 ? 'font-bold' : ''">{{ row.kode }}</span>
+                        <span :class="row.level <= 2 ? 'font-medium' : ''">{{ row.kode }}</span>
                     </template>
                     <template #cell-nama="{ row }">
-                        <span :class="row.level <= 2 ? 'font-bold text-on-surface' : ''">{{ row.nama }}</span>
+                        <span :class="row.level <= 2 ? 'font-medium text-on-surface' : ''">{{ row.nama }}</span>
                     </template>
                     <template #cell-saldo="{ row }">
                         <span v-if="row.saldo !== null" class="font-mono">{{ formatMoney(row.saldo) }}</span>
@@ -138,16 +138,16 @@ const pagination = computed(() => ({
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Aset</p>
-                    <p class="mt-2 text-xl font-bold text-primary">{{ formatMoney(total_asset) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Aset</p>
+                    <p class="mt-2 text-xl font-medium text-primary">{{ formatMoney(total_asset) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Liabilitas + Ekuitas</p>
-                    <p class="mt-2 text-xl font-bold text-primary">{{ formatMoney(total_liability_equity) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Liabilitas + Ekuitas</p>
+                    <p class="mt-2 text-xl font-medium text-primary">{{ formatMoney(total_liability_equity) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Selisih</p>
-                    <p class="mt-2 text-xl font-bold" :class="difference === 0 ? 'text-primary' : 'text-error'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Selisih</p>
+                    <p class="mt-2 text-xl font-medium" :class="difference === 0 ? 'text-primary' : 'text-error'">
                         {{ formatMoney(difference) }}
                     </p>
                 </AppCard>

@@ -113,8 +113,8 @@ const villageSections = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Portofolio Pinjaman</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Portofolio Pinjaman</h1>
                     <p class="text-sm text-on-surface-variant">{{ period.period_label }}</p>
                 </div>
                 <a v-if="can('loans.view')" :href="pdfHref" target="_blank" rel="noopener">
@@ -126,7 +126,7 @@ const villageSections = computed(() => {
                 <div class="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
                     <AppDatePicker v-model="asOf" mode="day" label="Posisi per" />
                     <div>
-                        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Filter</p>
+                        <p class="mb-1 text-xs font-medium uppercase tracking-wide text-on-surface-variant">Filter</p>
                         <AppFilterPill
                             v-model="filter"
                             :items="filterOptions"
@@ -139,21 +139,21 @@ const villageSections = computed(() => {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.count }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">{{ totals.overdue_count }} tunggakan</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sisa Pokok</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(totals.principal_remaining) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sisa Pokok</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(totals.principal_remaining) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sisa Jasa</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(totals.interest_remaining) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sisa Jasa</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(totals.interest_remaining) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nilai Tunggakan</p>
-                    <p class="mt-2 text-2xl font-bold" :class="totals.overdue_amount > 0 ? 'text-error' : 'text-primary'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Nilai Tunggakan</p>
+                    <p class="mt-2 text-2xl font-medium" :class="totals.overdue_amount > 0 ? 'text-error' : 'text-primary'">
                         {{ formatMoney(totals.overdue_amount) }}
                     </p>
                 </AppCard>
@@ -161,8 +161,8 @@ const villageSections = computed(() => {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <AppCard v-for="bucket in aging" :key="bucket.key" class="p-4">
-                    <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">{{ bucket.label }}</p>
-                    <p class="mt-2 text-lg font-bold text-primary">{{ bucket.count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{{ bucket.label }}</p>
+                    <p class="mt-2 text-lg font-medium text-primary">{{ bucket.count }}</p>
                     <p class="mt-1 text-sm tabular-nums text-on-surface">{{ formatMoney(bucket.principal) }}</p>
                     <p v-if="bucket.overdue > 0" class="mt-0.5 text-xs tabular-nums text-error">
                         tunggakan {{ formatMoney(bucket.overdue) }}
@@ -172,7 +172,7 @@ const villageSections = computed(() => {
 
             <AppCard v-if="by_village.length" class="overflow-hidden p-0">
                 <div class="border-b border-outline-variant px-4 py-3">
-                    <h2 class="text-sm font-bold text-primary">Kolektibilitas ringkas per desa</h2>
+                    <h2 class="text-sm font-medium text-primary">Kolektibilitas ringkas per desa</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
@@ -229,7 +229,7 @@ const villageSections = computed(() => {
                                     <td colspan="11" class="h-4 border-0 bg-transparent p-0" />
                                 </tr>
                                 <tr class="border-y border-outline-variant bg-surface-container-low">
-                                    <td colspan="11" class="px-3 py-2.5 text-sm font-bold uppercase tracking-wide text-primary">
+                                    <td colspan="11" class="px-3 py-2.5 text-sm font-medium uppercase tracking-wide text-primary">
                                         Desa {{ section.village }}
                                         <span class="ml-2 font-medium normal-case tracking-normal text-on-surface-variant">
                                             · {{ section.count }} pinjaman
@@ -242,7 +242,7 @@ const villageSections = computed(() => {
                                     class="border-t border-outline-variant/40 hover:bg-surface-container-low/50"
                                 >
                                     <td class="px-3 py-2">
-                                        <a :href="`/lending/loans/${row.row_id}`" class="font-semibold text-primary hover:underline">
+                                        <a :href="`/lending/loans/${row.row_id}`" class="font-medium text-primary hover:underline">
                                             #{{ row.id }}
                                         </a>
                                     </td>
@@ -259,25 +259,25 @@ const villageSections = computed(() => {
                                     <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.interest_remaining) }}</td>
                                     <td
                                         class="px-3 py-2 text-right tabular-nums"
-                                        :class="row.overdue_principal > 0 ? 'font-semibold text-error' : ''"
+                                        :class="row.overdue_principal > 0 ? 'font-medium text-error' : ''"
                                     >
                                         {{ formatMoney(row.overdue_principal) }}
                                     </td>
                                     <td
                                         class="px-3 py-2 text-right tabular-nums"
-                                        :class="row.overdue_interest > 0 ? 'font-semibold text-error' : ''"
+                                        :class="row.overdue_interest > 0 ? 'font-medium text-error' : ''"
                                     >
                                         {{ formatMoney(row.overdue_interest) }}
                                     </td>
                                     <td
                                         class="px-3 py-2 text-center tabular-nums"
-                                        :class="row.days_overdue > 0 ? 'font-semibold text-error' : 'text-on-surface-variant'"
+                                        :class="row.days_overdue > 0 ? 'font-medium text-error' : 'text-on-surface-variant'"
                                     >
                                         {{ row.days_overdue > 0 ? row.days_overdue : '—' }}
                                     </td>
                                     <td class="px-3 py-2 whitespace-nowrap">{{ formatDate(row.next_due_date) }}</td>
                                 </tr>
-                                <tr class="border-t border-outline-variant bg-surface-container-low/50 text-sm font-semibold">
+                                <tr class="border-t border-outline-variant bg-surface-container-low/50 text-sm font-medium">
                                     <td class="px-3 py-2.5" colspan="4">
                                         Total {{ section.village }}
                                         <span v-if="section.overdue_count" class="ml-1 font-medium text-error">
@@ -294,7 +294,7 @@ const villageSections = computed(() => {
                             </template>
                         </tbody>
                         <tfoot v-if="rows.length > 0">
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2" colspan="4">Jumlah seluruh desa ({{ totals.count }})</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(totals.principal_disbursed) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(totals.principal_remaining) }}</td>

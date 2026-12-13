@@ -22,7 +22,7 @@ const baseUrl = '/province/reports/cash-flow';
         <div class="space-y-6">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Arus Kas Konsolidasi Provinsi {{ province_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Arus Kas Konsolidasi Provinsi {{ province_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Arus Kas Operasional, Investasi, dan Pendanaan ({{ report.period?.period_label }}).
                     </p>
@@ -38,12 +38,12 @@ const baseUrl = '/province/reports/cash-flow';
 
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant px-6 py-4">
-                    <h2 class="font-bold text-primary text-lg">LAPORAN ARUS KAS KONSOLIDASI</h2>
+                    <h2 class="font-medium text-primary text-lg">LAPORAN ARUS KAS KONSOLIDASI</h2>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-left text-sm divide-y divide-outline-variant">
                         <thead>
-                            <tr class="bg-surface-container-low text-xs font-bold uppercase">
+                            <tr class="bg-surface-container-low text-xs font-medium uppercase">
                                 <th class="px-4 py-3">Aktivitas</th>
                                 <th class="px-4 py-3 text-right">Jumlah (Rp)</th>
                             </tr>
@@ -52,8 +52,8 @@ const baseUrl = '/province/reports/cash-flow';
                             <tr><td class="px-4 py-3">Arus Kas Aktivitas Operasional</td><td class="px-4 py-3 text-right">{{ money(report.operating_activities) }}</td></tr>
                             <tr><td class="px-4 py-3">Arus Kas Aktivitas Investasi</td><td class="px-4 py-3 text-right">{{ money(report.investing_activities) }}</td></tr>
                             <tr><td class="px-4 py-3">Arus Kas Aktivitas Pendanaan</td><td class="px-4 py-3 text-right">{{ money(report.financing_activities) }}</td></tr>
-                            <tr class="font-bold bg-surface-container-low"><td class="px-4 py-3">Kenaikan / (Penurunan) Kas Bersih</td><td class="px-4 py-3 text-right">{{ money(report.net_cash_change) }}</td></tr>
-                            <tr class="font-bold bg-secondary-container text-on-secondary-container"><td class="px-4 py-3">SALDO KAS & BANK AKHIR PERIODE</td><td class="px-4 py-3 text-right">{{ money(report.ending_cash) }}</td></tr>
+                            <tr class="font-medium bg-surface-container-low"><td class="px-4 py-3">Kenaikan / (Penurunan) Kas Bersih</td><td class="px-4 py-3 text-right">{{ money(report.net_cash_change) }}</td></tr>
+                            <tr class="font-medium bg-secondary-container text-on-secondary-container"><td class="px-4 py-3">SALDO KAS & BANK AKHIR PERIODE</td><td class="px-4 py-3 text-right">{{ money(report.ending_cash) }}</td></tr>
                         </tbody>
                     </table>
                 </div>

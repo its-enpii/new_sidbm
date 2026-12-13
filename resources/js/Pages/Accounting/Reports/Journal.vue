@@ -42,8 +42,8 @@ function goPage(page) {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Jurnal Transaksi</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Jurnal Transaksi</h1>
                     <p class="text-sm text-on-surface-variant">{{ period.period_label }}</p>
                 </div>
                 <AppBadge :tone="balanced ? 'success' : 'error'">
@@ -95,7 +95,7 @@ function goPage(page) {
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td colspan="5" class="px-3 py-2">Total periode</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.debit) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(totals.credit) }}</td>

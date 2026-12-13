@@ -34,9 +34,9 @@ function resend() {
                 <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-container text-on-primary shadow-md">
                     <AppIcon name="verified_user" class="text-3xl" />
                 </div>
-                <h1 class="text-3xl font-black tracking-tight text-primary">Verifikasi OTP</h1>
+                <h1 class="text-3xl font-medium tracking-tight text-primary">Verifikasi OTP</h1>
                 <p class="text-sm text-on-surface-variant">
-                    Masukkan 6 digit kode OTP yang dikirim ke <span class="font-bold text-primary">{{ maskedPhone }}</span>.
+                    Masukkan 6 digit kode OTP yang dikirim ke <span class="font-medium text-primary">{{ maskedPhone }}</span>.
                 </p>
             </header>
 
@@ -44,7 +44,7 @@ function resend() {
                 <form class="space-y-6" @submit.prevent="submit">
                     <div
                         v-if="flash.info"
-                        class="rounded-xl border border-primary/20 bg-primary-container/20 p-4 text-sm font-semibold text-primary"
+                        class="rounded-xl border border-primary/20 bg-primary-container/20 p-4 text-sm font-medium text-primary"
                         role="status"
                     >
                         {{ flash.info }}
@@ -67,7 +67,7 @@ function resend() {
                         type="submit"
                         variant="success"
                         size="large"
-                        class="w-full font-bold"
+                        class="w-full font-medium"
                         :loading="form.processing"
                         icon="check_circle"
                     >
@@ -87,13 +87,13 @@ function resend() {
                             Kirim Ulang
                         </AppButton>
                         <p class="text-sm text-on-surface-variant">
-                            Sisa kirim ulang: <span class="font-bold text-primary">{{ resendsLeft }}</span>
+                            Sisa kirim ulang: <span class="font-medium text-primary">{{ resendsLeft }}</span>
                         </p>
                     </div>
 
                     <Link
                         :href="route('password.request')"
-                        class="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                        class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-primary hover:underline"
                     >
                         <AppIcon name="arrow_back" class="text-base" />
                         Ubah nomor atau minta kode baru

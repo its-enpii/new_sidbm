@@ -54,8 +54,8 @@ async function confirmDelete(role) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-semibold text-primary">← {{ tenant.name }}</Link>
-                    <h1 class="mt-3 text-2xl font-bold text-primary">Role &amp; Hak Akses Tenant</h1>
+                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-medium text-primary">← {{ tenant.name }}</Link>
+                    <h1 class="mt-3 text-2xl font-medium text-primary">Role &amp; Hak Akses Tenant</h1>
                     <p class="mt-1 text-on-surface-variant">{{ tenant.code }} · kelola peran kustom langsung dari panel platform tanpa impersonasi.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ async function confirmDelete(role) {
                         <template #cell-name="{ row }">
                             <div class="flex items-center gap-2">
                                 <AppIcon v-if="row.is_locked" name="lock" class="text-sm text-primary" />
-                                <span class="font-bold text-primary">{{ row.name }}</span>
+                                <span class="font-medium text-primary">{{ row.name }}</span>
                             </div>
                             <p v-if="row.description" class="mt-0.5 text-xs text-on-surface-variant">{{ row.description }}</p>
                         </template>
@@ -96,10 +96,10 @@ async function confirmDelete(role) {
                             <AppBadge v-else tone="info-soft">Kustom</AppBadge>
                         </template>
                         <template #cell-user_count="{ row }">
-                            <span class="inline-flex size-7 items-center justify-center rounded-full bg-surface-container text-xs font-semibold">{{ row.user_count }}</span>
+                            <span class="inline-flex size-7 items-center justify-center rounded-full bg-surface-container text-xs font-medium">{{ row.user_count }}</span>
                         </template>
                         <template #cell-permissions_count="{ row }">
-                            <span v-if="row.is_locked" class="text-xs font-semibold text-primary">Semua Akses (*)</span>
+                            <span v-if="row.is_locked" class="text-xs font-medium text-primary">Semua Akses (*)</span>
                             <span v-else class="text-xs font-medium text-on-surface-variant">{{ row.permissions_count }} izin</span>
                         </template>
                         <template #actions="{ row }">

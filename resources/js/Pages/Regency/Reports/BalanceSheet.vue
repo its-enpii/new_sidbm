@@ -45,7 +45,7 @@ watch(selectedTenant, () => {
             <!-- Header & Filter -->
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Neraca Konsolidasi Kabupaten {{ regency_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Neraca Konsolidasi Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         {{ report.period?.period_label }} · {{ report.is_consolidated ? 'Gabungan Seluruh Kecamatan' : 'Kecamatan Terpilih' }}
                     </p>
@@ -74,16 +74,16 @@ watch(selectedTenant, () => {
             <!-- Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-3">
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Total Aktiva</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.summary?.total_assets) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Total Aktiva</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.summary?.total_assets) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Total Kewajiban</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.summary?.total_liabilities) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Total Kewajiban</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.summary?.total_liabilities) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Total Ekuitas</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.summary?.total_equity) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Total Ekuitas</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.summary?.total_equity) }}</p>
                 </AppCard>
             </div>
 
@@ -108,7 +108,7 @@ watch(selectedTenant, () => {
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
                             <template v-for="group in report.groups" :key="group.code">
-                                <tr class="bg-surface-container-low font-bold text-primary">
+                                <tr class="bg-surface-container-low font-medium text-primary">
                                     <td class="px-6 py-3 font-mono text-xs">{{ group.code }}</td>
                                     <td class="px-6 py-3" :colspan="(report.is_consolidated && report.kecamatans.length > 1) ? report.kecamatans.length + 1 : 1">
                                         {{ group.name }}
@@ -117,12 +117,12 @@ watch(selectedTenant, () => {
                                 </tr>
 
                                 <template v-for="sub in group.subgroups" :key="sub.code">
-                                    <tr class="bg-surface font-semibold text-on-surface">
+                                    <tr class="bg-surface font-medium text-on-surface">
                                         <td class="px-6 py-2.5 font-mono text-xs text-on-surface-variant">{{ sub.code }}</td>
                                         <td class="px-6 py-2.5 pl-10" :colspan="(report.is_consolidated && report.kecamatans.length > 1) ? report.kecamatans.length + 1 : 1">
                                             {{ sub.name }}
                                         </td>
-                                        <td class="px-6 py-2.5 text-right font-semibold">{{ money(sub.total) }}</td>
+                                        <td class="px-6 py-2.5 text-right font-medium">{{ money(sub.total) }}</td>
                                     </tr>
 
                                     <tr
@@ -145,7 +145,7 @@ watch(selectedTenant, () => {
                                 </template>
                             </template>
                         </tbody>
-                        <tfoot class="bg-surface-container-low font-bold text-primary">
+                        <tfoot class="bg-surface-container-low font-medium text-primary">
                             <tr>
                                 <td class="px-6 py-3" colspan="2">TOTAL AKTIVA</td>
                                 <td v-if="report.is_consolidated && report.kecamatans.length > 1" :colspan="report.kecamatans.length"></td>

@@ -194,7 +194,7 @@ const gatewayTabs = [
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">Pengaturan Payment Gateway</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">Pengaturan Payment Gateway</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola provider Payment Gateway (Duitku, Tripay, Xendit) dan tetapkan gateway aktif penagihan sistem.</p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -216,7 +216,7 @@ const gatewayTabs = [
                 <AppCard class="border-2 border-primary/20">
                     <header class="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="font-bold text-primary text-lg">Pilih Payment Gateway Utama (In-App Billing)</h3>
+                            <h3 class="font-medium text-primary text-lg">Pilih Payment Gateway Utama (In-App Billing)</h3>
                             <p class="text-xs text-on-surface-variant">Klik tombol aktifkan pada salah satu gateway di bawah ini untuk mengeset gateway penagihan invoice otomatis.</p>
                         </div>
                         <AppBadge tone="success">Aktif: {{ (props.active_gateway || 'duitku').toUpperCase() }}</AppBadge>
@@ -227,7 +227,7 @@ const gatewayTabs = [
                         <div class="flex flex-col justify-between rounded-xl border-2 p-5 transition" :class="props.active_gateway === 'duitku' ? 'border-primary bg-primary/5' : 'border-outline-variant bg-surface'">
                             <div class="space-y-2 mb-4">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-base text-primary">Duitku Gateway</h4>
+                                    <h4 class="font-medium text-base text-primary">Duitku Gateway</h4>
                                     <AppBadge :tone="props.active_gateway === 'duitku' ? 'success' : 'neutral'">
                                         {{ props.active_gateway === 'duitku' ? 'Aktif Utama' : 'Nonaktif' }}
                                     </AppBadge>
@@ -243,7 +243,7 @@ const gatewayTabs = [
                         <div class="flex flex-col justify-between rounded-xl border-2 p-5 transition" :class="props.active_gateway === 'tripay' ? 'border-primary bg-primary/5' : 'border-outline-variant bg-surface'">
                             <div class="space-y-2 mb-4">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-base text-primary">Tripay Gateway</h4>
+                                    <h4 class="font-medium text-base text-primary">Tripay Gateway</h4>
                                     <AppBadge :tone="props.active_gateway === 'tripay' ? 'success' : 'neutral'">
                                         {{ props.active_gateway === 'tripay' ? 'Aktif Utama' : 'Nonaktif' }}
                                     </AppBadge>
@@ -259,7 +259,7 @@ const gatewayTabs = [
                         <div class="flex flex-col justify-between rounded-xl border-2 p-5 transition" :class="props.active_gateway === 'xendit' ? 'border-primary bg-primary/5' : 'border-outline-variant bg-surface'">
                             <div class="space-y-2 mb-4">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-base text-primary">Xendit Gateway</h4>
+                                    <h4 class="font-medium text-base text-primary">Xendit Gateway</h4>
                                     <AppBadge :tone="props.active_gateway === 'xendit' ? 'success' : 'neutral'">
                                         {{ props.active_gateway === 'xendit' ? 'Aktif Utama' : 'Nonaktif' }}
                                     </AppBadge>
@@ -279,7 +279,7 @@ const gatewayTabs = [
                 <AppCard>
                     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Kredensial & Pengaturan Duitku Payment Gateway</h2>
+                            <h2 class="text-lg font-medium text-primary">Kredensial & Pengaturan Duitku Payment Gateway</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Kelola Merchant Code dan API Key Duitku secara terpusat dari Superadmin.</p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -308,7 +308,7 @@ const gatewayTabs = [
                     </form>
 
                     <AppCard v-if="duitkuTestResult" :class="duitkuTestResult.ok ? 'border-secondary-container bg-secondary-container/30' : 'border-error-container bg-error-container/30'" class="mt-6">
-                        <h4 class="font-bold text-sm" :class="duitkuTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
+                        <h4 class="font-medium text-sm" :class="duitkuTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
                             {{ duitkuTestResult.ok ? '? ' : '? ' }}{{ duitkuTestResult.message }}
                         </h4>
                     </AppCard>
@@ -320,7 +320,7 @@ const gatewayTabs = [
                 <AppCard>
                     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Kredensial & Pengaturan Tripay Payment Gateway</h2>
+                            <h2 class="text-lg font-medium text-primary">Kredensial & Pengaturan Tripay Payment Gateway</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Kelola Merchant Code, API Key, dan Private Key Tripay secara terpusat dari Superadmin.</p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -350,7 +350,7 @@ const gatewayTabs = [
                     </form>
 
                     <AppCard v-if="tripayTestResult" :class="tripayTestResult.ok ? 'border-secondary-container bg-secondary-container/30' : 'border-error-container bg-error-container/30'" class="mt-6">
-                        <h4 class="font-bold text-sm" :class="tripayTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
+                        <h4 class="font-medium text-sm" :class="tripayTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
                             {{ tripayTestResult.ok ? '? ' : '? ' }}{{ tripayTestResult.message }}
                         </h4>
                     </AppCard>
@@ -362,7 +362,7 @@ const gatewayTabs = [
                 <AppCard>
                     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Kredensial & Pengaturan Xendit Payment Gateway</h2>
+                            <h2 class="text-lg font-medium text-primary">Kredensial & Pengaturan Xendit Payment Gateway</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Kelola Secret Key, Public Key, dan Verification Token Xendit secara terpusat dari Superadmin.</p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -392,7 +392,7 @@ const gatewayTabs = [
                     </form>
 
                     <AppCard v-if="xenditTestResult" :class="xenditTestResult.ok ? 'border-secondary-container bg-secondary-container/30' : 'border-error-container bg-error-container/30'" class="mt-6">
-                        <h4 class="font-bold text-sm" :class="xenditTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
+                        <h4 class="font-medium text-sm" :class="xenditTestResult.ok ? 'text-secondary' : 'text-on-error-container'">
                             {{ xenditTestResult.ok ? '? ' : '? ' }}{{ xenditTestResult.message }}
                         </h4>
                     </AppCard>

@@ -425,7 +425,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <span class="grid size-9 place-items-center rounded-xl bg-primary text-on-primary shadow-xs">
                             <AppIcon name="calculate" class="text-xl" />
                         </span>
-                        <h1 class="text-2xl font-bold text-on-surface sm:text-3xl">Simulasi Pinjaman</h1>
+                        <h1 class="text-2xl font-medium text-on-surface sm:text-3xl">Simulasi Pinjaman</h1>
                     </div>
                     <p class="mt-1.5 text-sm text-on-surface-variant max-w-2xl">
                         Hitung perkiraan cicilan pinjaman pokok dan bunga/jasa secara mudah dan cepat.
@@ -638,13 +638,13 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <!-- Card 1: Pokok Pinjaman -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="min-w-0 break-words text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Pokok Pinjaman</span>
+                                <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Pokok Pinjaman</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                                     <AppIcon name="account_balance_wallet" class="text-base" />
                                 </span>
                             </div>
                             <div class="mt-3">
-                                <p class="text-lg font-extrabold text-on-surface tabular-nums">
+                                <p class="text-lg font-medium text-on-surface tabular-nums">
                                     {{ money(simulationResult.summary.principal_amount) }}
                                 </p>
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">Pinjaman awal</p>
@@ -654,13 +654,13 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <!-- Card 2: Total Jasa -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="min-w-0 break-words text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Total Jasa</span>
+                                <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Total Jasa</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary/15 text-secondary">
                                     <AppIcon name="trending_up" class="text-base" />
                                 </span>
                             </div>
                             <div class="mt-3">
-                                <p class="text-lg font-extrabold text-secondary tabular-nums">
+                                <p class="text-lg font-medium text-secondary tabular-nums">
                                     {{ money(simulationResult.summary.total_interest) }}
                                 </p>
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">
@@ -672,13 +672,13 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <!-- Card 3: Total Pengembalian -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="min-w-0 break-words text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Pengembalian</span>
+                                <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Pengembalian</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-tertiary/15 text-tertiary">
                                     <AppIcon name="receipt_long" class="text-base" />
                                 </span>
                             </div>
                             <div class="mt-3">
-                                <p class="text-lg font-extrabold text-tertiary tabular-nums">
+                                <p class="text-lg font-medium text-tertiary tabular-nums">
                                     {{ money(simulationResult.summary.total_payment) }}
                                 </p>
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">Pokok + Total Jasa</p>
@@ -688,13 +688,13 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         <!-- Card 4: Est. Angsuran -->
                         <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="min-w-0 break-words text-xs font-bold uppercase tracking-wider leading-tight text-on-surface-variant">Est. Angsuran</span>
+                                <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Est. Angsuran</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                                     <AppIcon name="event_repeat" class="text-base" />
                                 </span>
                             </div>
                             <div class="mt-3">
-                                <p class="text-lg font-extrabold text-primary tabular-nums">
+                                <p class="text-lg font-medium text-primary tabular-nums">
                                     {{ money(simulationResult.summary.estimated_monthly) }}
                                 </p>
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">
@@ -706,7 +706,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
 
                     <!-- Simulation Summary Pills Strip -->
                     <div class="flex flex-wrap items-center gap-2 rounded-xl bg-surface-container-low px-4 py-2.5 border border-outline-variant text-xs text-on-surface-variant">
-                        <span class="font-semibold text-on-surface">Skema:</span>
+                        <span class="font-medium text-on-surface">Skema:</span>
                         <AppBadge variant="primary" size="sm">
                             {{ form.installment_method === 'flat' ? 'Flat / Tetap' : form.installment_method === 'declining' ? 'Efektif Menurun' : 'Anuitas' }}
                         </AppBadge>
@@ -724,13 +724,13 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     <AppCard title="Proyeksi Jadwal Angsuran" icon="table_chart" :padded="false" class="shadow-xs overflow-hidden">
                         <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table class="w-full text-left text-xs sm:text-sm">
-                                <thead class="sticky top-0 z-10 border-b border-outline-variant bg-surface-container text-xs font-semibold text-on-surface-variant shadow-xs">
+                                <thead class="sticky top-0 z-10 border-b border-outline-variant bg-surface-container text-xs font-medium text-on-surface-variant shadow-xs">
                                     <tr>
                                         <th class="px-3.5 py-3 text-center w-12">Ke</th>
                                         <th class="px-3.5 py-3 min-w-[100px]">Jatuh Tempo</th>
                                         <th class="px-3.5 py-3 text-right">Pokok (Rp)</th>
                                         <th class="px-3.5 py-3 text-right">Bunga / Jasa (Rp)</th>
-                                        <th class="px-3.5 py-3 text-right font-bold text-primary">Total Angsuran (Rp)</th>
+                                        <th class="px-3.5 py-3 text-right font-medium text-primary">Total Angsuran (Rp)</th>
                                         <th class="px-3.5 py-3 text-right">Sisa Pokok (Rp)</th>
                                     </tr>
                                 </thead>
@@ -740,7 +740,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                                         :key="row.number"
                                         class="hover:bg-surface-container-low/60 transition-colors"
                                     >
-                                        <td class="px-3.5 py-2.5 text-center font-bold text-on-surface-variant">
+                                        <td class="px-3.5 py-2.5 text-center font-medium text-on-surface-variant">
                                             <span class="inline-flex size-6 items-center justify-center rounded-full bg-surface-container text-xs">
                                                 {{ row.number }}
                                             </span>
@@ -754,7 +754,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                                         <td class="px-3.5 py-2.5 text-right tabular-nums font-mono text-secondary">
                                             {{ money(row.interest_due) }}
                                         </td>
-                                        <td class="px-3.5 py-2.5 text-right tabular-nums font-mono font-bold text-primary bg-primary/5">
+                                        <td class="px-3.5 py-2.5 text-right tabular-nums font-mono font-medium text-primary bg-primary/5">
                                             {{ money(row.total_due) }}
                                         </td>
                                         <td class="px-3.5 py-2.5 text-right tabular-nums font-mono text-on-surface-variant">
@@ -762,7 +762,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                                         </td>
                                     </tr>
                                 </tbody>
-                                <tfoot class="sticky bottom-0 z-10 border-t-2 border-outline-variant bg-surface-container text-xs font-bold text-on-surface shadow-xs">
+                                <tfoot class="sticky bottom-0 z-10 border-t-2 border-outline-variant bg-surface-container text-xs font-medium text-on-surface shadow-xs">
                                     <tr>
                                         <td colspan="2" class="px-3.5 py-3 text-center uppercase tracking-wider text-on-surface">
                                             TOTAL

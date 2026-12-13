@@ -185,8 +185,7 @@ final class EntityLoanHistoryService
         ?float $allocated,
         ?string $groupName,
         ?string $fromContext = null,
-    ): array
-    {
+    ): array {
         $loanPrincipalAmount = round((float) ($r->principal_amount ?? 0), 2);
         $allocatedAmount = $allocated !== null ? round($allocated, 2) : null;
 
