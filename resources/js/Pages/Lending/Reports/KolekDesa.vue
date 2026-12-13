@@ -98,15 +98,9 @@ const pdfUrl = computed(() => {
 
             <!-- Filters -->
             <AppCard class="p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-on-surface-variant mb-1">Tahun</label>
-                        <SmartSelect v-model="selectedYear" :options="yearOptions" @update:model-value="apply" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-on-surface-variant mb-1">Bulan</label>
-                        <SmartSelect v-model="selectedMonth" :options="monthOptions" @update:model-value="apply" />
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <SmartSelect v-model="selectedYear" :options="yearOptions" label="Tahun" @update:model-value="apply" />
+                    <SmartSelect v-model="selectedMonth" :options="monthOptions" label="Bulan" @update:model-value="apply" />
                 </div>
             </AppCard>
 

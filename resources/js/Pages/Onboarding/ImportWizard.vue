@@ -290,11 +290,9 @@ const uploadLoans = () => {
                                 <p class="text-xs text-on-surface-variant">Masukkan nilai saldo pada tanggal awal konversi operasional aplikasi.</p>
                             </div>
                             <div class="flex items-center space-x-3">
-                                <label class="text-xs font-medium text-on-surface">Tanggal Saldo Awal:</label>
                                 <AppDatePicker
                                     v-model="asOfDate"
                                     label="Tanggal Saldo Awal"
-                                    hide-label
                                 />
                             </div>
                         </div>
@@ -522,12 +520,10 @@ const uploadLoans = () => {
                                 </p>
                             </div>
                             <div class="flex items-center space-x-3">
-                                <label class="text-xs font-medium text-on-surface">Tahun Fiskal:</label>
                                 <AppInput
                                     v-model="manualFiscalYear"
                                     type="number"
                                     label="Tahun Fiskal"
-                                    hide-label
                                     min="2000"
                                     max="2100"
                                     class="w-24"
@@ -665,11 +661,9 @@ const uploadLoans = () => {
                             required
                         />
                         <div>
-                            <label class="block text-xs font-medium text-on-surface mb-1">Keterangan</label>
                             <AppInput
                                 v-model="aggregateForm.description"
                                 label="Keterangan"
-                                hide-label
                                 placeholder="Opsional"
                             />
                         </div>
@@ -769,4 +763,3 @@ const uploadLoans = () => {
         </div>
     </AuthenticatedLayout>
 </template>
-
