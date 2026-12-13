@@ -203,15 +203,6 @@ function transactionTypeLabel(value) {
                         <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" required :error="form.errors.transaction_type" />
                     </div>
 
-                    <AppTextarea
-                        v-if="!isInventory"
-                        v-model="form.description"
-                        label="Keterangan / Deskripsi"
-                        required
-                        :error="form.errors.description"
-                        placeholder="Contoh: Pencatatan biaya operasional bulanan"
-                    />
-
                     <div class="grid gap-4 sm:grid-cols-2">
                         <SmartSelect
                             v-model="form.sumber_dana_row_id"
@@ -236,6 +227,15 @@ function transactionTypeLabel(value) {
                     <p v-if="form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id" class="text-sm text-error">
                         {{ form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id }}
                     </p>
+
+                    <AppTextarea
+                        v-if="!isInventory"
+                        v-model="form.description"
+                        label="Keterangan / Deskripsi"
+                        required
+                        :error="form.errors.description"
+                        placeholder="Contoh: Pencatatan biaya operasional bulanan"
+                    />
 
                     <template v-if="isInventory">
                         <div class="grid gap-4 sm:grid-cols-3">
