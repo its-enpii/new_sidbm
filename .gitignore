@@ -36,3 +36,6 @@ test-results/
 **/.dart_tool/
 mobile/build/
 mobile/.flutter-plugins*
+
+# skrip transformasi sekali pakai (bukan bagian aplikasi)
+/strip-bold.py

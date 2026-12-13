@@ -1,0 +1,24 @@
+{
+  "source": "manual",
+  "recipe": {
+    "name": "new_sidbm",
+    "kind": "laravel",
+    "bootstrap": [
+      "npm install"
+    ],
+    "build": [
+      "npm run build"
+    ],
+    "test": [
+      "env -u DB_DATABASE -u APP_ENV -u APP_NAME -u APP_KEY -u CACHE_STORE php artisan test"
+    ],
+    "start": null,
+    "port": null,
+    "readinessPath": null,
+    "evidence": [
+      "Laravel + Inertia/Vue: runner resmi php artisan test (composer.json scripts.test)",
+      "Aset frontend dibangun dengan npm run build",
+      "Start/readiness tidak didaftarkan: aplikasi produksi berjalan via docker compose di sim-sppg"
+    ]
+  }
+}
