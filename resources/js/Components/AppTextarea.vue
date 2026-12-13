@@ -7,7 +7,7 @@ import AppIcon from './AppIcon.vue';
 const model = defineModel({ type: String, default: '' });
 const props = defineProps({
     id: { type: String, default: null },
-    label: { type: String, required: true },
+    label: { type: String, default: '' },
     icon: { type: String, default: null },
     hideLabel: { type: Boolean, default: false },
     error: { type: String, default: null },
@@ -21,12 +21,14 @@ const inputId = props.id || useId();
 
 <template>
     <div class="space-y-2">
-        <label :for="inputId" :class="hideLabel ? 'sr-only' : 'ml-1 block text-sm font-medium text-primary'">{{ label }}</label>
+        <label v-if="label && !hideLabel" :for="inputId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
+        <label v-else-if="label" :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <AppIcon v-if="icon" :name="icon" class="pointer-events-none absolute left-3 top-2.5 text-lg text-outline" />
             <textarea
                 :id="inputId"
                 v-model="model"
+                :aria-label="label || placeholder || undefined"
                 :aria-invalid="Boolean(error)"
                 :aria-describedby="error ? `${inputId}-error` : undefined"
                 :readonly="readonly"

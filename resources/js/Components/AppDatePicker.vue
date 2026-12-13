@@ -5,7 +5,7 @@ import AppIcon from './AppIcon.vue';
 const model = defineModel({ type: String, default: '' });
 const props = defineProps({
     id: { type: String, default: null },
-    label: { type: String, required: true },
+    label: { type: String, default: '' },
     placeholder: { type: String, default: null },
     error: { type: String, default: null },
     hint: { type: String, default: null },
@@ -329,8 +329,8 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
 
 <template>
     <div ref="root" class="space-y-2">
-        <label v-if="!hideLabel" :for="inputId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
-        <label v-else :for="inputId" class="sr-only">{{ label }}</label>
+        <label v-if="label && !hideLabel" :for="inputId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
+        <label v-else-if="label" :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <button
                 :id="inputId"
@@ -341,6 +341,7 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                 :disabled="disabled"
                 :aria-expanded="open"
                 :aria-controls="`${inputId}-calendar`"
+                :aria-label="label || placeholder || undefined"
                 :aria-invalid="Boolean(error)"
                 :aria-required="required"
                 @click="open ? closeCalendar() : openCalendar()"
@@ -365,7 +366,7 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                         ref="popup"
                         role="dialog"
                         aria-modal="false"
-                        :aria-label="`Pilih ${label.toLowerCase()}`"
+                        :aria-label="label ? `Pilih ${label.toLowerCase()}` : 'Pilih tanggal'"
                         class="min-w-72 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-xl select-none"
                         :class="placeAbove ? 'origin-bottom' : 'origin-top'"
                         :style="popupStyle"
