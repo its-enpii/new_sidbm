@@ -25,9 +25,10 @@ const variants = {
 };
 
 const sizes = {
-    compact: 'min-h-10 px-3 text-sm',
-    default: 'min-h-12 px-5',
-    large: 'min-h-14 px-6 text-lg',
+    compact: 'h-10 px-3 text-sm',
+    sm: 'h-8 px-3 text-sm',
+    default: 'h-10 px-5',
+    large: 'h-12 px-6 text-lg',
 };
 </script>
 
@@ -35,7 +36,7 @@ const sizes = {
     <button
         :type="type"
         :disabled="disabled || loading"
-        class="inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+        class="inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
         :class="[variants[variant] || variants.primary, iconOnly ? 'aspect-square p-0' : sizes[size] || sizes.default]"
         :aria-busy="loading"
         :aria-label="ariaLabel || undefined"

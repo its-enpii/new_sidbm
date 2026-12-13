@@ -57,7 +57,7 @@ const roleLabels = {
             <tbody>
                 <tr v-if="loans.length === 0">
                     <td colspan="7" class="px-3 py-10 text-center">
-                        <p class="font-semibold text-on-surface">{{ emptyTitle }}</p>
+                        <p class="font-medium text-on-surface">{{ emptyTitle }}</p>
                         <p class="mt-1 text-sm text-on-surface-variant">{{ emptyDescription }}</p>
                     </td>
                 </tr>
@@ -67,7 +67,7 @@ const roleLabels = {
                     class="border-t border-outline-variant/40 transition hover:bg-surface-container-low/60"
                 >
                     <td class="px-3 py-2">
-                        <Link :href="loan.href" class="font-semibold text-primary hover:underline">
+                        <Link :href="loan.href" class="font-medium text-primary hover:underline">
                             #{{ loan.id }}
                         </Link>
                         <div v-if="loan.loan_number" class="text-[10px] uppercase tracking-wide text-on-surface-variant">
@@ -93,7 +93,7 @@ const roleLabels = {
                         </div>
                     </td>
                     <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(loan.principal_amount) }}</td>
-                    <td class="px-3 py-2 text-right tabular-nums font-semibold">
+                    <td class="px-3 py-2 text-right tabular-nums font-medium">
                         {{ formatMoney(loan.principal_remaining) }}
                     </td>
                     <td class="px-3 py-2 whitespace-nowrap">{{ formatDate(loan.disbursed_at || loan.proposed_at) }}</td>

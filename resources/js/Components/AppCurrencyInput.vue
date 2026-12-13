@@ -28,10 +28,14 @@ const inputId = props.id || generatedId;
 const focused = ref(false);
 const displayValue = ref('');
 
+function normalizeMinus(value) {
+    return value.replace(/^[\u2212\u2013\u2014]/, '-');
+}
+
 function formatCurrency(val) {
     if (val === null || val === undefined || val === '') return '';
 
-    let str = String(val).trim();
+    let str = normalizeMinus(String(val).trim());
 
     // Number primitive dari JS native (mis. backend kirim 100000.5) → "100000.5".
     // Titik di sini = desimal JS, bukan ribuan. Normalisasi: kalau Number, kita
@@ -85,7 +89,7 @@ function formatCurrency(val) {
 
 function parseToNumber(val) {
     if (val === null || val === undefined || val === '') return null;
-    let str = String(val).trim();
+    let str = normalizeMinus(String(val).trim());
     const isNegative = str.startsWith('-');
     if (isNegative) str = str.slice(1);
 
@@ -132,7 +136,7 @@ watch(model, (newVal) => {
 }, { immediate: true });
 
 function onInput(event) {
-    let raw = event.target.value;
+    let raw = normalizeMinus(event.target.value);
 
     if (raw === '') {
         displayValue.value = '';
@@ -147,11 +151,17 @@ function onInput(event) {
     }
 
     const isTypingDecimal = props.allowDecimal && (raw.endsWith(',') || raw.endsWith('.'));
+    const isNegative = raw.trimStart().startsWith('-');
 
     let formatted = formatCurrency(raw);
 
     if (isTypingDecimal && !formatted.includes(',')) {
+        formatted = formatted || (isNegative ? '-' : '');
         formatted += ',';
+    }
+
+    if (isNegative && formatted && !formatted.startsWith('-')) {
+        formatted = `-${formatted}`;
     }
 
     displayValue.value = formatted;
@@ -177,7 +187,9 @@ function onBlur() {
     }
 
     let finalNum = num;
-    if (props.min !== null && finalNum < props.min) finalNum = props.min;
+    const typedNegative = displayValue.value.trim().startsWith('-') && finalNum < 0;
+    const preservesNegative = typedNegative && (props.min === null || props.min >= 0);
+    if (props.min !== null && finalNum < props.min && !preservesNegative) finalNum = props.min;
     if (props.max !== null && finalNum > props.max) finalNum = props.max;
 
     model.value = finalNum;
@@ -185,6 +197,7 @@ function onBlur() {
 }
 
 watch(model, () => {
+    if (focused.value) return;
     const number = parseToNumber(model.value);
     if (number !== null && props.min !== null && number < props.min) model.value = props.min;
 });

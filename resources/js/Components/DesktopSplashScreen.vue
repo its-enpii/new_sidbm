@@ -92,15 +92,15 @@ onUnmounted(() => {
                 <div class="relative mb-6 flex items-center justify-center">
                     <div class="absolute -inset-4 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
                     <div class="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 shadow-2xl shadow-emerald-900/50 ring-1 ring-white/20">
-                        <span class="text-3xl font-black tracking-wider text-white">S</span>
+                        <span class="text-3xl font-medium tracking-wider text-white">S</span>
                     </div>
                 </div>
 
                 <!-- Welcome Text -->
-                <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">
+                <h1 class="text-2xl font-medium tracking-tight text-white sm:text-3xl">
                     Selamat Datang
                 </h1>
-                <p class="mt-1 text-sm font-semibold tracking-wide text-emerald-400">
+                <p class="mt-1 text-sm font-medium tracking-wide text-emerald-400">
                     SIDBM Next Desktop
                 </p>
                 <p class="mt-0.5 text-xs text-slate-400 max-w-xs truncate">
@@ -155,7 +155,7 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <h2 class="text-xl font-bold tracking-tight text-white">
+                <h2 class="text-xl font-medium tracking-tight text-white">
                     Sampai Jumpa!
                 </h2>
                 <p class="mt-1 text-xs text-slate-400">

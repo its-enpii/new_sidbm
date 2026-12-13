@@ -376,7 +376,7 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
                                 <button type="button" class="rounded-lg p-1.5 text-outline transition-all duration-150 hover:bg-surface-container-low hover:text-primary active:scale-90" aria-label="Tahun sebelumnya" @click="moveView(0, -1)"><AppIcon name="keyboard_double_arrow_left" class="text-xl" /></button>
                                 <button v-if="mode === 'date'" type="button" class="rounded-lg p-1.5 text-outline transition-all duration-150 hover:bg-surface-container-low hover:text-primary active:scale-90" aria-label="Bulan sebelumnya" @click="moveView(-1)"><AppIcon name="chevron_left" class="text-xl" /></button>
                             </div>
-                            <p class="text-sm font-bold capitalize text-primary" aria-live="polite">{{ mode === 'year' ? yearRangeLabel : monthLabel }}</p>
+                            <p class="text-sm font-medium capitalize text-primary" aria-live="polite">{{ mode === 'year' ? yearRangeLabel : monthLabel }}</p>
                             <div class="flex items-center gap-0.5">
                                 <button v-if="mode === 'date'" type="button" class="rounded-lg p-1.5 text-outline transition-all duration-150 hover:bg-surface-container-low hover:text-primary active:scale-90" aria-label="Bulan berikutnya" @click="moveView(1)"><AppIcon name="chevron_right" class="text-xl" /></button>
                                 <button type="button" class="rounded-lg p-1.5 text-outline transition-all duration-150 hover:bg-surface-container-low hover:text-primary active:scale-90" aria-label="Tahun berikutnya" @click="moveView(0, 1)"><AppIcon name="keyboard_double_arrow_right" class="text-xl" /></button>
@@ -385,26 +385,26 @@ const triggerIcon = computed(() => props.mode === 'year' ? 'event' : 'calendar_m
 
                         <Transition name="calendar-view" mode="out-in">
                             <div v-if="mode === 'date'" key="view-date" role="grid" :aria-label="monthLabel">
-                                <div role="row" class="grid grid-cols-7"><span v-for="weekday in weekdays" :key="weekday" role="columnheader" class="py-1 text-center text-xs font-bold text-on-surface-variant">{{ weekday }}</span></div>
+                                <div role="row" class="grid grid-cols-7"><span v-for="weekday in weekdays" :key="weekday" role="columnheader" class="py-1 text-center text-xs font-medium text-on-surface-variant">{{ weekday }}</span></div>
                                 <div class="grid grid-cols-7 gap-y-0.5">
-                                    <button v-for="day in days" :key="day.iso" type="button" role="gridcell" :data-date="day.iso" :tabindex="day.iso === toIso(focusedDate) ? 0 : -1" :aria-selected="day.iso === model" :aria-current="day.iso === today ? 'date' : undefined" :disabled="day.disabled" class="mx-auto grid size-9 place-items-center rounded-full text-sm transition-all duration-150 active:scale-90 focus:outline-none focus:ring-2 focus:ring-primary-container/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100" :class="day.iso === model ? 'bg-primary font-bold text-on-primary hover:bg-primary shadow-xs' : day.iso === today ? 'font-bold bg-secondary-container text-secondary hover:bg-secondary-container' : day.currentMonth ? 'text-on-surface hover:bg-surface-container-low' : 'text-outline hover:bg-surface-container-low'" @click="choose(day)">{{ day.day }}</button>
+                                    <button v-for="day in days" :key="day.iso" type="button" role="gridcell" :data-date="day.iso" :tabindex="day.iso === toIso(focusedDate) ? 0 : -1" :aria-selected="day.iso === model" :aria-current="day.iso === today ? 'date' : undefined" :disabled="day.disabled" class="mx-auto grid size-9 place-items-center rounded-full text-sm transition-all duration-150 active:scale-90 focus:outline-none focus:ring-2 focus:ring-primary-container/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100" :class="day.iso === model ? 'bg-primary font-medium text-on-primary hover:bg-primary shadow-xs' : day.iso === today ? 'font-medium bg-secondary-container text-secondary hover:bg-secondary-container' : day.currentMonth ? 'text-on-surface hover:bg-surface-container-low' : 'text-outline hover:bg-surface-container-low'" @click="choose(day)">{{ day.day }}</button>
                                 </div>
                             </div>
 
                             <div v-else-if="mode === 'month'" key="view-month" role="grid" :aria-label="monthLabel">
                                 <div class="grid grid-cols-3 gap-2">
-                                    <button v-for="item in months" :key="item.value" type="button" role="gridcell" :aria-selected="item.isSelected" class="rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-150 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-container/30" :class="item.isSelected ? 'bg-primary text-on-primary shadow-xs' : item.isCurrent ? 'bg-secondary-container text-secondary hover:bg-secondary-container/80' : 'text-on-surface hover:bg-surface-container-low'" @click="chooseMonth(item)">{{ item.label }}</button>
+                                    <button v-for="item in months" :key="item.value" type="button" role="gridcell" :aria-selected="item.isSelected" class="rounded-lg px-3 py-3 text-sm font-medium transition-all duration-150 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-container/30" :class="item.isSelected ? 'bg-primary text-on-primary shadow-xs' : item.isCurrent ? 'bg-secondary-container text-secondary hover:bg-secondary-container/80' : 'text-on-surface hover:bg-surface-container-low'" @click="chooseMonth(item)">{{ item.label }}</button>
                                 </div>
                             </div>
 
                             <div v-else key="view-year" role="grid" :aria-label="yearLabel">
                                 <div class="grid grid-cols-3 gap-2">
-                                    <button v-for="year in yearColumn" :key="year.value" type="button" role="gridcell" :aria-selected="year.isSelected" class="rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-150 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-container/30" :class="year.isSelected ? 'bg-primary text-on-primary shadow-xs' : year.isCurrent ? 'bg-secondary-container text-secondary hover:bg-secondary-container/80' : 'text-on-surface hover:bg-surface-container-low'" @click="chooseYear(year)">{{ year.label }}</button>
+                                    <button v-for="year in yearColumn" :key="year.value" type="button" role="gridcell" :aria-selected="year.isSelected" class="rounded-lg px-3 py-3 text-sm font-medium transition-all duration-150 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-container/30" :class="year.isSelected ? 'bg-primary text-on-primary shadow-xs' : year.isCurrent ? 'bg-secondary-container text-secondary hover:bg-secondary-container/80' : 'text-on-surface hover:bg-surface-container-low'" @click="chooseYear(year)">{{ year.label }}</button>
                                 </div>
                             </div>
                         </Transition>
 
-                        <div class="mt-3 flex items-center justify-between border-t border-outline-variant pt-3 text-sm font-semibold">
+                        <div class="mt-3 flex items-center justify-between border-t border-outline-variant pt-3 text-sm font-medium">
                             <button v-if="clearable && model" type="button" class="rounded-lg px-3 py-2 text-error transition-all duration-150 hover:bg-error-container active:scale-95" @click="clear">Hapus</button>
                             <span v-else></span>
                             <button type="button" class="rounded-lg px-3 py-2 text-primary transition-all duration-150 hover:bg-surface-container-low active:scale-95" @click="selectToday">{{ todayActionLabel }}</button>

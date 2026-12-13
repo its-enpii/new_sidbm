@@ -72,11 +72,11 @@ onBeforeUnmount(() => {
                     <div class="min-w-0 flex-1">
                         <p
                             v-if="toastState.title"
-                            class="mb-0.5 text-xs font-bold uppercase tracking-wider text-on-surface-variant"
+                            class="mb-0.5 text-xs font-medium uppercase tracking-wider text-on-surface-variant"
                         >
                             {{ toastState.title }}
                         </p>
-                        <p class="text-sm font-semibold leading-snug text-on-surface">
+                        <p class="text-sm font-medium leading-snug text-on-surface">
                             {{ toastState.message }}
                         </p>
                     </div>

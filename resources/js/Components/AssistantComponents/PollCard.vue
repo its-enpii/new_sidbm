@@ -54,7 +54,7 @@ function onSubmitOther() {
     >
         <!-- Header: question + arrow -->
         <header class="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
-            <h3 class="text-sm font-semibold leading-tight">{{ block.question }}</h3>
+            <h3 class="text-sm font-medium leading-tight">{{ block.question }}</h3>
             <span
                 v-if="!isSubmitted"
                 class="text-on-surface-variant"
@@ -83,7 +83,7 @@ function onSubmitOther() {
                 @keydown.space.prevent="onPick(opt.label)"
             >
                 <span
-                    class="grid size-7 shrink-0 place-items-center rounded-md text-xs font-semibold transition-colors"
+                    class="grid size-7 shrink-0 place-items-center rounded-md text-xs font-medium transition-colors"
                     :class="submittedLabel === opt.label ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant'"
                 >
                     <template v-if="submittedLabel === opt.label">
@@ -100,7 +100,7 @@ function onSubmitOther() {
             <button
                 v-if="block.allowOther && !isSubmitted && !showOther"
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary-soft focus:outline-none focus:ring-2 focus:ring-primary/30"
                 @click="onOpenOther"
             >
                 <AppIcon name="edit" class="text-base" />
@@ -111,7 +111,7 @@ function onSubmitOther() {
             <button
                 v-if="!isSubmitted"
                 type="button"
-                class="text-xs font-semibold text-on-surface-variant transition-colors hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="text-xs font-medium text-on-surface-variant transition-colors hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30"
                 @click="onSkip"
             >
                 Lewati

@@ -5,10 +5,11 @@ import AppIcon from './AppIcon.vue';
 const model = defineModel({ type: Boolean, default: false });
 const props = defineProps({
     id: { type: String, default: null },
-    label: { type: String, default: '' },
+    label: { type: String, required: true, default: '' },
     description: { type: String, default: null },
     icon: { type: String, default: null },
     disabled: { type: Boolean, default: false },
+    hideLabel: { type: Boolean, default: false },
     /** When true, renders only the switch toggle pill without outer container border/padding. */
     bare: { type: Boolean, default: false },
     /** When true, matches other tenant form fields. */
@@ -26,14 +27,14 @@ const switchId = props.id || useId();
         class="relative inline-flex shrink-0 cursor-pointer items-center"
         :class="disabled && 'cursor-not-allowed opacity-60'"
     >
-        <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :disabled="disabled">
+        <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :aria-label="label || undefined" :disabled="disabled">
         <span class="h-7 w-12 rounded-full bg-outline-variant transition-colors duration-200 ease-out peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container peer-focus-visible:ring-offset-2" />
         <span class="pointer-events-none absolute left-1 top-1 size-5 rounded-full bg-surface-container-lowest shadow-sm transition-all duration-200 cubic-bezier(0.4, 0, 0.2, 1) peer-checked:translate-x-5 peer-active:w-6" />
     </label>
 
     <!-- Form-field layout (grid-aligned with AppInput / SmartSelect) -->
     <div v-else-if="field" class="min-w-0 space-y-2">
-        <label v-if="label" :for="switchId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
+        <label v-if="label && !hideLabel" :for="switchId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
         <label
             :for="switchId"
             class="flex h-10 w-full cursor-pointer items-center justify-between gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 transition-all duration-150 active:scale-[0.99] focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/10"
@@ -44,7 +45,7 @@ const switchId = props.id || useId();
                 <span class="truncate text-sm font-medium text-primary">{{ model ? (description || 'Aktif') : (description || 'Nonaktif') }}</span>
             </span>
             <span class="relative inline-flex shrink-0">
-                <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :disabled="disabled">
+                <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :aria-label="label || undefined" :disabled="disabled">
                 <span class="h-7 w-12 rounded-full bg-outline-variant transition-colors duration-200 ease-out peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container peer-focus-visible:ring-offset-2" />
                 <span class="pointer-events-none absolute left-1 top-1 size-5 rounded-full bg-surface-container-lowest shadow-sm transition-all duration-200 cubic-bezier(0.4, 0, 0.2, 1) peer-checked:translate-x-5 peer-active:w-6" />
             </span>
@@ -61,12 +62,12 @@ const switchId = props.id || useId();
         <span class="flex items-center gap-3">
             <AppIcon v-if="icon" :name="icon" class="text-xl text-outline" />
             <span>
-                <span v-if="label" class="block text-sm font-semibold text-primary">{{ label }}</span>
+                <span v-if="label && !hideLabel" class="block text-sm font-medium text-primary">{{ label }}</span>
                 <span v-if="description" class="mt-0.5 block text-xs text-on-surface-variant">{{ description }}</span>
             </span>
         </span>
         <span class="relative inline-flex shrink-0">
-            <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :disabled="disabled">
+            <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :aria-label="label || undefined" :disabled="disabled">
             <span class="h-7 w-12 rounded-full bg-outline-variant transition-colors duration-200 ease-out peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container peer-focus-visible:ring-offset-2" />
             <span class="pointer-events-none absolute left-1 top-1 size-5 rounded-full bg-surface-container-lowest shadow-sm transition-all duration-200 cubic-bezier(0.4, 0, 0.2, 1) peer-checked:translate-x-5 peer-active:w-6" />
         </span>

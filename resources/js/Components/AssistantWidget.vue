@@ -564,7 +564,7 @@ onBeforeUnmount(() => {
                     <div class="flex min-w-0 items-center gap-2">
                         <AppIcon name="smart_toy" class="shrink-0 text-xl" />
                         <div class="min-w-0">
-                            <span class="block truncate text-sm font-bold">{{ displayName() }}</span>
+                            <span class="block truncate text-sm font-medium">{{ displayName() }}</span>
                             <span v-if="persona?.slug" class="block truncate text-[10px] font-medium uppercase tracking-wide text-on-primary/70">{{ persona.slug }}</span>
                         </div>
                     </div>
@@ -590,7 +590,7 @@ onBeforeUnmount(() => {
                             }"
                         >
                             <template v-if="msg.role === 'tool'">
-                                <span class="font-semibold">{{ msg.kind === 'use' ? 'Tool' : 'Hasil' }}: {{ msg.name }}</span>
+                                <span class="font-medium">{{ msg.kind === 'use' ? 'Tool' : 'Hasil' }}: {{ msg.name }}</span>
                                 <span v-if="msg.ok === false" class="text-error"> (gagal)</span>
                             </template>
                             <template v-else-if="msg.role === 'user' || msg.role === 'error'">
@@ -625,7 +625,7 @@ onBeforeUnmount(() => {
                                                 <AppIcon name="picture_as_pdf" class="text-2xl" />
                                             </div>
                                             <div class="min-w-0 flex-1">
-                                                <span class="block truncate text-xs font-bold leading-tight">{{ att.name || 'Dokumen' }}</span>
+                                                <span class="block truncate text-xs font-medium leading-tight">{{ att.name || 'Dokumen' }}</span>
                                                 <span class="block text-[10px] text-white/75 mt-0.5">{{ formatFileSize(att.size) || 'PDF Dokumen' }}</span>
                                             </div>
                                             <a
@@ -644,9 +644,9 @@ onBeforeUnmount(() => {
                             </template>
                             <div v-else class="flex flex-col gap-2">
                                 <template v-for="block in blocksFor(msg)" :key="block.id">
-                                    <h1 v-if="block.type === 'heading' && block.level === 1" class="text-base font-bold">{{ block.text }}</h1>
-                                    <h2 v-else-if="block.type === 'heading' && block.level === 2" class="text-sm font-bold">{{ block.text }}</h2>
-                                    <h3 v-else-if="block.type === 'heading' && block.level === 3" class="text-sm font-semibold">{{ block.text }}</h3>
+                                    <h1 v-if="block.type === 'heading' && block.level === 1" class="text-base font-medium">{{ block.text }}</h1>
+                                    <h2 v-else-if="block.type === 'heading' && block.level === 2" class="text-sm font-medium">{{ block.text }}</h2>
+                                    <h3 v-else-if="block.type === 'heading' && block.level === 3" class="text-sm font-medium">{{ block.text }}</h3>
                                     <!-- eslint-disable-next-line vue/no-v-html -->
                                     <div
                                         v-else-if="block.type === 'paragraph' || block.type === 'code'"
@@ -691,20 +691,20 @@ onBeforeUnmount(() => {
                         v-if="pendingConfirmation"
                         class="self-stretch rounded-xl border border-outline-variant bg-surface-container-lowest p-3 text-sm"
                     >
-                        <p class="font-semibold text-primary">{{ pendingConfirmation.summary }}</p>
+                        <p class="font-medium text-primary">{{ pendingConfirmation.summary }}</p>
                         <ul v-if="pendingConfirmation.warnings?.length" class="mt-2 list-disc pl-4 text-on-surface-variant">
                             <li v-for="(w, i) in pendingConfirmation.warnings" :key="i">{{ w }}</li>
                         </ul>
                         <div class="mt-3 flex gap-2">
                             <button
                                 type="button"
-                                class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-50"
+                                class="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary disabled:opacity-50"
                                 :disabled="sending"
                                 @click="decideConfirmation('approve')"
                             >Setuju</button>
                             <button
                                 type="button"
-                                class="rounded-lg border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface disabled:opacity-50"
+                                class="rounded-lg border border-outline-variant px-3 py-1.5 text-xs font-medium text-on-surface disabled:opacity-50"
                                 :disabled="sending"
                                 @click="decideConfirmation('reject')"
                             >Tolak</button>
@@ -723,7 +723,7 @@ onBeforeUnmount(() => {
                             <img v-if="!att.isPdf" :src="att.dataUrl" class="size-full object-cover" :alt="att.name" />
                             <div v-else class="flex flex-col items-center justify-center p-1 text-center text-on-surface-variant">
                                 <AppIcon name="picture_as_pdf" class="text-lg text-primary" />
-                                <span class="max-w-12 truncate text-[9px] font-semibold">{{ att.name }}</span>
+                                <span class="max-w-12 truncate text-[9px] font-medium">{{ att.name }}</span>
                             </div>
                             <button
                                 type="button"
@@ -817,7 +817,7 @@ onBeforeUnmount(() => {
             <AppIcon :name="open ? 'close' : 'smart_toy'" class="text-2xl transition-transform duration-200" />
             <span
                 v-if="!open && unreadCount > 0"
-                class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[11px] font-bold text-on-error shadow"
+                class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[11px] font-medium text-on-error shadow"
             >
                 {{ unreadCount > 99 ? '99+' : unreadCount }}
             </span>

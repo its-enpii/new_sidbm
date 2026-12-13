@@ -134,7 +134,7 @@ const variantClasses = {
         <button
             :id="`accordion-header-${generatedId}`"
             type="button"
-            class="flex w-full items-center justify-between gap-3 p-4 text-left font-bold text-primary transition-colors hover:bg-surface-container-low/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+            class="flex w-full items-center justify-between gap-3 p-4 text-left font-medium text-primary transition-colors hover:bg-surface-container-low/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             :aria-expanded="isItemOpen('single')"
             :aria-controls="`accordion-panel-${generatedId}`"
             @click="toggleSingle"
@@ -143,7 +143,7 @@ const variantClasses = {
                 <AppIcon v-if="icon" :name="icon" class="shrink-0 text-xl text-primary" />
                 <div class="min-w-0 flex-1">
                     <slot name="title">
-                        <span class="block truncate text-sm font-bold text-primary sm:text-base">{{ title }}</span>
+                        <span class="block truncate text-sm font-medium text-primary sm:text-base">{{ title }}</span>
                     </slot>
                     <p v-if="subtitle" class="mt-0.5 truncate text-xs font-normal text-on-surface-variant">
                         {{ subtitle }}
@@ -151,7 +151,7 @@ const variantClasses = {
                 </div>
                 <span
                     v-if="badge !== null && badge !== undefined"
-                    class="shrink-0 rounded-full bg-primary-container px-2.5 py-0.5 text-xs font-bold text-on-primary-container"
+                    class="shrink-0 rounded-full bg-primary-container px-2.5 py-0.5 text-xs font-medium text-on-primary-container"
                 >
                     {{ badge }}
                 </span>
@@ -196,7 +196,7 @@ const variantClasses = {
             <button
                 :id="`accordion-header-${generatedId}-${item.key ?? index}`"
                 type="button"
-                class="flex w-full items-center justify-between gap-3 p-4 text-left font-bold text-primary transition-colors hover:bg-surface-container-low/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                class="flex w-full items-center justify-between gap-3 p-4 text-left font-medium text-primary transition-colors hover:bg-surface-container-low/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                 :aria-expanded="isItemOpen(item.key ?? item.id ?? item.title)"
                 :aria-controls="`accordion-panel-${generatedId}-${item.key ?? index}`"
                 @click="toggleItem(item.key ?? item.id ?? item.title)"
@@ -204,14 +204,14 @@ const variantClasses = {
                 <div class="flex min-w-0 flex-1 items-center gap-3">
                     <AppIcon v-if="item.icon" :name="item.icon" class="shrink-0 text-xl text-primary" />
                     <div class="min-w-0 flex-1">
-                        <span class="block text-sm font-bold text-primary sm:text-base">{{ item.title }}</span>
+                        <span class="block text-sm font-medium text-primary sm:text-base">{{ item.title }}</span>
                         <p v-if="item.subtitle" class="mt-0.5 text-xs font-normal text-on-surface-variant">
                             {{ item.subtitle }}
                         </p>
                     </div>
                     <span
                         v-if="item.badge !== null && item.badge !== undefined"
-                        class="shrink-0 rounded-full bg-primary-container px-2.5 py-0.5 text-xs font-bold text-on-primary-container"
+                        class="shrink-0 rounded-full bg-primary-container px-2.5 py-0.5 text-xs font-medium text-on-primary-container"
                     >
                         {{ item.badge }}
                     </span>

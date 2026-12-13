@@ -19,7 +19,7 @@ defineEmits(['drag-over', 'drag-leave', 'drop']);
         @drop.prevent="$emit('drop')"
     >
         <header class="flex items-center justify-between px-4 py-3">
-            <h2 class="font-bold text-primary">{{ label }}</h2>
+            <h2 class="font-medium text-primary">{{ label }}</h2>
             <AppBadge tone="primary-soft">{{ count }}</AppBadge>
         </header>
         <div class="flex-1 space-y-3 overflow-y-auto px-3 pb-3">

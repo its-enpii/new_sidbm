@@ -21,6 +21,11 @@ const props = defineProps({
     groupKey: { type: String, default: 'group' },
     id: { type: String, default: null },
     hideLabel: { type: Boolean, default: false },
+    optionVariant: {
+        type: String,
+        default: 'inline',
+        validator: (value) => ['inline', 'two-line', 'stacked'].includes(value),
+    },
     emptyActionLabel: { type: String, default: null },
     excludedValues: { type: Array, default: () => [] },
 });
@@ -45,7 +50,13 @@ const selected = computed(() => {
 
     return current || (selectedCache.value && String(selectedCache.value[props.valueKey]) === String(props.modelValue) ? selectedCache.value : null);
 });
-const selectedLabel = computed(() => selected.value?.[props.labelKey] || '');
+const selectedLabel = computed(() => selected.value?.title ?? selected.value?.[props.labelKey] ?? '');
+function optionTitle(option) {
+    return option.title ?? option[props.labelKey] ?? '';
+}
+function optionMeta(option) {
+    return option.meta ?? option.subtitle ?? option.description ?? '';
+}
 const effectiveSearchable = computed(() => (
     typeof props.searchable === 'boolean'
         ? props.searchable
@@ -60,10 +71,12 @@ const visibleOptions = computed(() => {
 
     return filtered.filter((option) => {
         const label = String(option[props.labelKey] ?? '').toLocaleLowerCase();
+        const title = String(option.title ?? '').toLocaleLowerCase();
+        const meta = String(option.meta ?? '').toLocaleLowerCase();
         const group = String(option[props.groupKey] ?? '').toLocaleLowerCase();
         const subtitle = String(option.subtitle ?? option.description ?? '').toLocaleLowerCase();
         const value = String(option[props.valueKey] ?? '').toLocaleLowerCase();
-        return label.includes(query) || group.includes(query) || subtitle.includes(query) || value.includes(query);
+        return label.includes(query) || title.includes(query) || meta.includes(query) || group.includes(query) || subtitle.includes(query) || value.includes(query);
     });
 });
 
@@ -243,7 +256,7 @@ watch(() => props.modelValue, (value) => {
 
 <template>
     <div class="space-y-2" :data-smart-select="selectId">
-        <label :for="selectId" :class="hideLabel ? 'sr-only' : 'ml-1 block text-sm font-medium text-primary'">{{ label }}</label>
+        <label v-if="!hideLabel" :for="selectId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
         <div class="relative">
             <button
                 :id="selectId"
@@ -254,6 +267,7 @@ watch(() => props.modelValue, (value) => {
                 :aria-controls="`${selectId}-listbox`"
                 :aria-invalid="Boolean(error)"
                 :aria-required="required"
+                :aria-label="label"
                 :disabled="disabled"
                 class="flex h-10 w-full items-center justify-between rounded-lg border bg-surface-container-lowest px-3 pr-12 text-left text-[13px] text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
                 :class="error ? 'border-error' : 'border-outline-variant'"
@@ -303,7 +317,7 @@ watch(() => props.modelValue, (value) => {
                                 <template v-for="(row, rowIndex) in visibleRows" :key="row.kind === 'header' ? `h-${row.label}-${rowIndex}` : String(row.option[valueKey])">
                                     <div
                                         v-if="row.kind === 'header'"
-                                        class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant first:pt-1"
+                                        class="px-3 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-on-surface-variant first:pt-1"
                                         role="presentation"
                                     >
                                         {{ row.label }}
@@ -321,21 +335,21 @@ watch(() => props.modelValue, (value) => {
                                     >
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
-                                                <span class="font-semibold" :class="String(row.option[valueKey]) === String(modelValue) ? 'text-primary' : 'text-on-surface'">
-                                                    {{ row.option[labelKey] }}
+                                                <span class="min-w-0 truncate font-medium" :class="String(row.option[valueKey]) === String(modelValue) ? 'text-primary' : 'text-on-surface'">
+                                                    {{ optionTitle(row.option) }}
                                                 </span>
                                                 <span v-if="row.option.badge" class="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                                                     {{ row.option.badge }}
                                                 </span>
                                             </div>
-                                            <p v-if="row.option.subtitle || row.option.description" class="mt-0.5 truncate text-xs text-on-surface-variant">
-                                                {{ row.option.subtitle || row.option.description }}
+                                            <p v-if="optionMeta(row.option)" class="mt-0.5 text-xs text-on-surface-variant" :class="optionVariant === 'stacked' ? 'line-clamp-2' : 'truncate'">
+                                                {{ optionMeta(row.option) }}
                                             </p>
                                         </div>
                                         <AppIcon v-if="String(row.option[valueKey]) === String(modelValue)" name="check" class="shrink-0 text-base text-primary" />
                                     </button>
                                 </template>
-                                <button v-if="!visibleOptions.length && emptyActionLabel && search.trim()" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none" @click="runEmptyAction"><AppIcon name="person_add" class="text-xl" />{{ emptyActionLabel }}</button>
+                                <button v-if="!visibleOptions.length && emptyActionLabel && search.trim()" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none" @click="runEmptyAction"><AppIcon name="person_add" class="text-xl" />{{ emptyActionLabel }}</button>
                                 <div v-else-if="!visibleOptions.length" class="px-3 py-4 text-center text-sm text-on-surface-variant">Tidak ada opsi.</div>
                             </template>
                         </div>

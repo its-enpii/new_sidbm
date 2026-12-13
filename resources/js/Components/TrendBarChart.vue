@@ -239,25 +239,25 @@ function tooltipStyle(h) {
             :style="tooltipStyle(hover)"
             role="tooltip"
         >
-            <p class="mb-1.5 text-xs font-bold text-primary">{{ hover.label }}</p>
+            <p class="mb-1.5 text-xs font-medium text-primary">{{ hover.label }}</p>
             <div class="space-y-1 text-xs">
                 <p class="flex items-center justify-between gap-4">
                     <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
                         <span class="size-2 rounded-sm bg-primary" aria-hidden="true" />{{ seriesLabels[0] || 'Cair' }}
                     </span>
-                    <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.disbursed) }}</span>
+                    <span class="font-medium tabular-nums text-on-surface">{{ formatMoney(hover.disbursed) }}</span>
                 </p>
                 <p class="flex items-center justify-between gap-4">
                     <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
                         <span class="size-2 rounded-sm bg-secondary" aria-hidden="true" />{{ seriesLabels[1] || 'Terima' }}
                     </span>
-                    <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.collected) }}</span>
+                    <span class="font-medium tabular-nums text-on-surface">{{ formatMoney(hover.collected) }}</span>
                 </p>
                 <p v-if="hasProfit" class="flex items-center justify-between gap-4">
                     <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
                         <span class="size-2 rounded-sm bg-tertiary-fixed-dim" aria-hidden="true" />{{ seriesLabels[2] || 'Laba' }}
                     </span>
-                    <span class="font-semibold tabular-nums text-on-surface">{{ formatMoney(hover.profit) }}</span>
+                    <span class="font-medium tabular-nums text-on-surface">{{ formatMoney(hover.profit) }}</span>
                 </p>
             </div>
         </div>

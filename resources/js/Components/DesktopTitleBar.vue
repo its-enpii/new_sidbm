@@ -146,8 +146,8 @@ const tenantName = computed(() => {
     >
         <!-- Left Side: App Indicator & Status -->
         <div class="flex items-center gap-2.5" style="-webkit-app-region: no-drag;">
-            <div class="flex items-center gap-1.5 font-bold tracking-tight text-white">
-                <div class="flex h-5 w-5 items-center justify-center rounded bg-emerald-600 text-[10px] font-black text-white shadow-sm">
+            <div class="flex items-center gap-1.5 font-medium tracking-tight text-white">
+                <div class="flex h-5 w-5 items-center justify-center rounded bg-emerald-600 text-[10px] font-medium text-white shadow-sm">
                     S
                 </div>
                 <span class="hidden sm:inline">SIDBM</span>
@@ -158,7 +158,7 @@ const tenantName = computed(() => {
             <!-- Online/Offline Indicator Badge -->
             <div
                 v-if="isOnline"
-                class="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400"
+                class="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400"
                 title="Aplikasi terhubung langsung dengan server cloud"
             >
                 <span class="relative flex h-2 w-2">
@@ -170,7 +170,7 @@ const tenantName = computed(() => {
 
             <div
                 v-else
-                class="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-400"
+                class="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-400"
                 title="Mode offline lokal aktif; input, edit, dan delete tetap diizinkan"
             >
                 <span class="inline-flex h-2 w-2 rounded-full bg-amber-500"></span>

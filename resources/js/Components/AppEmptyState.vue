@@ -12,7 +12,7 @@ defineProps({
     <div class="grid min-h-40 place-items-center rounded-xl bg-surface-container-low p-6 text-center text-on-surface-variant">
         <div>
             <AppIcon :name="icon" class="text-4xl" />
-            <p class="mt-2 font-semibold">{{ title }}</p>
+            <p class="mt-2 font-medium">{{ title }}</p>
             <p v-if="description" class="mt-1 text-sm">{{ description }}</p>
             <div v-if="$slots.default" class="mt-4"><slot /></div>
         </div>

@@ -28,7 +28,7 @@ const { money } = useMoney();
             <tbody class="divide-y divide-outline-variant">
                 <tr v-for="beneficiary in beneficiaries" :key="beneficiary.row_id ?? beneficiary.member_row_id">
                     <td class="px-4 py-3">
-                        <p class="font-semibold text-primary">{{ beneficiary.name || '—' }}</p>
+                        <p class="font-medium text-primary">{{ beneficiary.name || '—' }}</p>
                         <p class="text-xs text-on-surface-variant">{{ beneficiary.nik || '' }} · #{{ beneficiary.member_id ?? beneficiary.member_row_id }}</p>
                     </td>
                     <td class="px-4 py-3 text-right">
@@ -46,8 +46,8 @@ const { money } = useMoney();
             </tbody>
             <tfoot class="bg-surface-container-low">
                 <tr>
-                    <td class="px-4 py-3 text-right text-xs font-bold uppercase tracking-widest text-on-surface-variant">Total</td>
-                    <td class="px-4 py-3 text-right font-bold text-primary">{{ money(total) }}</td>
+                    <td class="px-4 py-3 text-right text-xs font-medium uppercase tracking-widest text-on-surface-variant">Total</td>
+                    <td class="px-4 py-3 text-right font-medium text-primary">{{ money(total) }}</td>
                 </tr>
             </tfoot>
         </table>

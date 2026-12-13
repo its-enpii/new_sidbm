@@ -64,7 +64,7 @@ const shortcutGroups = computed(() => [
                 >
                     <div class="flex items-center gap-2 pb-2.5 border-b border-outline-variant/60">
                         <AppIcon :name="group.icon" class="text-primary text-base" />
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-primary">
+                        <h4 class="text-xs font-medium uppercase tracking-wider text-primary">
                             {{ group.title }}
                         </h4>
                     </div>
@@ -80,10 +80,10 @@ const shortcutGroups = computed(() => [
                             </span>
                             <div class="flex items-center gap-1 shrink-0">
                                 <template v-for="(k, kIdx) in item.keys" :key="kIdx">
-                                    <kbd class="inline-flex min-w-[22px] items-center justify-center rounded border border-outline-variant/80 bg-surface-container-high px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary shadow-sm">
+                                    <kbd class="inline-flex min-w-[22px] items-center justify-center rounded border border-outline-variant/80 bg-surface-container-high px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary shadow-sm">
                                         {{ k }}
                                     </kbd>
-                                    <span v-if="kIdx < item.keys.length - 1" class="text-[10px] text-on-surface-variant font-bold">+</span>
+                                    <span v-if="kIdx < item.keys.length - 1" class="text-[10px] text-on-surface-variant font-medium">+</span>
                                 </template>
                             </div>
                         </li>
