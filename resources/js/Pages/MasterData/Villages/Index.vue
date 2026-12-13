@@ -31,7 +31,7 @@ const columns = [
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary">Daftar Desa</h1>
+                <h1 class="text-2xl font-medium text-primary">Daftar Desa</h1>
                 <p class="mt-1 text-on-surface-variant">Data desa berasal dari kecamatan tenant.</p>
             </header>
             <AppCard :padded="false">

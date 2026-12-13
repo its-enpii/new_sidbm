@@ -50,8 +50,8 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-semibold text-primary">← Kembali ke daftar desa</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">Edit Desa</h1>
+                <Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar desa</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">Edit Desa</h1>
                 <p class="mt-1 text-on-surface-variant">Identitas wilayah berasal dari master wilayah dan tidak dapat diubah.</p>
             </header>
             <AppCard>
@@ -62,7 +62,7 @@ function submit() {
                     </div>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Kontak Desa</h2>
+                        <h2 class="font-medium text-primary">Kontak Desa</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" :error="form.errors.address" />
                             <AppInput v-model="form.phone" label="No. HP" icon="phone" type="tel" :error="form.errors.phone" />
@@ -71,7 +71,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Kepala Desa/Lurah</h2>
+                        <h2 class="font-medium text-primary">Kepala Desa/Lurah</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.village_head_name" label="Nama Kades/Lurah" icon="person" :error="form.errors.village_head_name" />
                             <AppInput v-model="form.village_head_phone" label="HP Kades/Lurah" icon="phone" type="tel" :error="form.errors.village_head_phone" />
@@ -80,7 +80,7 @@ function submit() {
                     </section>
 
                     <section class="border-t border-outline-variant pt-4">
-                        <h2 class="font-semibold text-primary">Sekretaris dan Lembaga Desa</h2>
+                        <h2 class="font-medium text-primary">Sekretaris dan Lembaga Desa</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.village_secretary_name" label="Nama Sekdes" icon="person" :error="form.errors.village_secretary_name" />
                             <AppInput v-model="form.village_secretary_phone" label="HP Sekdes" icon="phone" type="tel" :error="form.errors.village_secretary_phone" />

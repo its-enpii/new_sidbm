@@ -72,18 +72,18 @@ function formatDate(value) {
             <header class="flex items-start gap-4">
                 <AppIcon name="account_circle" tone="primary" :container-size="12" container-shape="pill" />
                 <div>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">Portal Saya</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">Portal Saya</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">Ringkasan data keanggotaan dan pinjaman Anda.</p>
                 </div>
             </header>
 
             <AppCard>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    <div><p class="text-xs font-bold uppercase text-on-surface-variant">Nama</p><p class="mt-1 font-semibold text-primary">{{ profile.name || '—' }}</p></div>
-                    <div><p class="text-xs font-bold uppercase text-on-surface-variant">Nomor Anggota</p><p class="mt-1 font-semibold">{{ profile.member_number || '—' }}</p></div>
-                    <div><p class="text-xs font-bold uppercase text-on-surface-variant">Status</p><AppBadge class="mt-2" :tone="profile.status === 'active' ? 'success' : 'neutral'">{{ profile.status === 'active' ? 'Aktif' : (profile.status || '—') }}</AppBadge></div>
-                    <div><p class="text-xs font-bold uppercase text-on-surface-variant">Bergabung</p><p class="mt-1 font-semibold">{{ formatDate(profile.registered_at) }}</p></div>
-                    <div><p class="text-xs font-bold uppercase text-on-surface-variant">Unit Organisasi</p><p class="mt-1 font-semibold">{{ profile.organization_unit || '—' }}</p></div>
+                    <div><p class="text-xs font-medium uppercase text-on-surface-variant">Nama</p><p class="mt-1 font-medium text-primary">{{ profile.name || '—' }}</p></div>
+                    <div><p class="text-xs font-medium uppercase text-on-surface-variant">Nomor Anggota</p><p class="mt-1 font-medium">{{ profile.member_number || '—' }}</p></div>
+                    <div><p class="text-xs font-medium uppercase text-on-surface-variant">Status</p><AppBadge class="mt-2" :tone="profile.status === 'active' ? 'success' : 'neutral'">{{ profile.status === 'active' ? 'Aktif' : (profile.status || '—') }}</AppBadge></div>
+                    <div><p class="text-xs font-medium uppercase text-on-surface-variant">Bergabung</p><p class="mt-1 font-medium">{{ formatDate(profile.registered_at) }}</p></div>
+                    <div><p class="text-xs font-medium uppercase text-on-surface-variant">Unit Organisasi</p><p class="mt-1 font-medium">{{ profile.organization_unit || '—' }}</p></div>
                 </div>
             </AppCard>
 
@@ -91,14 +91,14 @@ function formatDate(value) {
                 <AppCard v-for="stat in stats" :key="stat.label">
                     <div class="flex items-center gap-3">
                         <AppIcon :name="stat.icon" :tone="stat.tone" />
-                        <div><p class="text-xs font-bold uppercase text-on-surface-variant">{{ stat.label }}</p><p class="mt-1 text-xl font-bold text-primary">{{ stat.value }}</p></div>
+                        <div><p class="text-xs font-medium uppercase text-on-surface-variant">{{ stat.label }}</p><p class="mt-1 text-xl font-medium text-primary">{{ stat.value }}</p></div>
                     </div>
                 </AppCard>
             </div>
 
             <AppCard>
                 <template #header>
-                    <h2 class="font-bold text-primary">Riwayat Pinjaman</h2>
+                    <h2 class="font-medium text-primary">Riwayat Pinjaman</h2>
                 </template>
                 <div class="lg:px-6 lg:-mx-6">
                     <SmartDataTable
@@ -130,10 +130,10 @@ function formatDate(value) {
             <AppModal v-model="detailOpen" :title="`Detail Pinjaman ${selectedLoan?.loan_number || selectedLoan?.id || ''}`" size="full">
                 <div class="space-y-6">
                     <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                        <div><dt class="text-on-surface-variant">Pokok</dt><dd class="font-semibold">{{ money(selectedLoan?.principal_amount) }}</dd></div>
-                        <div><dt class="text-on-surface-variant">Sisa Pokok</dt><dd class="font-semibold">{{ money((selectedLoan?.principal_due || 0) - (selectedLoan?.principal_paid || 0)) }}</dd></div>
-                        <div><dt class="text-on-surface-variant">Sisa Jasa</dt><dd class="font-semibold">{{ money((selectedLoan?.interest_due || 0) - (selectedLoan?.interest_paid || 0)) }}</dd></div>
-                        <div><dt class="text-on-surface-variant">Sisa Denda</dt><dd class="font-semibold">{{ money((selectedLoan?.penalty_due || 0) - (selectedLoan?.penalty_paid || 0)) }}</dd></div>
+                        <div><dt class="text-on-surface-variant">Pokok</dt><dd class="font-medium">{{ money(selectedLoan?.principal_amount) }}</dd></div>
+                        <div><dt class="text-on-surface-variant">Sisa Pokok</dt><dd class="font-medium">{{ money((selectedLoan?.principal_due || 0) - (selectedLoan?.principal_paid || 0)) }}</dd></div>
+                        <div><dt class="text-on-surface-variant">Sisa Jasa</dt><dd class="font-medium">{{ money((selectedLoan?.interest_due || 0) - (selectedLoan?.interest_paid || 0)) }}</dd></div>
+                        <div><dt class="text-on-surface-variant">Sisa Denda</dt><dd class="font-medium">{{ money((selectedLoan?.penalty_due || 0) - (selectedLoan?.penalty_paid || 0)) }}</dd></div>
                     </dl>
                     <div class="overflow-x-auto rounded-xl bg-surface-container-low">
                         <table class="w-full min-w-[42rem] text-left text-sm">
@@ -142,20 +142,20 @@ function formatDate(value) {
                             </thead>
                             <tbody>
                                 <tr v-for="installment in selectedLoan?.installments || []" :key="installment.installment_number" class="border-t border-outline-variant">
-                                    <td class="px-4 py-3 font-semibold">#{{ installment.installment_number }}</td>
+                                    <td class="px-4 py-3 font-medium">#{{ installment.installment_number }}</td>
                                     <td class="px-4 py-3">{{ formatDate(installment.due_date) }}</td>
                                     <td class="px-4 py-3"><AppBadge :tone="installment.status === 'paid' ? 'success' : (installment.status === 'partial' ? 'warning' : 'neutral')">{{ installment.status || '—' }}</AppBadge></td>
                                     <td class="px-4 py-3">{{ formatDate(installment.paid_at) }}</td>
                                     <td class="px-4 py-3 text-right">{{ money(installment.principal_due) }}</td>
                                     <td class="px-4 py-3 text-right">{{ money(installment.interest_due) }}</td>
                                     <td class="px-4 py-3 text-right">{{ money(installment.penalty_due) }}</td>
-                                    <td class="px-4 py-3 text-right font-semibold">{{ money(installment.due - installment.paid) }}</td>
+                                    <td class="px-4 py-3 text-right font-medium">{{ money(installment.due - installment.paid) }}</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                     <section>
-                        <h3 class="text-sm font-bold uppercase text-on-surface-variant">Daftar Pemanfaat</h3>
+                        <h3 class="text-sm font-medium uppercase text-on-surface-variant">Daftar Pemanfaat</h3>
                         <AppEmptyState
                             v-if="!selectedLoan?.beneficiaries?.length"
                             icon="group"
@@ -171,7 +171,7 @@ function formatDate(value) {
                                     <tr v-for="beneficiary in selectedLoan.beneficiaries" :key="beneficiary.member_row_id">
                                         <td class="px-4 py-3">
                                             <div class="flex items-center gap-2">
-                                                <span class="font-semibold">{{ beneficiary.name }}</span>
+                                                <span class="font-medium">{{ beneficiary.name }}</span>
                                                 <AppBadge v-if="beneficiary.is_self" tone="primary">Anda</AppBadge>
                                             </div>
                                         </td>
@@ -186,10 +186,10 @@ function formatDate(value) {
             </AppModal>
 
             <AppCard>
-                <template #header><h2 class="font-bold text-primary">Riwayat Pengurus</h2></template>
+                <template #header><h2 class="font-medium text-primary">Riwayat Pengurus</h2></template>
                 <ul v-if="officers.length" class="space-y-3">
                     <li v-for="officer in officers" :key="`${officer.group_row_id}-${officer.position}-${officer.started_at}`" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
-                        <div><p class="font-semibold">{{ officer.group_name || '—' }}</p><p class="text-xs text-on-surface-variant">{{ positionLabels[officer.position] || officer.position }} · {{ formatDate(officer.started_at) }} s.d. {{ formatDate(officer.ended_at) }}</p></div>
+                        <div><p class="font-medium">{{ officer.group_name || '—' }}</p><p class="text-xs text-on-surface-variant">{{ positionLabels[officer.position] || officer.position }} · {{ formatDate(officer.started_at) }} s.d. {{ formatDate(officer.ended_at) }}</p></div>
                         <AppBadge :tone="officer.ended_at ? 'neutral' : 'success'">{{ officer.ended_at ? 'Selesai' : 'Aktif' }}</AppBadge>
                     </li>
                 </ul>
@@ -197,13 +197,13 @@ function formatDate(value) {
             </AppCard>
 
             <AppCard>
-                <template #header><h2 class="font-bold text-primary">Anggota Kelompok Yang Dipimpin</h2></template>
+                <template #header><h2 class="font-medium text-primary">Anggota Kelompok Yang Dipimpin</h2></template>
                 <div v-if="activeGroups.length" class="space-y-5">
                     <section v-for="group in activeGroups" :key="group.group_name">
-                        <h3 class="text-sm font-bold uppercase text-on-surface-variant">{{ group.group_name }}</h3>
+                        <h3 class="text-sm font-medium uppercase text-on-surface-variant">{{ group.group_name }}</h3>
                         <ul class="mt-3 space-y-2">
                             <li v-for="member in group.members" :key="`${group.group_name}-${member.member_number}`" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
-                                <div><p class="font-semibold">{{ member.name || '—' }}</p><p class="text-xs text-on-surface-variant">{{ member.member_number || '—' }}</p></div>
+                                <div><p class="font-medium">{{ member.name || '—' }}</p><p class="text-xs text-on-surface-variant">{{ member.member_number || '—' }}</p></div>
                                 <AppBadge :tone="member.status === 'active' ? 'success' : 'neutral'">{{ member.status === 'active' ? 'Aktif' : (member.status || '—') }}</AppBadge>
                             </li>
                         </ul>

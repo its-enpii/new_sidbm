@@ -329,7 +329,7 @@ function balanceAllocationRemainder(field) {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary sm:text-3xl">Input Jurnal Angsuran</h1>
+                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Input Jurnal Angsuran</h1>
                 <p class="mt-1 text-on-surface-variant">Catat pembayaran cicilan pinjaman dari peminjam atau kelompok secara praktis.</p>
             </header>
 
@@ -339,9 +339,9 @@ function balanceAllocationRemainder(field) {
                         <AppIcon name="check_circle" class="text-2xl" />
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-base font-bold text-primary">{{ flashEntry.message }}</p>
+                        <p class="text-base font-medium text-primary">{{ flashEntry.message }}</p>
                         <p class="mt-1 text-sm text-on-surface-variant">
-                            <span class="font-semibold">{{ flashEntry.entry.transaction_date }}</span>
+                            <span class="font-medium">{{ flashEntry.entry.transaction_date }}</span>
                             <span v-if="flashEntry.entry.journal_number"> · No. {{ flashEntry.entry.journal_number }}</span>
                             <span v-else-if="flashEntry.entry.id"> · #{{ flashEntry.entry.id }}</span>
                         </p>
@@ -364,12 +364,12 @@ function balanceAllocationRemainder(field) {
                     <div class="rounded-xl border border-secondary/30 bg-secondary-container/40 p-4">
                         <div class="mb-3 flex items-center gap-2">
                             <AppIcon name="arrow_downward" class="text-secondary" />
-                            <p class="text-xs font-bold uppercase tracking-wider text-secondary">Akun Bertambah (Debit)</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-secondary">Akun Bertambah (Debit)</p>
                         </div>
                         <ul class="space-y-2">
                             <li v-for="line in debitedLines" :key="`d-${line.account_code}`" class="rounded-lg bg-surface-container-lowest p-3">
-                                <p class="text-sm font-bold text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
-                                <p class="mt-1 text-base font-bold text-secondary">{{ currency(line.debit) }}</p>
+                                <p class="text-sm font-medium text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
+                                <p class="mt-1 text-base font-medium text-secondary">{{ currency(line.debit) }}</p>
                             </li>
                             <li v-if="!debitedLines.length" class="text-sm text-on-surface-variant">Tidak ada akun debit.</li>
                         </ul>
@@ -377,12 +377,12 @@ function balanceAllocationRemainder(field) {
                     <div class="rounded-xl border border-error/30 bg-error-container/40 p-4">
                         <div class="mb-3 flex items-center gap-2">
                             <AppIcon name="arrow_outward" class="text-error" />
-                            <p class="text-xs font-bold uppercase tracking-wider text-error">Akun Berkurang (Kredit)</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-error">Akun Berkurang (Kredit)</p>
                         </div>
                         <ul class="space-y-2">
                             <li v-for="line in creditedLines" :key="`c-${line.account_code}`" class="rounded-lg bg-surface-container-lowest p-3">
-                                <p class="text-sm font-bold text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
-                                <p class="mt-1 text-base font-bold text-error">{{ currency(line.credit) }}</p>
+                                <p class="text-sm font-medium text-primary">{{ line.account_code }} · {{ line.account_name }}</p>
+                                <p class="mt-1 text-base font-medium text-error">{{ currency(line.credit) }}</p>
                             </li>
                             <li v-if="!creditedLines.length" class="text-sm text-on-surface-variant">Tidak ada akun kredit.</li>
                         </ul>
@@ -434,17 +434,17 @@ function balanceAllocationRemainder(field) {
                 <div v-if="groupLoading" class="py-8 text-center text-on-surface-variant">Memuat…</div>
                 <div v-else-if="groupDetail?.group" class="space-y-5">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div><p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Kode</p><p class="mt-1 font-bold text-primary">{{ groupDetail.group.code }}</p></div>
-                        <div><p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nama Kelompok</p><p class="mt-1 font-bold text-primary">{{ groupDetail.group.name }}</p></div>
-                        <div><p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Jumlah Anggota</p><p class="mt-1 font-bold text-primary">{{ groupDetail.group.member_count }} orang</p></div>
-                        <div v-if="groupDetail.group.phone"><p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Telepon</p><p class="mt-1 font-bold text-primary">{{ groupDetail.group.phone }}</p></div>
-                        <div v-if="groupDetail.group.address" class="sm:col-span-2"><p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Alamat</p><p class="mt-1 font-bold text-primary">{{ groupDetail.group.address }}</p></div>
+                        <div><p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Kode</p><p class="mt-1 font-medium text-primary">{{ groupDetail.group.code }}</p></div>
+                        <div><p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Nama Kelompok</p><p class="mt-1 font-medium text-primary">{{ groupDetail.group.name }}</p></div>
+                        <div><p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Anggota</p><p class="mt-1 font-medium text-primary">{{ groupDetail.group.member_count }} orang</p></div>
+                        <div v-if="groupDetail.group.phone"><p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Telepon</p><p class="mt-1 font-medium text-primary">{{ groupDetail.group.phone }}</p></div>
+                        <div v-if="groupDetail.group.address" class="sm:col-span-2"><p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Alamat</p><p class="mt-1 font-medium text-primary">{{ groupDetail.group.address }}</p></div>
                     </div>
                     <div>
-                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wider text-primary">Daftar Anggota</h3>
+                        <h3 class="mb-3 text-sm font-medium uppercase tracking-wider text-primary">Daftar Anggota</h3>
                         <ul v-if="groupDetail.members?.length" class="divide-y divide-outline-variant rounded-lg border border-outline-variant">
                             <li v-for="m in groupDetail.members" :key="m.row_id" class="flex items-center justify-between p-3 text-sm">
-                                <span class="font-bold text-primary">#{{ m.row_id }} · {{ m.full_name }}</span>
+                                <span class="font-medium text-primary">#{{ m.row_id }} · {{ m.full_name }}</span>
                                 <span class="text-on-surface-variant">{{ m.status }}</span>
                             </li>
                         </ul>
@@ -469,14 +469,14 @@ function balanceAllocationRemainder(field) {
                         </thead>
                         <tbody>
                             <tr v-for="row in historyRows" :key="row.id" class="border-t border-outline-variant align-top">
-                                <td class="px-3 py-3 font-bold text-primary">{{ row.transaction_date }}</td>
+                                <td class="px-3 py-3 font-medium text-primary">{{ row.transaction_date }}</td>
                                 <td class="px-3 py-3 text-primary">{{ row.journal_number || '—' }}</td>
                                 <td class="px-3 py-3 text-primary">{{ row.tracking[0]?.installment_number ? `ke-${row.tracking[0].installment_number}` : '—' }}</td>
                                 <td class="px-3 py-3 text-on-surface-variant">{{ row.description }}</td>
                                 <td class="px-3 py-3">
                                     <ul v-if="row.tracking.length" class="space-y-1.5">
                                         <li v-for="t in row.tracking" :key="`${row.id}-${t.member_row_id}`" class="rounded-md bg-surface-container-low px-2 py-1 text-xs">
-                                            <p class="font-bold text-primary">{{ t.full_name }}</p>
+                                            <p class="font-medium text-primary">{{ t.full_name }}</p>
                                             <p class="text-on-surface-variant">Pokok {{ currency(t.principal_paid) }} · Jasa {{ currency(t.interest_paid) }}<span v-if="t.penalty_paid > 0"> · Denda {{ currency(t.penalty_paid) }}</span></p>
                                         </li>
                                     </ul>
@@ -506,7 +506,7 @@ function balanceAllocationRemainder(field) {
                             </thead>
                             <tbody>
                                 <tr v-for="(row, idx) in allocationRows" :key="row.member_row_id" class="border-t border-outline-variant">
-                                    <td class="px-3 py-3 font-bold text-primary">{{ row.full_name }}</td>
+                                    <td class="px-3 py-3 font-medium text-primary">{{ row.full_name }}</td>
                                     <td class="px-3 py-2 text-right text-on-surface-variant">{{ currency(row.allocated_amount) }}</td>
                                     <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].principal_paid" placeholder="0" /></td>
                                     <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].interest_paid" placeholder="0" /></td>
@@ -515,21 +515,21 @@ function balanceAllocationRemainder(field) {
                             </tbody>
                             <tfoot class="border-t-2 border-outline-variant bg-surface-container-low text-xs">
                                 <tr>
-                                    <td class="px-3 py-2 font-bold uppercase text-on-surface-variant">Total</td>
+                                    <td class="px-3 py-2 font-medium uppercase text-on-surface-variant">Total</td>
                                     <td></td>
-                                    <td class="px-3 py-2 text-right font-bold" :class="allocationMismatch.principal ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.principal) }}<span v-if="allocationMismatch.principal" class="ml-1 text-error">≠</span></td>
-                                    <td class="px-3 py-2 text-right font-bold" :class="allocationMismatch.interest ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.interest) }}<span v-if="allocationMismatch.interest" class="ml-1 text-error">≠</span></td>
-                                    <td class="px-3 py-2 text-right font-bold" :class="allocationMismatch.penalty ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.penalty) }}<span v-if="allocationMismatch.penalty" class="ml-1 text-error">≠</span></td>
+                                    <td class="px-3 py-2 text-right font-medium" :class="allocationMismatch.principal ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.principal) }}<span v-if="allocationMismatch.principal" class="ml-1 text-error">≠</span></td>
+                                    <td class="px-3 py-2 text-right font-medium" :class="allocationMismatch.interest ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.interest) }}<span v-if="allocationMismatch.interest" class="ml-1 text-error">≠</span></td>
+                                    <td class="px-3 py-2 text-right font-medium" :class="allocationMismatch.penalty ? 'text-error' : 'text-primary'">{{ currency(allocationTotals.penalty) }}<span v-if="allocationMismatch.penalty" class="ml-1 text-error">≠</span></td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
                     <div v-if="allocationSelisih.hasDiff" class="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3 text-sm">
-                        <p class="mb-1 font-bold text-on-surface-variant">Selisih dengan form angsuran kelompok:</p>
+                        <p class="mb-1 font-medium text-on-surface-variant">Selisih dengan form angsuran kelompok:</p>
                         <ul class="space-y-0.5">
-                            <li v-if="allocationSelisih.diffPrincipal !== 0" :class="allocationSelisih.diffPrincipal > 0 ? 'text-tertiary' : 'text-error'">Pokok: <span class="font-semibold">{{ selisihLabel(allocationSelisih.diffPrincipal) }}</span></li>
-                            <li v-if="allocationSelisih.diffInterest !== 0" :class="allocationSelisih.diffInterest > 0 ? 'text-tertiary' : 'text-error'">Jasa: <span class="font-semibold">{{ selisihLabel(allocationSelisih.diffInterest) }}</span></li>
-                            <li v-if="allocationSelisih.diffPenalty !== 0" :class="allocationSelisih.diffPenalty > 0 ? 'text-tertiary' : 'text-error'">Denda: <span class="font-semibold">{{ selisihLabel(allocationSelisih.diffPenalty) }}</span></li>
+                            <li v-if="allocationSelisih.diffPrincipal !== 0" :class="allocationSelisih.diffPrincipal > 0 ? 'text-tertiary' : 'text-error'">Pokok: <span class="font-medium">{{ selisihLabel(allocationSelisih.diffPrincipal) }}</span></li>
+                            <li v-if="allocationSelisih.diffInterest !== 0" :class="allocationSelisih.diffInterest > 0 ? 'text-tertiary' : 'text-error'">Jasa: <span class="font-medium">{{ selisihLabel(allocationSelisih.diffInterest) }}</span></li>
+                            <li v-if="allocationSelisih.diffPenalty !== 0" :class="allocationSelisih.diffPenalty > 0 ? 'text-tertiary' : 'text-error'">Denda: <span class="font-medium">{{ selisihLabel(allocationSelisih.diffPenalty) }}</span></li>
                         </ul>
                         <p class="mt-1 text-xs text-on-surface-variant">Saat diterapkan, nominal pada form angsuran kelompok akan otomatis diperbarui sesuai total di atas.</p>
                     </div>

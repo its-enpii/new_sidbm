@@ -23,11 +23,11 @@ const { can } = useCan();
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <Link href="/master-data/institutions" class="text-sm font-semibold text-primary hover:underline">
+                    <Link href="/master-data/institutions" class="text-sm font-medium text-primary hover:underline">
                         ← Daftar lembaga
                     </Link>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <h1 class="text-2xl font-bold text-primary">{{ institution.name }}</h1>
+                        <h1 class="text-2xl font-medium text-primary">{{ institution.name }}</h1>
                         <AppBadge :tone="institution.is_active ? 'success' : 'neutral'">
                             {{ institution.is_active ? 'Aktif' : 'Nonaktif' }}
                         </AppBadge>
@@ -44,7 +44,7 @@ const { can } = useCan();
 
             <div class="grid gap-6 lg:grid-cols-5">
                 <AppCard class="lg:col-span-2 p-5">
-                    <h2 class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">Profil</h2>
+                    <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Profil</h2>
                     <dl class="mt-4 space-y-3 text-sm">
                         <div class="flex justify-between gap-4">
                             <dt class="text-on-surface-variant">No. identitas</dt>
@@ -75,7 +75,7 @@ const { can } = useCan();
 
                 <AppCard class="lg:col-span-3 overflow-hidden p-0">
                     <div class="border-b border-outline-variant px-5 py-4">
-                        <h2 class="font-bold text-primary">Riwayat pinjaman</h2>
+                        <h2 class="font-medium text-primary">Riwayat pinjaman</h2>
                         <p v-if="loan_note" class="mt-1 text-xs text-on-surface-variant">{{ loan_note }}</p>
                     </div>
                     <LoanHistoryTable

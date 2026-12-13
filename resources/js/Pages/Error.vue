@@ -150,12 +150,12 @@ function reloadPage() {
                     <AppIcon name="account_balance" class="text-2xl" />
                 </div>
                 <div>
-                    <p class="text-lg font-extrabold leading-tight text-primary">SIDBM <span class="text-secondary">Next</span></p>
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-secondary">BUMDesma LKD Financial System</p>
+                    <p class="text-lg font-medium leading-tight text-primary">SIDBM <span class="text-secondary">Next</span></p>
+                    <p class="text-[10px] font-medium uppercase tracking-wider text-secondary">BUMDesma LKD Financial System</p>
                 </div>
             </Link>
 
-            <div class="inline-flex items-center gap-2 bg-black/5 dark:bg-white/5 border border-outline/20 px-3.5 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant">
+            <div class="inline-flex items-center gap-2 bg-black/5 dark:bg-white/5 border border-outline/20 px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface-variant">
                 <span class="size-2 rounded-full bg-amber-500 shadow-sm animate-pulse" />
                 <span>HTTP {{ status }}</span>
             </div>
@@ -166,7 +166,7 @@ function reloadPage() {
             <div class="w-full bg-surface-container-lowest border border-outline-variant/50 rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
                 <!-- Left Visual Panel -->
                 <div class="md:col-span-5 bg-gradient-to-br from-primary/5 to-secondary/5 border-b md:border-b-0 md:border-r border-outline-variant/40 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
-                    <span class="absolute text-[120px] font-black text-primary/5 select-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                    <span class="absolute text-[120px] font-medium text-primary/5 select-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                         {{ status }}
                     </span>
 
@@ -174,7 +174,7 @@ function reloadPage() {
                         <AppIcon :name="errorDetails.icon" class="text-5xl text-primary" />
                     </div>
 
-                    <div class="relative z-10 inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-outline-variant/60 px-4 py-1.5 rounded-full text-sm font-bold text-primary shadow-sm">
+                    <div class="relative z-10 inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-outline-variant/60 px-4 py-1.5 rounded-full text-sm font-medium text-primary shadow-sm">
                         <AppIcon name="error_outline" class="text-base text-secondary" />
                         <span>Status {{ status }}</span>
                     </div>
@@ -182,12 +182,12 @@ function reloadPage() {
 
                 <!-- Right Content Panel -->
                 <div class="md:col-span-7 p-8 md:p-10 flex flex-col justify-center">
-                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary mb-2">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-secondary mb-2">
                         <AppIcon :name="errorDetails.icon" class="text-sm" />
                         <span>{{ errorDetails.category }}</span>
                     </div>
 
-                    <h1 class="text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight mb-3">
+                    <h1 class="text-2xl md:text-3xl font-medium text-on-surface tracking-tight mb-3">
                         {{ errorDetails.title }}
                     </h1>
 
@@ -197,7 +197,7 @@ function reloadPage() {
 
                     <!-- Tips Checklist -->
                     <div class="bg-surface-container-low border border-outline-variant/40 rounded-2xl p-4 mb-6">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface mb-2.5 flex items-center gap-1.5">
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface mb-2.5 flex items-center gap-1.5">
                             <AppIcon name="lightbulb" class="text-sm text-secondary" />
                             Langkah yang disarankan
                         </p>

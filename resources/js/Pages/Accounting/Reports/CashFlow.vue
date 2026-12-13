@@ -31,8 +31,8 @@ function formatMoney(v) {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Laporan Arus Kas</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Laporan Arus Kas</h1>
                     <p class="text-sm text-on-surface-variant">
                         {{ period.period_label }} · arus keluar masuk kas dan bank
                     </p>
@@ -54,21 +54,21 @@ function formatMoney(v) {
 
             <div class="grid gap-3 sm:grid-cols-3">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Saldo kas awal</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(opening_cash) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Saldo kas awal</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(opening_cash) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Perubahan bersih</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Perubahan bersih</p>
                     <p
-                        class="mt-2 text-2xl font-bold"
+                        class="mt-2 text-2xl font-medium"
                         :class="net_change >= 0 ? 'text-primary' : 'text-error'"
                     >
                         {{ formatMoney(net_change) }}
                     </p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Saldo kas akhir</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(closing_cash) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Saldo kas akhir</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(closing_cash) }}</p>
                     <p v-if="!reconciled" class="mt-1 text-xs text-error">
                         Implied {{ formatMoney(implied_closing) }}
                     </p>
@@ -85,13 +85,13 @@ function formatMoney(v) {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-t border-outline-variant/40 bg-surface-container-low font-semibold">
+                            <tr class="border-t border-outline-variant/40 bg-surface-container-low font-medium">
                                 <td class="px-3 py-2">Saldo kas awal periode</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(opening_cash) }}</td>
                             </tr>
 
                             <template v-for="section in sections" :key="section.key">
-                                <tr class="bg-surface-container-high font-semibold">
+                                <tr class="bg-surface-container-high font-medium">
                                     <td class="px-3 py-2" colspan="2">{{ section.label }}</td>
                                 </tr>
                                 <tr v-if="section.lines.length === 0">
@@ -115,7 +115,7 @@ function formatMoney(v) {
                                         {{ formatMoney(line.amount) }}
                                     </td>
                                 </tr>
-                                <tr class="bg-surface-container-low text-sm font-semibold">
+                                <tr class="bg-surface-container-low text-sm font-medium">
                                     <td class="px-3 py-1.5">Jumlah {{ section.label.toLowerCase() }}</td>
                                     <td
                                         class="px-3 py-1.5 text-right tabular-nums"
@@ -126,7 +126,7 @@ function formatMoney(v) {
                                 </tr>
                             </template>
 
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2">Kenaikan (penurunan) bersih kas</td>
                                 <td
                                     class="px-3 py-2 text-right tabular-nums"
@@ -135,7 +135,7 @@ function formatMoney(v) {
                                     {{ formatMoney(net_change) }}
                                 </td>
                             </tr>
-                            <tr class="font-semibold">
+                            <tr class="font-medium">
                                 <td class="px-3 py-2">Saldo kas akhir periode</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(closing_cash) }}</td>
                             </tr>

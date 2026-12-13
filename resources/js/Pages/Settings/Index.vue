@@ -312,7 +312,7 @@ function applySignatureStarter() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary sm:text-3xl">Pengaturan</h1>
+                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Pengaturan</h1>
                 <p class="mt-1 text-on-surface-variant">Konfigurasi lembaga, pinjaman, logo, WhatsApp, dan tanda tangan.</p>
             </header>
 
@@ -330,7 +330,7 @@ function applySignatureStarter() {
 
                 <div class="space-y-6">
                     <AppCard v-show="activeTab === 'identity'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Identitas Lembaga</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Identitas Lembaga</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">Profil hukum dan kontak lembaga. Data ini muncul pada laporan dan dokumen resmi.</p>
                         <form class="space-y-5" @submit.prevent="submitIdentity">
                             <div class="grid gap-4 sm:grid-cols-2">
@@ -352,14 +352,14 @@ function applySignatureStarter() {
                     </AppCard>
 
                     <AppCard v-show="activeTab === 'lending-system'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Sistem Pinjaman</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Sistem Pinjaman</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">Default jasa, jangka, dan metode pembulatan angsuran per produk pinjaman.</p>
                         <div v-if="!lendingForm.products.length" class="rounded-lg border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada produk pinjaman.</div>
                         <div v-else class="space-y-4">
                             <div v-for="(product, idx) in lendingForm.products" :key="product.row_id" class="grid gap-4 rounded-lg border border-outline-variant p-4 sm:grid-cols-2 lg:grid-cols-4">
                                 <div class="sm:col-span-2 lg:col-span-1">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Produk</p>
-                                    <p class="mt-1 font-bold text-primary">{{ product.code }}</p>
+                                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Produk</p>
+                                    <p class="mt-1 font-medium text-primary">{{ product.code }}</p>
                                     <p class="text-sm text-on-surface-variant">{{ product.name }}</p>
                                 </div>
                                 <AppInput v-model.number="lendingForm.products[idx].default_interest_rate" label="Default Jasa (%)" type="number" step="0.01" :min="0" :max="100" :error="lendingForm.errors[`products.${idx}.default_interest_rate`]" />
@@ -374,22 +374,22 @@ function applySignatureStarter() {
                     </AppCard>
 
                     <AppCard v-show="activeTab === 'offline'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Akses Offline</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Akses Offline</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">
                             Aktifkan agar satu pengguna terpilih tetap dapat menginput, mengedit, dan menghapus data saat offline di desktop dan Android.
                         </p>
                         <div class="mb-5 flex flex-wrap items-center gap-3 rounded-lg bg-surface-container-low p-4">
                             <AppBadge tone="primary-soft">Mutasi menunggu sinkron</AppBadge>
-                            <span class="text-lg font-bold text-primary">{{ outbox.pending }}</span>
+                            <span class="text-lg font-medium text-primary">{{ outbox.pending }}</span>
                             <AppBadge tone="error-soft">Gagal</AppBadge>
-                            <span class="text-lg font-bold text-error">{{ outbox.failed }}</span>
+                            <span class="text-lg font-medium text-error">{{ outbox.failed }}</span>
                             <AppBadge tone="success-soft">Tersinkron</AppBadge>
-                            <span class="text-lg font-bold text-success">{{ outbox.synced }}</span>
+                            <span class="text-lg font-medium text-success">{{ outbox.synced }}</span>
                         </div>
                         <form class="space-y-5" @submit.prevent="submitOffline">
                             <div class="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3">
                                 <div>
-                                    <p class="text-sm font-bold text-primary">Aktifkan Akses Offline</p>
+                                    <p class="text-sm font-medium text-primary">Aktifkan Akses Offline</p>
                                     <p class="text-xs text-on-surface-variant">Jika nonaktif, mode offline akan kembali hanya-baca.</p>
                                 </div>
                                 <AppSwitch v-model="offlineForm.is_enabled" />
@@ -412,7 +412,7 @@ function applySignatureStarter() {
                         </form>
                     </AppCard>
                     <AppCard v-show="activeTab === 'logo'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Logo Lembaga</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Logo Lembaga</h2>
                         <p class="mb-5 text-sm text-on-surface-variant">Logo akan tampil di sidebar aplikasi. Format: PNG, JPG, atau WebP. Maks 2 MB.</p>
                         <div class="flex flex-col items-center gap-5">
                             <div class="grid size-40 place-items-center overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
@@ -429,7 +429,7 @@ function applySignatureStarter() {
                                 >
                                     <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="onLogoChange" />
                                     <AppIcon name="upload" class="text-2xl text-on-surface-variant" />
-                                    <p class="mt-2 text-sm font-bold text-primary">Tarik gambar ke sini atau klik untuk pilih</p>
+                                    <p class="mt-2 text-sm font-medium text-primary">Tarik gambar ke sini atau klik untuk pilih</p>
                                     <p class="mt-1 text-xs text-on-surface-variant">PNG / JPG / WebP · Maks 2 MB</p>
                                 </label>
                                 <p v-if="logoForm.errors.logo" class="text-sm text-error">{{ logoForm.errors.logo }}</p>
@@ -442,7 +442,7 @@ function applySignatureStarter() {
                     </AppCard>
 
                     <AppCard v-show="activeTab === 'signatures'" bordered>
-                        <h2 class="mb-1 text-lg font-bold text-primary">Tanda Tangan</h2>
+                        <h2 class="mb-1 text-lg font-medium text-primary">Tanda Tangan</h2>
                         <p class="mb-4 text-sm text-on-surface-variant">
                             Blok penandatangan per jenis laporan. Disimpan per lembaga.
                         </p>
@@ -457,7 +457,7 @@ function applySignatureStarter() {
 
                         <div class="mb-6 rounded-xl border border-outline-variant bg-surface-container-low p-4">
                             <div class="mb-3 flex items-center justify-between gap-4">
-                                <h3 class="text-base font-bold text-primary">Tanda Tangan Digital</h3>
+                                <h3 class="text-base font-medium text-primary">Tanda Tangan Digital</h3>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <AppButton
                                         v-if="can('settings.manage')"

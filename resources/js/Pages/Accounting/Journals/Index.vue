@@ -257,8 +257,8 @@ function printSelectedDocuments() {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Transaksi</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Jurnal</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Transaksi</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Jurnal</h1>
                     <p class="text-sm text-on-surface-variant">Daftar seluruh transaksi yang sudah tercatat. Jika ada kekeliruan, batalkan transaksi agar pembukuan tetap rapi dan seimbang.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -294,11 +294,11 @@ function printSelectedDocuments() {
                 class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/30 bg-error-container/20 px-4 py-3 shadow-sm"
             >
                 <div class="flex items-center gap-3">
-                    <span class="inline-flex size-7 items-center justify-center rounded-full bg-error text-xs font-bold text-on-error">
+                    <span class="inline-flex size-7 items-center justify-center rounded-full bg-error text-xs font-medium text-on-error">
                         {{ selectedRowIds.length }}
                     </span>
                     <div>
-                        <p class="text-sm font-bold text-primary">{{ selectedRowIds.length }} transaksi terpilih</p>
+                        <p class="text-sm font-medium text-primary">{{ selectedRowIds.length }} transaksi terpilih</p>
                         <p class="text-xs text-on-surface-variant">Total: {{ formatMoney(selectedTotalAmount) }}</p>
                     </div>
                 </div>
@@ -354,7 +354,7 @@ function printSelectedDocuments() {
                             />
                         </template>
                         <template #cell-journal_number="{ row }">
-                            <span class="font-bold text-primary">{{ row.journal_number }}</span>
+                            <span class="font-medium text-primary">{{ row.journal_number }}</span>
                             <span class="block text-[11px] text-on-surface-variant">#{{ row.id }}</span>
                         </template>
                         <template #cell-transaction_date="{ row }">
@@ -366,14 +366,14 @@ function printSelectedDocuments() {
                         <template #cell-description="{ row }">
                             <p class="font-medium text-primary">{{ row.description || '—' }}</p>
                             <p v-if="row.is_reversal && row.source_row_id" class="mt-0.5 text-xs text-on-surface-variant">
-                                Pembalik dari jurnal <span class="font-semibold text-primary">#{{ row.source_row_id }}</span>
+                                Pembalik dari jurnal <span class="font-medium text-primary">#{{ row.source_row_id }}</span>
                             </p>
                             <p v-else-if="row.already_reversed && row.reversal" class="mt-0.5 text-xs text-error">
-                                Telah dibatalkan oleh jurnal <span class="font-semibold">#{{ row.reversal.id }}</span>
+                                Telah dibatalkan oleh jurnal <span class="font-medium">#{{ row.reversal.id }}</span>
                             </p>
                         </template>
                         <template #cell-amount="{ row }">
-                            <span class="font-mono text-sm font-semibold text-primary">{{ formatMoney(row.amount) }}</span>
+                            <span class="font-mono text-sm font-medium text-primary">{{ formatMoney(row.amount) }}</span>
                         </template>
                         <template #cell-status="{ row }">
                             <AppBadge v-if="row.is_reversal" tone="warning">Transaksi Pembatalan</AppBadge>
@@ -393,7 +393,7 @@ function printSelectedDocuments() {
                                 <a
                                     v-if="can('journals.create') && allowReverse && row.can_edit"
                                     :href="`/accounting/journals/${row.row_id}/edit`"
-                                    class="rounded-lg px-2 py-1 text-xs font-semibold text-warning hover:bg-warning/10"
+                                    class="rounded-lg px-2 py-1 text-xs font-medium text-warning hover:bg-warning/10"
                                     title="Koreksi jurnal (reverse + buat baru)"
                                 >
                                     Edit
@@ -420,7 +420,7 @@ function printSelectedDocuments() {
             <AppModal v-model="reverseOpen" title="Hapus transaksi (reverse)">
                 <form class="space-y-4" @submit.prevent="submitReverse">
                     <p class="text-sm text-on-surface-variant">
-                        Jurnal <span class="font-semibold text-primary">#{{ reverseTarget?.id }}</span>
+                        Jurnal <span class="font-medium text-primary">#{{ reverseTarget?.id }}</span>
                         tidak dihapus begitu saja agar catatan keuangan tetap rapi dan transparan. Sistem akan otomatis mencatat jurnal pembalik (pembatalan).
                     </p>
                     <p v-if="reverseTarget" class="rounded-lg bg-surface-container-low px-3 py-2 text-sm">
@@ -447,8 +447,8 @@ function printSelectedDocuments() {
             <AppModal v-model="bulkReverseOpen" title="Hapus transaksi terpilih (reverse massal)">
                 <form class="space-y-4" @submit.prevent="submitBulkReverse">
                     <p class="text-sm text-on-surface-variant">
-                        Sebanyak <span class="font-semibold text-primary">{{ selectedReversableRowIds.length }} transaksi</span>
-                        (Total nominal <span class="font-semibold text-primary">{{ formatMoney(selectedReversableTotalAmount) }}</span>)
+                        Sebanyak <span class="font-medium text-primary">{{ selectedReversableRowIds.length }} transaksi</span>
+                        (Total nominal <span class="font-medium text-primary">{{ formatMoney(selectedReversableTotalAmount) }}</span>)
                         akan dibatalkan secara bersamaan dengan membuat transaksi pembalik. Data transaksi asli tetap tersimpan agar riwayat pembukuan tetap lengkap.
                     </p>
                     <AppDatePicker v-model="bulkReverseForm.reversal_date" mode="day" label="Tanggal Pembatalan" required />

@@ -34,7 +34,7 @@ const csvColumns = ['nama', 'desa', 'alamat', 'no_hp', 'tanggal_berdiri', 'statu
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div><h1 class="text-2xl font-bold text-primary">Kelompok</h1><p class="mt-1 text-on-surface-variant">Kelola data, anggota, dan pengurus kelompok.</p></div>
+                <div><h1 class="text-2xl font-medium text-primary">Kelompok</h1><p class="mt-1 text-on-surface-variant">Kelola data, anggota, dan pengurus kelompok.</p></div>
                 <div v-if="can('groups.manage')" class="flex flex-wrap items-center gap-2">
                     <CsvImportExport
                         export-url="/master-data/groups/export"
@@ -50,7 +50,7 @@ const csvColumns = ['nama', 'desa', 'alamat', 'no_hp', 'tanggal_berdiri', 'statu
                 <div class="p-6">
                     <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Belum ada kelompok" empty-description="Tambahkan kelompok untuk mulai mengelola anggota dan pengurus.">
                         <template #cell-name="{ row }">
-                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="font-medium text-primary">{{ row.name }}</span>
                             <span class="block text-xs text-on-surface-variant">{{ row.code || 'Tanpa kode' }}</span>
                         </template>
                         <template #cell-village="{ row }">

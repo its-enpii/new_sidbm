@@ -38,7 +38,7 @@ function applyFilter() {
             <!-- Header -->
             <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Dashboard Provinsi {{ province_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Dashboard Provinsi {{ province_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Monitoring & konsolidasi laporan keuangan gabungan lintas Kabupaten se-Provinsi {{ province_name }}.
                     </p>
@@ -84,37 +84,37 @@ function applyFilter() {
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Total Kas & Bank</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Total Kas & Bank</span>
                         <AppIcon name="account_balance_wallet" tone="success" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.total_cash) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.total_cash) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Gabungan {{ metrics.summary.total_kecamatans }} Kecamatan</p>
                 </AppCard>
 
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Pinjaman Aktif (Pokok)</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Pinjaman Aktif (Pokok)</span>
                         <AppIcon name="credit_score" tone="info" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.active_loan_principal) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.active_loan_principal) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">{{ metrics.summary.active_loans_count }} Pinjaman Berjalan</p>
                 </AppCard>
 
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Laba Bersih YTD</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Laba Bersih YTD</span>
                         <AppIcon name="trending_up" tone="warning" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.net_income_ytd) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.net_income_ytd) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Hasil Usaha Konsolidasi</p>
                 </AppCard>
 
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Cakupan Wilayah</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Cakupan Wilayah</span>
                         <AppIcon name="map" tone="primary" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ metrics.summary.total_regencies }} Kabupaten</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ metrics.summary.total_regencies }} Kabupaten</p>
                     <p class="mt-1 text-xs text-on-surface-variant">{{ metrics.summary.total_kecamatans }} Unit Pengelola</p>
                 </AppCard>
             </div>
@@ -123,7 +123,7 @@ function applyFilter() {
             <AppCard>
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                        <h2 class="font-bold text-primary">Paket Laporan Keuangan Konsolidasi (5 Standar Finansial)</h2>
+                        <h2 class="font-medium text-primary">Paket Laporan Keuangan Konsolidasi (5 Standar Finansial)</h2>
                         <p class="text-xs text-on-surface-variant">Buka per-halaman atau langsung download Paket 5 Laporan Keuangan lengkap dalam bentuk PDF.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ function applyFilter() {
             <!-- Table Recap per Regency -->
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant px-6 py-4">
-                    <h2 class="font-bold text-primary">Rekapitulasi Kinerja per Kabupaten</h2>
+                    <h2 class="font-medium text-primary">Rekapitulasi Kinerja per Kabupaten</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -167,9 +167,9 @@ function applyFilter() {
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
                             <tr v-for="reg in metrics.regency_recap" :key="reg.regency_name" class="hover:bg-surface-container-low/50">
-                                <td class="px-6 py-3 font-bold text-primary">{{ reg.regency_name }}</td>
+                                <td class="px-6 py-3 font-medium text-primary">{{ reg.regency_name }}</td>
                                 <td class="px-6 py-3 text-right">{{ reg.kecamatans_count }}</td>
-                                <td class="px-6 py-3 text-right font-semibold text-primary">{{ money(reg.cash) }}</td>
+                                <td class="px-6 py-3 text-right font-medium text-primary">{{ money(reg.cash) }}</td>
                                 <td class="px-6 py-3 text-right">{{ reg.active_loans }}</td>
                                 <td class="px-6 py-3 text-right">{{ money(reg.active_principal) }}</td>
                             </tr>

@@ -80,8 +80,8 @@ const pdfUrl = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Kolektibilitas Pinjaman Rekap Desa</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Kolektibilitas Pinjaman Rekap Desa</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Klasifikasi kualitas portofolio piutang: Lancar (1-3 bln), Diragukan (4-5 bln), dan Macet (6+ bln)
                     </p>
@@ -113,14 +113,14 @@ const pdfUrl = computed(() => {
             <!-- Table per Product -->
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-on-surface">
+                    <h2 class="text-lg font-medium text-on-surface">
                         {{ prod.product_name }} ({{ prod.product_code }})
                     </h2>
                 </div>
 
                 <AppCard class="overflow-x-auto p-0">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-surface-variant/40 text-on-surface font-semibold">
+                        <thead class="bg-surface-variant/40 text-on-surface font-medium">
                             <tr class="border-b border-outline-variant/30 text-center">
                                 <th rowspan="2" class="p-3 text-left">Desa</th>
                                 <th rowspan="2" class="p-3 text-right">Alokasi</th>
@@ -143,7 +143,7 @@ const pdfUrl = computed(() => {
                             <tr v-for="v in prod.villages" :key="v.village_name" class="hover:bg-surface-variant/20">
                                 <td class="p-3 font-medium text-on-surface">{{ v.village_name }}</td>
                                 <td class="p-3 text-right">{{ formatMoney(v.alokasi) }}</td>
-                                <td class="p-3 text-right font-semibold text-primary">{{ formatMoney(v.saldo) }}</td>
+                                <td class="p-3 text-right font-medium text-primary">{{ formatMoney(v.saldo) }}</td>
                                 <td class="p-3 text-center font-medium">{{ v.alokasi > 0 ? Math.round((v.saldo / v.alokasi) * 100) : 0 }}%</td>
                                 <td class="p-3 text-right border-l border-outline-variant/20" :class="v.tunggakan_pokok > 0 ? 'text-error font-medium' : ''">{{ formatMoney(v.tunggakan_pokok) }}</td>
                                 <td class="p-3 text-right" :class="v.tunggakan_jasa > 0 ? 'text-error font-medium' : ''">{{ formatMoney(v.tunggakan_jasa) }}</td>
@@ -152,7 +152,7 @@ const pdfUrl = computed(() => {
                                 <td class="p-3 text-right font-medium" :class="v.kolek3_macet > 0 ? 'text-error' : ''">{{ formatMoney(v.kolek3_macet) }}</td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-surface-variant/40 font-bold text-on-surface">
+                        <tfoot class="bg-surface-variant/40 font-medium text-on-surface">
                             <tr class="border-t border-outline-variant/40">
                                 <td class="p-3">TOTAL {{ prod.product_code }}</td>
                                 <td class="p-3 text-right">{{ formatMoney(prod.totals.alokasi) }}</td>

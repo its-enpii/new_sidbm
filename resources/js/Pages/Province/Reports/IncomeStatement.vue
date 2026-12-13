@@ -22,7 +22,7 @@ const baseUrl = '/province/reports/income-statement';
         <div class="space-y-6">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Laba Rugi Konsolidasi Provinsi {{ province_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Laba Rugi Konsolidasi Provinsi {{ province_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Pendapatan, Beban, dan Hasil Usaha Konsolidasi ({{ report.period?.period_label }}).
                     </p>
@@ -39,51 +39,51 @@ const baseUrl = '/province/reports/income-statement';
             <!-- Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-3">
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Pendapatan Operasional</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.revenue_ops?.total) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Pendapatan Operasional</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.revenue_ops?.total) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Beban Operasional</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.expense_ops?.total) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Beban Operasional</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.expense_ops?.total) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Laba Bersih YTD</span>
-                    <p class="mt-2 text-2xl font-bold text-secondary">{{ money(report.summary?.after_tax?.ytd) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Laba Bersih YTD</span>
+                    <p class="mt-2 text-2xl font-medium text-secondary">{{ money(report.summary?.after_tax?.ytd) }}</p>
                 </AppCard>
             </div>
 
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant px-6 py-4">
-                    <h2 class="font-bold text-primary text-lg">LAPORAN LABA RUGI KONSOLIDASI</h2>
+                    <h2 class="font-medium text-primary text-lg">LAPORAN LABA RUGI KONSOLIDASI</h2>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-left text-sm divide-y divide-outline-variant">
                         <thead>
-                            <tr class="bg-surface-container-low text-xs font-bold uppercase">
+                            <tr class="bg-surface-container-low text-xs font-medium uppercase">
                                 <th class="px-4 py-3">Kode</th>
                                 <th class="px-4 py-3">Uraian</th>
                                 <th class="px-4 py-3 text-right">Jumlah (Rp)</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="font-bold bg-surface-container-lowest"><td colspan="3" class="px-4 py-2 text-secondary">PENDAPATAN OPERASIONAL</td></tr>
+                            <tr class="font-medium bg-surface-container-lowest"><td colspan="3" class="px-4 py-2 text-secondary">PENDAPATAN OPERASIONAL</td></tr>
                             <tr v-for="row in report.revenue_ops.rows" :key="row.code">
                                 <td class="px-4 py-2 font-mono text-xs">{{ row.code }}</td>
                                 <td class="px-4 py-2">{{ row.name }}</td>
                                 <td class="px-4 py-2 text-right">{{ money(row.amount) }}</td>
                             </tr>
-                            <tr class="font-bold bg-surface-container-low"><td colspan="2" class="px-4 py-2 text-right">SUBTOTAL PENDAPATAN OPERASIONAL</td><td class="px-4 py-2 text-right">{{ money(report.revenue_ops.total) }}</td></tr>
+                            <tr class="font-medium bg-surface-container-low"><td colspan="2" class="px-4 py-2 text-right">SUBTOTAL PENDAPATAN OPERASIONAL</td><td class="px-4 py-2 text-right">{{ money(report.revenue_ops.total) }}</td></tr>
 
-                            <tr class="font-bold bg-surface-container-lowest"><td colspan="3" class="px-4 py-2 text-secondary">BEBAN OPERASIONAL</td></tr>
+                            <tr class="font-medium bg-surface-container-lowest"><td colspan="3" class="px-4 py-2 text-secondary">BEBAN OPERASIONAL</td></tr>
                             <tr v-for="row in report.expense_ops.rows" :key="row.code">
                                 <td class="px-4 py-2 font-mono text-xs">{{ row.code }}</td>
                                 <td class="px-4 py-2">{{ row.name }}</td>
                                 <td class="px-4 py-2 text-right">{{ money(row.amount) }}</td>
                             </tr>
-                            <tr class="font-bold bg-surface-container-low"><td colspan="2" class="px-4 py-2 text-right">SUBTOTAL BEBAN OPERASIONAL</td><td class="px-4 py-2 text-right">{{ money(report.expense_ops.total) }}</td></tr>
+                            <tr class="font-medium bg-surface-container-low"><td colspan="2" class="px-4 py-2 text-right">SUBTOTAL BEBAN OPERASIONAL</td><td class="px-4 py-2 text-right">{{ money(report.expense_ops.total) }}</td></tr>
 
-                            <tr class="font-bold bg-secondary-container text-on-secondary-container"><td colspan="2" class="px-4 py-3 text-right">LABA OPERASIONAL</td><td class="px-4 py-3 text-right">{{ money(report.summary.operating_profit.ytd) }}</td></tr>
-                            <tr class="font-bold bg-secondary text-on-secondary text-base"><td colspan="2" class="px-4 py-3 text-right">LABA BERSIH (NET PROFIT)</td><td class="px-4 py-3 text-right">{{ money(report.summary.after_tax.ytd) }}</td></tr>
+                            <tr class="font-medium bg-secondary-container text-on-secondary-container"><td colspan="2" class="px-4 py-3 text-right">LABA OPERASIONAL</td><td class="px-4 py-3 text-right">{{ money(report.summary.operating_profit.ytd) }}</td></tr>
+                            <tr class="font-medium bg-secondary text-on-secondary text-base"><td colspan="2" class="px-4 py-3 text-right">LABA BERSIH (NET PROFIT)</td><td class="px-4 py-3 text-right">{{ money(report.summary.after_tax.ytd) }}</td></tr>
                         </tbody>
                     </table>
                 </div>

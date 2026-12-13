@@ -100,8 +100,8 @@ const statusTone = { L: 'success', H: 'error', A: 'primary' };
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Kelompok Aktif</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Kelompok Aktif</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Rekap kelompok aktif per jenis produk — {{ period_label }}
                     </p>
@@ -113,16 +113,16 @@ const statusTone = { L: 'success', H: 'error', A: 'primary' };
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.loans_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.loans_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Alokasi</p>
-                    <p class="mt-2 text-2xl font-bold text-on-surface">{{ money(totals.alokasi) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Alokasi</p>
+                    <p class="mt-2 text-2xl font-medium text-on-surface">{{ money(totals.alokasi) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Saldo</p>
-                    <p class="mt-2 text-2xl font-bold text-on-surface">{{ money(totals.saldo) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Saldo</p>
+                    <p class="mt-2 text-2xl font-medium text-on-surface">{{ money(totals.saldo) }}</p>
                 </AppCard>
             </div>
 
@@ -143,7 +143,7 @@ const statusTone = { L: 'success', H: 'error', A: 'primary' };
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold text-on-surface">{{ prod.product_name }}</h2>
+                        <h2 class="text-lg font-medium text-on-surface">{{ prod.product_name }}</h2>
                         <p class="text-xs text-on-surface-variant">Kode Produk: {{ prod.product_code }}</p>
                     </div>
                     <AppBadge tone="primary">{{ prod.totals.loans_count }} pinjaman</AppBadge>
@@ -152,7 +152,7 @@ const statusTone = { L: 'success', H: 'error', A: 'primary' };
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
                     <AppCard class="p-0">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
-                            <p class="text-xs font-semibold text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
+                            <p class="text-xs font-medium text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
                             <AppBadge tone="neutral">{{ village.loans.length }} pinjaman</AppBadge>
                         </div>
                         <SmartDataTable
@@ -173,7 +173,7 @@ const statusTone = { L: 'success', H: 'error', A: 'primary' };
                                 <AppBadge :tone="statusTone[row.status] || 'neutral'">{{ row.status_label }}</AppBadge>
                             </template>
                         </SmartDataTable>
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/40 bg-surface-container-low px-3 py-2 text-xs font-bold text-on-surface">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/40 bg-surface-container-low px-3 py-2 text-xs font-medium text-on-surface">
                             <span>Jumlah {{ village.village_name }}</span>
                             <span class="flex gap-4">
                                 <span>Alokasi {{ money(village.subtotal.alokasi) }}</span>

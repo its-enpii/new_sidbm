@@ -57,8 +57,8 @@ function save() {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Catatan Atas Laporan Keuangan</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Catatan Atas Laporan Keuangan</h1>
                     <p class="text-sm text-on-surface-variant">
                         {{ period.period_label }} · ringkasan otomatis + catatan lembaga
                     </p>
@@ -78,8 +78,8 @@ function save() {
             </AppCard>
 
             <AppCard class="p-5">
-                <h2 class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">Identitas entitas</h2>
-                <p class="mt-2 text-lg font-bold text-primary">{{ identity.legal_name }}</p>
+                <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Identitas entitas</h2>
+                <p class="mt-2 text-lg font-medium text-primary">{{ identity.legal_name }}</p>
                 <p v-if="identity.address" class="text-sm text-on-surface-variant">{{ identity.address }}</p>
                 <p v-if="identity.registration_number || identity.tax_number" class="mt-1 text-xs text-on-surface-variant">
                     <span v-if="identity.registration_number">Registrasi {{ identity.registration_number }}</span>
@@ -90,9 +90,9 @@ function save() {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <AppCard v-for="h in highlights" :key="h.key">
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ h.label }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">{{ h.label }}</p>
                     <p
-                        class="mt-2 text-xl font-bold"
+                        class="mt-2 text-xl font-medium"
                         :class="h.amount < 0 ? 'text-error' : 'text-primary'"
                     >
                         {{ formatMoney(h.amount) }}
@@ -101,14 +101,14 @@ function save() {
             </div>
 
             <AppCard class="p-5">
-                <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-on-surface-variant">Kebijakan akuntansi (ringkas)</h2>
+                <h2 class="mb-3 text-sm font-medium uppercase tracking-wide text-on-surface-variant">Kebijakan akuntansi (ringkas)</h2>
                 <ol class="list-decimal space-y-2 pl-5 text-sm text-on-surface">
                     <li v-for="(p, i) in policies" :key="i">{{ p }}</li>
                 </ol>
             </AppCard>
 
             <AppCard class="p-5">
-                <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-on-surface-variant">Catatan tambahan</h2>
+                <h2 class="mb-3 text-sm font-medium uppercase tracking-wide text-on-surface-variant">Catatan tambahan</h2>
                 <form v-if="allowEdit" class="space-y-3" @submit.prevent="save">
                     <AppTextarea
                         v-model="form.notes"

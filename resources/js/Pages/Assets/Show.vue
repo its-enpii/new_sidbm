@@ -35,7 +35,7 @@ async function destroy() {
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div>
                     <p class="text-sm text-on-surface-variant">{{ asset.asset_code || `ID #${asset.id}` }}</p>
-                    <h1 class="text-2xl font-bold text-primary">{{ asset.name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">{{ asset.name }}</h1>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <AppBadge :tone="asset.status === 'good' ? 'success' : asset.status === 'damaged' ? 'warning' : 'neutral'">
                             {{ asset.status_label }}
@@ -56,20 +56,20 @@ async function destroy() {
             <div class="grid gap-3 sm:grid-cols-3">
                 <div class="rounded-xl bg-surface-container-low px-4 py-3">
                     <p class="text-xs text-on-surface-variant">Nilai perolehan</p>
-                    <p class="text-xl font-bold text-primary">{{ formatMoney(asset.acquisition) }}</p>
+                    <p class="text-xl font-medium text-primary">{{ formatMoney(asset.acquisition) }}</p>
                 </div>
                 <div class="rounded-xl bg-surface-container-low px-4 py-3">
                     <p class="text-xs text-on-surface-variant">Akumulasi susut</p>
-                    <p class="text-xl font-bold text-primary">{{ formatMoney(asset.accumulated_depreciation) }}</p>
+                    <p class="text-xl font-medium text-primary">{{ formatMoney(asset.accumulated_depreciation) }}</p>
                 </div>
                 <div class="rounded-xl bg-surface-container-low px-4 py-3">
                     <p class="text-xs text-on-surface-variant">Nilai buku per {{ as_of }}</p>
-                    <p class="text-xl font-bold text-primary">{{ formatMoney(asset.book_value) }}</p>
+                    <p class="text-xl font-medium text-primary">{{ formatMoney(asset.book_value) }}</p>
                 </div>
             </div>
 
             <AppCard>
-                <h2 class="mb-4 text-sm font-bold uppercase tracking-wide text-primary">Detail</h2>
+                <h2 class="mb-4 text-sm font-medium uppercase tracking-wide text-primary">Detail</h2>
                 <dl class="grid gap-3 sm:grid-cols-2 text-sm">
                     <div>
                         <dt class="text-on-surface-variant">Tgl beli</dt>
@@ -102,7 +102,7 @@ async function destroy() {
 
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant/20 px-4 py-3">
-                    <h2 class="text-sm font-bold uppercase tracking-wide text-primary">Riwayat status</h2>
+                    <h2 class="text-sm font-medium uppercase tracking-wide text-primary">Riwayat status</h2>
                 </div>
                 <div v-if="histories.length === 0" class="px-4 py-8 text-center text-sm text-on-surface-variant">
                     Belum ada riwayat.

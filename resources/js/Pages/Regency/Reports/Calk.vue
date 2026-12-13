@@ -44,7 +44,7 @@ watch(selectedTenant, () => {
             <!-- Header & Filter -->
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Catatan Atas Laporan Keuangan (CALK)</h1>
+                    <h1 class="text-2xl font-medium text-primary">Catatan Atas Laporan Keuangan (CALK)</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Kabupaten {{ regency_name }} · {{ report.period?.period_label }} · {{ report.is_consolidated ? 'Gabungan Seluruh Kecamatan' : 'Kecamatan Terpilih' }}
                     </p>
@@ -71,9 +71,9 @@ watch(selectedTenant, () => {
             <!-- Highlights -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard v-for="h in report.highlights" :key="h.key">
-                    <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ h.label }}</span>
+                    <span class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">{{ h.label }}</span>
                     <p
-                        class="mt-2 text-2xl font-bold"
+                        class="mt-2 text-2xl font-medium"
                         :class="h.value < 0 ? 'text-error' : 'text-primary'"
                     >
                         {{ money(h.value) }}
@@ -83,7 +83,7 @@ watch(selectedTenant, () => {
 
             <!-- I. Gambaran Umum & Kebijakan -->
             <AppCard class="p-6">
-                <h2 class="text-base font-bold text-primary">I. Gambaran Umum Wilayah Kabupaten</h2>
+                <h2 class="text-base font-medium text-primary">I. Gambaran Umum Wilayah Kabupaten</h2>
                 <div class="mt-3 space-y-2 text-sm text-on-surface leading-relaxed">
                     <p>
                         Laporan keuangan konsolidasi Kabupaten <strong>{{ regency_name }}</strong> mencakup seluruh unit pengelola kegiatan (BUMDesma) yang berada dalam naungan administrasi kabupaten.
@@ -96,22 +96,22 @@ watch(selectedTenant, () => {
 
             <!-- II. Kebijakan Akuntansi Standar -->
             <AppCard class="p-6">
-                <h2 class="text-base font-bold text-primary">II. Kebijakan Akuntansi Standar yang Diterapkan</h2>
+                <h2 class="text-base font-medium text-primary">II. Kebijakan Akuntansi Standar yang Diterapkan</h2>
                 <div class="mt-3 space-y-3 text-sm text-on-surface">
                     <div class="flex gap-3">
-                        <span class="font-bold text-primary">1.</span>
+                        <span class="font-medium text-primary">1.</span>
                         <p><strong>Dasar Penyusunan:</strong> Laporan disajikan menggunakan basis akrual dan standar akuntansi entitas tanpa akuntabilitas publik (SAK ETAP / EP) yang disesuaikan untuk lembaga pengelola DBM.</p>
                     </div>
                     <div class="flex gap-3">
-                        <span class="font-bold text-primary">2.</span>
+                        <span class="font-medium text-primary">2.</span>
                         <p><strong>Kas dan Setara Kas:</strong> Mencakup kas di brankas kasir unit kerja dan saldo giro/tabungan di bank operasional yang dapat ditarik sewaktu-waktu.</p>
                     </div>
                     <div class="flex gap-3">
-                        <span class="font-bold text-primary">3.</span>
+                        <span class="font-medium text-primary">3.</span>
                         <p><strong>Pinjaman Bergulir:</strong> Dicatat sebesar nilai pokok pinjaman yang disalurkan kepada kelompok pemanfaat, dikurangi cadangan penyisihan penghapusan pinjaman ragu-ragu jika ada.</p>
                     </div>
                     <div class="flex gap-3">
-                        <span class="font-bold text-primary">4.</span>
+                        <span class="font-medium text-primary">4.</span>
                         <p><strong>Pendapatan Jasa Pinjaman:</strong> Diakui saat angsuran diterima atau pada saat jatuh tempo tagihan sesuai jadwal pengembalian kelompok.</p>
                     </div>
                 </div>
@@ -120,7 +120,7 @@ watch(selectedTenant, () => {
             <!-- III. Rekapitulasi per Kecamatan -->
             <AppCard :padded="false">
                 <div class="border-b border-outline-variant px-6 py-4">
-                    <h2 class="font-bold text-primary">III. Rincian & Partisipasi per Kecamatan</h2>
+                    <h2 class="font-medium text-primary">III. Rincian & Partisipasi per Kecamatan</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -138,8 +138,8 @@ watch(selectedTenant, () => {
                         <tbody class="divide-y divide-outline-variant">
                             <tr v-for="kec in report.kecamatans" :key="kec.tenant_id" class="hover:bg-surface-container-low/40">
                                 <td class="px-6 py-3 font-mono text-xs">{{ kec.district_code || kec.code }}</td>
-                                <td class="px-6 py-3 font-bold text-primary">{{ kec.name }}</td>
-                                <td class="px-6 py-3 text-right font-semibold">{{ money(kec.cash) }}</td>
+                                <td class="px-6 py-3 font-medium text-primary">{{ kec.name }}</td>
+                                <td class="px-6 py-3 text-right font-medium">{{ money(kec.cash) }}</td>
                                 <td class="px-6 py-3 text-right">{{ kec.active_loans }}</td>
                                 <td class="px-6 py-3 text-right">{{ money(kec.active_principal) }}</td>
                                 <td class="px-6 py-3 text-right">{{ kec.groups_count }}</td>

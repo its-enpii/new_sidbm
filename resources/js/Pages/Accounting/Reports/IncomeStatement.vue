@@ -23,8 +23,8 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary">Laporan Laba Rugi</h1>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary">Laporan Laba Rugi</h1>
                 <p class="text-sm text-on-surface-variant">{{ period.period_label }}</p>
             </div>
 
@@ -54,7 +54,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                                 <td colspan="4" class="px-3 py-8 text-center text-on-surface-variant">Belum ada pendapatan/beban.</td>
                             </tr>
                             <template v-for="group in groups" :key="group.code">
-                                <tr class="bg-surface-container-high font-semibold">
+                                <tr class="bg-surface-container-high font-medium">
                                     <td class="px-3 py-2" colspan="4">{{ group.code }}. {{ group.name }}</td>
                                 </tr>
                                 <tr
@@ -70,7 +70,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                                     <td class="px-3 py-1.5 text-right tabular-nums">{{ money.format(row.current) }}</td>
                                     <td class="px-3 py-1.5 text-right tabular-nums">{{ money.format(row.ytd) }}</td>
                                 </tr>
-                                <tr class="bg-surface-container-low text-sm font-semibold">
+                                <tr class="bg-surface-container-low text-sm font-medium">
                                     <td class="px-3 py-1.5">Jumlah {{ group.name }}</td>
                                     <td class="px-3 py-1.5 text-right tabular-nums">{{ money.format(group.prior) }}</td>
                                     <td class="px-3 py-1.5 text-right tabular-nums">{{ money.format(group.current) }}</td>
@@ -78,7 +78,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                                 </tr>
                             </template>
                         </tbody>
-                        <tfoot class="font-semibold">
+                        <tfoot class="font-medium">
                             <tr class="border-t-2 border-outline bg-surface-container">
                                 <td class="px-3 py-2">Laba (Rugi) Operasional (A)</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ money.format(summary.operating.prior) }}</td>

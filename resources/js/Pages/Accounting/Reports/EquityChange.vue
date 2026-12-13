@@ -25,8 +25,8 @@ function formatMoney(v) {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary">Laporan Perubahan Ekuitas</h1>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary">Laporan Perubahan Ekuitas</h1>
                 <p class="text-sm text-on-surface-variant">
                     {{ period.period_label }} · opening → laba/mutasi → closing (bukan daftar saldo saja)
                 </p>
@@ -44,9 +44,9 @@ function formatMoney(v) {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard v-for="item in bridge" :key="item.key">
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ item.label }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">{{ item.label }}</p>
                     <p
-                        class="mt-2 text-xl font-bold"
+                        class="mt-2 text-xl font-medium"
                         :class="item.amount < 0 ? 'text-error' : 'text-primary'"
                     >
                         {{ formatMoney(item.amount) }}
@@ -79,7 +79,7 @@ function formatMoney(v) {
                                 <td class="px-3 py-2">
                                     <span class="font-medium">{{ row.code }}</span>
                                     <span class="text-on-surface-variant"> · {{ row.name }}</span>
-                                    <span v-if="row.is_earnings" class="ml-1 text-[10px] font-bold uppercase text-primary">laba</span>
+                                    <span v-if="row.is_earnings" class="ml-1 text-[10px] font-medium uppercase text-primary">laba</span>
                                 </td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.opening) }}</td>
                                 <td
@@ -92,7 +92,7 @@ function formatMoney(v) {
                             </tr>
                         </tbody>
                         <tfoot v-if="rows.length > 0">
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2">Total ekuitas</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(summary.opening_total) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(summary.movement_total) }}</td>

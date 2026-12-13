@@ -52,11 +52,11 @@ const positionLabels = {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <Link href="/master-data/groups" class="text-sm font-semibold text-primary hover:underline">
+                    <Link href="/master-data/groups" class="text-sm font-medium text-primary hover:underline">
                         ← Daftar kelompok
                     </Link>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <h1 class="text-2xl font-bold text-primary">{{ group.name }}</h1>
+                        <h1 class="text-2xl font-medium text-primary">{{ group.name }}</h1>
                         <AppBadge :tone="group.status === 'active' ? 'success' : 'neutral'">
                             {{ group.status === 'active' ? 'Aktif' : 'Tidak aktif' }}
                         </AppBadge>
@@ -84,24 +84,24 @@ const positionLabels = {
 
             <div class="grid gap-3 sm:grid-cols-3">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Anggota aktif</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ group.members_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Anggota aktif</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ group.members_count }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Riwayat pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ summary.loan_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Riwayat pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ summary.loan_count }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">{{ summary.active_loan_count }} aktif</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Sisa pokok</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(summary.principal_remaining) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Sisa pokok</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(summary.principal_remaining) }}</p>
                 </AppCard>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-5">
                 <div class="space-y-6 lg:col-span-2">
                     <AppCard class="p-5">
-                        <h2 class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">Profil</h2>
+                        <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Profil</h2>
                         <dl class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4">
                                 <dt class="text-on-surface-variant">Desa</dt>
@@ -139,14 +139,14 @@ const positionLabels = {
                     </AppCard>
 
                     <AppCard class="p-5">
-                        <h2 class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">Pengurus</h2>
+                        <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Pengurus</h2>
                         <ul v-if="group.officers?.length" class="mt-3 space-y-2 text-sm">
                             <li v-for="(o, i) in group.officers" :key="i" class="flex justify-between gap-3">
                                 <span class="text-on-surface-variant">{{ positionLabels[o.position] || o.position }}</span>
                                 <Link
                                     v-if="o.member_href"
                                     :href="o.member_href"
-                                    class="font-semibold text-primary hover:underline"
+                                    class="font-medium text-primary hover:underline"
                                 >
                                     {{ o.name || '—' }}
                                 </Link>
@@ -157,12 +157,12 @@ const positionLabels = {
                     </AppCard>
 
                     <AppCard class="p-5">
-                        <h2 class="text-sm font-bold uppercase tracking-wide text-on-surface-variant">
+                        <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">
                             Anggota ({{ group.members_count }})
                         </h2>
                         <ul v-if="group.members?.length" class="mt-3 max-h-64 space-y-1 overflow-y-auto text-sm">
                             <li v-for="m in group.members" :key="m.row_id">
-                                <Link :href="m.href" class="font-semibold text-primary hover:underline">
+                                <Link :href="m.href" class="font-medium text-primary hover:underline">
                                     {{ m.name || '—' }}
                                 </Link>
                                 <span class="text-xs text-on-surface-variant"> · {{ m.member_number || m.row_id }}</span>
@@ -174,7 +174,7 @@ const positionLabels = {
 
                 <AppCard class="lg:col-span-3 overflow-hidden p-0">
                     <div class="border-b border-outline-variant px-5 py-4">
-                        <h2 class="font-bold text-primary">Riwayat pinjaman kelompok</h2>
+                        <h2 class="font-medium text-primary">Riwayat pinjaman kelompok</h2>
                         <p class="text-xs text-on-surface-variant">Klik nomor pinjaman untuk membuka detail.</p>
                     </div>
                     <LoanHistoryTable :loans="loans" empty-description="Kelompok ini belum memiliki pinjaman." />

@@ -43,10 +43,10 @@ function formatDateTime(value) {
                             :alt="`Logo ${organization.name}`"
                             class="size-full object-contain"
                         >
-                        <span v-else class="text-lg font-extrabold text-on-primary-container">{{ organization.name.charAt(0).toUpperCase() }}</span>
+                        <span v-else class="text-lg font-medium text-on-primary-container">{{ organization.name.charAt(0).toUpperCase() }}</span>
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-base font-bold leading-tight text-on-surface">{{ organization.name }}</p>
+                        <p class="truncate text-base font-medium leading-tight text-on-surface">{{ organization.name }}</p>
                         <p v-if="organization.regency_name || organization.district_name" class="truncate text-xs text-on-surface-variant">
                             {{ [organization.district_name, organization.regency_name].filter(Boolean).join(', ') }}
                         </p>
@@ -54,15 +54,15 @@ function formatDateTime(value) {
                 </Link>
 
                 <nav class="flex items-center gap-2">
-                    <Link href="/berita" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary-container">
+                    <Link href="/berita" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-medium text-on-primary-container">
                         <AppIcon name="article" />
                         Berita
                     </Link>
-                    <Link href="/kontak" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary-container">
+                    <Link href="/kontak" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 text-sm font-medium text-on-primary-container">
                         <AppIcon name="mail" />
                         Kontak
                     </Link>
-                    <Link href="/login" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary shadow-md transition hover:bg-primary-deep">
+                    <Link href="/login" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-on-primary shadow-md transition hover:bg-primary-deep">
                         <AppIcon name="login" />
                         Masuk Sistem
                     </Link>
@@ -72,17 +72,17 @@ function formatDateTime(value) {
 
         <main class="flex-1">
             <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-                <Link href="/berita" class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                <Link href="/berita" class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                     <AppIcon name="arrow_back" />
                     Kembali ke daftar berita
                 </Link>
 
                 <header class="mt-6">
-                    <p class="text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
+                    <p class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">
                         {{ formatDateTime(post.published_at) }}
                         <span v-if="post.author_name"> · {{ post.author_name }}</span>
                     </p>
-                    <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl">
+                    <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tight text-primary sm:text-4xl">
                         {{ post.title }}
                     </h1>
                     <p v-if="post.excerpt" class="mt-4 text-lg leading-relaxed text-on-surface-variant">
@@ -102,7 +102,7 @@ function formatDateTime(value) {
                 />
 
                 <footer class="mt-10 border-t border-outline-variant/60 pt-6">
-                    <Link href="/berita" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-5 text-sm font-semibold text-on-primary-container hover:bg-primary/20">
+                    <Link href="/berita" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-5 text-sm font-medium text-on-primary-container hover:bg-primary/20">
                         <AppIcon name="newspaper" />
                         Lihat semua berita
                     </Link>
@@ -113,18 +113,18 @@ function formatDateTime(value) {
         <!-- Footer -->
         <footer class="border-t border-outline-variant/60 bg-surface-container-lowest py-8">
             <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                <p class="text-sm font-semibold text-on-surface">
+                <p class="text-sm font-medium text-on-surface">
                     © {{ new Date().getFullYear() }} {{ organization.legal_name }}
                 </p>
                 <p class="mt-1.5 text-xs text-on-surface-variant">
                     Dikelola dengan
-                    <a href="/" class="font-semibold text-primary hover:underline">SIDBM Next</a>
+                    <a href="/" class="font-medium text-primary hover:underline">SIDBM Next</a>
                     — Sistem Informasi Dana Bergulir Masyarakat
                 </p>
                 <p class="mt-1.5 text-xs text-on-surface-variant">
-                    <Link href="/privacy" class="font-semibold text-primary hover:underline">Kebijakan Privasi</Link>
+                    <Link href="/privacy" class="font-medium text-primary hover:underline">Kebijakan Privasi</Link>
                     <span class="px-1.5 text-outline">&bull;</span>
-                    <Link href="/terms" class="font-semibold text-primary hover:underline">Syarat Layanan</Link>
+                    <Link href="/terms" class="font-medium text-primary hover:underline">Syarat Layanan</Link>
                 </p>
             </div>
         </footer>

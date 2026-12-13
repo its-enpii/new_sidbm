@@ -166,7 +166,7 @@ const emptyMessages = {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Tahapan Perguliran</h1>
+                    <h1 class="text-2xl font-medium text-primary">Tahapan Perguliran</h1>
                     <p class="mt-1 text-on-surface-variant">Pantau pergerakan pinjaman dari pengajuan hingga pelunasan.</p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -243,38 +243,38 @@ const emptyMessages = {
                         :empty-description="emptyMessages[tab]?.description || 'Tidak ditemukan data pinjaman untuk status ini.'"
                     >
                         <template #cell-loan_number="{ row }">
-                            <span class="font-bold text-primary">{{ row.loan_number || `#${row.row_id}` }}</span>
+                            <span class="font-medium text-primary">{{ row.loan_number || `#${row.row_id}` }}</span>
                         </template>
 
                         <template #cell-group_name="{ row }">
                             <div>
-                                <p class="font-bold text-primary">{{ row.group_name }}</p>
+                                <p class="font-medium text-primary">{{ row.group_name }}</p>
                                 <p v-if="row.leader_name" class="text-xs text-on-surface-variant">Ketua: {{ row.leader_name }}</p>
                             </div>
                         </template>
 
                         <template #cell-principal_amount="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.principal_amount) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.principal_amount) }}</span>
                         </template>
 
                         <template #cell-proposed_amount="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.proposed_amount) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.proposed_amount) }}</span>
                         </template>
 
                         <template #cell-verification_amount="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.verification_amount) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.verification_amount) }}</span>
                         </template>
 
                         <template #cell-allocated_amount="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.allocated_amount) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.allocated_amount) }}</span>
                         </template>
 
                         <template #cell-principal_remaining="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.principal_remaining) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.principal_remaining) }}</span>
                         </template>
 
                         <template #cell-total_interest_paid="{ row }">
-                            <span class="tabular-nums font-bold text-primary">{{ formatNumber(row.total_interest_paid) }}</span>
+                            <span class="tabular-nums font-medium text-primary">{{ formatNumber(row.total_interest_paid) }}</span>
                         </template>
 
                         <template #cell-service_rate="{ row }">

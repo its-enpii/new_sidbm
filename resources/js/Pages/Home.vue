@@ -386,9 +386,9 @@ onUnmounted(() => {
 
     <div class="min-h-screen bg-surface font-sans text-on-surface antialiased scroll-smooth selection:bg-primary selection:text-on-primary">
         <!-- Top Banner -->
-        <div class="top-banner-bar bg-gradient-to-r from-primary via-primary-container to-primary px-4 py-2 text-center text-xs font-semibold tracking-wide text-on-primary shadow-sm">
+        <div class="top-banner-bar bg-gradient-to-r from-primary via-primary-container to-primary px-4 py-2 text-center text-xs font-medium tracking-wide text-on-primary shadow-sm">
             <div class="mx-auto flex max-w-7xl items-center justify-center gap-2">
-                <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-on-secondary shadow-sm">RESMI</span>
+                <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium tracking-wider text-on-secondary shadow-sm">RESMI</span>
                 <span>Sistem Tata Kelola Keuangan &amp; Dana Bergulir BUMDesma LKD Sesuai PP No. 11/2021, Permendesa No. 15/2021 &amp; Kepmendesa No. 136/2022</span>
             </div>
         </div>
@@ -402,23 +402,23 @@ onUnmounted(() => {
                         <AppIcon name="account_balance" class="text-2xl" />
                     </div>
                     <div>
-                        <span class="block text-lg font-black tracking-tight text-primary">SIDBM <span class="text-secondary">Next</span></span>
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-outline">BUMDesma LKD Platform</span>
+                        <span class="block text-lg font-medium tracking-tight text-primary">SIDBM <span class="text-secondary">Next</span></span>
+                        <span class="block text-[10px] font-medium uppercase tracking-wider text-outline">BUMDesma LKD Platform</span>
                     </div>
                 </a>
 
                 <!-- Desktop Navigation Links -->
                 <nav class="hidden items-center gap-8 md:flex">
-                    <a href="#statistik" @click.prevent="smoothScrollTo('statistik')" class="text-sm font-semibold text-on-surface-variant transition hover:text-primary">Capaian</a>
-                    <a href="#fitur" @click.prevent="smoothScrollTo('fitur')" class="text-sm font-semibold text-on-surface-variant transition hover:text-primary">Fitur Unggulan</a>
-                    <a href="#solusi" @click.prevent="smoothScrollTo('solusi')" class="text-sm font-semibold text-on-surface-variant transition hover:text-primary">Alur Kerja</a>
-                    <a href="#faq" @click.prevent="smoothScrollTo('faq')" class="text-sm font-semibold text-on-surface-variant transition hover:text-primary">Tanya Jawab</a>
+                    <a href="#statistik" @click.prevent="smoothScrollTo('statistik')" class="text-sm font-medium text-on-surface-variant transition hover:text-primary">Capaian</a>
+                    <a href="#fitur" @click.prevent="smoothScrollTo('fitur')" class="text-sm font-medium text-on-surface-variant transition hover:text-primary">Fitur Unggulan</a>
+                    <a href="#solusi" @click.prevent="smoothScrollTo('solusi')" class="text-sm font-medium text-on-surface-variant transition hover:text-primary">Alur Kerja</a>
+                    <a href="#faq" @click.prevent="smoothScrollTo('faq')" class="text-sm font-medium text-on-surface-variant transition hover:text-primary">Tanya Jawab</a>
                 </nav>
 
                 <!-- Header Actions -->
                 <div class="flex items-center gap-3">
                     <Link href="/login">
-                        <AppButton variant="secondary" size="compact" icon="login" class="font-bold shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+                        <AppButton variant="secondary" size="compact" icon="login" class="font-medium shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                             Masuk Portal
                         </AppButton>
                     </Link>
@@ -440,13 +440,13 @@ onUnmounted(() => {
             <transition name="drawer">
                 <div v-if="mobileNavOpen" class="border-b border-outline-variant bg-surface-container-low px-4 py-4 md:hidden">
                     <nav class="flex flex-col gap-3">
-                        <a href="#statistik" @click="smoothScrollTo('statistik')" class="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high">Capaian</a>
-                        <a href="#fitur" @click="smoothScrollTo('fitur')" class="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high">Fitur Unggulan</a>
-                        <a href="#solusi" @click="smoothScrollTo('solusi')" class="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high">Alur Kerja</a>
-                        <a href="#faq" @click="smoothScrollTo('faq')" class="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high">Tanya Jawab</a>
+                        <a href="#statistik" @click="smoothScrollTo('statistik')" class="rounded-lg px-3 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high">Capaian</a>
+                        <a href="#fitur" @click="smoothScrollTo('fitur')" class="rounded-lg px-3 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high">Fitur Unggulan</a>
+                        <a href="#solusi" @click="smoothScrollTo('solusi')" class="rounded-lg px-3 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high">Alur Kerja</a>
+                        <a href="#faq" @click="smoothScrollTo('faq')" class="rounded-lg px-3 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high">Tanya Jawab</a>
                         <div class="pt-2 border-t border-outline-variant">
                             <Link href="/login" class="w-full">
-                                <AppButton variant="secondary" size="medium" icon="login" class="w-full font-bold">
+                                <AppButton variant="secondary" size="medium" icon="login" class="w-full font-medium">
                                     Masuk ke Portal
                                 </AppButton>
                             </Link>
@@ -467,12 +467,12 @@ onUnmounted(() => {
                     <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
                         <!-- Left Hero Column -->
                         <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                            <div class="hero-badge-item inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-semibold text-primary shadow-xs">
+                            <div class="hero-badge-item inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-primary shadow-xs">
                                 <AppIcon name="verified" class="text-base text-primary" />
                                 <span>Platform Dana Bergulir & Akuntansi SAK EP Generasi Baru</span>
                             </div>
 
-                            <h1 class="hero-anim-title text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-primary leading-[1.15]">
+                            <h1 class="hero-anim-title text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-primary leading-[1.15]">
                                 Transformasi Digital Keuangan
                                 <span class="block bg-gradient-to-r from-primary via-secondary to-primary-container bg-clip-text text-transparent">
                                     BUMDesma & LKD Indonesia
@@ -486,19 +486,19 @@ onUnmounted(() => {
                             <!-- CTA Buttons -->
                             <div class="hero-anim-actions flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
                                 <Link href="/login">
-                                    <AppButton variant="primary" size="large" icon="login" class="font-bold shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:-translate-y-0.5">
+                                    <AppButton variant="primary" size="large" icon="login" class="font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:-translate-y-0.5">
                                         Masuk ke Dashboard
                                     </AppButton>
                                 </Link>
                                 <a href="#fitur" @click.prevent="smoothScrollTo('fitur')">
-                                    <AppButton variant="secondary" size="large" icon="explore" class="font-semibold hover:-translate-y-0.5 transition-all duration-300">
+                                    <AppButton variant="secondary" size="large" icon="explore" class="font-medium hover:-translate-y-0.5 transition-all duration-300">
                                         Pelajari Fitur
                                     </AppButton>
                                 </a>
                             </div>
 
                             <!-- Trust Badges -->
-                            <div class="hero-anim-trust pt-6 border-t border-outline-variant/60 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-outline">
+                            <div class="hero-anim-trust pt-6 border-t border-outline-variant/60 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-medium text-outline">
                                 <div class="flex items-center gap-2 hover:text-primary transition-colors">
                                     <AppIcon name="check_circle" class="text-secondary text-base" />
                                     <span>PP No. 11/2021 Compliant</span>
@@ -524,28 +524,28 @@ onUnmounted(() => {
                             <!-- Floating Pill 1: Repayment Rate -->
                             <div
                                 ref="floatPill1Ref"
-                                class="float-pill-1 absolute -top-4 -left-4 sm:-left-8 z-30 flex items-center gap-2.5 rounded-2xl border border-secondary/20 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2.5 shadow-xl text-xs font-bold text-on-surface transition-transform will-change-transform"
+                                class="float-pill-1 absolute -top-4 -left-4 sm:-left-8 z-30 flex items-center gap-2.5 rounded-2xl border border-secondary/20 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2.5 shadow-xl text-xs font-medium text-on-surface transition-transform will-change-transform"
                             >
                                 <div class="grid size-7 place-items-center rounded-xl bg-secondary/15 text-secondary">
                                     <AppIcon name="trending_up" class="text-lg" />
                                 </div>
                                 <div>
-                                    <p class="text-[10px] uppercase font-extrabold tracking-wider text-outline">Kolektibilitas</p>
-                                    <p class="text-secondary font-black">98,6% Lancar</p>
+                                    <p class="text-[10px] uppercase font-medium tracking-wider text-outline">Kolektibilitas</p>
+                                    <p class="text-secondary font-medium">98,6% Lancar</p>
                                 </div>
                             </div>
 
                             <!-- Floating Pill 2: Portfolio Volume -->
                             <div
                                 ref="floatPill2Ref"
-                                class="float-pill-2 absolute -bottom-4 -right-4 sm:-right-6 z-30 flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2.5 shadow-xl text-xs font-bold text-on-surface transition-transform will-change-transform"
+                                class="float-pill-2 absolute -bottom-4 -right-4 sm:-right-6 z-30 flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2.5 shadow-xl text-xs font-medium text-on-surface transition-transform will-change-transform"
                             >
                                 <div class="grid size-7 place-items-center rounded-xl bg-primary/15 text-primary">
                                     <AppIcon name="account_balance_wallet" class="text-lg" />
                                 </div>
                                 <div>
-                                    <p class="text-[10px] uppercase font-extrabold tracking-wider text-outline">Portofolio</p>
-                                    <p class="text-primary font-black">Rp 1,48 Milyar</p>
+                                    <p class="text-[10px] uppercase font-medium tracking-wider text-outline">Portofolio</p>
+                                    <p class="text-primary font-medium">Rp 1,48 Milyar</p>
                                 </div>
                             </div>
 
@@ -561,9 +561,9 @@ onUnmounted(() => {
                                             <div class="size-3 rounded-full bg-error/70" />
                                             <div class="size-3 rounded-full bg-amber-400/70" />
                                             <div class="size-3 rounded-full bg-secondary/70" />
-                                            <span class="ml-2 text-xs font-black text-primary">BUMDesma Mandiri Sejahtera</span>
+                                            <span class="ml-2 text-xs font-medium text-primary">BUMDesma Mandiri Sejahtera</span>
                                         </div>
-                                        <span class="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold text-secondary flex items-center gap-1">
+                                        <span class="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-medium text-secondary flex items-center gap-1">
                                             <span class="size-1.5 rounded-full bg-secondary animate-pulse" /> Live
                                         </span>
                                     </div>
@@ -571,16 +571,16 @@ onUnmounted(() => {
                                     <!-- Mock Stats Cards -->
                                     <div class="grid grid-cols-2 gap-3.5">
                                         <div class="rounded-2xl bg-surface-container-low p-3.5 space-y-1 border border-outline-variant/40 hover:border-primary/30 transition-colors">
-                                            <span class="text-[11px] font-bold text-outline uppercase tracking-wider">Outstanding Piutang</span>
-                                            <p class="text-lg font-black text-primary">Rp 1.480.500.000</p>
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-secondary">
+                                            <span class="text-[11px] font-medium text-outline uppercase tracking-wider">Outstanding Piutang</span>
+                                            <p class="text-lg font-medium text-primary">Rp 1.480.500.000</p>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
                                                 <AppIcon name="trending_up" class="text-sm" /> +12.4% bln ini
                                             </span>
                                         </div>
                                         <div class="rounded-2xl bg-surface-container-low p-3.5 space-y-1 border border-outline-variant/40 hover:border-secondary/30 transition-colors">
-                                            <span class="text-[11px] font-bold text-outline uppercase tracking-wider">Kesehatan Usaha</span>
-                                            <p class="text-lg font-black text-secondary">Predikat Sehat</p>
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+                                            <span class="text-[11px] font-medium text-outline uppercase tracking-wider">Kesehatan Usaha</span>
+                                            <p class="text-lg font-medium text-secondary">Predikat Sehat</p>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
                                                 <AppIcon name="verified" class="text-sm" /> Skor: 94,8 / 100
                                             </span>
                                         </div>
@@ -592,9 +592,9 @@ onUnmounted(() => {
                                             <AppIcon name="smart_toy" class="text-base" />
                                         </div>
                                         <div class="space-y-0.5 text-xs">
-                                            <p class="font-bold text-primary flex items-center gap-1.5">
+                                            <p class="font-medium text-primary flex items-center gap-1.5">
                                                 <span>Ariel AI Assistant</span>
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-extrabold">RAG Ready</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-medium">RAG Ready</span>
                                             </p>
                                             <p class="text-on-surface-variant text-[11px] leading-relaxed">
                                                 "Proyeksi likuiditas bulan depan optimal. Neraca & Laba Rugi konsolidasi siap dicetak."
@@ -603,9 +603,9 @@ onUnmounted(() => {
                                     </div>
 
                                     <!-- Status bar preview -->
-                                    <div class="flex items-center justify-between pt-1 text-[11px] font-bold text-outline">
+                                    <div class="flex items-center justify-between pt-1 text-[11px] font-medium text-outline">
                                         <span class="flex items-center gap-1.5"><AppIcon name="sync" class="text-sm text-secondary animate-spin [animation-duration:6s]" /> Sinkronisasi Shard Database</span>
-                                        <span class="text-secondary font-black">Terisolasi</span>
+                                        <span class="text-secondary font-medium">Terisolasi</span>
                                     </div>
                                 </AppCard>
 
@@ -626,7 +626,7 @@ onUnmounted(() => {
                             <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-on-primary/10 text-on-primary shadow-xs transition-transform group-hover:scale-110 duration-300">
                                 <AppIcon :name="s.icon" class="text-2xl" />
                             </div>
-                            <p class="text-3xl sm:text-4xl font-black tracking-tight">{{ formatDisplayValue(s) }}</p>
+                            <p class="text-3xl sm:text-4xl font-medium tracking-tight">{{ formatDisplayValue(s) }}</p>
                             <p class="text-xs sm:text-sm font-medium text-primary-fixed-dim max-w-[200px] mx-auto">{{ s.label }}</p>
                         </div>
                     </div>
@@ -637,8 +637,8 @@ onUnmounted(() => {
             <section id="fitur" class="reveal-group py-20 sm:py-28 bg-surface scroll-mt-20">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
                     <div class="text-center space-y-4 max-w-3xl mx-auto">
-                        <AppBadge tone="primary" class="font-bold">Fitur Unggulan</AppBadge>
-                        <h2 class="text-3xl sm:text-4xl font-black text-primary tracking-tight">
+                        <AppBadge tone="primary" class="font-medium">Fitur Unggulan</AppBadge>
+                        <h2 class="text-3xl sm:text-4xl font-medium text-primary tracking-tight">
                             Solusi Komprehensif untuk BUMDesma & Instansi Pembina
                         </h2>
                         <p class="text-on-surface-variant text-base sm:text-lg">
@@ -659,9 +659,9 @@ onUnmounted(() => {
                                     <div class="feature-icon-box grid size-12 place-items-center rounded-2xl bg-primary-fixed text-primary shadow-xs transition-transform">
                                         <AppIcon :name="f.icon" class="text-2xl" />
                                     </div>
-                                    <AppBadge tone="neutral" class="text-[10px] font-bold">{{ f.badge }}</AppBadge>
+                                    <AppBadge tone="neutral" class="text-[10px] font-medium">{{ f.badge }}</AppBadge>
                                 </div>
-                                <h3 class="text-lg font-bold text-primary group-hover:text-secondary transition-colors">{{ f.title }}</h3>
+                                <h3 class="text-lg font-medium text-primary group-hover:text-secondary transition-colors">{{ f.title }}</h3>
                                 <p class="text-sm text-on-surface-variant leading-relaxed">{{ f.desc }}</p>
                             </div>
                         </div>
@@ -673,8 +673,8 @@ onUnmounted(() => {
             <section id="solusi" class="reveal-group py-20 bg-surface-container-low/50 scroll-mt-20 border-y border-outline-variant/60">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
                     <div class="text-center space-y-4 max-w-2xl mx-auto">
-                        <AppBadge tone="secondary" class="font-bold">Alur Kerja Sistem</AppBadge>
-                        <h2 class="text-3xl sm:text-4xl font-black text-primary tracking-tight">
+                        <AppBadge tone="secondary" class="font-medium">Alur Kerja Sistem</AppBadge>
+                        <h2 class="text-3xl sm:text-4xl font-medium text-primary tracking-tight">
                             4 Langkah Mudah Implementasi di BUMDesma
                         </h2>
                         <p class="text-on-surface-variant text-base">
@@ -688,8 +688,8 @@ onUnmounted(() => {
                             :key="step.num"
                             class="reveal-item relative rounded-3xl border border-outline-variant/60 bg-surface-container-lowest p-6 space-y-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
                         >
-                            <span class="inline-block text-3xl font-black text-secondary-container/80">{{ step.num }}</span>
-                            <h3 class="text-base font-bold text-primary">{{ step.title }}</h3>
+                            <span class="inline-block text-3xl font-medium text-secondary-container/80">{{ step.num }}</span>
+                            <h3 class="text-base font-medium text-primary">{{ step.title }}</h3>
                             <p class="text-xs text-on-surface-variant leading-relaxed">{{ step.desc }}</p>
                         </div>
                     </div>
@@ -700,8 +700,8 @@ onUnmounted(() => {
             <section id="faq" class="reveal-group py-20 bg-surface scroll-mt-20">
                 <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
                     <div class="text-center space-y-4">
-                        <AppBadge tone="neutral" class="font-bold">Tanya Jawab</AppBadge>
-                        <h2 class="text-3xl font-black text-primary tracking-tight">Pertanyaan yang Sering Diajukan</h2>
+                        <AppBadge tone="neutral" class="font-medium">Tanya Jawab</AppBadge>
+                        <h2 class="text-3xl font-medium text-primary tracking-tight">Pertanyaan yang Sering Diajukan</h2>
                     </div>
 
                     <div class="space-y-3">
@@ -729,13 +729,13 @@ onUnmounted(() => {
             <section class="reveal-group py-16 bg-gradient-to-br from-primary via-primary-container to-primary text-on-primary text-center relative overflow-hidden">
                 <div class="ambient-orb absolute -left-20 top-0 size-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
                 <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
-                    <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Siap Mengoptimalkan Tata Kelola BUMDesma Anda?</h2>
+                    <h2 class="text-3xl sm:text-4xl font-medium tracking-tight">Siap Mengoptimalkan Tata Kelola BUMDesma Anda?</h2>
                     <p class="text-primary-fixed-dim text-base max-w-xl mx-auto leading-relaxed">
                         Masuk ke portal operasional atau hubungi admin teknis untuk pendaftaran unit BUMDesma baru.
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
                         <Link href="/login">
-                            <AppButton variant="secondary" size="large" icon="login" class="font-bold shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-0.5">
+                            <AppButton variant="secondary" size="large" icon="login" class="font-medium shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-0.5">
                                 Masuk ke Portal Sekarang
                             </AppButton>
                         </Link>
@@ -753,7 +753,7 @@ onUnmounted(() => {
                     <span>&bull;</span>
                     <Link href="/terms" class="hover:text-primary transition-colors">Syarat Layanan</Link>
                     <span>&bull;</span>
-                    <Link href="/login" class="hover:text-primary transition-colors font-bold">Portal Login</Link>
+                    <Link href="/login" class="hover:text-primary transition-colors font-medium">Portal Login</Link>
                 </div>
             </div>
         </footer>

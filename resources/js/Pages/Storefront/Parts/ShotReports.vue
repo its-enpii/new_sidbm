@@ -18,7 +18,7 @@ const reports = [
 <template>
     <AppWindow title="Berkas laporan" active-section="laporan" context="chip">
         <div class="mb-3 flex items-center justify-between gap-2">
-            <p class="text-xs font-bold text-primary">17 format laporan baku</p>
+            <p class="text-xs font-medium text-primary">17 format laporan baku</p>
             <AppBadge tone="primary-soft">SAK EP</AppBadge>
         </div>
 
@@ -40,7 +40,7 @@ const reports = [
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-low p-3">
             <div>
-                <p class="text-xs font-bold text-primary">LPJ Pack tahunan</p>
+                <p class="text-xs font-medium text-primary">LPJ Pack tahunan</p>
                 <p class="text-[11px] text-on-surface-variant">Semua laporan digabung jadi satu berkas.</p>
             </div>
             <AppButton variant="primary" size="compact" icon="folder_zip">Unduh LPJ Pack</AppButton>

@@ -86,8 +86,8 @@ const styles = computed(() => {
             rule: '',
             card: 'rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-6 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-7',
             cardSoft: 'rounded-3xl border border-outline-variant/50 bg-surface-container-low p-5 sm:p-6',
-            chip: 'inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-secondary',
-            heading: 'text-3xl font-extrabold tracking-tight text-primary sm:text-4xl',
+            chip: 'inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-secondary',
+            heading: 'text-3xl font-medium tracking-tight text-primary sm:text-4xl',
             subheading: 'mt-3 max-w-2xl text-base leading-relaxed text-on-surface-variant',
             media: 'overflow-hidden rounded-3xl bg-surface-container',
             grid: 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3',
@@ -103,8 +103,8 @@ const styles = computed(() => {
             rule: 'border-t border-outline-variant',
             card: 'rounded-none border border-outline-variant bg-surface-container-lowest p-6 sm:p-8',
             cardSoft: 'rounded-none border border-outline-variant bg-surface-container-low p-5',
-            chip: 'inline-flex items-center gap-2 border-b border-primary pb-1 text-[11px] font-bold uppercase tracking-[0.28em] text-primary',
-            heading: 'text-2xl font-semibold uppercase tracking-[0.16em] text-on-surface sm:text-3xl',
+            chip: 'inline-flex items-center gap-2 border-b border-primary pb-1 text-[11px] font-medium uppercase tracking-[0.28em] text-primary',
+            heading: 'text-2xl font-medium uppercase tracking-[0.16em] text-on-surface sm:text-3xl',
             subheading: 'mt-3 max-w-2xl text-sm leading-loose text-on-surface-variant',
             media: 'overflow-hidden rounded-none bg-surface-container',
             grid: 'grid gap-px border border-outline-variant bg-outline-variant sm:grid-cols-2 lg:grid-cols-3',
@@ -119,8 +119,8 @@ const styles = computed(() => {
         rule: 'border-b border-outline-variant/60',
         card: 'rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-md sm:p-7',
         cardSoft: 'rounded-2xl border border-outline-variant/60 bg-surface-container-low p-5',
-        chip: 'inline-flex items-center gap-2 rounded-full bg-primary-container px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-on-primary-container',
-        heading: 'text-3xl font-extrabold tracking-tight text-primary sm:text-4xl',
+        chip: 'inline-flex items-center gap-2 rounded-full bg-primary-container px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-on-primary-container',
+        heading: 'text-3xl font-medium tracking-tight text-primary sm:text-4xl',
         subheading: 'mt-3 max-w-2xl text-base leading-relaxed text-on-surface-variant',
         media: 'overflow-hidden rounded-2xl bg-surface-container',
         grid: 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3',
@@ -210,7 +210,7 @@ function initials(officer) {
         <!-- Preview banner (builder live-preview only) -->
         <div v-if="is_preview" class="border-b border-outline-variant bg-tertiary-fixed text-on-surface">
             <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row sm:px-6 lg:px-8">
-                <p class="flex items-center gap-2 text-sm font-semibold">
+                <p class="flex items-center gap-2 text-sm font-medium">
                     <AppIcon name="visibility" class="text-xl" />
                     Mode Preview — Ini adalah tampilan draf situs resmi Anda
                 </p>
@@ -233,10 +233,10 @@ function initials(officer) {
                             :alt="`Logo ${orgName}`"
                             class="size-full object-contain"
                         >
-                        <span v-else class="text-lg font-extrabold text-on-primary-container">{{ initials({ name: orgName }) }}</span>
+                        <span v-else class="text-lg font-medium text-on-primary-container">{{ initials({ name: orgName }) }}</span>
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-base font-bold leading-tight text-on-surface">{{ orgName }}</p>
+                        <p class="truncate text-base font-medium leading-tight text-on-surface">{{ orgName }}</p>
                         <p v-if="orgLocation" class="truncate text-xs text-on-surface-variant">{{ orgLocation }}</p>
                     </div>
                 </div>
@@ -265,11 +265,11 @@ function initials(officer) {
             <section v-if="hero.enabled" id="hero" class="scroll-mt-28" :class="[heroClasses, styles.rule]">
                 <!-- classic: centered formal gradient hero -->
                 <div v-if="template === 'classic'" class="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6 md:py-28 lg:px-8">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-on-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-on-primary-container">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-on-primary/10 px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-on-primary-container">
                         <AppIcon name="verified" />
                         {{ heroTagline }}
                     </span>
-                    <h1 class="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                    <h1 class="max-w-3xl text-3xl font-medium leading-tight tracking-tight sm:text-4xl md:text-5xl">
                         {{ heroTitle }}
                     </h1>
                     <p class="max-w-2xl text-base leading-relaxed text-on-primary-container sm:text-lg">
@@ -305,7 +305,7 @@ function initials(officer) {
                             <AppIcon name="verified" />
                             {{ heroTagline }}
                         </span>
-                        <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl md:text-5xl">
+                        <h1 class="mt-4 text-3xl font-medium leading-tight tracking-tight text-primary sm:text-4xl md:text-5xl">
                             {{ heroTitle }}
                         </h1>
                         <p class="mt-4 max-w-xl text-base leading-relaxed text-on-surface-variant">{{ heroDescription }}</p>
@@ -329,25 +329,25 @@ function initials(officer) {
                             <div v-else class="grid h-48 place-items-center rounded-2xl bg-primary-container text-on-primary-container">
                                 <AppIcon name="image" class="text-4xl" />
                             </div>
-                            <p class="mt-4 text-sm font-semibold text-primary">{{ orgLegalName }}</p>
+                            <p class="mt-4 text-sm font-medium text-primary">{{ orgLegalName }}</p>
                             <p v-if="orgLocation" class="text-xs text-on-surface-variant">{{ orgLocation }}</p>
                         </div>
                         <div v-if="latestPosts.length" :class="styles.cardSoft">
-                            <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Kabar Terbaru</p>
-                            <p class="mt-2 line-clamp-2 text-sm font-semibold text-on-surface">{{ latestPosts[0].title }}</p>
+                            <p class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">Kabar Terbaru</p>
+                            <p class="mt-2 line-clamp-2 text-sm font-medium text-on-surface">{{ latestPosts[0].title }}</p>
                         </div>
                         <div v-if="officerList.length" :class="styles.cardSoft">
-                            <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Pengurus</p>
-                            <p class="mt-2 text-sm font-semibold text-on-surface">{{ officerList.length }} orang aktif</p>
+                            <p class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">Pengurus</p>
+                            <p class="mt-2 text-sm font-medium text-on-surface">{{ officerList.length }} orang aktif</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- minimal: editorial hero -->
                 <div v-else class="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-primary">{{ heroTagline }}</p>
+                    <p class="text-[11px] font-medium uppercase tracking-[0.28em] text-primary">{{ heroTagline }}</p>
                     <div class="mt-4 border-t border-outline-variant pt-6">
-                        <h1 class="text-3xl font-semibold leading-tight tracking-tight text-on-surface sm:text-4xl md:text-5xl">
+                        <h1 class="text-3xl font-medium leading-tight tracking-tight text-on-surface sm:text-4xl md:text-5xl">
                             {{ heroTitle }}
                         </h1>
                     </div>
@@ -382,7 +382,7 @@ function initials(officer) {
                     <div v-if="about.vision" :class="styles.card">
                         <div class="flex items-center gap-3">
                             <AppIcon name="visibility" tone="primary" :container-size="9" />
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Visi</h3>
+                            <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Visi</h3>
                         </div>
                         <p class="mt-3 text-sm leading-relaxed text-on-surface">{{ about.vision }}</p>
                     </div>
@@ -390,11 +390,11 @@ function initials(officer) {
                     <div v-if="missionItems.length" :class="styles.card">
                         <div class="flex items-center gap-3">
                             <AppIcon name="flag" tone="primary" :container-size="9" />
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Misi</h3>
+                            <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Misi</h3>
                         </div>
                         <ol class="mt-3 space-y-2.5">
                             <li v-for="(item, index) in missionItems" :key="`mission-${index}`" class="flex gap-3 text-sm leading-relaxed text-on-surface">
-                                <span class="grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold" :class="styles.listBullet">
+                                <span class="grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium" :class="styles.listBullet">
                                     {{ index + 1 }}
                                 </span>
                                 {{ item }}
@@ -405,7 +405,7 @@ function initials(officer) {
                     <div v-if="valueItems.length || foundedYear" :class="styles.card">
                         <div class="flex items-center gap-3">
                             <AppIcon name="favorite" tone="primary" :container-size="9" />
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
+                            <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">
                                 {{ valueItems.length ? 'Nilai Utama' : 'Tahun Berdiri' }}
                             </h3>
                         </div>
@@ -455,11 +455,11 @@ function initials(officer) {
                                 <AppIcon name="image" class="text-3xl" />
                             </div>
                         </Link>
-                        <p v-if="post.published_at" class="mt-4 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                        <p v-if="post.published_at" class="mt-4 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                             <AppIcon name="schedule" class="text-base" />
                             {{ formatDate(post.published_at) }}
                         </p>
-                        <h3 class="mt-2 text-base font-bold leading-snug text-primary">
+                        <h3 class="mt-2 text-base font-medium leading-snug text-primary">
                             <Link :href="`/berita/${post.slug}`">{{ post.title }}</Link>
                         </h3>
                         <p v-if="post.excerpt" class="mt-2 line-clamp-3 text-sm leading-relaxed text-on-surface-variant">
@@ -494,7 +494,7 @@ function initials(officer) {
                         class="flex flex-col items-center text-center"
                         :class="styles.card"
                     >
-                        <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-container text-lg font-extrabold text-on-primary-container">
+                        <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-container text-lg font-medium text-on-primary-container">
                             <img
                                 v-if="officer.photo_url"
                                 :src="officer.photo_url"
@@ -503,8 +503,8 @@ function initials(officer) {
                             >
                             <span v-else>{{ initials(officer) }}</span>
                         </div>
-                        <h3 class="mt-4 text-sm font-bold text-primary">{{ officer.name }}</h3>
-                        <p v-if="officer.position" class="mt-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                        <h3 class="mt-4 text-sm font-medium text-primary">{{ officer.name }}</h3>
+                        <p v-if="officer.position" class="mt-1 text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                             {{ officer.position }}
                         </p>
                         <ul class="mt-3 space-y-1 text-xs text-on-surface-variant">
@@ -537,7 +537,7 @@ function initials(officer) {
                         <div v-if="address" :class="styles.cardSoft">
                             <div class="flex items-center gap-3">
                                 <AppIcon name="place" tone="primary" :container-size="9" />
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Alamat</h3>
+                                <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Alamat</h3>
                             </div>
                             <p class="mt-2 text-sm leading-relaxed text-on-surface">{{ address }}</p>
                         </div>
@@ -545,17 +545,17 @@ function initials(officer) {
                         <div :class="styles.cardSoft">
                             <div class="flex items-center gap-3">
                                 <AppIcon name="contact_phone" tone="primary" :container-size="9" />
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Kontak</h3>
+                                <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Kontak</h3>
                             </div>
                             <ul class="mt-3 space-y-2 text-sm">
                                 <li v-if="phone">
-                                    <a :href="`tel:${phone}`" class="flex items-center gap-2 font-semibold text-primary hover:underline">
+                                    <a :href="`tel:${phone}`" class="flex items-center gap-2 font-medium text-primary hover:underline">
                                         <AppIcon name="call" class="text-base" />
                                         {{ phone }}
                                     </a>
                                 </li>
                                 <li v-if="email">
-                                    <a :href="`mailto:${email}`" class="flex items-center gap-2 font-semibold text-primary hover:underline">
+                                    <a :href="`mailto:${email}`" class="flex items-center gap-2 font-medium text-primary hover:underline">
                                         <AppIcon name="mail" class="text-base" />
                                         {{ email }}
                                     </a>
@@ -573,7 +573,7 @@ function initials(officer) {
                         <div v-if="contact.office_hours" :class="styles.cardSoft">
                             <div class="flex items-center gap-3">
                                 <AppIcon name="schedule" tone="primary" :container-size="9" />
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Jam Operasional</h3>
+                                <h3 class="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Jam Operasional</h3>
                             </div>
                             <p class="mt-2 text-sm text-on-surface">{{ contact.office_hours }}</p>
                         </div>
@@ -644,19 +644,19 @@ function initials(officer) {
         <!-- Footer -->
         <footer :class="styles.footer">
             <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                <p class="text-sm font-semibold text-on-surface">
+                <p class="text-sm font-medium text-on-surface">
                     © {{ currentYear }} {{ orgLegalName }}
                 </p>
                 <p v-if="settings.footer_note" class="mt-1.5 text-xs text-on-surface-variant">{{ settings.footer_note }}</p>
                 <p v-else class="mt-1.5 text-xs text-on-surface-variant">
                     Dikelola dengan
-                    <Link href="/" class="font-semibold text-primary hover:underline">SIDBM Next</Link>
+                    <Link href="/" class="font-medium text-primary hover:underline">SIDBM Next</Link>
                     — Sistem Informasi Dana Bergulir Masyarakat
                 </p>
                 <p class="mt-1.5 text-xs text-on-surface-variant">
-                    <Link href="/privacy" class="font-semibold text-primary hover:underline">Kebijakan Privasi</Link>
+                    <Link href="/privacy" class="font-medium text-primary hover:underline">Kebijakan Privasi</Link>
                     <span class="px-1.5 text-outline">•</span>
-                    <Link href="/terms" class="font-semibold text-primary hover:underline">Syarat Layanan</Link>
+                    <Link href="/terms" class="font-medium text-primary hover:underline">Syarat Layanan</Link>
                 </p>
                 <div v-if="hasSocial" class="mt-4 flex justify-center gap-2">
                     <Link v-if="social.facebook" :href="social.facebook" target="_blank" rel="noopener" aria-label="Facebook">

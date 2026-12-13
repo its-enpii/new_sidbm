@@ -79,10 +79,10 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-5xl space-y-6">
             <header>
-                <Link :href="baseAction" class="text-sm font-semibold text-primary">← Role Tenant {{ tenant.name }}</Link>
+                <Link :href="baseAction" class="text-sm font-medium text-primary">← Role Tenant {{ tenant.name }}</Link>
                 <div class="mt-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div>
-                        <h1 class="text-2xl font-bold text-primary sm:text-3xl">
+                        <h1 class="text-2xl font-medium text-primary sm:text-3xl">
                             {{ editing ? `Role: ${role.name}` : 'Tambah Role Kustom' }}
                         </h1>
                         <p class="mt-1 text-sm text-on-surface-variant">
@@ -101,7 +101,7 @@ function submit() {
                 <div class="flex items-start gap-3">
                     <AppIcon name="lock" tone="primary" />
                     <div class="space-y-1">
-                        <p class="font-bold text-primary">Role Administrator Terkunci Penuh</p>
+                        <p class="font-medium text-primary">Role Administrator Terkunci Penuh</p>
                         <p class="text-sm text-on-surface-variant">
                             Role Administrator memegang wewenang penuh (*) ke seluruh modul dan tidak dapat diubah dari panel platform.
                         </p>
@@ -112,7 +112,7 @@ function submit() {
             <form class="space-y-6" @submit.prevent="submit">
                 <AppCard>
                     <template #header>
-                        <h2 class="font-bold text-primary">Identitas Role</h2>
+                        <h2 class="font-medium text-primary">Identitas Role</h2>
                     </template>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppInput
@@ -150,7 +150,7 @@ function submit() {
 
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Matriks Hak Akses</h2>
+                        <h2 class="text-lg font-medium text-primary">Matriks Hak Akses</h2>
                         <p class="text-xs text-on-surface-variant">
                             {{ isLocked ? 'Semua izin aktif otomatis untuk role admin.' : `${selectedCount} dari ${totalPermissions} izin terpilih.` }}
                         </p>
@@ -166,7 +166,7 @@ function submit() {
                         <div class="flex w-full items-center justify-between gap-4">
                             <div class="flex items-center gap-2">
                                 <AppIcon :name="group.icon" class="text-xl text-primary" />
-                                <span class="font-bold text-primary">{{ group.label }}</span>
+                                <span class="font-medium text-primary">{{ group.label }}</span>
                             </div>
                             <AppButton
                                 v-if="!isLocked"
@@ -195,7 +195,7 @@ function submit() {
                                 @click.stop="togglePermission(permission.key)"
                             />
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm font-bold text-on-surface">{{ permission.label }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ permission.label }}</p>
                                 <p class="text-xs text-on-surface-variant">{{ permission.description }}</p>
                                 <code class="mt-0.5 inline-block font-mono text-[10px] text-outline">{{ permission.key }}</code>
                             </div>

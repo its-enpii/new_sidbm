@@ -85,7 +85,7 @@ watch([status, planId, perPage], () => {
             <!-- Header -->
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Monitor Pendapatan &amp; Tagihan Tenant</h1>
+                    <h1 class="text-2xl font-medium text-primary">Monitor Pendapatan &amp; Tagihan Tenant</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Pantau nominal tagihan, tanggal jatuh tempo, dan status pembayaran per masing-masing tenant.
                     </p>
@@ -101,10 +101,10 @@ watch([status, planId, perPage], () => {
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tenant Lunas</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tenant Lunas</p>
                         <AppIcon name="check_circle" tone="success" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold text-secondary">{{ summary.tenants_paid }} <span class="text-xs font-medium text-on-surface-variant">/ {{ summary.total_tenants }} tenant</span></p>
+                    <p class="mt-2 text-2xl font-medium text-secondary">{{ summary.tenants_paid }} <span class="text-xs font-medium text-on-surface-variant">/ {{ summary.total_tenants }} tenant</span></p>
                     <p class="mt-1.5 text-xs text-on-surface-variant">
                         Total Pemasukan: <strong class="text-secondary">{{ money(summary.total_collected) }}</strong>
                     </p>
@@ -112,10 +112,10 @@ watch([status, planId, perPage], () => {
 
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Menunggu Pembayaran</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Menunggu Pembayaran</p>
                         <AppIcon name="hourglass_top" tone="warning" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold text-warning">{{ summary.tenants_pending }}</p>
+                    <p class="mt-2 text-2xl font-medium text-warning">{{ summary.tenants_pending }}</p>
                     <p class="mt-1.5 text-xs text-on-surface-variant">
                         Invoice aktif belum jatuh tempo
                     </p>
@@ -123,10 +123,10 @@ watch([status, planId, perPage], () => {
 
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Jatuh Tempo (Overdue)</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jatuh Tempo (Overdue)</p>
                         <AppIcon name="warning" tone="error" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold text-error">{{ summary.tenants_overdue }}</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ summary.tenants_overdue }}</p>
                     <p class="mt-1.5 text-xs text-on-surface-variant">
                         Membutuhkan tindak lanjut penagihan
                     </p>
@@ -134,10 +134,10 @@ watch([status, planId, perPage], () => {
 
                 <AppCard>
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Piutang Belum Bayar</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Piutang Belum Bayar</p>
                         <AppIcon name="account_balance_wallet" tone="primary" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold" :class="summary.total_outstanding > 0 ? 'text-error' : 'text-primary'">
+                    <p class="mt-2 text-2xl font-medium" :class="summary.total_outstanding > 0 ? 'text-error' : 'text-primary'">
                         {{ money(summary.total_outstanding) }}
                     </p>
                     <p class="mt-1.5 text-xs text-on-surface-variant">
@@ -189,7 +189,7 @@ watch([status, planId, perPage], () => {
                     >
                         <template #cell-name="{ row }">
                             <div class="min-w-0">
-                                <Link :href="`/admin/tenants/${row.row_id}`" class="block truncate font-bold text-primary hover:underline">
+                                <Link :href="`/admin/tenants/${row.row_id}`" class="block truncate font-medium text-primary hover:underline">
                                     {{ row.name }}
                                 </Link>
                                 <div class="mt-0.5 flex items-center gap-2 text-xs text-on-surface-variant">
@@ -203,7 +203,7 @@ watch([status, planId, perPage], () => {
                         </template>
                         <template #cell-plan="{ row }">
                             <div v-if="row.plan" class="whitespace-nowrap">
-                                <p class="font-semibold text-primary">{{ row.plan.name }}</p>
+                                <p class="font-medium text-primary">{{ row.plan.name }}</p>
                                 <p class="text-xs text-on-surface-variant">
                                     {{ money(row.plan.price_amount, row.plan.currency) }} / {{ row.plan.billing_period }}
                                 </p>
@@ -212,7 +212,7 @@ watch([status, planId, perPage], () => {
                         </template>
                         <template #cell-latest_invoice="{ row }">
                             <div v-if="row.latest_invoice" class="whitespace-nowrap text-right">
-                                <p class="font-bold tabular-nums text-primary">{{ money(row.latest_invoice.amount, row.latest_invoice.currency) }}</p>
+                                <p class="font-medium tabular-nums text-primary">{{ money(row.latest_invoice.amount, row.latest_invoice.currency) }}</p>
                                 <Link
                                     :href="`/admin/invoices/${row.latest_invoice.row_id}`"
                                     class="ml-auto block max-w-[140px] truncate font-mono text-xs text-on-surface-variant hover:text-primary hover:underline"
@@ -226,7 +226,7 @@ watch([status, planId, perPage], () => {
                             <div v-if="row.latest_invoice" class="whitespace-nowrap">
                                 <p class="text-xs font-medium text-on-surface">{{ row.latest_invoice.due_at || '—' }}</p>
                                 <p
-                                    class="mt-0.5 text-[11px] font-semibold"
+                                    class="mt-0.5 text-[11px] font-medium"
                                     :class="row.payment_status === 'overdue' ? 'text-error' : row.payment_status === 'paid' ? 'text-secondary' : 'text-on-surface-variant'"
                                 >
                                     {{ row.due_info }}
@@ -239,7 +239,7 @@ watch([status, planId, perPage], () => {
                             <AppBadge :tone="row.payment_status_tone">{{ row.payment_status_label }}</AppBadge>
                         </template>
                         <template #cell-lifetime_paid="{ row }">
-                            <span class="whitespace-nowrap text-xs font-semibold tabular-nums text-secondary">{{ money(row.lifetime_paid) }}</span>
+                            <span class="whitespace-nowrap text-xs font-medium tabular-nums text-secondary">{{ money(row.lifetime_paid) }}</span>
                         </template>
                         <template #actions="{ row }">
                             <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">

@@ -67,7 +67,7 @@ function saveIdentity() {
         <div class="space-y-6">
             <!-- Header -->
             <div>
-                <h1 class="text-2xl font-bold text-primary">Pengaturan Kabupaten</h1>
+                <h1 class="text-2xl font-medium text-primary">Pengaturan Kabupaten</h1>
                 <p class="mt-1 text-sm text-on-surface-variant">
                     Kelola logo resmi dan identitas instansi pembina untuk kop seluruh laporan keuangan konsolidasi.
                 </p>
@@ -79,7 +79,7 @@ function saveIdentity() {
                     <div class="flex items-center gap-3">
                         <AppIcon name="image" tone="primary" :container-size="10" />
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Logo Pemerintah Kabupaten</h2>
+                            <h2 class="text-lg font-medium text-primary">Logo Pemerintah Kabupaten</h2>
                             <p class="text-sm text-on-surface-variant">Logo resmi kop laporan tingkat kabupaten.</p>
                         </div>
                     </div>
@@ -95,7 +95,7 @@ function saveIdentity() {
                             <img v-if="props.logo_url" :src="props.logo_url" :alt="props.regency_name" class="max-h-32 max-w-32 object-contain" />
                             <div v-else class="flex flex-col items-center gap-2 text-outline">
                                 <AppIcon name="account_balance" class="text-4xl" />
-                                <span class="text-xs font-semibold">Belum ada logo</span>
+                                <span class="text-xs font-medium">Belum ada logo</span>
                             </div>
                         </div>
                         <AppButton v-if="props.logo_url" variant="danger" size="compact" icon="delete" @click="removeLogo">
@@ -106,7 +106,7 @@ function saveIdentity() {
                     <!-- Upload form -->
                     <div class="flex-1 space-y-5">
                         <div>
-                            <p class="mb-2 text-sm font-bold uppercase tracking-wider text-primary">Unggah Logo Baru</p>
+                            <p class="mb-2 text-sm font-medium uppercase tracking-wider text-primary">Unggah Logo Baru</p>
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <input
                                     ref="fileInput"
@@ -154,7 +154,7 @@ function saveIdentity() {
                     <div class="flex items-center gap-3">
                         <AppIcon name="corporate_fare" tone="primary" :container-size="10" />
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Identitas Instansi Pembina / Dinas PMD</h2>
+                            <h2 class="text-lg font-medium text-primary">Identitas Instansi Pembina / Dinas PMD</h2>
                             <p class="text-sm text-on-surface-variant">Identitas instansi yang tampil pada kop laporan.</p>
                         </div>
                     </div>

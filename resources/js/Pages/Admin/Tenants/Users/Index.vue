@@ -66,8 +66,8 @@ const columns = [
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-semibold text-primary">← {{ tenant.name }}</Link>
-                    <h1 class="mt-3 text-2xl font-bold text-primary">Pengguna Tenant</h1>
+                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-medium text-primary">← {{ tenant.name }}</Link>
+                    <h1 class="mt-3 text-2xl font-medium text-primary">Pengguna Tenant</h1>
                     <p class="mt-1 text-on-surface-variant">{{ tenant.code }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">

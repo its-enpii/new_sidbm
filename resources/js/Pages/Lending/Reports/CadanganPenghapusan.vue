@@ -80,8 +80,8 @@ const pdfUrl = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Cadangan Risiko Pinjaman Macet (CKPN)</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Cadangan Risiko Pinjaman Macet (CKPN)</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Perkiraan dana cadangan untuk antisipasi pinjaman macet: 0.5% (Lancar), 50% (Kurang Lancar / Diragukan), dan 100% (Macet)
                     </p>
@@ -113,14 +113,14 @@ const pdfUrl = computed(() => {
             <!-- Table per Product -->
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-on-surface">
+                    <h2 class="text-lg font-medium text-on-surface">
                         {{ prod.product_name }} ({{ prod.product_code }})
                     </h2>
                 </div>
 
                 <AppCard class="overflow-x-auto p-0">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-surface-variant/40 text-on-surface font-semibold">
+                        <thead class="bg-surface-variant/40 text-on-surface font-medium">
                             <tr class="border-b border-outline-variant/30 text-center">
                                 <th rowspan="2" class="p-3 text-left">Desa</th>
                                 <th rowspan="2" class="p-3 text-right">Saldo Pokok</th>
@@ -140,17 +140,17 @@ const pdfUrl = computed(() => {
                         <tbody class="divide-y divide-outline-variant/20">
                             <tr v-for="v in prod.villages" :key="v.village_name" class="hover:bg-surface-variant/20">
                                 <td class="p-3 font-medium text-on-surface">{{ v.village_name }}</td>
-                                <td class="p-3 text-right font-semibold text-primary">{{ formatMoney(v.saldo) }}</td>
+                                <td class="p-3 text-right font-medium text-primary">{{ formatMoney(v.saldo) }}</td>
                                 <td class="p-3 text-right border-l border-outline-variant/20 text-secondary">{{ formatMoney(v.kolek1_lancar) }}</td>
                                 <td class="p-3 text-right" :class="v.kolek2_diragukan > 0 ? 'text-tertiary' : ''">{{ formatMoney(v.kolek2_diragukan) }}</td>
                                 <td class="p-3 text-right" :class="v.kolek3_macet > 0 ? 'text-error' : ''">{{ formatMoney(v.kolek3_macet) }}</td>
                                 <td class="p-3 text-right border-l border-outline-variant/20">{{ formatMoney(v.ckpn_lancar) }}</td>
                                 <td class="p-3 text-right">{{ formatMoney(v.ckpn_diragukan) }}</td>
                                 <td class="p-3 text-right">{{ formatMoney(v.ckpn_macet) }}</td>
-                                <td class="p-3 text-right border-l border-outline-variant/20 font-bold text-on-surface">{{ formatMoney(v.total_ckpn) }}</td>
+                                <td class="p-3 text-right border-l border-outline-variant/20 font-medium text-on-surface">{{ formatMoney(v.total_ckpn) }}</td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-surface-variant/40 font-bold text-on-surface">
+                        <tfoot class="bg-surface-variant/40 font-medium text-on-surface">
                             <tr class="border-t border-outline-variant/40">
                                 <td class="p-3">TOTAL {{ prod.product_code }}</td>
                                 <td class="p-3 text-right text-primary">{{ formatMoney(prod.totals.saldo) }}</td>

@@ -384,7 +384,7 @@ const getStepStatusVariant = (status) => {
             <!-- Header section -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-primary">Migrasi & Cutover Tenant</h1>
+                    <h1 class="text-2xl font-medium tracking-tight text-primary">Migrasi & Cutover Tenant</h1>
                     <p class="text-sm text-on-surface-variant">
                         Eksekusi migrasi data dari database MySQL legacy SIDBM (transaksi_*, saldo_*, dll) ke tenant Next platform.
                     </p>
@@ -397,7 +397,7 @@ const getStepStatusVariant = (status) => {
                 <div class="lg:col-span-2">
                     <AppCard>
                         <template #header>
-                            <h2 class="text-lg font-bold text-primary">Form Eksekusi Migrasi Baru</h2>
+                            <h2 class="text-lg font-medium text-primary">Form Eksekusi Migrasi Baru</h2>
                         </template>
 
                         <form @submit.prevent="submitCutover" class="space-y-5">
@@ -419,7 +419,7 @@ const getStepStatusVariant = (status) => {
                                 <div v-if="selectedLegacyTenant" class="space-y-3 rounded-xl border border-outline-variant p-4">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
-                                            <p class="text-sm font-semibold text-primary">Target</p>
+                                            <p class="text-sm font-medium text-primary">Target</p>
                                             <p v-if="selectedLegacyTenant.next_tenant" class="text-xs text-on-surface-variant">
                                                 {{ selectedLegacyTenant.next_tenant.name }} ({{ selectedLegacyTenant.next_tenant.code }})
                                             </p>
@@ -554,7 +554,7 @@ const getStepStatusVariant = (status) => {
                                     </div>
 
                                     <div class="space-y-3">
-                                        <span class="block text-xs font-bold uppercase tracking-wider text-primary">Lompati Step (Optional Skipping):</span>
+                                        <span class="block text-xs font-medium uppercase tracking-wider text-primary">Lompati Step (Optional Skipping):</span>
                                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             <AppSwitch v-model="form.skip_fiscal" label="Lompati Periode Fiskal" description="Skip Fiscal Periods" />
                                             <AppSwitch v-model="form.skip_coa" label="Lompati Bagan Akun (COA)" description="Skip COA Import" />
@@ -596,29 +596,29 @@ const getStepStatusVariant = (status) => {
                 <div>
                     <AppCard>
                         <template #header>
-                            <h2 class="text-lg font-bold text-primary">Petunjuk Alur Migrasi</h2>
+                            <h2 class="text-lg font-medium text-primary">Petunjuk Alur Migrasi</h2>
                         </template>
                         <div class="space-y-3 text-xs text-on-surface-variant leading-relaxed">
                             <div class="rounded-lg border border-outline-variant bg-surface-container-low p-3 space-y-1">
-                                <span class="block text-xs font-bold text-primary">Koneksi Database Legacy Aktif:</span>
-                                <p>Host: <code class="font-mono font-bold text-primary">{{ props.legacy_config?.host || '127.0.0.1' }}:{{ props.legacy_config?.port || 3306 }}</code></p>
-                                <p>Database: <code class="font-mono font-bold text-primary">{{ props.legacy_config?.database || 'sidbm' }}</code></p>
+                                <span class="block text-xs font-medium text-primary">Koneksi Database Legacy Aktif:</span>
+                                <p>Host: <code class="font-mono font-medium text-primary">{{ props.legacy_config?.host || '127.0.0.1' }}:{{ props.legacy_config?.port || 3306 }}</code></p>
+                                <p>Database: <code class="font-mono font-medium text-primary">{{ props.legacy_config?.database || 'sidbm' }}</code></p>
                             </div>
 
                             <div class="flex items-start space-x-2">
-                                <span class="shrink-0 font-bold text-secondary">1.</span>
+                                <span class="shrink-0 font-medium text-secondary">1.</span>
                                 <p>Sistem membaca database MySQL legacy <code class="rounded bg-surface-container px-1 py-0.5 font-mono text-[11px]">{{ props.legacy_config?.database || 'sidbm' }}</code> yang telah dikonfigurasi di file <code class="rounded bg-surface-container px-1 py-0.5 font-mono text-[11px] font-mono text-[11px] font-mono text-[11px] font-mono text-[11px] font-mono text-[11px]">.env</code>.</p>
                             </div>
                             <div class="flex items-start space-x-2">
-                                <span class="shrink-0 font-bold text-secondary">2.</span>
+                                <span class="shrink-0 font-medium text-secondary">2.</span>
                                 <p>Tabel legacy dibedakan oleh akhiran angka (Suffix ID), seperti <code class="rounded bg-surface-container px-1 py-0.5 font-mono text-[11px]">transaksi_1</code> atau <code class="rounded bg-surface-container px-1 py-0.5 font-mono text-[11px]">saldo_1</code>.</p>
                             </div>
                             <div class="flex items-start space-x-2">
-                                <span class="shrink-0 font-bold text-secondary">3.</span>
+                                <span class="shrink-0 font-medium text-secondary">3.</span>
                                 <p>Pilihlah <strong>Suffix Terdeteksi</strong> dari daftar dropdown. Sistem akan otomatis memindai tabel yang tersedia.</p>
                             </div>
                             <div class="flex items-start space-x-2">
-                                <span class="shrink-0 font-bold text-secondary">4.</span>
+                                <span class="shrink-0 font-medium text-secondary">4.</span>
                                 <p>Disarankan melakukan <strong>Mode Dry-Run</strong> terlebih dahulu untuk mensimulasikan validasi data tanpa mengubah database utama.</p>
                             </div>
                         </div>
@@ -630,7 +630,7 @@ const getStepStatusVariant = (status) => {
             <AppCard>
                 <template #header>
                     <div class="flex items-center justify-between">
-                        <h2 class="text-lg font-bold text-primary">Riwayat Eksekusi Migrasi (Cutover Runs)</h2>
+                        <h2 class="text-lg font-medium text-primary">Riwayat Eksekusi Migrasi (Cutover Runs)</h2>
                         <AppButton variant="ghost" size="compact" icon="refresh" @click="router.reload({ only: ['runs'] })">
                             Refresh Data
                         </AppButton>
@@ -641,18 +641,18 @@ const getStepStatusVariant = (status) => {
                     <table class="w-full text-left text-sm">
                         <thead class="bg-surface-container-lowest text-xs uppercase tracking-wider text-on-surface-variant">
                             <tr>
-                                <th class="px-4 py-3 font-bold">ID Run</th>
-                                <th class="px-4 py-3 font-bold">Tenant Target</th>
-                                <th class="px-4 py-3 font-bold">Suffix</th>
-                                <th class="px-4 py-3 font-bold">Mode</th>
-                                <th class="px-4 py-3 font-bold">Status</th>
-                                <th class="px-4 py-3 font-bold">Waktu Mulai</th>
-                                <th class="px-4 py-3 text-right font-bold">Aksi</th>
+                                <th class="px-4 py-3 font-medium">ID Run</th>
+                                <th class="px-4 py-3 font-medium">Tenant Target</th>
+                                <th class="px-4 py-3 font-medium">Suffix</th>
+                                <th class="px-4 py-3 font-medium">Mode</th>
+                                <th class="px-4 py-3 font-medium">Status</th>
+                                <th class="px-4 py-3 font-medium">Waktu Mulai</th>
+                                <th class="px-4 py-3 text-right font-medium">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
                             <tr v-for="run in runs.data" :key="run.id" class="transition hover:bg-surface-container-low/50">
-                                <td class="px-4 py-3 font-mono font-bold text-primary">#{{ run.id }}</td>
+                                <td class="px-4 py-3 font-mono font-medium text-primary">#{{ run.id }}</td>
                                 <td class="px-4 py-3 font-medium text-on-surface">{{ run.tenant_name }}</td>
                                 <td class="px-4 py-3 font-mono text-on-surface-variant">
                                     <div class="space-y-1">
@@ -703,7 +703,7 @@ const getStepStatusVariant = (status) => {
                 <div class="w-full max-w-4xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-2xl">
                     <div class="flex items-center justify-between border-b border-outline-variant p-4">
                         <div>
-                            <h3 class="text-lg font-bold text-primary">
+                            <h3 class="text-lg font-medium text-primary">
                                 Monitoring Cutover Run #{{ selectedRun.id }} — {{ selectedRun.tenant_name }}
                             </h3>
                             <p class="text-xs text-on-surface-variant">Suffix: {{ selectedRun.suffix }} | Mode: {{ selectedRun.is_dry_run ? 'Dry Run' : 'Live' }}</p>
@@ -714,7 +714,7 @@ const getStepStatusVariant = (status) => {
                     <div class="max-h-[80vh] overflow-y-auto space-y-4 p-4">
                         <!-- Step Progress Badges -->
                         <div v-if="selectedRun.steps && selectedRun.steps.length > 0" class="space-y-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-primary">Progress Tahapan Migrasi:</span>
+                            <span class="text-xs font-medium uppercase tracking-wider text-primary">Progress Tahapan Migrasi:</span>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                 <div v-for="step in selectedRun.steps" :key="step.name" class="rounded-lg border border-outline-variant p-2 text-xs">
                                     <div class="mb-1 flex items-center justify-between">
@@ -731,7 +731,7 @@ const getStepStatusVariant = (status) => {
                         <!-- Output Console Terminal Window -->
                         <div class="relative space-y-1">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-primary">Terminal Console Log Output:</span>
+                                <span class="text-xs font-medium text-primary">Terminal Console Log Output:</span>
                                 <span v-if="selectedRun.status === 'running'" class="animate-pulse text-xs font-medium text-tertiary">
                                     Live Polling Output...
                                 </span>

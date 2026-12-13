@@ -18,7 +18,7 @@ const rows = [
 <template>
     <AppWindow title="Kolektibilitas" active-section="pinjaman" context="plain">
         <div class="mb-3 flex items-center justify-between gap-2">
-            <p class="text-xs font-bold text-primary">Daftar tunggakan per umur</p>
+            <p class="text-xs font-medium text-primary">Daftar tunggakan per umur</p>
             <AppBadge tone="error-soft">4 perlu tindak lanjut</AppBadge>
         </div>
 
@@ -30,15 +30,15 @@ const rows = [
             >
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="flex items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums text-on-surface-variant">
+                        <p class="flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums text-on-surface-variant">
                             <AppIcon name="receipt_long" class="text-sm" />
                             {{ row.code }}
                         </p>
-                        <p class="text-xs font-bold leading-tight text-on-surface">{{ row.group }}</p>
+                        <p class="text-xs font-medium leading-tight text-on-surface">{{ row.group }}</p>
                     </div>
                     <div class="shrink-0 text-right">
                         <p class="font-mono text-[11px] tabular-nums whitespace-nowrap text-on-surface-variant">{{ row.days }} hari</p>
-                        <p class="font-mono text-xs font-bold tabular-nums whitespace-nowrap text-on-surface">{{ money(row.amount) }}</p>
+                        <p class="font-mono text-xs font-medium tabular-nums whitespace-nowrap text-on-surface">{{ money(row.amount) }}</p>
                     </div>
                 </div>
                 <div class="mt-2 flex flex-wrap items-center gap-2">

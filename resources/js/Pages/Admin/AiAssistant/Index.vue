@@ -764,7 +764,7 @@ onBeforeUnmount(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">AI Assistant Control Panel</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">AI Assistant Control Panel</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola Konfigurasi AI tunggal, Tools, Knowledge Base (RAG), Live Test Chat, dan Monitor Aktivitas Log In-Process.</p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -779,7 +779,7 @@ onBeforeUnmount(() => {
                         <AppIcon name="warning" tone="error" container-size="9" container-shape="pill" />
                         <div>
                             <div class="flex items-center gap-2">
-                                <p class="text-sm font-bold text-primary">Kunci global AI sedang OFF</p>
+                                <p class="text-sm font-medium text-primary">Kunci global AI sedang OFF</p>
                                 <AppBadge tone="error">Nonaktif</AppBadge>
                             </div>
                             <p class="mt-0.5 text-xs text-on-surface-variant">
@@ -801,7 +801,7 @@ onBeforeUnmount(() => {
             <AppCard v-if="flash">
                 <div class="flex items-center gap-3">
                     <div class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary-container text-secondary">✓</div>
-                    <p class="font-bold text-primary">{{ flash.message }}</p>
+                    <p class="font-medium text-primary">{{ flash.message }}</p>
                 </div>
             </AppCard>
 
@@ -819,7 +819,7 @@ onBeforeUnmount(() => {
                     <form class="space-y-5" @submit.prevent="saveConfiguration">
                         <header class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-bold text-primary">Konfigurasi AI</h2>
+                                <h2 class="text-lg font-medium text-primary">Konfigurasi AI</h2>
                                 <p class="mt-0.5 text-xs text-on-surface-variant">Satu konfigurasi untuk seluruh aplikasi SIDBM (persona, system prompt, tool aktif).</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -847,7 +847,7 @@ onBeforeUnmount(() => {
 
                         <div class="space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-primary">Tool Aktif</h3>
+                                <h3 class="text-sm font-medium uppercase tracking-wider text-primary">Tool Aktif</h3>
                                 <span class="text-xs text-on-surface-variant">{{ configurationToolIds.length }} dari {{ tools.length }} tool dipilih</span>
                             </div>
                             <p v-if="tools.length === 0" class="text-xs text-on-surface-variant">Belum ada tool terdaftar. Sinkronkan dari registry pada tab AI Tools.</p>
@@ -878,7 +878,7 @@ onBeforeUnmount(() => {
                 <AppCard>
                     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Tool Registry & Sinkronisasi</h2>
+                            <h2 class="text-lg font-medium text-primary">Tool Registry & Sinkronisasi</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Tools ter-register via <code class="rounded bg-surface-container px-1 py-0.5 text-xs">ToolHandler</code>. Sync dari codebase untuk materialisasi DB row.</p>
                         </div>
                         <AppButton icon="sync" :loading="toolSyncing" @click="syncTools">Sinkronkan dari Registry</AppButton>
@@ -900,7 +900,7 @@ onBeforeUnmount(() => {
                         empty-description="Klik Sinkronkan untuk menarik tool dari registry."
                     >
                         <template #cell-name="{ row }">
-                            <p class="font-mono text-xs font-bold text-primary">{{ row.name }}</p>
+                            <p class="font-mono text-xs font-medium text-primary">{{ row.name }}</p>
                             <p class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ row.description }}</p>
                         </template>
                         <template #cell-is_registered="{ row }">
@@ -936,7 +936,7 @@ onBeforeUnmount(() => {
             <div v-else-if="activeTab === 'knowledge'" class="space-y-6">
                 <AppCard>
                     <header class="mb-4">
-                        <h2 class="text-lg font-bold text-primary">Upload Dokumen RAG</h2>
+                        <h2 class="text-lg font-medium text-primary">Upload Dokumen RAG</h2>
                         <p class="mt-0.5 text-xs text-on-surface-variant">File akan di-chunk dan di-embed untuk retrieval.</p>
                     </header>
                     <form class="space-y-4" @submit.prevent="submitUpload">
@@ -952,7 +952,7 @@ onBeforeUnmount(() => {
                             >
                                 <AppIcon name="upload_file" class="text-2xl text-on-surface-variant" />
                                 <p class="text-sm text-on-surface-variant">
-                                    <span class="font-semibold text-primary">Klik untuk pilih</span> atau drop file di sini
+                                    <span class="font-medium text-primary">Klik untuk pilih</span> atau drop file di sini
                                 </p>
                                 <p class="text-xs text-on-surface-variant">PDF / DOCX / MD / HTML / TXT — maks 20 MB</p>
                                 <AppFileUpload
@@ -964,7 +964,7 @@ onBeforeUnmount(() => {
                                 />
                             </label>
                             <p v-if="uploadFileName" class="mt-2 text-xs text-on-surface-variant">
-                                Dipilih: <span class="font-semibold">{{ uploadFileName }}</span>
+                                Dipilih: <span class="font-medium">{{ uploadFileName }}</span>
                             </p>
                         </div>
                         <p v-if="uploadResult" class="text-xs" :class="uploadResult.ok ? 'text-success' : 'text-error'">{{ uploadResult.message }}</p>
@@ -977,7 +977,7 @@ onBeforeUnmount(() => {
                 <AppCard>
                     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Dokumen Terupload</h2>
+                            <h2 class="text-lg font-medium text-primary">Dokumen Terupload</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Total {{ docs.items.length }} dokumen aktif.</p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1002,7 +1002,7 @@ onBeforeUnmount(() => {
                         empty-description="Upload file di atas untuk mulai membangun knowledge base."
                     >
                         <template #cell-title="{ row }">
-                            <p class="font-semibold text-primary">{{ row.title }}</p>
+                            <p class="font-medium text-primary">{{ row.title }}</p>
                             <p v-if="row.preview" class="mt-0.5 line-clamp-1 text-xs text-on-surface-variant">{{ row.preview }}</p>
                         </template>
                         <template #cell-format="{ row }">
@@ -1025,7 +1025,7 @@ onBeforeUnmount(() => {
                 <AppCard>
                     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-primary">Test Chat</h2>
+                            <h2 class="text-lg font-medium text-primary">Test Chat</h2>
                             <p class="mt-0.5 text-xs text-on-surface-variant">Streaming SSE ke AgentLoop in-process.</p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1049,9 +1049,9 @@ onBeforeUnmount(() => {
                                 <template v-if="msg.role === 'user' || msg.role === 'error'">{{ msg.content }}</template>
                                 <div v-else class="flex flex-col gap-2">
                                     <template v-for="block in blocksFor(msg)" :key="block.id">
-                                        <h1 v-if="block.type === 'heading' && block.level === 1" class="text-base font-bold">{{ block.text }}</h1>
-                                        <h2 v-else-if="block.type === 'heading' && block.level === 2" class="text-sm font-bold">{{ block.text }}</h2>
-                                        <h3 v-else-if="block.type === 'heading' && block.level === 3" class="text-sm font-semibold">{{ block.text }}</h3>
+                                        <h1 v-if="block.type === 'heading' && block.level === 1" class="text-base font-medium">{{ block.text }}</h1>
+                                        <h2 v-else-if="block.type === 'heading' && block.level === 2" class="text-sm font-medium">{{ block.text }}</h2>
+                                        <h3 v-else-if="block.type === 'heading' && block.level === 3" class="text-sm font-medium">{{ block.text }}</h3>
                                         <!-- eslint-disable-next-line vue/no-v-html -->
                                         <div v-else-if="block.type === 'paragraph' || block.type === 'code'" class="assistant-md-body" v-html="block.html" />
                                         <ArtifactCard v-else-if="block.type === 'artifact'" :block="block" @open="openArtifact(block)" />
@@ -1094,7 +1094,7 @@ onBeforeUnmount(() => {
             <div v-else-if="activeTab === 'activity'" class="space-y-6">
                 <AppCard>
                     <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h2 class="text-lg font-bold text-primary">Percakapan Terbaru</h2>
+                        <h2 class="text-lg font-medium text-primary">Percakapan Terbaru</h2>
                         <AppButton type="button" variant="secondary" size="compact" icon="refresh" :loading="conversations.loading" @click="fetchConversations">
                             Refresh
                         </AppButton>
@@ -1122,7 +1122,7 @@ onBeforeUnmount(() => {
 
                 <AppCard>
                     <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h2 class="text-lg font-bold text-primary">Audit Log</h2>
+                        <h2 class="text-lg font-medium text-primary">Audit Log</h2>
                         <AppButton type="button" variant="secondary" size="compact" icon="refresh" :loading="auditLogs.loading" @click="fetchAuditLogs">
                             Refresh
                         </AppButton>
@@ -1157,21 +1157,21 @@ onBeforeUnmount(() => {
             <AppModal v-if="toolModal.tool" v-model="toolModal.open" :title="toolModal.tool.name" size="lg">
                 <div class="space-y-4">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Description</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Description</p>
                         <p class="mt-1 text-sm">{{ toolModal.tool.description }}</p>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Registry</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Registry</p>
                             <p class="mt-1"><AppBadge :tone="toolModal.tool.is_registered ? 'success' : 'warning'">{{ toolModal.tool.is_registered ? 'Terdaftar' : 'Tertinggal' }}</AppBadge></p>
                         </div>
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Konfirmasi</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Konfirmasi</p>
                             <p class="mt-1"><AppBadge :tone="toolModal.tool.requires_confirmation ? 'warning' : 'neutral'">{{ toolModal.tool.requires_confirmation ? 'Wajib konfirmasi' : 'Otomatis' }}</AppBadge></p>
                         </div>
                     </div>
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">JSON Schema</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">JSON Schema</p>
                         <pre class="mt-2 max-h-80 overflow-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-3 font-mono text-xs">{{ JSON.stringify(toolModal.tool.json_schema, null, 2) }}</pre>
                     </div>
                 </div>
@@ -1185,12 +1185,12 @@ onBeforeUnmount(() => {
                 <div class="space-y-4">
                     <div class="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Format</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Format</p>
                             <p class="mt-1 font-mono">{{ docModal.doc.format }}</p>
                         </div>
                     </div>
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Chunks ({{ docModal.doc.chunks.length }})</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Chunks ({{ docModal.doc.chunks.length }})</p>
                         <div class="mt-2 max-h-96 space-y-2 overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
                             <div v-for="chunk in docModal.doc.chunks" :key="chunk.id" class="rounded-lg border border-outline-variant bg-surface p-3">
                                 <div class="flex items-center justify-between text-xs text-on-surface-variant">
@@ -1214,7 +1214,7 @@ onBeforeUnmount(() => {
             <Transition name="fade">
                 <div v-if="toast" class="fixed bottom-6 right-6 z-50 max-w-sm rounded-xl border p-4 shadow-lg"
                     :class="toast.tone === 'error' ? 'border-error/30 bg-error-container text-error' : 'border-secondary/30 bg-secondary-container text-secondary'">
-                    <p class="text-sm font-semibold">{{ toast.message }}</p>
+                    <p class="text-sm font-medium">{{ toast.message }}</p>
                 </div>
             </Transition>
         </div>

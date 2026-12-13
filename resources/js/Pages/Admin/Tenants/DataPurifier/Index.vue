@@ -186,17 +186,17 @@ function submitResetTraining() {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-semibold text-primary">
+                    <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-medium text-primary">
                         ← Kembali ke detail tenant
                     </Link>
                     <div class="mt-2 flex flex-wrap items-center gap-3">
-                        <h1 class="text-2xl font-bold text-primary">Data Purifier &amp; Siklus Pelatihan</h1>
+                        <h1 class="text-2xl font-medium text-primary">Data Purifier &amp; Siklus Pelatihan</h1>
                         <AppBadge :tone="tenant.is_training_mode ? 'warning' : 'success'">
                             {{ tenant.is_training_mode ? 'Mode Pelatihan' : 'Mode Live' }}
                         </AppBadge>
                     </div>
                     <p class="mt-1 text-sm text-on-surface-variant">
-                        Tenant: <span class="font-bold text-primary">{{ tenant.name }}</span> ({{ tenant.code }}) · Isolasi dan pembersihan transaksi uji coba secara presisi.
+                        Tenant: <span class="font-medium text-primary">{{ tenant.name }}</span> ({{ tenant.code }}) · Isolasi dan pembersihan transaksi uji coba secara presisi.
                     </p>
                 </div>
             </header>
@@ -210,7 +210,7 @@ function submitResetTraining() {
                                 class="inline-block size-3 rounded-full"
                                 :class="tenant.is_training_mode ? 'bg-warning animate-pulse' : tenant.has_completed_training ? 'bg-secondary' : 'bg-outline'"
                             />
-                            <h2 class="text-lg font-bold text-primary">
+                            <h2 class="text-lg font-medium text-primary">
                                 Status:
                                 <span v-if="tenant.is_training_mode" class="text-warning">Mode Pelatihan Aktif</span>
                                 <span v-else-if="tenant.has_completed_training" class="text-secondary">Mode Live / Produksi (Pelatihan Selesai)</span>
@@ -218,11 +218,11 @@ function submitResetTraining() {
                             </h2>
                         </div>
                         <p v-if="tenant.is_training_mode" class="text-xs text-on-surface-variant">
-                            Sesi dimulai pada <span class="font-semibold text-primary">{{ formatDate(tenant.training_started_at) }}</span>.
+                            Sesi dimulai pada <span class="font-medium text-primary">{{ formatDate(tenant.training_started_at) }}</span>.
                             Seluruh transaksi yang di-input pada periode ini tercatat sebagai data pelatihan (total: {{ stats.training_transactions_count }} transaksi).
                         </p>
                         <p v-else-if="tenant.has_completed_training" class="text-xs text-on-surface-variant">
-                            Pelatihan diselesaikan pada <span class="font-semibold text-primary">{{ formatDate(tenant.training_ended_at) }}</span>.
+                            Pelatihan diselesaikan pada <span class="font-medium text-primary">{{ formatDate(tenant.training_ended_at) }}</span>.
                             Tenant saat ini beroperasi normal (Fitur reset transaksi terkunci demi keamanan data operasional).
                         </p>
                         <p v-else class="text-xs text-on-surface-variant">
@@ -280,23 +280,23 @@ function submitResetTraining() {
             <!-- Stat Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Transaksi</p>
-                    <p class="mt-2 text-3xl font-bold text-primary">{{ stats.total_transactions }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Transaksi</p>
+                    <p class="mt-2 text-3xl font-medium text-primary">{{ stats.total_transactions }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Keseluruhan di database shard</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-warning">Transaksi Sesi Pelatihan</p>
-                    <p class="mt-2 text-3xl font-bold text-warning">{{ stats.training_transactions_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-warning">Transaksi Sesi Pelatihan</p>
+                    <p class="mt-2 text-3xl font-medium text-warning">{{ stats.training_transactions_count }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Dalam batas waktu pelatihan</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Jurnal Reversal</p>
-                    <p class="mt-2 text-3xl font-bold text-error">{{ stats.reversal_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jurnal Reversal</p>
+                    <p class="mt-2 text-3xl font-medium text-error">{{ stats.reversal_count }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Jurnal pembalik di buku besar</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-secondary">Saldo Awal &amp; Master</p>
-                    <p class="mt-2 text-3xl font-bold text-secondary">{{ stats.opening_balances_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-secondary">Saldo Awal &amp; Master</p>
+                    <p class="mt-2 text-3xl font-medium text-secondary">{{ stats.opening_balances_count }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">100% Terlindungi &amp; Utuh</p>
                 </AppCard>
             </div>
@@ -323,11 +323,11 @@ function submitResetTraining() {
                 class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/30 bg-error-container/20 px-4 py-3 shadow-sm"
             >
                 <div class="flex items-center gap-3">
-                    <span class="inline-flex size-7 items-center justify-center rounded-full bg-error text-xs font-bold text-on-error">
+                    <span class="inline-flex size-7 items-center justify-center rounded-full bg-error text-xs font-medium text-on-error">
                         {{ selectedRowIds.length }}
                     </span>
                     <div>
-                        <p class="text-sm font-bold text-primary">{{ selectedRowIds.length }} transaksi dipilih untuk di-purge</p>
+                        <p class="text-sm font-medium text-primary">{{ selectedRowIds.length }} transaksi dipilih untuk di-purge</p>
                         <p class="text-xs text-on-surface-variant">Total nominal: {{ money(selectedTotalAmount) }}</p>
                     </div>
                 </div>
@@ -372,13 +372,13 @@ function submitResetTraining() {
                                         @update:model-value="toggleSelectAll"
                                     />
                                 </th>
-                                <th class="whitespace-nowrap px-4 py-3 font-semibold">No / ID</th>
-                                <th class="whitespace-nowrap px-4 py-3 font-semibold">Tanggal</th>
-                                <th class="whitespace-nowrap px-4 py-3 font-semibold">Kategori</th>
-                                <th class="whitespace-nowrap px-4 py-3 font-semibold">Sumber</th>
-                                <th class="px-4 py-3 font-semibold">Uraian</th>
-                                <th class="whitespace-nowrap px-4 py-3 text-right font-semibold">Nominal</th>
-                                <th class="whitespace-nowrap px-4 py-3 text-center font-semibold">Status</th>
+                                <th class="whitespace-nowrap px-4 py-3 font-medium">No / ID</th>
+                                <th class="whitespace-nowrap px-4 py-3 font-medium">Tanggal</th>
+                                <th class="whitespace-nowrap px-4 py-3 font-medium">Kategori</th>
+                                <th class="whitespace-nowrap px-4 py-3 font-medium">Sumber</th>
+                                <th class="px-4 py-3 font-medium">Uraian</th>
+                                <th class="whitespace-nowrap px-4 py-3 text-right font-medium">Nominal</th>
+                                <th class="whitespace-nowrap px-4 py-3 text-center font-medium">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
@@ -401,7 +401,7 @@ function submitResetTraining() {
                                     />
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 align-top font-mono text-xs">
-                                    <span class="font-bold text-primary">{{ row.journal_number }}</span>
+                                    <span class="font-medium text-primary">{{ row.journal_number }}</span>
                                     <span class="block text-[11px] text-on-surface-variant">#{{ row.id }}</span>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 align-top text-xs text-on-surface-variant">
@@ -418,13 +418,13 @@ function submitResetTraining() {
                                 <td class="px-4 py-3 align-top">
                                     <p class="font-medium text-primary">{{ row.description || '—' }}</p>
                                     <p v-if="row.is_reversal && row.source_row_id" class="mt-0.5 text-xs text-on-surface-variant">
-                                        Pembalik dari jurnal <span class="font-semibold text-primary">#{{ row.source_row_id }}</span>
+                                        Pembalik dari jurnal <span class="font-medium text-primary">#{{ row.source_row_id }}</span>
                                     </p>
                                     <p v-else-if="row.already_reversed && row.reversal_id" class="mt-0.5 text-xs text-error">
-                                        Telah dibatalkan oleh jurnal <span class="font-semibold">#{{ row.reversal_id }}</span>
+                                        Telah dibatalkan oleh jurnal <span class="font-medium">#{{ row.reversal_id }}</span>
                                     </p>
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-right align-top font-mono text-sm font-semibold text-primary">
+                                <td class="whitespace-nowrap px-4 py-3 text-right align-top font-mono text-sm font-medium text-primary">
                                     {{ money(row.amount) }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-center align-top">
@@ -470,9 +470,9 @@ function submitResetTraining() {
             <AppModal v-model="purgeModalOpen" title="Konfirmasi Hard Delete (Purge Transaksi)">
                 <form class="space-y-4" @submit.prevent="submitPurge">
                     <div class="rounded-xl border border-error/40 bg-error-container/20 p-4">
-                        <p class="text-sm font-semibold text-error">Peringatan: Penghapusan Permanen (Hard Delete)</p>
+                        <p class="text-sm font-medium text-error">Peringatan: Penghapusan Permanen (Hard Delete)</p>
                         <p class="mt-1 text-xs text-on-surface-variant">
-                            Sebanyak <span class="font-bold text-primary">{{ selectedRowIds.length }} transaksi</span>
+                            Sebanyak <span class="font-medium text-primary">{{ selectedRowIds.length }} transaksi</span>
                             akan <strong>dihapus bersih dari basis data</strong> (termasuk baris jurnal dan catatan angsuran).
                             Transaksi ini tidak akan muncul lagi di buku besar maupun laporan keuangan.
                         </p>
@@ -496,15 +496,15 @@ function submitResetTraining() {
             <AppModal v-model="resetModalOpen" title="Reset Transaksi Sesi Pelatihan">
                 <form class="space-y-4" @submit.prevent="submitResetTraining">
                     <div class="rounded-xl border border-error/40 bg-error-container/20 p-4">
-                        <p class="text-sm font-semibold text-error">Pembersihan Transaksi Sesi Pelatihan</p>
+                        <p class="text-sm font-medium text-error">Pembersihan Transaksi Sesi Pelatihan</p>
                         <p class="mt-1 text-xs text-on-surface-variant">
-                            Sistem akan menghapus seluruh <span class="font-bold text-primary">{{ stats.training_transactions_count }} transaksi</span>
-                            yang dibuat sejak sesi pelatihan dimulai (<span class="font-semibold">{{ formatDate(tenant.training_started_at) }}</span>).
+                            Sistem akan menghapus seluruh <span class="font-medium text-primary">{{ stats.training_transactions_count }} transaksi</span>
+                            yang dibuat sejak sesi pelatihan dimulai (<span class="font-medium">{{ formatDate(tenant.training_started_at) }}</span>).
                         </p>
                     </div>
 
                     <div class="rounded-xl bg-surface-container-low p-3 text-xs text-on-surface-variant space-y-1.5">
-                        <p class="font-bold text-secondary">Data yang TETAP UTUH &amp; TERLINDUNGI:</p>
+                        <p class="font-medium text-secondary">Data yang TETAP UTUH &amp; TERLINDUNGI:</p>
                         <ul class="list-disc pl-4 space-y-0.5">
                             <li>Saldo Awal Akun (`account_opening_balances`)</li>
                             <li>Bagan Akun &amp; Master COA (`accounts`)</li>
@@ -515,8 +515,8 @@ function submitResetTraining() {
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="text-xs font-semibold text-primary">
-                            Ketik <code class="rounded bg-error-container px-1 py-0.5 text-error font-bold">RESET</code> untuk konfirmasi:
+                        <label class="text-xs font-medium text-primary">
+                            Ketik <code class="rounded bg-error-container px-1 py-0.5 text-error font-medium">RESET</code> untuk konfirmasi:
                         </label>
                         <AppInput v-model="resetConfirmText" placeholder="RESET" />
                     </div>
@@ -540,7 +540,7 @@ function submitResetTraining() {
             <AppModal v-model="endTrainingModalOpen" title="Selesaikan Pelatihan &amp; Masuk Mode Live">
                 <form class="space-y-4" @submit.prevent="submitEndTraining">
                     <div class="rounded-xl border border-secondary/40 bg-secondary-container/20 p-4">
-                        <p class="text-sm font-semibold text-secondary">Beralih ke Mode Live / Produksi</p>
+                        <p class="text-sm font-medium text-secondary">Beralih ke Mode Live / Produksi</p>
                         <p class="mt-1 text-xs text-on-surface-variant">
                             Setelah masuk Mode Live, tenant akan beroperasi secara resmi dan fitur reset pelatihan akan <strong>dikunci otomatis</strong> demi keamanan.
                         </p>

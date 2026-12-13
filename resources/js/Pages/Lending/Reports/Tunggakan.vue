@@ -98,8 +98,8 @@ function villageLoanCount(village) {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Tunggakan Pinjaman</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Tunggakan Pinjaman</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Pinjaman aktif dengan tunggakan pokok dan/atau jasa per produk &amp; desa — {{ period_label }}
                     </p>
@@ -113,16 +113,16 @@ function villageLoanCount(village) {
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.loans_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.loans_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tunggakan Pokok</p>
-                    <p class="mt-2 text-2xl font-bold text-error">{{ formatMoney(totals.tunggakan_pokok) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tunggakan Pokok</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ formatMoney(totals.tunggakan_pokok) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tunggakan Jasa</p>
-                    <p class="mt-2 text-2xl font-bold text-error">{{ formatMoney(totals.tunggakan_jasa) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Tunggakan Jasa</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ formatMoney(totals.tunggakan_jasa) }}</p>
                 </AppCard>
             </div>
 
@@ -144,7 +144,7 @@ function villageLoanCount(village) {
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold text-on-surface">{{ prod.product_name }}</h2>
+                        <h2 class="text-lg font-medium text-on-surface">{{ prod.product_name }}</h2>
                         <p class="text-xs text-on-surface-variant">Kode Produk: {{ prod.product_code }} · Akad: {{ prod.method_label || '-' }}</p>
                     </div>
                     <AppBadge tone="error-soft">{{ formatMoney(prod.totals.tunggakan_pokok + prod.totals.tunggakan_jasa) }}</AppBadge>
@@ -153,7 +153,7 @@ function villageLoanCount(village) {
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
                     <AppCard class="overflow-x-auto p-0">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
-                            <p class="text-xs font-semibold text-on-surface">
+                            <p class="text-xs font-medium text-on-surface">
                                 {{ village.village_code }}. {{ village.village_name }}
                             </p>
                             <AppBadge tone="neutral">{{ villageLoanCount(village) }} Pinjaman</AppBadge>
@@ -163,23 +163,23 @@ function villageLoanCount(village) {
                         <table class="w-full border-collapse text-left text-xs">
                             <thead class="bg-surface-container-low text-on-surface-variant">
                                 <tr>
-                                    <th class="p-3 font-semibold">No</th>
-                                    <th class="p-3 font-semibold">Kelompok - Loan ID.</th>
-                                    <th class="p-3 font-semibold">Telpon</th>
-                                    <th class="p-3 text-center font-semibold">Angg.</th>
-                                    <th class="p-3 text-center font-semibold">Tgl Cair</th>
-                                    <th class="p-3 text-center font-semibold">Tempo</th>
-                                    <th class="p-3 text-right font-semibold">Alokasi</th>
-                                    <th class="p-3 text-right font-semibold">Saldo</th>
-                                    <th class="p-3 text-right font-semibold">Tunggakan Pokok</th>
-                                    <th class="p-3 text-right font-semibold">Tunggakan Jasa</th>
+                                    <th class="p-3 font-medium">No</th>
+                                    <th class="p-3 font-medium">Kelompok - Loan ID.</th>
+                                    <th class="p-3 font-medium">Telpon</th>
+                                    <th class="p-3 text-center font-medium">Angg.</th>
+                                    <th class="p-3 text-center font-medium">Tgl Cair</th>
+                                    <th class="p-3 text-center font-medium">Tempo</th>
+                                    <th class="p-3 text-right font-medium">Alokasi</th>
+                                    <th class="p-3 text-right font-medium">Saldo</th>
+                                    <th class="p-3 text-right font-medium">Tunggakan Pokok</th>
+                                    <th class="p-3 text-right font-medium">Tunggakan Jasa</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant/20">
                                 <tr v-for="(loan, idx) in village.loans" :key="loan.loan_id" class="hover:bg-surface-container-low">
                                     <td class="p-3 text-on-surface-variant">{{ idx + 1 }}</td>
                                     <td class="p-3">
-                                        <p class="font-semibold text-on-surface">{{ loan.group_name }}</p>
+                                        <p class="font-medium text-on-surface">{{ loan.group_name }}</p>
                                         <p class="text-[11px] text-on-surface-variant">{{ loan.ketua }} · #{{ loan.loan_id }}</p>
                                     </td>
                                     <td class="p-3 text-on-surface-variant">{{ loan.phone }}</td>
@@ -188,11 +188,11 @@ function villageLoanCount(village) {
                                     <td class="p-3 text-center text-on-surface-variant">{{ loan.tempo_label }}</td>
                                     <td class="p-3 text-right text-on-surface-variant">{{ formatMoney(loan.alokasi) }}</td>
                                     <td class="p-3 text-right text-on-surface-variant">{{ formatMoney(loan.saldo) }}</td>
-                                    <td class="p-3 text-right font-semibold text-error">{{ formatMoney(loan.tunggakan_pokok) }}</td>
-                                    <td class="p-3 text-right font-semibold text-error">{{ formatMoney(loan.tunggakan_jasa) }}</td>
+                                    <td class="p-3 text-right font-medium text-error">{{ formatMoney(loan.tunggakan_pokok) }}</td>
+                                    <td class="p-3 text-right font-medium text-error">{{ formatMoney(loan.tunggakan_jasa) }}</td>
                                 </tr>
                             </tbody>
-                            <tfoot class="bg-surface-container-low font-bold text-on-surface">
+                            <tfoot class="bg-surface-container-low font-medium text-on-surface">
                                 <tr class="border-t border-outline-variant/40">
                                     <td colspan="6" class="p-3">Jumlah {{ village.village_name }}</td>
                                     <td class="p-3 text-right">{{ formatMoney(village.subtotal.alokasi) }}</td>
@@ -207,23 +207,23 @@ function villageLoanCount(village) {
 
                 <AppCard class="bg-surface-container-low">
                     <div class="flex flex-wrap items-center justify-between gap-4">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total {{ prod.product_code }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total {{ prod.product_code }}</p>
                         <div class="flex flex-wrap items-center gap-6">
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Alokasi</p>
-                                <p class="text-sm font-bold text-on-surface">{{ formatMoney(prod.totals.alokasi) }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ formatMoney(prod.totals.alokasi) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Saldo</p>
-                                <p class="text-sm font-bold text-on-surface">{{ formatMoney(prod.totals.saldo) }}</p>
+                                <p class="text-sm font-medium text-on-surface">{{ formatMoney(prod.totals.saldo) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Tunggakan Pokok</p>
-                                <p class="text-sm font-bold text-error">{{ formatMoney(prod.totals.tunggakan_pokok) }}</p>
+                                <p class="text-sm font-medium text-error">{{ formatMoney(prod.totals.tunggakan_pokok) }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[11px] text-on-surface-variant">Tunggakan Jasa</p>
-                                <p class="text-sm font-bold text-error">{{ formatMoney(prod.totals.tunggakan_jasa) }}</p>
+                                <p class="text-sm font-medium text-error">{{ formatMoney(prod.totals.tunggakan_jasa) }}</p>
                             </div>
                         </div>
                     </div>
@@ -233,17 +233,17 @@ function villageLoanCount(village) {
             <AppCard v-if="products.length" class="bg-surface-container-low">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Grand Total</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Grand Total</p>
                         <p class="mt-1 text-sm text-on-surface">{{ totals.loans_count }} pinjaman menunggak</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-6">
                         <div class="text-right">
                             <p class="text-[11px] text-on-surface-variant">Tunggakan Pokok</p>
-                            <p class="text-2xl font-bold text-error">{{ formatMoney(totals.tunggakan_pokok) }}</p>
+                            <p class="text-2xl font-medium text-error">{{ formatMoney(totals.tunggakan_pokok) }}</p>
                         </div>
                         <div class="text-right">
                             <p class="text-[11px] text-on-surface-variant">Tunggakan Jasa</p>
-                            <p class="text-2xl font-bold text-error">{{ formatMoney(totals.tunggakan_jasa) }}</p>
+                            <p class="text-2xl font-medium text-error">{{ formatMoney(totals.tunggakan_jasa) }}</p>
                         </div>
                     </div>
                 </div>

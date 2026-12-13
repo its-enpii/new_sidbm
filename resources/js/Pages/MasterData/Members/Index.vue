@@ -66,7 +66,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Anggota</h1>
+                    <h1 class="text-2xl font-medium text-primary">Anggota</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola data anggota tenant.</p>
                 </div>
                 <div v-if="can('members.manage')" class="flex items-center gap-2">
@@ -114,7 +114,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                 />
             </div>
             <AppCard :padded="false"><div class="p-6"><SmartDataTable :rows="members.data" :columns="columns" :pagination="members" url="/master-data/members" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari anggota" search-placeholder="NIK, nama, atau nomor HP" empty-title="Belum ada anggota" empty-description="Tambahkan anggota untuk mulai mengelola data anggota."><template #cell-name="{ row }">
-                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="font-medium text-primary">{{ row.name }}</span>
                         </template>
                         <template #cell-village="{ row }">
                             <span>{{ row.village?.name || '—' }}</span>

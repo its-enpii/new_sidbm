@@ -259,10 +259,10 @@ const uploadLoans = () => {
             <header class="rounded-2xl bg-gradient-to-r from-primary to-primary-deep p-6 text-on-primary shadow-xl">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <span class="inline-block rounded-full bg-primary-container px-3 py-1 text-xs font-semibold uppercase tracking-wider text-on-primary-container">
+                        <span class="inline-block rounded-full bg-primary-container px-3 py-1 text-xs font-medium uppercase tracking-wider text-on-primary-container">
                             Pusat Onboarding Tenant Baru
                         </span>
-                        <h1 class="mt-2 text-2xl font-bold">Migrasi Data & Saldo Awal Mandiri</h1>
+                        <h1 class="mt-2 text-2xl font-medium">Migrasi Data & Saldo Awal Mandiri</h1>
                         <p class="mt-1 max-w-2xl text-sm text-on-primary-container">
                             Impor neraca keuangan awal, daftar kelompok, keanggotaan, dan portofolio pinjaman aktif beserta akumulasi angsurannya.
                         </p>
@@ -286,11 +286,11 @@ const uploadLoans = () => {
                     <template #header>
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>
-                                <h2 class="text-lg font-semibold text-primary">Form Neraca Saldo Awal Akun COA</h2>
+                                <h2 class="text-lg font-medium text-primary">Form Neraca Saldo Awal Akun COA</h2>
                                 <p class="text-xs text-on-surface-variant">Masukkan nilai saldo pada tanggal awal konversi operasional aplikasi.</p>
                             </div>
                             <div class="flex items-center space-x-3">
-                                <label class="text-xs font-semibold text-on-surface">Tanggal Saldo Awal:</label>
+                                <label class="text-xs font-medium text-on-surface">Tanggal Saldo Awal:</label>
                                 <AppDatePicker
                                     v-model="asOfDate"
                                     label="Tanggal Saldo Awal"
@@ -306,7 +306,7 @@ const uploadLoans = () => {
                             <div class="flex items-center space-x-4">
                                 <div class="text-2xl">{{ isBalanced ? '?' : '??' }}</div>
                                 <div>
-                                    <h3 class="text-sm font-bold text-primary">
+                                    <h3 class="text-sm font-medium text-primary">
                                         Status Saldo Awal: {{ isBalanced ? 'SEIMBANG (BALANCED)' : 'BELUM SEIMBANG' }}
                                     </h3>
                                     <p class="text-xs text-on-surface-variant">
@@ -327,16 +327,16 @@ const uploadLoans = () => {
                         <table class="min-w-full divide-y divide-outline-variant">
                             <thead class="bg-surface-container-low">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold text-on-surface">Kode Akun</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold text-on-surface">Nama Akun (COA)</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold text-on-surface">Kategori</th>
-                                    <th class="px-4 py-3 text-right text-xs font-semibold text-on-surface">Saldo Debit (Rp)</th>
-                                    <th class="px-4 py-3 text-right text-xs font-semibold text-on-surface">Saldo Kredit (Rp)</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-on-surface">Kode Akun</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-on-surface">Nama Akun (COA)</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-on-surface">Kategori</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-on-surface">Saldo Debit (Rp)</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-on-surface">Saldo Kredit (Rp)</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant">
                                 <tr v-for="line in balanceLines" :key="line.account_row_id" class="hover:bg-surface-container-low">
-                                    <td class="px-4 py-2.5 text-xs font-mono font-bold text-primary">{{ line.code }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-mono font-medium text-primary">{{ line.code }}</td>
                                     <td class="px-4 py-2.5 text-xs font-medium text-on-surface">{{ line.name }}</td>
                                     <td class="px-4 py-2.5 text-xs text-on-surface-variant uppercase">{{ line.account_type }}</td>
                                     <td class="px-4 py-2 text-right">
@@ -361,7 +361,7 @@ const uploadLoans = () => {
                                     </td>
                                 </tr>
                             </tbody>
-                            <tfoot class="bg-surface-container font-bold text-xs">
+                            <tfoot class="bg-surface-container font-medium text-xs">
                                 <tr>
                                     <td colspan="3" class="px-4 py-3 text-right text-primary">TOTAL SALDO AWAL:</td>
                                     <td class="px-4 py-3 text-right text-secondary font-mono">Rp {{ formatMoney(totalDebit) }}</td>
@@ -389,7 +389,7 @@ const uploadLoans = () => {
                 <!-- Impor Anggota -->
                 <AppCard>
                     <template #header>
-                        <h2 class="text-lg font-semibold text-primary">Impor Massal Anggota</h2>
+                        <h2 class="text-lg font-medium text-primary">Impor Massal Anggota</h2>
                     </template>
                     <form @submit.prevent="uploadMembers" class="space-y-4">
                         <p class="text-xs text-on-surface-variant">
@@ -401,7 +401,7 @@ const uploadLoans = () => {
                             accept=".csv"
                         />
                         <div class="flex justify-between items-center pt-2">
-                            <a :href="`${baseUrl}/onboarding/templates/anggota`" class="text-xs text-secondary hover:underline font-semibold">
+                            <a :href="`${baseUrl}/onboarding/templates/anggota`" class="text-xs text-secondary hover:underline font-medium">
                                 <AppIcon name="download" class="text-base" />
                                 Download Template CSV Anggota
                             </a>
@@ -415,7 +415,7 @@ const uploadLoans = () => {
                 <!-- Impor Kelompok -->
                 <AppCard>
                     <template #header>
-                        <h2 class="text-lg font-semibold text-primary">Impor Massal Kelompok</h2>
+                        <h2 class="text-lg font-medium text-primary">Impor Massal Kelompok</h2>
                     </template>
                     <form @submit.prevent="uploadGroups" class="space-y-4">
                         <p class="text-xs text-on-surface-variant">
@@ -427,7 +427,7 @@ const uploadLoans = () => {
                             accept=".csv"
                         />
                         <div class="flex justify-between items-center pt-2">
-                            <a :href="`${baseUrl}/onboarding/templates/kelompok`" class="text-xs text-secondary hover:underline font-semibold">
+                            <a :href="`${baseUrl}/onboarding/templates/kelompok`" class="text-xs text-secondary hover:underline font-medium">
                                 Download Template CSV Kelompok
                             </a>
                             <AppButton type="submit" variant="primary" size="sm" :disabled="!groupFileForm.file || groupFileForm.processing">
@@ -442,7 +442,7 @@ const uploadLoans = () => {
             <div v-if="activeTab === 'loans'" class="space-y-6">
                 <AppCard>
                     <template #header>
-                        <h2 class="text-lg font-semibold text-primary">Impor Portofolio Pinjaman Aktif & Akumulasi Realisasi Angsuran</h2>
+                        <h2 class="text-lg font-medium text-primary">Impor Portofolio Pinjaman Aktif & Akumulasi Realisasi Angsuran</h2>
                     </template>
                     <div class="space-y-4 text-xs text-on-surface-variant">
                         <p>
@@ -450,10 +450,10 @@ const uploadLoans = () => {
                         </p>
 
                         <div class="rounded-lg bg-secondary-container p-4 border border-secondary text-on-secondary-container">
-                            <h4 class="font-bold text-sm">?? Alokasi Otomatis Angsuran Terbayar:</h4>
+                            <h4 class="font-medium text-sm">?? Alokasi Otomatis Angsuran Terbayar:</h4>
                             <ul class="list-disc pl-5 mt-1 space-y-1">
-                                <li>Nilai <code class="font-mono font-bold">akumulasi_pokok_dibayar</code> dan <code class="font-mono font-bold">akumulasi_bunga_dibayar</code> diisi total akumulasi pembayaran hingga saat migrasi.</li>
-                                <li>Sistem membagi jadwal angsuran 1..N bulan dan mengisi status <span class="font-bold text-secondary">Lunas (Paid)</span> untuk bulan-bulan yang sudah tercukupi.</li>
+                                <li>Nilai <code class="font-mono font-medium">akumulasi_pokok_dibayar</code> dan <code class="font-mono font-medium">akumulasi_bunga_dibayar</code> diisi total akumulasi pembayaran hingga saat migrasi.</li>
+                                <li>Sistem membagi jadwal angsuran 1..N bulan dan mengisi status <span class="font-medium text-secondary">Lunas (Paid)</span> untuk bulan-bulan yang sudah tercukupi.</li>
                                 <li>Sisa pokok & sisa bunga yang belum terbayar akan otomatis masuk ke tagihan berjalan.</li>
                             </ul>
                         </div>
@@ -465,7 +465,7 @@ const uploadLoans = () => {
                                 accept=".csv"
                             />
                             <div class="flex justify-between items-center pt-2">
-                                <a :href="`${baseUrl}/onboarding/templates/pinjaman-aktif`" class="text-xs text-secondary hover:underline font-semibold">
+                                <a :href="`${baseUrl}/onboarding/templates/pinjaman-aktif`" class="text-xs text-secondary hover:underline font-medium">
                                     Download Format Template CSV Pinjaman Aktif (.csv)
                                 </a>
                                 <AppButton type="submit" variant="primary" size="sm" :disabled="!loanFileForm.file || loanFileForm.processing">
@@ -480,33 +480,33 @@ const uploadLoans = () => {
             <!-- TAB 4: Download Seluruh Template -->
             <div v-if="activeTab === 'templates'" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <AppCard class="hover:border-primary transition-colors">
-                    <h3 class="font-bold text-sm text-primary">1. Template Saldo Awal</h3>
+                    <h3 class="font-medium text-sm text-primary">1. Template Saldo Awal</h3>
                     <p class="text-xs text-on-surface-variant mt-1">Format neraca saldo awal akun COA debit/kredit.</p>
-                    <a :href="`${baseUrl}/onboarding/templates/saldo-awal`" class="mt-4 inline-block text-xs font-semibold text-secondary">?? Download CSV Template</a>
+                    <a :href="`${baseUrl}/onboarding/templates/saldo-awal`" class="mt-4 inline-block text-xs font-medium text-secondary">?? Download CSV Template</a>
                 </AppCard>
 
                 <AppCard class="hover:border-primary transition-colors">
-                    <h3 class="font-bold text-sm text-primary">2. Template Anggota</h3>
+                    <h3 class="font-medium text-sm text-primary">2. Template Anggota</h3>
                     <p class="text-xs text-on-surface-variant mt-1">Format data NIK, Nama, Alamat, Desa, Phone.</p>
-                    <a :href="`${baseUrl}/onboarding/templates/anggota`" class="mt-4 inline-block text-xs font-semibold text-secondary">?? Download CSV Template</a>
+                    <a :href="`${baseUrl}/onboarding/templates/anggota`" class="mt-4 inline-block text-xs font-medium text-secondary">?? Download CSV Template</a>
                 </AppCard>
 
                 <AppCard class="hover:border-primary transition-colors">
-                    <h3 class="font-bold text-sm text-primary">3. Template Kelompok</h3>
+                    <h3 class="font-medium text-sm text-primary">3. Template Kelompok</h3>
                     <p class="text-xs text-on-surface-variant mt-1">Format nama kelompok, alamat, desa, pengurus.</p>
-                    <a :href="`${baseUrl}/onboarding/templates/kelompok`" class="mt-4 inline-block text-xs font-semibold text-secondary">?? Download CSV Template</a>
+                    <a :href="`${baseUrl}/onboarding/templates/kelompok`" class="mt-4 inline-block text-xs font-medium text-secondary">?? Download CSV Template</a>
                 </AppCard>
 
                 <AppCard class="hover:border-primary transition-colors">
-                    <h3 class="font-bold text-sm text-primary">4. Template Pinjaman Aktif & Angsuran</h3>
+                    <h3 class="font-medium text-sm text-primary">4. Template Pinjaman Aktif & Angsuran</h3>
                     <p class="text-xs text-on-surface-variant mt-1">Format portofolio pinjaman berjalan & akumulasi angsuran.</p>
-                    <a :href="`${baseUrl}/onboarding/templates/pinjaman-aktif`" class="mt-4 inline-block text-xs font-semibold text-secondary">?? Download CSV Template</a>
+                    <a :href="`${baseUrl}/onboarding/templates/pinjaman-aktif`" class="mt-4 inline-block text-xs font-medium text-secondary">?? Download CSV Template</a>
                 </AppCard>
 
                 <AppCard class="hover:border-primary transition-colors">
-                    <h3 class="font-bold text-sm text-primary">5. Template Aset Tetap Awal</h3>
+                    <h3 class="font-medium text-sm text-primary">5. Template Aset Tetap Awal</h3>
                     <p class="text-xs text-on-surface-variant mt-1">Format barang inventaris, harga perolehan, depresiasi.</p>
-                    <a :href="`${baseUrl}/onboarding/templates/aset-tetap`" class="mt-4 inline-block text-xs font-semibold text-secondary">?? Download CSV Template</a>
+                    <a :href="`${baseUrl}/onboarding/templates/aset-tetap`" class="mt-4 inline-block text-xs font-medium text-secondary">?? Download CSV Template</a>
                 </AppCard>
             </div>
 
@@ -516,13 +516,13 @@ const uploadLoans = () => {
                     <template #header>
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>
-                                <h2 class="text-lg font-semibold text-primary">Saldo Awal per Tahun Fiskal (Manual)</h2>
+                                <h2 class="text-lg font-medium text-primary">Saldo Awal per Tahun Fiskal (Manual)</h2>
                                 <p class="text-xs text-on-surface-variant max-w-2xl">
                                     Tulis langsung ke tabel <code class="font-mono">account_opening_balances</code> per tahun fiskal. Cocok untuk tenant baru yang join di tengah tahun (mis. tahu saldo 1 Jan lalu backfill jurnal Jan-Mei terpisah di tab berikutnya).
                                 </p>
                             </div>
                             <div class="flex items-center space-x-3">
-                                <label class="text-xs font-semibold text-on-surface">Tahun Fiskal:</label>
+                                <label class="text-xs font-medium text-on-surface">Tahun Fiskal:</label>
                                 <AppInput
                                     v-model="manualFiscalYear"
                                     type="number"
@@ -540,7 +540,7 @@ const uploadLoans = () => {
                         <div class="flex items-center space-x-3">
                             <div class="text-xl">⚠️</div>
                             <div>
-                                <h3 class="text-sm font-bold text-primary">
+                                <h3 class="text-sm font-medium text-primary">
                                     Saldo Awal Tahun {{ manualFiscalYear }} Sudah Ada
                                 </h3>
                                 <p class="text-xs text-on-surface-variant">
@@ -555,7 +555,7 @@ const uploadLoans = () => {
                             <div class="flex items-center space-x-4">
                                 <div class="text-2xl">{{ manualIsBalanced ? '✅' : '⚠️' }}</div>
                                 <div>
-                                    <h3 class="text-sm font-bold text-primary">
+                                    <h3 class="text-sm font-medium text-primary">
                                         Status: {{ manualIsBalanced ? 'SEIMBANG' : 'BELUM SEIMBANG' }}
                                     </h3>
                                     <p class="text-xs text-on-surface-variant">
@@ -575,15 +575,15 @@ const uploadLoans = () => {
                         <table class="min-w-full divide-y divide-outline-variant">
                             <thead class="bg-surface-container-low">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold text-on-surface">Kode Akun</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold text-on-surface">Nama Akun</th>
-                                    <th class="px-4 py-3 text-right text-xs font-semibold text-on-surface">Saldo Debit (Rp)</th>
-                                    <th class="px-4 py-3 text-right text-xs font-semibold text-on-surface">Saldo Kredit (Rp)</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-on-surface">Kode Akun</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-on-surface">Nama Akun</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-on-surface">Saldo Debit (Rp)</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-on-surface">Saldo Kredit (Rp)</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant">
                                 <tr v-for="line in manualLines" :key="line.account_row_id" class="hover:bg-surface-container-low">
-                                    <td class="px-4 py-2.5 text-xs font-mono font-bold text-primary">{{ line.code }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-mono font-medium text-primary">{{ line.code }}</td>
                                     <td class="px-4 py-2.5 text-xs font-medium text-on-surface">{{ line.name }}</td>
                                     <td class="px-4 py-2 text-right">
                                         <AppCurrencyInput
@@ -607,7 +607,7 @@ const uploadLoans = () => {
                                     </td>
                                 </tr>
                             </tbody>
-                            <tfoot class="bg-surface-container font-bold text-xs">
+                            <tfoot class="bg-surface-container font-medium text-xs">
                                 <tr>
                                     <td colspan="2" class="px-4 py-3 text-right text-primary">TOTAL TAHUN {{ manualFiscalYear }}:</td>
                                     <td class="px-4 py-3 text-right text-secondary font-mono">Rp {{ formatMoney(manualTotalDebit) }}</td>
@@ -635,7 +635,7 @@ const uploadLoans = () => {
                 <AppCard>
                     <template #header>
                         <div>
-                            <h2 class="text-lg font-semibold text-primary">Jurnal Agregat Mid-Year (Backfill Banyak Bulan)</h2>
+                            <h2 class="text-lg font-medium text-primary">Jurnal Agregat Mid-Year (Backfill Banyak Bulan)</h2>
                             <p class="text-xs text-on-surface-variant max-w-3xl">
                                 Posting 1 jurnal <strong>multi-line</strong> untuk backfill agregat transaksi antar tanggal opening balance dan tanggal join (mis. Jan-Mei). Saldo akhir bulan = Opening + Jurnal Agregat + jurnal reguler bulanan.
                             </p>
@@ -646,7 +646,7 @@ const uploadLoans = () => {
                         <div class="flex items-start space-x-3">
                             <div class="text-xl">📌</div>
                             <div class="text-xs text-on-surface">
-                                <p class="font-bold">Cara Pakai:</p>
+                                <p class="font-medium">Cara Pakai:</p>
                                 <ol class="list-decimal pl-5 mt-1 space-y-1">
                                     <li>Set <code>transaction_date</code> = tanggal join (mis. 2026-06-01).</li>
                                     <li>Tambah baris untuk setiap akun yang berubah (Kas debit, Piutang/Modal/Pendapatan credit, dll).</li>
@@ -665,7 +665,7 @@ const uploadLoans = () => {
                             required
                         />
                         <div>
-                            <label class="block text-xs font-semibold text-on-surface mb-1">Keterangan</label>
+                            <label class="block text-xs font-medium text-on-surface mb-1">Keterangan</label>
                             <AppInput
                                 v-model="aggregateForm.description"
                                 label="Keterangan"
@@ -679,10 +679,10 @@ const uploadLoans = () => {
                         <table class="min-w-full divide-y divide-outline-variant">
                             <thead class="bg-surface-container-low">
                                 <tr>
-                                    <th class="px-3 py-3 text-left text-xs font-semibold text-on-surface w-1/3">Akun</th>
-                                    <th class="px-3 py-3 text-right text-xs font-semibold text-on-surface">Debit</th>
-                                    <th class="px-3 py-3 text-right text-xs font-semibold text-on-surface">Kredit</th>
-                                    <th class="px-3 py-3 text-left text-xs font-semibold text-on-surface">Keterangan Baris</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-on-surface w-1/3">Akun</th>
+                                    <th class="px-3 py-3 text-right text-xs font-medium text-on-surface">Debit</th>
+                                    <th class="px-3 py-3 text-right text-xs font-medium text-on-surface">Kredit</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-on-surface">Keterangan Baris</th>
                                     <th class="px-3 py-3"></th>
                                 </tr>
                             </thead>
@@ -736,7 +736,7 @@ const uploadLoans = () => {
                                     </td>
                                 </tr>
                             </tbody>
-                            <tfoot class="bg-surface-container font-bold text-xs">
+                            <tfoot class="bg-surface-container font-medium text-xs">
                                 <tr>
                                     <td class="px-3 py-3 text-right text-primary">TOTAL:</td>
                                     <td class="px-3 py-3 text-right text-secondary font-mono">Rp {{ formatMoney(aggregateTotalDebit) }}</td>

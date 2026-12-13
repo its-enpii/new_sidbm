@@ -77,8 +77,8 @@ const docs = computed(() => [
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Administrasi Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Paket Dokumen LPJ & Cover Tahunan</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Administrasi Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Paket Dokumen LPJ & Cover Tahunan</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Dokumen administratif pelaporan pertanggungjawaban tahunan dan perjanjian kerjasama antar desa
                     </p>
@@ -99,7 +99,7 @@ const docs = computed(() => [
                     <div>
                         <div class="flex items-center gap-2">
                             <AppIcon name="folder_zip" class="text-primary text-xl" />
-                            <h2 class="text-sm font-bold text-on-surface">Download Bundle Laporan (ZIP)</h2>
+                            <h2 class="text-sm font-medium text-on-surface">Download Bundle Laporan (ZIP)</h2>
                         </div>
                         <p class="mt-2 text-xs text-on-surface-variant">
                             Satu file ZIP berisi 8 laporan keuangan PDF + Buku Besar per akun + 4 dokumen LPJ untuk periode terpilih.
@@ -118,7 +118,7 @@ const docs = computed(() => [
                     <div>
                         <div class="flex items-center gap-2">
                             <AppIcon name="table_view" class="text-primary text-xl" />
-                            <h2 class="text-sm font-bold text-on-surface">Ekspor Excel (Auditor)</h2>
+                            <h2 class="text-sm font-medium text-on-surface">Ekspor Excel (Auditor)</h2>
                         </div>
                         <p class="mt-2 text-xs text-on-surface-variant">
                             Satu file Excel (.xlsx) multi-sheet: Ringkasan, Neraca, Laba Rugi, Arus Kas, Neraca Saldo, Buku Besar, dan Portofolio Piutang.
@@ -142,7 +142,7 @@ const docs = computed(() => [
                             <AppIcon :name="doc.icon" class="text-xl" />
                         </div>
                         <div>
-                            <h3 class="font-bold text-sm text-on-surface">{{ doc.title }}</h3>
+                            <h3 class="font-medium text-sm text-on-surface">{{ doc.title }}</h3>
                             <p class="text-xs text-on-surface-variant mt-1">{{ doc.desc }}</p>
                         </div>
                     </div>

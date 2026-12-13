@@ -54,9 +54,9 @@ const social = computed(() => props.settings?.social ?? {});
             <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
                 <a href="/" class="flex items-center gap-3">
                     <img v-if="organization.logo_url" :src="organization.logo_url" :alt="orgName" class="size-9 rounded-lg object-contain" />
-                    <span class="font-extrabold tracking-tight text-primary">{{ orgName }}</span>
+                    <span class="font-medium tracking-tight text-primary">{{ orgName }}</span>
                 </a>
-                <nav class="flex items-center gap-5 text-sm font-semibold">
+                <nav class="flex items-center gap-5 text-sm font-medium">
                     <a href="/" class="text-on-surface-variant hover:text-primary">Beranda</a>
                     <a href="/berita" class="text-on-surface-variant hover:text-primary">Berita</a>
                     <a href="/kontak" class="text-primary">Kontak</a>
@@ -70,7 +70,7 @@ const social = computed(() => props.settings?.social ?? {});
                 <!-- Info -->
                 <div class="space-y-6 lg:col-span-2">
                     <div>
-                        <h1 class="text-3xl font-extrabold tracking-tight text-primary">Kontak Kami</h1>
+                        <h1 class="text-3xl font-medium tracking-tight text-primary">Kontak Kami</h1>
                         <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">
                             Silakan hubungi kami melalui alamat, telepon, email, atau formulir di samping.
                         </p>
@@ -80,22 +80,22 @@ const social = computed(() => props.settings?.social ?? {});
                         <div v-if="address" class="flex gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                             <span class="material-symbols-rounded text-primary">place</span>
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-primary">Alamat</p>
+                                <p class="text-xs font-medium uppercase tracking-wider text-primary">Alamat</p>
                                 <p class="mt-1 text-sm text-on-surface-variant">{{ address }}</p>
                             </div>
                         </div>
                         <div v-if="phone" class="flex gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                             <span class="material-symbols-rounded text-primary">call</span>
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-primary">Telepon</p>
-                                <a :href="`tel:${phone}`" class="mt-1 block text-sm font-semibold text-primary hover:underline">{{ phone }}</a>
+                                <p class="text-xs font-medium uppercase tracking-wider text-primary">Telepon</p>
+                                <a :href="`tel:${phone}`" class="mt-1 block text-sm font-medium text-primary hover:underline">{{ phone }}</a>
                             </div>
                         </div>
                         <div v-if="email" class="flex gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                             <span class="material-symbols-rounded text-primary">mail</span>
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-primary">Email</p>
-                                <a :href="`mailto:${email}`" class="mt-1 block text-sm font-semibold text-primary hover:underline">{{ email }}</a>
+                                <p class="text-xs font-medium uppercase tracking-wider text-primary">Email</p>
+                                <a :href="`mailto:${email}`" class="mt-1 block text-sm font-medium text-primary hover:underline">{{ email }}</a>
                             </div>
                         </div>
                     </div>
@@ -122,12 +122,12 @@ const social = computed(() => props.settings?.social ?? {});
 
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-sm font-semibold text-primary">Nama <span class="text-error">*</span></label>
+                                    <label class="mb-1 block text-sm font-medium text-primary">Nama <span class="text-error">*</span></label>
                                     <AppInput v-model="form.name" label="Nama" type="text" maxlength="120" required placeholder="Nama lengkap" hide-label :error="form.errors.name" />
                                     <p v-if="form.errors.name" class="mt-1 text-xs text-error">{{ form.errors.name }}</p>
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-sm font-semibold text-primary">Email</label>
+                                    <label class="mb-1 block text-sm font-medium text-primary">Email</label>
                                     <AppInput v-model="form.email" label="Email" type="email" maxlength="255" placeholder="nama@email.com" hide-label :error="form.errors.email" />
                                     <p v-if="form.errors.email" class="mt-1 text-xs text-error">{{ form.errors.email }}</p>
                                 </div>
@@ -135,19 +135,19 @@ const social = computed(() => props.settings?.social ?? {});
 
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-sm font-semibold text-primary">Telepon</label>
+                                    <label class="mb-1 block text-sm font-medium text-primary">Telepon</label>
                                     <AppInput v-model="form.phone" label="Telepon" type="text" maxlength="40" placeholder="08xx-xxxx-xxxx" hide-label :error="form.errors.phone" />
                                     <p v-if="form.errors.phone" class="mt-1 text-xs text-error">{{ form.errors.phone }}</p>
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-sm font-semibold text-primary">Subjek</label>
+                                    <label class="mb-1 block text-sm font-medium text-primary">Subjek</label>
                                     <AppInput v-model="form.subject" label="Subjek" type="text" maxlength="200" placeholder="Perihal pesan" hide-label :error="form.errors.subject" />
                                     <p v-if="form.errors.subject" class="mt-1 text-xs text-error">{{ form.errors.subject }}</p>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="mb-1 block text-sm font-semibold text-primary">Pesan <span class="text-error">*</span></label>
+                                <label class="mb-1 block text-sm font-medium text-primary">Pesan <span class="text-error">*</span></label>
                                 <AppTextarea v-model="form.message" label="Pesan" rows="5" maxlength="5000" required placeholder="Tuliskan pesan Anda di sini..." hide-label :error="form.errors.message" />
                                 <p v-if="form.errors.message" class="mt-1 text-xs text-error">{{ form.errors.message }}</p>
                             </div>
@@ -165,9 +165,9 @@ const social = computed(() => props.settings?.social ?? {});
             <p v-if="settings.footer_note">{{ settings.footer_note }}</p>
             <p v-else>© {{ new Date().getFullYear() }} {{ orgName }}</p>
             <p class="mt-1.5">
-                <Link href="/privacy" class="font-semibold text-primary hover:underline">Kebijakan Privasi</Link>
+                <Link href="/privacy" class="font-medium text-primary hover:underline">Kebijakan Privasi</Link>
                 <span class="px-1.5 text-outline">&bull;</span>
-                <Link href="/terms" class="font-semibold text-primary hover:underline">Syarat Layanan</Link>
+                <Link href="/terms" class="font-medium text-primary hover:underline">Syarat Layanan</Link>
             </p>
         </footer>
     </div>

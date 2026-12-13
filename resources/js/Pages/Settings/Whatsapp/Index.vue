@@ -286,11 +286,11 @@ const qrTone = computed(() => statusTone(qrStatus.value));
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <p class="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
+                    <p class="mb-1 flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-on-surface-variant">
                         <AppIcon name="chat" class="text-primary" />
                         Pengaturan
                     </p>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">WhatsApp Gateway</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">WhatsApp Gateway</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Kelola beberapa nomor WhatsApp per lembaga dan distribusikan pengiriman pesan untuk mengurangi risiko blokir.
                     </p>
@@ -301,22 +301,22 @@ const qrTone = computed(() => statusTone(qrStatus.value));
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Total Instance</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.total }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.total }}</p>
                 </div>
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Instance Aktif</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.active }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.active }}</p>
                 </div>
                 <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
                     <p class="text-sm text-on-surface-variant">Terhubung</p>
-                    <p class="mt-1 text-2xl font-bold text-primary">{{ stats.connected }}</p>
+                    <p class="mt-1 text-2xl font-medium text-primary">{{ stats.connected }}</p>
                 </div>
             </div>
 
             <AppCard bordered>
                 <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Daftar Instance WhatsApp</h2>
+                        <h2 class="text-lg font-medium text-primary">Daftar Instance WhatsApp</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">
                             Mode {{ globalForm.rotation_mode === 'round_robin' ? 'Round Robin' : 'Nomor Utama' }} akan dipakai untuk pengiriman otomatis.
                         </p>
@@ -330,18 +330,18 @@ const qrTone = computed(() => statusTone(qrStatus.value));
                     <table class="w-full min-w-[900px] text-left text-sm">
                         <thead class="bg-surface-container-low text-sm">
                             <tr>
-                                <th class="px-4 py-3 font-bold text-primary">Instance</th>
-                                <th class="px-4 py-3 font-bold text-primary">Status</th>
-                                <th class="px-4 py-3 font-bold text-primary">Nomor</th>
-                                <th class="px-4 py-3 font-bold text-primary">Batas Harian</th>
-                                <th class="px-4 py-3 font-bold text-primary">Mode</th>
-                                <th class="px-4 py-3 text-right font-bold text-primary">Aksi</th>
+                                <th class="px-4 py-3 font-medium text-primary">Instance</th>
+                                <th class="px-4 py-3 font-medium text-primary">Status</th>
+                                <th class="px-4 py-3 font-medium text-primary">Nomor</th>
+                                <th class="px-4 py-3 font-medium text-primary">Batas Harian</th>
+                                <th class="px-4 py-3 font-medium text-primary">Mode</th>
+                                <th class="px-4 py-3 text-right font-medium text-primary">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="instance in props.instances" :key="instance.row_id" class="border-t border-outline-variant align-top">
                                 <td class="px-4 py-4">
-                                    <div class="font-semibold text-primary">{{ instance.name }}</div>
+                                    <div class="font-medium text-primary">{{ instance.name }}</div>
                                     <div class="mt-1 font-mono text-xs text-on-surface-variant">{{ instance.instance_name }}</div>
                                 </td>
                                 <td class="px-4 py-4"><AppBadge :tone="statusTone(instance.status)">{{ statusLabel(instance.status) }}</AppBadge></td>
@@ -382,7 +382,7 @@ const qrTone = computed(() => statusTone(qrStatus.value));
             <AppCard bordered>
                 <form class="space-y-5" @submit.prevent="submitGlobal">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Pengaturan Global</h2>
+                        <h2 class="text-lg font-medium text-primary">Pengaturan Global</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Template dan strategi pengiriman berlaku untuk semua notifikasi WhatsApp.</p>
                     </div>
 
@@ -395,7 +395,7 @@ const qrTone = computed(() => statusTone(qrStatus.value));
 
                     <div class="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3">
                         <div>
-                            <p class="text-sm font-bold text-primary">Aktifkan Gateway</p>
+                            <p class="text-sm font-medium text-primary">Aktifkan Gateway</p>
                             <p class="text-xs text-on-surface-variant">Jika nonaktif, seluruh pengiriman WhatsApp akan diblokir.</p>
                         </div>
                         <AppSwitch v-model="globalForm.is_enabled" />

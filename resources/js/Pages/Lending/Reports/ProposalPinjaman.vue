@@ -93,8 +93,8 @@ const paginationFor = (count) => ({ current_page: 1, last_page: 1, from: 1, to: 
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Proposal Pinjaman</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Proposal Pinjaman</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">Daftar proposal (pengajuan) pinjaman beserta statusnya — {{ period_label }}</p>
                 </div>
                 <a v-if="can('loans.view')" :href="pdfUrl" target="_blank" class="inline-flex">
@@ -104,16 +104,16 @@ const paginationFor = (count) => ({ current_page: 1, last_page: 1, from: 1, to: 
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Proposal</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.loans_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Proposal</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.loans_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Pengajuan</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(totals.pengajuan) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Pengajuan</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(totals.pengajuan) }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.members_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.members_count }}</p>
                 </AppCard>
             </div>
 
@@ -134,7 +134,7 @@ const paginationFor = (count) => ({ current_page: 1, last_page: 1, from: 1, to: 
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold text-on-surface">{{ prod.product_name }}</h2>
+                        <h2 class="text-lg font-medium text-on-surface">{{ prod.product_name }}</h2>
                         <p class="text-xs text-on-surface-variant">Kode Produk: {{ prod.product_code }}</p>
                     </div>
                 </div>
@@ -142,7 +142,7 @@ const paginationFor = (count) => ({ current_page: 1, last_page: 1, from: 1, to: 
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
                     <AppCard class="p-0">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
-                            <p class="text-xs font-semibold text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
+                            <p class="text-xs font-medium text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
                         </div>
                         <SmartDataTable
                             :rows="loanRows(village)"

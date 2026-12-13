@@ -124,7 +124,7 @@ const columns = [
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-primary">Sakelar Fitur AI Per-Tenant</h1>
+                    <h1 class="text-xl sm:text-2xl font-medium text-primary">Sakelar Fitur AI Per-Tenant</h1>
                     <p class="mt-1 text-xs sm:text-sm text-on-surface-variant">
                         Kelola kunci global asisten AI serta aturan akses override per-tenant platform.
                     </p>
@@ -136,7 +136,7 @@ const columns = [
                 <div class="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2">
-                            <h2 class="text-sm sm:text-base font-bold text-primary">Kunci Global Fitur AI</h2>
+                            <h2 class="text-sm sm:text-base font-medium text-primary">Kunci Global Fitur AI</h2>
                             <AppBadge :tone="globalEnabled ? 'success' : 'error'">
                                 {{ globalEnabled ? 'Platform Aktif' : 'Platform Nonaktif' }}
                             </AppBadge>
@@ -159,7 +159,7 @@ const columns = [
             <AppCard :padded="false">
                 <div class="p-3.5 sm:p-5 lg:p-6">
                     <div v-if="selectedTenantIds.length > 0" class="mb-3.5 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-primary/20 bg-primary-container/20 p-3 sm:p-4">
-                        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-primary">
                             <AppIcon name="checklist" class="text-lg" />
                             <span>{{ selectedTenantIds.length }} tenant terpilih</span>
                         </div>
@@ -220,7 +220,7 @@ const columns = [
                         </template>
 
                         <template #cell-name="{ row }">
-                            <Link :href="`/admin/tenants/${row.row_id}`" class="font-semibold text-primary">
+                            <Link :href="`/admin/tenants/${row.row_id}`" class="font-medium text-primary">
                                 {{ row.name }}
                             </Link>
                             <span class="block text-xs text-on-surface-variant">{{ row.code }}</span>
@@ -251,7 +251,7 @@ const columns = [
                                 </div>
                                 <span class="block text-xs text-on-surface-variant">
                                     Efektif:
-                                    <strong :class="row.effective_ai_enabled ? 'text-primary font-semibold' : 'text-outline font-normal'">
+                                    <strong :class="row.effective_ai_enabled ? 'text-primary font-medium' : 'text-outline font-normal'">
                                         {{ row.effective_ai_enabled ? 'Aktif' : 'Nonaktif' }}
                                     </strong>
                                 </span>

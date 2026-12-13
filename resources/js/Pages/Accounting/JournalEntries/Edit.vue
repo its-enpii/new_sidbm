@@ -144,8 +144,8 @@ function transactionTypeLabel(value) {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-4xl space-y-6">
             <header>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Koreksi Transaksi</p>
-                <h1 class="mt-1 text-2xl font-bold text-primary sm:text-3xl">Koreksi Jurnal #{{ originalEntry.id }}</h1>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Koreksi Transaksi</p>
+                <h1 class="mt-1 text-2xl font-medium text-primary sm:text-3xl">Koreksi Jurnal #{{ originalEntry.id }}</h1>
                 <p class="mt-1 text-sm text-on-surface-variant">
                     Jurnal lama akan di-<strong>reverse</strong> dan diganti dengan jurnal baru menggunakan data di bawah ini.
                     Audit trail tetap utuh.
@@ -158,20 +158,20 @@ function transactionTypeLabel(value) {
                         <AppIcon name="warning" class="text-2xl" />
                     </div>
                     <div class="flex-1">
-                        <p class="text-base font-bold text-primary">Perhatian</p>
+                        <p class="text-base font-medium text-primary">Perhatian</p>
                         <ul class="mt-2 space-y-1 text-sm text-on-surface-variant">
                             <li>
-                                <span class="font-semibold">Tanggal:</span>
+                                <span class="font-medium">Tanggal:</span>
                                 {{ originalEntry.transaction_date }} ·
-                                <span class="font-semibold">Jenis:</span>
+                                <span class="font-medium">Jenis:</span>
                                 {{ transactionTypeLabel(originalEntry.transaction_type) }}
                             </li>
                             <li>
-                                <span class="font-semibold">Nominal:</span>
+                                <span class="font-medium">Nominal:</span>
                                 {{ currency(originalEntry.amount) }}
                             </li>
                             <li v-if="originalEntry.description" class="text-on-surface-variant">
-                                <span class="font-semibold">Keterangan:</span> {{ originalEntry.description }}
+                                <span class="font-medium">Keterangan:</span> {{ originalEntry.description }}
                             </li>
                         </ul>
                         <p class="mt-2 text-sm text-warning">
@@ -190,7 +190,7 @@ function transactionTypeLabel(value) {
                 <template #header>
                     <div class="flex items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-xl font-bold text-primary">Form Koreksi</h2>
+                            <h2 class="text-xl font-medium text-primary">Form Koreksi</h2>
                             <p class="mt-1 text-sm text-on-surface-variant">Lengkapi data jurnal baru di bawah ini.</p>
                         </div>
                         <AppBadge tone="warning">Edit</AppBadge>

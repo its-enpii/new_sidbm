@@ -34,7 +34,7 @@ const csvColumns = ['nama', 'desa', 'nomor_identitas', 'pimpinan', 'penanggungja
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Lembaga Lain</h1>
+                    <h1 class="text-2xl font-medium text-primary">Lembaga Lain</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola lembaga penerima layanan di luar anggota dan kelompok.</p>
                 </div>
                 <div v-if="can('institutions.manage')" class="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ const csvColumns = ['nama', 'desa', 'nomor_identitas', 'pimpinan', 'penanggungja
                         empty-description="Tambahkan lembaga lain untuk mulai mengelola master data."
                     >
                         <template #cell-name="{ row }">
-                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="font-medium text-primary">{{ row.name }}</span>
                             <span class="block text-xs text-on-surface-variant">{{ row.code || '—' }} · {{ row.institution_identity_number || '—' }}</span>
                         </template>
                         <template #cell-village="{ row }">

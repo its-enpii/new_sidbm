@@ -108,8 +108,8 @@ const pdfUrl = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Daftar Tagihan Jatuh Tempo</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Tagihan Jatuh Tempo</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Tagihan angsuran yang jatuh tempo pada periode berjalan — {{ period_label }}
                     </p>
@@ -123,16 +123,16 @@ const pdfUrl = computed(() => {
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.loans_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Pinjaman</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.loans_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Jumlah Angsuran</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.installments_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Jumlah Angsuran</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.installments_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Tagihan</p>
-                    <p class="mt-2 text-2xl font-bold text-error">{{ formatMoney(totals.tunggakan_pokok + totals.tunggakan_jasa) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Tagihan</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ formatMoney(totals.tunggakan_pokok + totals.tunggakan_jasa) }}</p>
                 </AppCard>
             </div>
 
@@ -154,7 +154,7 @@ const pdfUrl = computed(() => {
 
             <AppCard v-else class="overflow-x-auto p-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
-                    <p class="text-sm font-bold text-on-surface">DAFTAR TAGIHAN HARI INI</p>
+                    <p class="text-sm font-medium text-on-surface">DAFTAR TAGIHAN HARI INI</p>
                     <AppBadge tone="primary-soft">{{ loans.length }} Pinjaman</AppBadge>
                 </div>
 
@@ -162,32 +162,32 @@ const pdfUrl = computed(() => {
                 <table class="w-full border-collapse text-left text-xs">
                     <thead class="bg-surface-container-low text-on-surface-variant">
                         <tr>
-                            <th class="p-3 font-semibold">No</th>
-                            <th class="p-3 font-semibold">Kelompok - Loan ID.</th>
-                            <th class="p-3 font-semibold">Ketua</th>
-                            <th class="p-3 font-semibold">Alamat</th>
-                            <th class="p-3 text-center font-semibold">Tgl Cair</th>
-                            <th class="p-3 text-right font-semibold">Alokasi</th>
-                            <th class="p-3 text-right font-semibold">Tunggakan Pokok</th>
-                            <th class="p-3 text-right font-semibold">Tunggakan Jasa</th>
+                            <th class="p-3 font-medium">No</th>
+                            <th class="p-3 font-medium">Kelompok - Loan ID.</th>
+                            <th class="p-3 font-medium">Ketua</th>
+                            <th class="p-3 font-medium">Alamat</th>
+                            <th class="p-3 text-center font-medium">Tgl Cair</th>
+                            <th class="p-3 text-right font-medium">Alokasi</th>
+                            <th class="p-3 text-right font-medium">Tunggakan Pokok</th>
+                            <th class="p-3 text-right font-medium">Tunggakan Jasa</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-outline-variant/20">
                         <tr v-for="(loan, idx) in loans" :key="loan.loan_id" class="hover:bg-surface-container-low">
                             <td class="p-3 text-on-surface-variant">{{ idx + 1 }}</td>
                             <td class="p-3">
-                                <p class="font-semibold text-on-surface">{{ loan.group_name }}</p>
+                                <p class="font-medium text-on-surface">{{ loan.group_name }}</p>
                                 <p class="text-[11px] text-on-surface-variant">#{{ loan.loan_id }}</p>
                             </td>
                             <td class="p-3 text-on-surface-variant">{{ loan.ketua || '-' }}</td>
                             <td class="p-3 text-on-surface-variant">{{ loan.alamat || loan.village_name }}</td>
                             <td class="p-3 text-center text-on-surface-variant">{{ formatDate(loan.disbursed_at) }}</td>
                             <td class="p-3 text-right text-on-surface-variant">{{ formatMoney(loan.alokasi) }}</td>
-                            <td class="p-3 text-right font-semibold text-error">{{ formatMoney(loan.tunggakan_pokok) }}</td>
-                            <td class="p-3 text-right font-semibold text-error">{{ formatMoney(loan.tunggakan_jasa) }}</td>
+                            <td class="p-3 text-right font-medium text-error">{{ formatMoney(loan.tunggakan_pokok) }}</td>
+                            <td class="p-3 text-right font-medium text-error">{{ formatMoney(loan.tunggakan_jasa) }}</td>
                         </tr>
                     </tbody>
-                    <tfoot class="bg-surface-container-low font-bold text-on-surface">
+                    <tfoot class="bg-surface-container-low font-medium text-on-surface">
                         <tr class="border-t border-outline-variant/40">
                             <td colspan="5" class="p-3">J U M L A H</td>
                             <td class="p-3 text-right">{{ formatMoney(totals.alokasi) }}</td>

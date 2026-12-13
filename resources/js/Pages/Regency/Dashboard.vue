@@ -50,7 +50,7 @@ function resetTenantFilter() {
             <!-- Header -->
             <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Dashboard Kabupaten {{ regency_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Dashboard Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Rekapitulasi dan monitoring keuangan gabungan seluruh kecamatan (BUMDesma).
                     </p>
@@ -91,31 +91,31 @@ function resetTenantFilter() {
                 <!-- Total Perputaran Dana -->
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Perputaran Dana (YTD)</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Perputaran Dana (YTD)</span>
                         <AppIcon name="sync_alt" tone="primary" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.total_turnover) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.total_turnover) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Total dana bergulir gabungan {{ metrics.summary.total_kecamatans }} Kecamatan</p>
                 </AppCard>
 
                 <!-- Akumulasi Aset Gabungan -->
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Akumulasi Aset Gabungan</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Akumulasi Aset Gabungan</span>
                         <AppIcon name="account_balance" tone="success" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.total_assets) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.total_assets) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">Kas, Bank, Piutang, & Investasi Gabungan</p>
                 </AppCard>
 
                 <!-- Rasio NPL Rata-rata Kabupaten -->
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Rasio NPL Rata-rata</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Rasio NPL Rata-rata</span>
                         <AppIcon name="health_and_safety" :tone="metrics.summary.npl_tone || 'success'" :container-size="9" />
                     </div>
                     <div class="mt-3 flex items-center justify-between gap-2">
-                        <p class="text-2xl font-bold text-primary">{{ Number(metrics.summary.avg_npl_ratio || 0).toFixed(1) }}%</p>
+                        <p class="text-2xl font-medium text-primary">{{ Number(metrics.summary.avg_npl_ratio || 0).toFixed(1) }}%</p>
                         <AppBadge :tone="metrics.summary.npl_tone || 'success'">{{ metrics.summary.npl_status }}</AppBadge>
                     </div>
                     <p class="mt-1 text-xs text-on-surface-variant">Tunggakan Pokok: {{ money(metrics.summary.total_tunggakan_pokok) }}</p>
@@ -124,10 +124,10 @@ function resetTenantFilter() {
                 <!-- Laba Bersih YTD -->
                 <AppCard class="relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-semibold text-on-surface-variant">Kas & Bank Saat Ini</span>
+                        <span class="text-sm font-medium text-on-surface-variant">Kas & Bank Saat Ini</span>
                         <AppIcon name="account_balance_wallet" tone="primary" :container-size="9" />
                     </div>
-                    <p class="mt-3 text-2xl font-bold text-primary">{{ money(metrics.summary.total_cash) }}</p>
+                    <p class="mt-3 text-2xl font-medium text-primary">{{ money(metrics.summary.total_cash) }}</p>
                     <p class="mt-1 text-xs text-on-surface-variant">{{ metrics.summary.active_loans_count }} Pinjaman Aktif Berjalan</p>
                 </AppCard>
             </div>
@@ -147,7 +147,7 @@ function resetTenantFilter() {
             <AppCard>
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                        <h2 class="font-bold text-primary">Laporan Keuangan Konsolidasi</h2>
+                        <h2 class="font-medium text-primary">Laporan Keuangan Konsolidasi</h2>
                         <p class="text-xs text-on-surface-variant">Buka laporan detail gabungan seluruh kecamatan atau filter per kecamatan.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ function resetTenantFilter() {
             <AppCard :padded="false">
                 <div class="flex items-center justify-between border-b border-outline-variant px-6 py-4">
                     <div>
-                        <h2 class="font-bold text-primary">Rekapitulasi Kinerja per Kecamatan</h2>
+                        <h2 class="font-medium text-primary">Rekapitulasi Kinerja per Kecamatan</h2>
                         <p class="text-xs text-on-surface-variant mt-0.5">
                             Daftar detail performa keuangan masing-masing kecamatan.
                         </p>
@@ -220,10 +220,10 @@ function resetTenantFilter() {
                                 @click="onMapSelectTenant(kec.tenant_id)"
                             >
                                 <td class="px-6 py-3 font-mono text-xs">{{ kec.district_code || kec.code }}</td>
-                                <td class="px-6 py-3 font-bold text-primary">{{ kec.name }}</td>
+                                <td class="px-6 py-3 font-medium text-primary">{{ kec.name }}</td>
                                 <td class="px-6 py-3 text-right text-on-surface-variant">{{ money(kec.turnover) }}</td>
                                 <td class="px-6 py-3 text-right text-on-surface-variant">{{ money(kec.total_assets) }}</td>
-                                <td class="px-6 py-3 text-right font-semibold text-primary">{{ money(kec.cash) }}</td>
+                                <td class="px-6 py-3 text-right font-medium text-primary">{{ money(kec.cash) }}</td>
                                 <td class="px-6 py-3 text-right">{{ kec.active_loans }}</td>
                                 <td class="px-6 py-3 text-right">{{ money(kec.active_principal) }}</td>
                                 <td class="px-6 py-3 text-right">
@@ -237,7 +237,7 @@ function resetTenantFilter() {
                                 <td class="px-6 py-3 text-right">{{ kec.groups_count }}</td>
                                 <td class="px-6 py-3 text-right">{{ kec.members_count }}</td>
                                 <td class="px-6 py-3 text-center">
-                                    <Link :href="`/regency/reports/balance-sheet?tenant_id=${kec.tenant_id}&year=${selectedYear}&month=${selectedMonth || ''}`" class="text-xs font-semibold text-primary hover:underline">
+                                    <Link :href="`/regency/reports/balance-sheet?tenant_id=${kec.tenant_id}&year=${selectedYear}&month=${selectedMonth || ''}`" class="text-xs font-medium text-primary hover:underline">
                                         Lihat Neraca →
                                     </Link>
                                 </td>

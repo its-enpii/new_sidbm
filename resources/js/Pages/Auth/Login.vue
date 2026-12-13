@@ -242,13 +242,13 @@ onUnmounted(() => {
                         <AppIcon v-else name="account_balance" class="text-3xl" />
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-xl font-bold tracking-tight text-on-primary" :title="brandName">{{ brandName }}</p>
-                        <p class="truncate text-xs font-semibold uppercase tracking-[0.14em] text-on-primary-container">{{ brandSubtitle }}</p>
+                        <p class="truncate text-xl font-medium tracking-tight text-on-primary" :title="brandName">{{ brandName }}</p>
+                        <p class="truncate text-xs font-medium uppercase tracking-[0.14em] text-on-primary-container">{{ brandSubtitle }}</p>
                     </div>
                 </Link>
 
                 <Link href="/">
-                    <AppButton variant="ghost" size="compact" class="!text-on-primary hover:!bg-on-primary/10 font-semibold" icon="arrow_back">
+                    <AppButton variant="ghost" size="compact" class="!text-on-primary hover:!bg-on-primary/10 font-medium" icon="arrow_back">
                         Kembali ke Beranda
                     </AppButton>
                 </Link>
@@ -260,21 +260,21 @@ onUnmounted(() => {
                     <!-- Panel tile dekoratif: angka/nama kelompok di bawah adalah contoh ilustratif, bukan data lembaga. -->
                     <div class="rounded-xl border border-on-primary/15 bg-primary-container/60 p-5 card-shadow">
                         <div class="mb-3 flex items-center justify-between gap-2">
-                            <p class="text-xs font-bold text-on-primary">Ringkasan hari ini</p>
+                            <p class="text-xs font-medium text-on-primary">Ringkasan hari ini</p>
                             <AppBadge tone="primary-soft" class="!text-on-primary-container">Periode berjalan</AppBadge>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="summary-row rounded-lg border border-on-primary/10 bg-primary/40 p-3">
                                 <p class="text-[11px] text-on-primary-container">Pengajuan baru</p>
-                                <p class="mt-1 text-sm font-bold text-on-primary">Kelompok Melati III</p>
+                                <p class="mt-1 text-sm font-medium text-on-primary">Kelompok Melati III</p>
                             </div>
                             <div class="summary-row rounded-lg border border-on-primary/10 bg-primary/40 p-3">
                                 <p class="text-[11px] text-on-primary-container">Setoran tercatat</p>
-                                <p class="mt-1 font-mono text-sm font-bold tabular-nums text-on-primary">{{ money(983333) }}</p>
+                                <p class="mt-1 font-mono text-sm font-medium tabular-nums text-on-primary">{{ money(983333) }}</p>
                             </div>
                         </div>
                         <div class="mt-3 rounded-lg border border-on-primary/10 bg-primary/40 p-3">
-                            <p class="mb-1 text-xs font-bold text-on-primary">Angsuran menunggu</p>
+                            <p class="mb-1 text-xs font-medium text-on-primary">Angsuran menunggu</p>
                             <div class="summary-row flex items-center justify-between gap-3 border-t border-on-primary/10 py-2">
                                 <span class="text-xs text-on-primary-container">Kelompok Mawar IV</span>
                                 <AppBadge tone="warning-soft" class="!text-on-primary-container">KOL 2</AppBadge>
@@ -289,7 +289,7 @@ onUnmounted(() => {
 
                 <div class="space-y-4">
                     <span class="mb-2 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
-                    <h2 class="brand-text text-3xl font-bold leading-snug tracking-tight text-on-primary lg:text-4xl">
+                    <h2 class="brand-text text-3xl font-medium leading-snug tracking-tight text-on-primary lg:text-4xl">
                         Tata kelola keuangan BUMDesma di satu tempat.
                     </h2>
                     <p class="brand-text max-w-md text-sm leading-relaxed text-on-primary-container">
@@ -300,10 +300,10 @@ onUnmounted(() => {
 
             <!-- Brand footer -->
             <footer class="brand-footer relative z-10 flex items-center justify-between border-t border-on-primary/15 pt-6 text-xs text-on-primary-container">
-                <span class="flex items-center gap-1.5 font-semibold">
+                <span class="flex items-center gap-1.5 font-medium">
                     <AppIcon name="description" class="text-base text-tertiary-fixed-dim" /> Laporan SAK EP
                 </span>
-                <span class="flex items-center gap-1.5 font-semibold">
+                <span class="flex items-center gap-1.5 font-medium">
                     <AppIcon name="inventory" class="text-base text-tertiary-fixed-dim" /> LPJ Pack tahunan
                 </span>
             </footer>
@@ -323,7 +323,7 @@ onUnmounted(() => {
                         >
                         <AppIcon v-else name="account_balance" class="text-2xl" />
                     </div>
-                    <span class="truncate text-lg font-bold text-primary" :title="brandName">{{ brandName }}</span>
+                    <span class="truncate text-lg font-medium text-primary" :title="brandName">{{ brandName }}</span>
                 </Link>
 
                 <Link href="/">
@@ -336,7 +336,7 @@ onUnmounted(() => {
                 <header class="form-anim-item space-y-3">
                     <span class="mb-1 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <AppBadge tone="primary-soft">Portal Autentikasi Pengurus</AppBadge>
-                    <h1 class="text-3xl font-bold tracking-tight text-primary">Masuk ke akun Anda</h1>
+                    <h1 class="text-3xl font-medium tracking-tight text-primary">Masuk ke akun Anda</h1>
                     <p class="text-sm text-on-surface-variant">Masukkan kredensial pengguna terdaftar BUMDesma Anda.</p>
                 </header>
 
@@ -346,7 +346,7 @@ onUnmounted(() => {
                             <AppIcon name="switch_account" class="text-xl" />
                         </div>
                         <p class="text-sm leading-relaxed text-on-surface-variant">
-                            <span class="font-bold text-primary">Sesi aktif: {{ props.activeSession.name }}.</span>
+                            <span class="font-medium text-primary">Sesi aktif: {{ props.activeSession.name }}.</span>
                             Masuk sebagai akun lain akan mengakhiri sesi tersebut.
                         </p>
                     </div>
@@ -405,7 +405,7 @@ onUnmounted(() => {
                             type="submit"
                             variant="primary"
                             size="large"
-                            class="w-full font-bold"
+                            class="w-full font-medium"
                             :loading="form.processing"
                             icon="login"
                         >
@@ -414,7 +414,7 @@ onUnmounted(() => {
                     </div>
 
                     <div class="form-anim-item text-center">
-                        <Link :href="route('password.request')" class="text-sm font-semibold text-primary hover:underline">
+                        <Link :href="route('password.request')" class="text-sm font-medium text-primary hover:underline">
                             Lupa password?
                         </Link>
                     </div>
@@ -426,7 +426,7 @@ onUnmounted(() => {
                         <div class="w-full border-t border-outline-variant"></div>
                     </div>
                     <div class="relative flex justify-center">
-                        <span class="bg-surface-container-lowest px-4 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                        <span class="bg-surface-container-lowest px-4 text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                             atau lanjutkan dengan
                         </span>
                     </div>
@@ -434,7 +434,7 @@ onUnmounted(() => {
 
                 <!-- Google login -->
                 <a href="/auth/google/redirect?action=login" class="form-anim-item block w-full">
-                    <AppButton type="button" variant="secondary" size="large" class="w-full font-semibold">
+                    <AppButton type="button" variant="secondary" size="large" class="w-full font-medium">
                         <template #icon>
                             <svg class="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -453,7 +453,7 @@ onUnmounted(() => {
                         <AppIcon name="info" class="text-base" />
                     </div>
                     <div>
-                        <p class="font-bold text-primary">Butuh bantuan akses?</p>
+                        <p class="font-medium text-primary">Butuh bantuan akses?</p>
                         <p class="mt-0.5">Lupa kata sandi atau akun terblokir? Hubungi Administrator Utama BUMDesma atau Dinas PMD setempat.</p>
                     </div>
                 </div>

@@ -45,7 +45,7 @@ watch(selectedTenant, () => {
             <!-- Header & Filters -->
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Arus Kas Konsolidasi Kabupaten {{ regency_name }}</h1>
+                    <h1 class="text-2xl font-medium text-primary">Arus Kas Konsolidasi Kabupaten {{ regency_name }}</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         {{ report.period?.period_label }} · {{ report.is_consolidated ? 'Gabungan Seluruh Kecamatan' : 'Kecamatan Terpilih' }}
                     </p>
@@ -74,21 +74,21 @@ watch(selectedTenant, () => {
             <!-- Summary Cards -->
             <div class="grid gap-4 sm:grid-cols-3">
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Saldo Kas Awal</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.reconciliation?.cash_opening) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Saldo Kas Awal</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.reconciliation?.cash_opening) }}</p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Kenaikan / Penurunan Bersih</span>
+                    <span class="text-sm font-medium text-on-surface-variant">Kenaikan / Penurunan Bersih</span>
                     <p
-                        class="mt-2 text-2xl font-bold"
+                        class="mt-2 text-2xl font-medium"
                         :class="(report.reconciliation?.net_change || 0) >= 0 ? 'text-primary' : 'text-error'"
                     >
                         {{ money(report.reconciliation?.net_change) }}
                     </p>
                 </AppCard>
                 <AppCard>
-                    <span class="text-sm font-semibold text-on-surface-variant">Saldo Kas Akhir</span>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ money(report.reconciliation?.cash_closing) }}</p>
+                    <span class="text-sm font-medium text-on-surface-variant">Saldo Kas Akhir</span>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ money(report.reconciliation?.cash_closing) }}</p>
                 </AppCard>
             </div>
 
@@ -107,7 +107,7 @@ watch(selectedTenant, () => {
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
                             <!-- Operating -->
-                            <tr class="bg-surface-container-low font-bold text-primary">
+                            <tr class="bg-surface-container-low font-medium text-primary">
                                 <td class="px-6 py-2.5" colspan="2">{{ report.sections?.operating?.title }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.operating?.total_in) }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.operating?.total_out) }}</td>
@@ -128,7 +128,7 @@ watch(selectedTenant, () => {
                             </tr>
 
                             <!-- Investing -->
-                            <tr class="bg-surface-container-low font-bold text-primary">
+                            <tr class="bg-surface-container-low font-medium text-primary">
                                 <td class="px-6 py-2.5" colspan="2">{{ report.sections?.investing?.title }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.investing?.total_in) }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.investing?.total_out) }}</td>
@@ -149,7 +149,7 @@ watch(selectedTenant, () => {
                             </tr>
 
                             <!-- Financing -->
-                            <tr class="bg-surface-container-low font-bold text-primary">
+                            <tr class="bg-surface-container-low font-medium text-primary">
                                 <td class="px-6 py-2.5" colspan="2">{{ report.sections?.financing?.title }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.financing?.total_in) }}</td>
                                 <td class="px-6 py-2.5 text-right">{{ money(report.sections?.financing?.total_out) }}</td>
@@ -169,20 +169,20 @@ watch(selectedTenant, () => {
                                 </td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-surface-container-low font-bold">
+                        <tfoot class="bg-surface-container-low font-medium">
                             <tr class="border-t border-outline-variant">
                                 <td class="px-6 py-2.5" colspan="4">Saldo Kas Awal Periode</td>
-                                <td class="px-6 py-2.5 text-right font-bold text-primary">{{ money(report.reconciliation?.cash_opening) }}</td>
+                                <td class="px-6 py-2.5 text-right font-medium text-primary">{{ money(report.reconciliation?.cash_opening) }}</td>
                             </tr>
                             <tr>
                                 <td class="px-6 py-2.5" colspan="4">Kenaikan (Penurunan) Kas Bersih</td>
-                                <td class="px-6 py-2.5 text-right font-bold" :class="(report.reconciliation?.net_change || 0) >= 0 ? 'text-primary' : 'text-error'">
+                                <td class="px-6 py-2.5 text-right font-medium" :class="(report.reconciliation?.net_change || 0) >= 0 ? 'text-primary' : 'text-error'">
                                     {{ money(report.reconciliation?.net_change) }}
                                 </td>
                             </tr>
                             <tr class="bg-primary/10 text-primary text-base">
                                 <td class="px-6 py-3" colspan="4">Saldo Kas Akhir Periode</td>
-                                <td class="px-6 py-3 text-right font-black">{{ money(report.reconciliation?.cash_closing) }}</td>
+                                <td class="px-6 py-3 text-right font-medium">{{ money(report.reconciliation?.cash_closing) }}</td>
                             </tr>
                         </tfoot>
                     </table>

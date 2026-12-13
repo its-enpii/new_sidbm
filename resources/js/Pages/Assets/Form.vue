@@ -58,7 +58,7 @@ function submit() {
         <div class="mx-auto max-w-3xl space-y-6">
             <header class="flex items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Edit Inventaris</h1>
+                    <h1 class="text-2xl font-medium text-primary">Edit Inventaris</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Meta &amp; status register. Pembelian baru lewat Jurnal Umum — ubah di sini tidak membuat jurnal.
                     </p>

@@ -44,6 +44,9 @@ Pasangan teks/latar wajib ≥ 4.5:1. `--color-on-surface` di putih = 16.4:1.
 - Skala: `text-[13px]` untuk isi tabel dan kontrol, `text-sm` (14px) untuk label form,
   `text-base` (16px) untuk judul bagian, `text-2xl` untuk angka KPI dan judul halaman.
 - Bobot hanya 400 dan 500; 600 dipakai sangat jarang untuk penekanan.
+- Pengecualian: angka KPI besar pada kartu statistik dashboard dan halaman laporan boleh memakai
+  `font-semibold` (600) sebagai satu-satunya penekanan pada kartunya. Selain itu bobot maksimum
+  adalah 500.
 - Angka uang: `tabular-nums`, satu format di seluruh aplikasi.
 - Hierarki dari **ukuran dan kontras**, bukan ketebalan. Kontras tiga tingkat:
   utama `--color-on-surface`, sekunder `--color-on-surface-variant`, redup `--color-outline`.

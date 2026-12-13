@@ -85,9 +85,9 @@ async function autoLogin(domain = null, userId = null) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <Link href="/admin/tenants" class="text-sm font-semibold text-primary">← Daftar tenant</Link>
+                    <Link href="/admin/tenants" class="text-sm font-medium text-primary">← Daftar tenant</Link>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <h1 class="text-2xl font-bold text-primary">{{ tenant.name }}</h1>
+                        <h1 class="text-2xl font-medium text-primary">{{ tenant.name }}</h1>
                         <AppBadge :tone="tenant.status === 'active' ? 'success' : tenant.status === 'suspended' ? 'error' : 'neutral'">{{ tenant.status }}</AppBadge>
                     </div>
                     <p class="mt-1 text-on-surface-variant">{{ tenant.code }} · kecamatan {{ tenant.district_code || '—' }}</p>
@@ -119,19 +119,19 @@ async function autoLogin(domain = null, userId = null) {
 
             <div class="grid gap-6 xl:grid-cols-3">
                 <AppCard class="xl:col-span-2">
-                    <h2 class="font-bold text-primary">Detail</h2>
+                    <h2 class="font-medium text-primary">Detail</h2>
                     <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                        <div><dt class="text-sm text-on-surface-variant">Shard</dt><dd class="font-semibold text-primary">{{ tenant.placement?.shard?.code || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Database</dt><dd class="font-semibold text-primary">{{ tenant.placement?.shard?.database_name || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Provisioned</dt><dd class="font-semibold text-primary">{{ tenant.provisioned_at || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Suspended</dt><dd class="font-semibold text-primary">{{ tenant.suspended_at || '—' }}</dd></div>
-                        <div><dt class="text-sm text-on-surface-variant">Koordinat Peta</dt><dd class="font-semibold text-primary font-mono text-xs">{{ tenant.map_latitude && tenant.map_longitude ? tenant.map_latitude + ', ' + tenant.map_longitude + ' (Zoom: ' + (tenant.map_zoom || 13) + ')' : 'Belum diatur' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Shard</dt><dd class="font-medium text-primary">{{ tenant.placement?.shard?.code || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Database</dt><dd class="font-medium text-primary">{{ tenant.placement?.shard?.database_name || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Provisioned</dt><dd class="font-medium text-primary">{{ tenant.provisioned_at || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Suspended</dt><dd class="font-medium text-primary">{{ tenant.suspended_at || '—' }}</dd></div>
+                        <div><dt class="text-sm text-on-surface-variant">Koordinat Peta</dt><dd class="font-medium text-primary font-mono text-xs">{{ tenant.map_latitude && tenant.map_longitude ? tenant.map_latitude + ', ' + tenant.map_longitude + ' (Zoom: ' + (tenant.map_zoom || 13) + ')' : 'Belum diatur' }}</dd></div>
                     </dl>
 
                     <div class="mt-6 border-t border-outline-variant pt-4">
                         <div class="flex items-center justify-between">
-                            <dt class="text-sm font-semibold text-primary">Custom Domain Terdaftar</dt>
-                            <Link :href="`/admin/tenants/${tenant.row_id}/edit`" class="text-xs font-semibold text-primary hover:underline">
+                            <dt class="text-sm font-medium text-primary">Custom Domain Terdaftar</dt>
+                            <Link :href="`/admin/tenants/${tenant.row_id}/edit`" class="text-xs font-medium text-primary hover:underline">
                                 Kelola Domain →
                             </Link>
                         </div>
@@ -139,7 +139,7 @@ async function autoLogin(domain = null, userId = null) {
                             <div
                                 v-for="dom in tenant.custom_domains"
                                 :key="dom"
-                                class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-primary"
+                                class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-medium text-primary"
                             >
                                 <AppIcon name="language" class="text-sm text-outline" />
                                 <a :href="`https://${dom}`" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-center gap-1">
@@ -170,13 +170,13 @@ async function autoLogin(domain = null, userId = null) {
             <div class="grid gap-6 xl:grid-cols-2">
                 <AppCard :padded="false">
                     <div class="flex items-center justify-between border-b border-outline-variant px-6 py-4">
-                        <h2 class="font-bold text-primary">Pengguna</h2>
-                        <Link :href="`/admin/tenants/${tenant.row_id}/users`" class="text-sm font-semibold text-primary">Kelola</Link>
+                        <h2 class="font-medium text-primary">Pengguna</h2>
+                        <Link :href="`/admin/tenants/${tenant.row_id}/users`" class="text-sm font-medium text-primary">Kelola</Link>
                     </div>
                     <ul class="divide-y divide-outline-variant">
                         <li v-for="user in users" :key="user.row_id" class="flex items-center justify-between px-6 py-3">
                             <div>
-                                <p class="font-semibold text-primary">{{ user.name }}</p>
+                                <p class="font-medium text-primary">{{ user.name }}</p>
                                 <p class="text-sm text-on-surface-variant">{{ user.username }} · {{ user.email || '—' }}</p>
                             </div>
                             <div class="flex items-center gap-2">
@@ -200,17 +200,17 @@ async function autoLogin(domain = null, userId = null) {
 
                 <AppCard :padded="false">
                     <div class="flex items-center justify-between border-b border-outline-variant px-6 py-4">
-                        <h2 class="font-bold text-primary">Invoice terbaru</h2>
-                        <Link href="/admin/invoices" class="text-sm font-semibold text-primary">Semua</Link>
+                        <h2 class="font-medium text-primary">Invoice terbaru</h2>
+                        <Link href="/admin/invoices" class="text-sm font-medium text-primary">Semua</Link>
                     </div>
                     <ul class="divide-y divide-outline-variant">
                         <li v-for="invoice in invoices" :key="invoice.row_id" class="flex items-center justify-between px-6 py-3">
                             <div>
-                                <Link :href="`/admin/invoices/${invoice.row_id}`" class="font-semibold text-primary">{{ invoice.number }}</Link>
+                                <Link :href="`/admin/invoices/${invoice.row_id}`" class="font-medium text-primary">{{ invoice.number }}</Link>
                                 <p class="text-sm text-on-surface-variant">{{ invoice.due_at || '—' }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-sm font-semibold text-primary">{{ money(invoice.amount, invoice.currency) }}</p>
+                                <p class="text-sm font-medium text-primary">{{ money(invoice.amount, invoice.currency) }}</p>
                                 <AppBadge>{{ invoice.status }}</AppBadge>
                             </div>
                         </li>

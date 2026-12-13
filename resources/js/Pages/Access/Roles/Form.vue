@@ -87,12 +87,12 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-5xl space-y-6">
             <header>
-                <Link href="/access/roles" class="text-sm font-semibold text-primary hover:underline">
+                <Link href="/access/roles" class="text-sm font-medium text-primary hover:underline">
                     ← Kembali ke Daftar Role
                 </Link>
                 <div class="mt-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div>
-                        <h1 class="text-2xl font-bold text-primary sm:text-3xl">
+                        <h1 class="text-2xl font-medium text-primary sm:text-3xl">
                             {{ editing ? `Role: ${role.name}` : 'Tambah Role Kustom Baru' }}
                         </h1>
                         <p class="mt-1 text-sm text-on-surface-variant">
@@ -111,7 +111,7 @@ function submit() {
             <div v-if="isLocked" class="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-primary">
                 <AppIcon name="lock" class="mt-0.5 text-xl text-primary" />
                 <div class="space-y-1">
-                    <p class="font-bold">Role Administrator Terkunci Penuh</p>
+                    <p class="font-medium">Role Administrator Terkunci Penuh</p>
                     <p class="text-sm text-on-surface-variant">
                         Role Administrator memiliki wewenang penuh (*) ke seluruh modul dan tidak dapat diubah izinnya demi keamanan sistem.
                     </p>
@@ -151,7 +151,7 @@ function submit() {
 
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-primary">Matriks Hak Akses (Permissions)</h2>
+                        <h2 class="text-lg font-medium text-primary">Matriks Hak Akses (Permissions)</h2>
                         <p class="text-xs text-on-surface-variant">Centang izin akses yang diberikan untuk peran ini.</p>
                     </div>
                     <div v-if="!isLocked" class="flex items-center gap-2">
@@ -166,7 +166,7 @@ function submit() {
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <AppIcon :name="group.icon" class="text-xl text-primary" />
-                                    <span class="font-bold text-primary">{{ group.label }}</span>
+                                    <span class="font-medium text-primary">{{ group.label }}</span>
                                 </div>
                                 <AppButton
                                     v-if="!isLocked"
@@ -196,7 +196,7 @@ function submit() {
                                     @click.stop="togglePermission(perm.key)"
                                 />
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-bold text-on-surface">{{ perm.label }}</p>
+                                    <p class="text-sm font-medium text-on-surface">{{ perm.label }}</p>
                                     <p class="text-xs text-on-surface-variant">{{ perm.description }}</p>
                                     <code class="mt-0.5 inline-block font-mono text-[10px] text-outline">{{ perm.key }}</code>
                                 </div>

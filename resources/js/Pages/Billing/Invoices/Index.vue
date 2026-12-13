@@ -83,7 +83,7 @@ function statusLabel(status) {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary">Tagihan</h1>
+                <h1 class="text-2xl font-medium text-primary">Tagihan</h1>
                 <p class="mt-1 text-on-surface-variant">Daftar tagihan lembaga: langganan, setup, support, dan lainnya.</p>
             </header>
 
@@ -109,13 +109,13 @@ function statusLabel(status) {
                             </div>
                         </template>
                         <template #cell-purpose="{ row }">
-                            <span class="font-semibold text-primary">{{ purposeLabels[row.purpose] || row.purpose || '—' }}</span>
+                            <span class="font-medium text-primary">{{ purposeLabels[row.purpose] || row.purpose || '—' }}</span>
                         </template>
                         <template #cell-description="{ row }">
                             <span class="text-on-surface">{{ row.description || '—' }}</span>
                         </template>
                         <template #cell-amount="{ row }">
-                            <span class="font-semibold text-primary">{{ money(row.amount, row.currency) }}</span>
+                            <span class="font-medium text-primary">{{ money(row.amount, row.currency) }}</span>
                             <span v-if="Number(row.remaining) > 0 && row.status !== 'paid'" class="block text-xs text-on-surface-variant">
                                 Sisa {{ money(row.remaining, row.currency) }}
                             </span>

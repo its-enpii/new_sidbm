@@ -103,8 +103,8 @@ function statusLabel(status) {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Pinjaman Tidak Layak (Kelompok)</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Pinjaman</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Pinjaman Tidak Layak (Kelompok)</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Daftar kelompok pemanfaat yang dinyatakan tidak layak didanai/dicairkan — {{ period_label }}
                     </p>
@@ -118,16 +118,16 @@ function statusLabel(status) {
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Kelompok</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.groups_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Kelompok</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.groups_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ totals.members_count }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Pemanfaat</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ totals.members_count }}</p>
                 </AppCard>
                 <AppCard bordered>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Total Alokasi</p>
-                    <p class="mt-2 text-2xl font-bold text-error">{{ formatMoney(totals.amount) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Alokasi</p>
+                    <p class="mt-2 text-2xl font-medium text-error">{{ formatMoney(totals.amount) }}</p>
                 </AppCard>
             </div>
 
@@ -164,7 +164,7 @@ function statusLabel(status) {
             <div v-for="village in villages" :key="village.kode_desa" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold text-on-surface">Desa {{ village.nama_desa }}</h2>
+                        <h2 class="text-lg font-medium text-on-surface">Desa {{ village.nama_desa }}</h2>
                         <p class="text-xs text-on-surface-variant">Kode Desa: {{ village.kode_desa }}</p>
                     </div>
                     <AppBadge tone="warning-soft">{{ village.subtotal.groups_count }} Kelompok</AppBadge>
@@ -174,20 +174,20 @@ function statusLabel(status) {
                     <table class="w-full border-collapse text-left text-xs">
                         <thead class="bg-surface-container-low text-on-surface-variant">
                             <tr>
-                                <th class="p-3 font-semibold">No</th>
-                                <th class="p-3 font-semibold">Nama Kelompok</th>
-                                <th class="p-3 font-semibold">Desa / Alamat</th>
-                                <th class="p-3 font-semibold">Status</th>
-                                <th class="p-3 font-semibold">Tanggal</th>
-                                <th class="p-3 text-right font-semibold">Alokasi</th>
-                                <th class="p-3 text-center font-semibold">Anggota</th>
+                                <th class="p-3 font-medium">No</th>
+                                <th class="p-3 font-medium">Nama Kelompok</th>
+                                <th class="p-3 font-medium">Desa / Alamat</th>
+                                <th class="p-3 font-medium">Status</th>
+                                <th class="p-3 font-medium">Tanggal</th>
+                                <th class="p-3 text-right font-medium">Alokasi</th>
+                                <th class="p-3 text-center font-medium">Anggota</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant/20">
                             <tr v-for="(loan, idx) in village.loans" :key="loan.loan_row_id" class="hover:bg-surface-container-low">
                                 <td class="p-3 text-on-surface-variant">{{ idx + 1 }}</td>
                                 <td class="p-3">
-                                    <p class="font-semibold text-on-surface">{{ loan.group_name }}</p>
+                                    <p class="font-medium text-on-surface">{{ loan.group_name }}</p>
                                     <p class="text-[11px] text-on-surface-variant">#{{ loan.loan_number }}</p>
                                 </td>
                                 <td class="p-3 text-on-surface-variant">{{ loan.group_address || '-' }}</td>
@@ -197,11 +197,11 @@ function statusLabel(status) {
                                 <td class="p-3 text-on-surface-variant">
                                     {{ loan.unfeasible_at || loan.waiting_since || '-' }}
                                 </td>
-                                <td class="p-3 text-right font-semibold text-error">{{ formatMoney(loan.amount) }}</td>
+                                <td class="p-3 text-right font-medium text-error">{{ formatMoney(loan.amount) }}</td>
                                 <td class="p-3 text-center">{{ loan.members_count }}</td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-surface-container-low font-bold text-on-surface">
+                        <tfoot class="bg-surface-container-low font-medium text-on-surface">
                             <tr class="border-t border-outline-variant/40">
                                 <td colspan="5" class="p-3">Subtotal {{ village.nama_desa }}</td>
                                 <td class="p-3 text-right text-error">{{ formatMoney(village.subtotal.amount) }}</td>
@@ -215,12 +215,12 @@ function statusLabel(status) {
             <AppCard v-if="villages.length" class="bg-surface-container-low">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Grand Total</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Grand Total</p>
                         <p class="mt-1 text-sm text-on-surface">
                             {{ totals.groups_count }} kelompok · {{ totals.members_count }} pemanfaat
                         </p>
                     </div>
-                    <p class="text-2xl font-bold text-error">{{ formatMoney(totals.amount) }}</p>
+                    <p class="text-2xl font-medium text-error">{{ formatMoney(totals.amount) }}</p>
                 </div>
             </AppCard>
         </div>

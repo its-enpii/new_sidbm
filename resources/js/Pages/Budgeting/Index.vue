@@ -125,7 +125,7 @@ function monthMeta(month) {
         <div class="mx-auto max-w-7xl space-y-6 pb-28">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">E-Budgeting</h1>
+                    <h1 class="text-2xl font-medium text-primary">E-Budgeting</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Rencana anggaran per tahun &amp; bulan. Hanya akun pendapatan/beban yang postable.
                     </p>
@@ -164,8 +164,8 @@ function monthMeta(month) {
                     class="!min-h-0 !flex-col !items-start !gap-0 !rounded-xl !px-2 !py-3 !text-left"
                     @click="selectMonth(m)"
                 >
-                    <span class="text-xs font-bold uppercase tracking-wide opacity-80">{{ monthLabels[m]?.slice(0, 3) }}</span>
-                    <span class="mt-1 text-sm font-semibold">
+                    <span class="text-xs font-medium uppercase tracking-wide opacity-80">{{ monthLabels[m]?.slice(0, 3) }}</span>
+                    <span class="mt-1 text-sm font-medium">
                         {{ monthMeta(m).line_count > 0 ? formatMoney(monthMeta(m).surplus) : '—' }}
                     </span>
                 </AppButton>
@@ -173,16 +173,16 @@ function monthMeta(month) {
 
             <div class="grid gap-4 md:grid-cols-3">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Pendapatan</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(liveTotals.revenue) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Pendapatan</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(liveTotals.revenue) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Beban</p>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ formatMoney(liveTotals.expense) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Beban</p>
+                    <p class="mt-2 text-2xl font-medium text-primary">{{ formatMoney(liveTotals.expense) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Surplus / Defisit</p>
-                    <p class="mt-2 text-2xl font-bold" :class="liveTotals.surplus >= 0 ? 'text-primary' : 'text-error'">
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Surplus / Defisit</p>
+                    <p class="mt-2 text-2xl font-medium" :class="liveTotals.surplus >= 0 ? 'text-primary' : 'text-error'">
                         {{ formatMoney(liveTotals.surplus) }}
                     </p>
                 </AppCard>
@@ -194,8 +194,8 @@ function monthMeta(month) {
 
             <AppCard v-for="group in sheet.groups" :key="group.type" :padded="false">
                 <div class="flex items-center justify-between border-b border-outline-variant px-6 py-4">
-                    <h2 class="text-lg font-bold text-primary">{{ group.label }}</h2>
-                    <p class="text-sm font-semibold text-on-surface-variant">
+                    <h2 class="text-lg font-medium text-primary">{{ group.label }}</h2>
+                    <p class="text-sm font-medium text-on-surface-variant">
                         Total: {{ formatMoney(liveTotals[group.type]) }}
                     </p>
                 </div>
@@ -211,7 +211,7 @@ function monthMeta(month) {
                         class="grid gap-3 px-6 py-4 md:grid-cols-[1fr_220px] md:items-center"
                     >
                         <div>
-                            <p class="font-semibold text-primary">{{ account.code }} · {{ account.name }}</p>
+                            <p class="font-medium text-primary">{{ account.code }} · {{ account.name }}</p>
                             <p class="text-xs text-on-surface-variant">Akun {{ group.label.toLowerCase() }}</p>
                         </div>
                         <AppCurrencyInput
@@ -232,7 +232,7 @@ function monthMeta(month) {
         >
             <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
                 <div class="min-w-0 text-sm text-on-surface-variant">
-                    <span class="font-semibold text-primary">{{ monthLabels[month] }} {{ year }}</span>
+                    <span class="font-medium text-primary">{{ monthLabels[month] }} {{ year }}</span>
                     <span class="mx-2 text-outline">·</span>
                     Surplus {{ formatMoney(liveTotals.surplus) }}
                 </div>

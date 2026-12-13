@@ -70,7 +70,7 @@ function confirmDelete(user) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary sm:text-3xl">Manajemen Pengguna</h1>
+                    <h1 class="text-2xl font-medium text-primary sm:text-3xl">Manajemen Pengguna</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">Kelola akun staf, operator desa, dan penugasan peran (role) pada sistem.</p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -99,14 +99,14 @@ function confirmDelete(user) {
                         empty-description="Tambahkan pengguna staf atau operator untuk unit ini."
                     >
                         <template #cell-name="{ row }">
-                            <div class="font-bold text-primary">
+                            <div class="font-medium text-primary">
                                 {{ row.name }}
                                 <span v-if="row.is_self" class="ml-1.5 text-xs text-tertiary font-normal">(Anda)</span>
                             </div>
                         </template>
 
                         <template #cell-role="{ row }">
-                            <span v-if="row.role_name" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            <span v-if="row.role_name" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
                                 :class="row.role_code === 'admin' ? 'bg-primary/10 text-primary' : 'bg-surface-container-high text-on-surface'">
                                 <AppIcon v-if="row.role_code === 'admin'" name="lock" class="text-xs" />
                                 {{ row.role_name }}

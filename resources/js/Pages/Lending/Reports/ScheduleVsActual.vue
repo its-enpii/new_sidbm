@@ -78,8 +78,8 @@ const pdfHref = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">Rencana vs Realisasi</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Pelaporan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Rencana vs Realisasi</h1>
                     <p class="text-sm text-on-surface-variant">
                         Angsuran jatuh tempo {{ period.period_label }} · due vs paid di jadwal
                     </p>
@@ -98,26 +98,26 @@ const pdfHref = computed(() => {
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Rencana Pokok</p>
-                    <p class="mt-2 text-xl font-bold text-primary">{{ formatMoney(totals.plan_principal) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Rencana Pokok</p>
+                    <p class="mt-2 text-xl font-medium text-primary">{{ formatMoney(totals.plan_principal) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Realisasi Pokok</p>
-                    <p class="mt-2 text-xl font-bold text-primary">{{ formatMoney(totals.actual_principal) }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Realisasi Pokok</p>
+                    <p class="mt-2 text-xl font-medium text-primary">{{ formatMoney(totals.actual_principal) }}</p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Gap Pokok</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Gap Pokok</p>
                     <p
-                        class="mt-2 text-xl font-bold"
+                        class="mt-2 text-xl font-medium"
                         :class="totals.gap_principal > 0 ? 'text-error' : 'text-primary'"
                     >
                         {{ formatMoney(totals.gap_principal) }}
                     </p>
                 </AppCard>
                 <AppCard>
-                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Gap Jasa</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Gap Jasa</p>
                     <p
-                        class="mt-2 text-xl font-bold"
+                        class="mt-2 text-xl font-medium"
                         :class="totals.gap_interest > 0 ? 'text-error' : 'text-primary'"
                     >
                         {{ formatMoney(totals.gap_interest) }}
@@ -155,7 +155,7 @@ const pdfHref = computed(() => {
                                 <td class="px-3 py-2">
                                     <a
                                         :href="`/lending/loans/${row.row_id}`"
-                                        class="font-semibold text-primary hover:underline"
+                                        class="font-medium text-primary hover:underline"
                                     >#{{ row.id }}</a>
                                 </td>
                                 <td class="px-3 py-2">
@@ -182,7 +182,7 @@ const pdfHref = computed(() => {
                             </tr>
                         </tbody>
                         <tfoot v-if="rows.length > 0">
-                            <tr class="border-t-2 border-outline bg-surface-container-low font-semibold">
+                            <tr class="border-t-2 border-outline bg-surface-container-low font-medium">
                                 <td class="px-3 py-2" colspan="3">Jumlah ({{ totals.count }})</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(totals.plan_principal) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(totals.actual_principal) }}</td>

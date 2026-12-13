@@ -94,8 +94,8 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="mb-6">
-                <Link href="/admin/tenants" class="text-sm font-semibold text-primary">← Kembali ke daftar tenant</Link>
-                <h1 class="mt-3 text-2xl font-bold text-primary">Tambah Tenant</h1>
+                <Link href="/admin/tenants" class="text-sm font-medium text-primary">← Kembali ke daftar tenant</Link>
+                <h1 class="mt-3 text-2xl font-medium text-primary">Tambah Tenant</h1>
                 <p class="mt-1 text-on-surface-variant">Tenant dibuat bersama desa dari kecamatan terpilih dan pengguna pertama.</p>
             </header>
 
@@ -104,7 +104,7 @@ function submit() {
                     <AppInput v-model="form.name" label="Nama Tenant" icon="business" required :error="form.errors.name" hint="Kode tenant dibuat otomatis dari nama." />
 
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Wilayah Tenant</h2>
+                        <h2 class="font-medium text-primary">Wilayah Tenant</h2>
                         <div class="mt-4 grid gap-4 xl:grid-cols-3">
                             <SmartSelect v-model="form.province_code" label="Provinsi" :options="provinces.map((item) => ({ value: item.code, label: item.name }))" required :error="form.errors.province_code" :loading="loading" searchable />
                             <SmartSelect v-model="form.regency_code" label="Kabupaten/Kota" :options="regencies.map((item) => ({ value: item.code, label: item.name }))" required :error="form.errors.regency_code" :disabled="!form.province_code" :loading="loading" searchable />
@@ -113,7 +113,7 @@ function submit() {
                     </div>
 
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Titik Koordinat & Peta Lokasi</h2>
+                        <h2 class="font-medium text-primary">Titik Koordinat & Peta Lokasi</h2>
                         <p class="text-xs text-on-surface-variant mb-4">Tentukan titik koordinat kantor / wilayah tenant untuk keperluan pemetaan konsolidasi.</p>
                         <LocationMapPicker
                             v-model:latitude="form.map_latitude"
@@ -125,7 +125,7 @@ function submit() {
                     </div>
 
                     <div class="border-t border-outline-variant pt-5">
-                        <h2 class="font-semibold text-primary">Pengguna Pertama</h2>
+                        <h2 class="font-medium text-primary">Pengguna Pertama</h2>
                         <div class="mt-4 grid gap-4 xl:grid-cols-3">
                             <AppInput v-model="form.user_name" label="Nama Pengguna" icon="person" required :error="form.errors.user_name" />
                             <AppInput v-model="form.username" label="Username" icon="account_circle" required :error="form.errors.username" />

@@ -95,8 +95,8 @@ const pdfUrl = computed(() => {
         <div class="mx-auto max-w-7xl space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
-                    <h1 class="mt-1 text-2xl font-bold text-primary">LPP Rekap per Desa</h1>
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Laporan Piutang</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">LPP Rekap per Desa</h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Daftar perkembangan piutang rekapitulasi desa (Target, Realisasi, Saldo, dan Tunggakan)
                     </p>
@@ -128,7 +128,7 @@ const pdfUrl = computed(() => {
             <!-- Table per Product -->
             <div v-for="prod in products" :key="prod.product_code" class="space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-on-surface">
+                    <h2 class="text-lg font-medium text-on-surface">
                         {{ prod.product_name }} ({{ prod.product_code }})
                     </h2>
                     <AppBadge tone="primary-soft">
@@ -139,7 +139,7 @@ const pdfUrl = computed(() => {
                 <AppCard class="overflow-x-auto p-0">
                     <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-surface-variant/40 text-on-surface font-semibold">
+                        <thead class="bg-surface-variant/40 text-on-surface font-medium">
                             <tr class="border-b border-outline-variant/30 text-center">
                                 <th rowspan="2" class="p-3 text-left">Kelompok - Loan ID</th>
                                 <th rowspan="2" class="p-3">Kel</th>
@@ -169,7 +169,7 @@ const pdfUrl = computed(() => {
                         </thead>
                         <tbody class="divide-y divide-outline-variant/20">
                             <template v-for="v in prod.villages" :key="v.village_name">
-                                <tr class="bg-surface-variant/30 font-semibold text-on-surface">
+                                <tr class="bg-surface-variant/30 font-medium text-on-surface">
                                     <td colspan="16" class="p-3">{{ v.village_name }}</td>
                                 </tr>
                                 <tr v-for="loan in (v.loans || [])" :key="loan.loan_id" class="hover:bg-surface-variant/20">
@@ -182,19 +182,19 @@ const pdfUrl = computed(() => {
                                     <td class="p-3 text-right">{{ formatMoney(loan.real_lalu_jasa) }}</td>
                                     <td class="p-3 text-right border-l border-outline-variant/20">{{ formatMoney(loan.real_ini_pokok) }}</td>
                                     <td class="p-3 text-right">{{ formatMoney(loan.real_ini_jasa) }}</td>
-                                    <td class="p-3 text-right border-l border-outline-variant/20 font-semibold">{{ formatMoney(loan.real_kumulatif_pokok) }}</td>
-                                    <td class="p-3 text-right font-semibold">{{ formatMoney(loan.real_kumulatif_jasa) }}</td>
-                                    <td class="p-3 text-right border-l border-outline-variant/20 font-semibold text-primary">{{ formatMoney(loan.saldo_pokok) }}</td>
-                                    <td class="p-3 text-right font-semibold text-primary">{{ formatMoney(loan.saldo_jasa) }}</td>
+                                    <td class="p-3 text-right border-l border-outline-variant/20 font-medium">{{ formatMoney(loan.real_kumulatif_pokok) }}</td>
+                                    <td class="p-3 text-right font-medium">{{ formatMoney(loan.real_kumulatif_jasa) }}</td>
+                                    <td class="p-3 text-right border-l border-outline-variant/20 font-medium text-primary">{{ formatMoney(loan.saldo_pokok) }}</td>
+                                    <td class="p-3 text-right font-medium text-primary">{{ formatMoney(loan.saldo_jasa) }}</td>
                                     <td class="p-3 text-center">{{ capaian(loan) }}</td>
-                                    <td class="p-3 text-right border-l border-outline-variant/20 font-semibold" :class="loan.tunggakan_pokok > 0 ? 'text-error' : ''">
+                                    <td class="p-3 text-right border-l border-outline-variant/20 font-medium" :class="loan.tunggakan_pokok > 0 ? 'text-error' : ''">
                                         {{ formatMoney(loan.tunggakan_pokok) }}
                                     </td>
-                                    <td class="p-3 text-right font-semibold" :class="loan.tunggakan_jasa > 0 ? 'text-error' : ''">
+                                    <td class="p-3 text-right font-medium" :class="loan.tunggakan_jasa > 0 ? 'text-error' : ''">
                                         {{ formatMoney(loan.tunggakan_jasa) }}
                                     </td>
                                 </tr>
-                                <tr class="font-semibold text-on-surface">
+                                <tr class="font-medium text-on-surface">
                                     <td class="p-3">Aktif s.d. {{ loanPeriodEnd }}</td>
                                     <td class="p-3 text-center">{{ v.kelompok_count }}</td>
                                     <td class="p-3 text-right">{{ formatMoney(v.alokasi) }}</td>
@@ -218,7 +218,7 @@ const pdfUrl = computed(() => {
                                 </tr>
                             </template>
                         </tbody>
-                        <tfoot class="bg-surface-variant/40 font-bold text-on-surface">
+                        <tfoot class="bg-surface-variant/40 font-medium text-on-surface">
                             <tr class="border-t border-outline-variant/40">
                                 <td class="p-3" colspan="2">TOTAL {{ prod.product_code }}</td>
                                 <td class="p-3 text-right">{{ formatMoney(prod.totals.alokasi) }}</td>

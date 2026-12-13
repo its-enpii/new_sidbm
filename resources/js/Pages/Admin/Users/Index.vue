@@ -84,7 +84,7 @@ async function toggleStatus(user) {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-bold text-primary">Pengguna Platform</h1>
+                <h1 class="text-2xl font-medium text-primary">Pengguna Platform</h1>
                 <p class="mt-1 text-on-surface-variant">
                     Cari dan kelola semua pengguna lintas tenant. Menonaktifkan akun langsung memblokir
                     login user di seluruh aplikasi — perubahan role/detail tetap lewat halaman user tenant.
@@ -95,10 +95,10 @@ async function toggleStatus(user) {
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <AppCard v-for="kpi in kpis" :key="kpi.label">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ kpi.label }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">{{ kpi.label }}</p>
                         <AppIcon :name="kpi.icon" :tone="kpi.tone" container-size="8" container-shape="pill" />
                     </div>
-                    <p class="mt-2 text-2xl font-extrabold tabular-nums text-primary">{{ kpiValue(kpi.label) }}</p>
+                    <p class="mt-2 text-2xl font-medium tabular-nums text-primary">{{ kpiValue(kpi.label) }}</p>
                 </AppCard>
             </div>
 
@@ -140,7 +140,7 @@ async function toggleStatus(user) {
                             </div>
                         </template>
                         <template #cell-name="{ row }">
-                            <span class="font-semibold text-primary">{{ row.name }}</span>
+                            <span class="font-medium text-primary">{{ row.name }}</span>
                             <AppBadge v-if="row.is_superadmin" tone="primary-soft" class="ml-1.5">Superadmin</AppBadge>
                         </template>
                         <template #cell-email="{ row }">

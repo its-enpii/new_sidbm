@@ -60,7 +60,7 @@ const columns = [
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Tenant</h1>
+                    <h1 class="text-2xl font-medium text-primary">Tenant</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola tenant platform dan penempatannya.</p>
                 </div>
                 <Link href="/admin/tenants/create"><AppButton icon="add">Tambah Tenant</AppButton></Link>
@@ -83,7 +83,7 @@ const columns = [
                         empty-description="Daftarkan tenant pertama untuk mulai."
                     >
                         <template #cell-name="{ row }">
-                            <Link :href="`/admin/tenants/${row.row_id}`" class="font-semibold text-primary">{{ row.name }}</Link>
+                            <Link :href="`/admin/tenants/${row.row_id}`" class="font-medium text-primary">{{ row.name }}</Link>
                             <span class="block text-xs text-on-surface-variant">{{ row.code }}</span>
                         </template>
                         <template #cell-status="{ row }">
