@@ -1289,7 +1289,7 @@ function setAllocatedAmount(memberRowId, value) {
                 class="grid grid-cols-1 gap-6"
                 :class="canPrintDocument && availableDocuments.length > 0 ? 'lg:grid-cols-[1fr_320px]' : 'lg:grid-cols-1'"
             >
-                <AppCard>
+                <AppCard class="min-w-0">
                     <template #header>
                         <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
                     </template>
