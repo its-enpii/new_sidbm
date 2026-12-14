@@ -1,94 +1,68 @@
-# Spesifikasi & Dokumentasi Integrasi Payment Gateway (Duitku & Tripay), Auto-Invoice & Auto-Deactivation Tenant
+# Integrasi Payment Gateway & Lisensi Tenant
 
-Document ID: docs/BILLING_PAYMENT_AUTOMATION.md  
-Tanggal Pembaruan: 2026-08-10  
-Status: **COMPLETED / IN PRODUCTION**
+Document ID: `docs/BILLING_PAYMENT_AUTOMATION.md`
+Status: **aktif**
 
----
+## 1. Ringkasan implementasi
 
-## 1. Status Implementasi
+- Gateway: Duitku, Tripay, dan Xendit dengan kredensial terpusat di `PlatformSettingService` dan fallback ke config env masing-masing (`config/duitku.php`, `config/tripay.php`, `config/xendit.php`).
+- Channel default: QRIS, Virtual Account bank, dan kartu kredit/debit pada Xendit; daftar channel bawaan di `defaultChannels()` pada tiap client.
+- In-app payment: `resources/js/Pages/Billing/Invoices/Show.vue`.
+- Pembayaran callback diterima dan disinkronkan oleh `InvoicePaymentService`.
+- Akses tenant dinilai oleh lisensi via `EnsureSubscriptionActive` (alias `subscription.active`) dan `FeatureAccessService::resolveLicense()`.
 
-Seluruh item pada arsitektur billing, pembayaran otomatis, dan pembatasan tenant overdue telah **selesai diimplementasikan dan diuji secara menyeluruh**:
+Tidak ada command `subscriptions:generate-invoices` atau `subscriptions:check-overdue`. Tidak ada scheduler auto-invoice. `routes/console.php` hanya menjadwalkan `model:prune` harian pada `02:30`.
 
-- ✅ **Multi Payment Gateway Integration (Duitku, Xendit & Tripay)**: Mendukung Duitku Payment Gateway (DuitkuClient), Xendit Payment Gateway (XenditClient), dan Tripay Payment Gateway (TripayClient) dengan konfigurasi kredensial terpusat dari Superadmin (fallback ke .env) dan tombol switch Gateway Utama di Admin Integrasi.
-- ✅ **Saluran Pembayaran Lengkap**: QRIS (display QR langsung in-app), E-Wallet (ShopeePay/GoPay/OVO/Dana), Bank Virtual Accounts (BCA, BRI, BNI, Mandiri, Permata, CIMB, BSI, Danamon), serta Kartu Kredit (Duitku).
-- ✅ **In-App Payment Interface (esources/js/Pages/Billing/Invoices/Show.vue)**: Pilihan channel interaktif, instruksi transfer, tombol copy nominal/kode bayar, dan indikator countdown waktu kadaluarsa.
-- ✅ **Automated Subscription Invoices (subscriptions:generate-invoices)**: Scheduler harian untuk membuat tagihan otomatis menjelang masa perpanjangan langganan.
-- ✅ **Overdue Grace Period & Enforcement (subscriptions:check-overdue & EnsureSubscriptionActive)**: Deteksi tagihan menunggak setelah grace-period (3 hari), penangguhan otomatis langganan (suspended), dan pembatasan akses modul operasional secara otomatis via middleware.
-- ✅ **Real-Time Webhook & Status Sync (InvoicePaymentService)**: Pemrosesan callback HMAC-SHA256 dari Tripay, perpanjangan otomatis masa aktif Subscription, dan tombol manual "Cek Status Pembayaran".
+## 2. Alur pembayaran
 
----
+### 2.1 Tenant
 
-## 2. Arsitektur Billing & Tripay
+1. Tenant membuka `/billing/invoices/{invoice}`.
+2. Memilih channel pembayaran.
+3. `POST /billing/invoices/{invoice}/pay` memanggil `Billing\InvoiceController::pay()` (alias route `TenantInvoiceController`).
+4. `pay()` memilih gateway aktif lalu memanggil `InvoicePaymentService::initiateTripay()`/`initiateDuitku()`/`initiateXendit()`; service membuat `InvoicePayment` (`status='pending'`) dan meminta payload transaksi ke client gateway.
+5. Tenant menampilkan QR/VA dan tombol **Cek Status Pembayaran**.
+6. Callback diterima di `POST /tripay/callback` dan diproses `InvoicePaymentService::handleTripayCallback()`.
 
-### 2.1 Alur Pembayaran Tripay
-1. Tenant / Admin membuka detail tagihan (/billing/invoices/{invoice}).
-2. Memilih channel pembayaran (QRIS atau Virtual Account Bank tertentu) dan mengklik **Dapatkan Kode Pembayaran**.
-3. Controller memanggil InvoicePaymentService::initiateTripay(, , ).
-4. Sistem membuat record InvoicePayment (method='tripay', status='pending') dan meminta payload transaksi dari Tripay API (TripayClient::createTransaction()).
-5. Frontend Vue menampilkan QR code / Nomor Virtual Account beserta petunjuk pembayaran secara langsung (tanpa perlu redirect keluar aplikasi).
-6. Saat pembayaran selesai, Tripay memanggil webhook POST /api/billing/tripay/callback (diverifikasi dengan Signature HMAC-SHA256).
-7. Webhook Handler (`DuitkuWebhookController` atau `TripayWebhookController`) memverifikasi Signature (MD5 / HMAC-SHA256) dan memanggil `InvoicePaymentService::handleDuitkuCallback()` / `handleTripayCallback()` untuk memproses update:
-   - PAID -> mengupdate status InvoicePayment menjadi paid, menambah mount_paid pada Invoice, merefresh status Invoice (paid), dan memperbarui tanggal aktif Subscription via SubscriptionService::renewFromPaidInvoice().
+### 2.2 Gateway
 
----
+Duitku:
 
-## 3. Command Scheduler & Automation
+- Inquiry transaksi: `POST /v2/inquiry`
+- Daftar channel: `POST /paymentmethod/getpaymentmethod`
+- Status: `POST /transactionStatus`
+- Callback: `POST /duitku/callback`
+- Signature callback: `MD5(merchantCode + amount + merchantOrderId + apiKey)`
 
-- php artisan subscriptions:generate-invoices --days=7
-  - Dijalankan harian pada pukul 01:00.
-  - Memeriksa langganan ctive yang mendekati jatuh tempo dan belum memiliki invoice terbuka.
-- php artisan subscriptions:check-overdue --grace-days=3
-  - Dijalankan harian pada pukul 01:30.
-  - Mengubah status tagihan menjadi overdue dan menangguhkan langganan tenant (status = suspended).
+Tripay:
 
----
+- Transaksi: `POST /transaction/create`
+- Callback: `POST /tripay/callback`
+- Signature transaksi: `HMAC-SHA256(merchantCode + merchantRef + amount, privateKey)`
+- Signature callback: `HMAC-SHA256(rawBody, privateKey)`
 
-## 4. Pengujian (Testing)
+Xendit:
 
-Semua skenario billing dan otomatisasi diuji dalam test suite:
-- Tests\Feature\Billing\InAppPaymentChannelTest (3 tests — channel display, VA initiation, status sync)
-- Tests\Feature\Billing\SubscriptionAutomationAndEnforcementTest (4 tests — invoice generation, overdue suspension, route blocking middleware, subscription renewal)
-- Tests\Feature\Billing\TenantInvoicePortalTest (4 tests — multi-tenant isolation pada invoice portal)
+- Transaksi: `POST /v2/invoices`
+- Status: `GET /v2/invoices/{invoice_id}`
+- Callback: `POST /xendit/callback`
+- Verifikasi: header `x-callback-token` via `XenditClient::verifyCallbackToken()`
 
+## 3. Pembayaran dan lisensi
 
----
+`InvoicePaymentService` memperbarui `InvoicePayment` dan `Invoice.amount_paid`, lalu memanggil `InvoiceService::refreshStatus()`. Saat invoice lunas, `InvoiceEntitlementFinalizer` mengaktifkan/perpanjang lisensi dan bundle terkait.
 
-## 2.2 Integrasi Duitku Payment Gateway
+`EnsureSubscriptionActive` memeriksa `FeatureAccessService::resolveLicense()`; tanpa lisensi valid, request JSON ditolak `403` dengan `status=license_inactive`. Nama middleware tetap `subscription.active` untuk kompatibilitas, tetapi isinya kini memeriksa lisensi.
 
-### Spesifikasi API Duitku V2
-1. **Inquiry Transaksi (`POST /v2/inquiry`)**:
-   - Signature: `MD5(merchantCode + merchantOrderId + paymentAmount + apiKey)`
-   - Response: `paymentUrl`, `vaNumber`, `qrCode`, `reference`, `statusCode = "00"`.
-2. **Daftar Saluran Pembayaran (`POST /paymentmethod/getpaymentmethod`)**:
-   - Signature: `SHA256(merchantcode + amount + datetime + apiKey)`
-3. **Pengecekan Status Transaksi (`POST /transactionStatus`)**:
-   - Signature: `MD5(merchantCode + merchantOrderId + apiKey)`
-4. **Webhook Callback (`POST /duitku/callback`)**:
-   - Signature Verifikasi: `MD5(merchantCode + amount + merchantOrderId + apiKey)`
-   - Handler memverifikasi `resultCode === "00"` lalu memicu `InvoicePaymentService::handleDuitkuCallback()`.
+## 4. Pengujian
 
----
+Kelas uji terkait (tanpa klaim jumlah snapshot):
 
-## 2.3 Manajemen Gateway Utama & Admin Control Panel
-
-Superadmin dapat mengatur gateway aktif melalui halaman **Admin Integrations** (`/admin/integrations`):
-- **Dynamic Credential Storage**: Kredensial disimpan via `PlatformSettingService` di database platform dengan enkripsi `Crypt::encryptString()` untuk API/Private Keys, serta mendukung *fallback* otomatis ke `.env`.
-- **Payment Gateway Switcher**: Pilihan sakelar (*toggle*) antara Duitku dan Tripay di halaman Admin yang secara otomatis mengubah saluran pembayaran pada checkout invoice tenant.
-- **Konsistensi UI/UX Design System**: Komponen Vue `Admin/Integration.vue` menggunakan 100% *Design System Components* bawaan (`AppCard`, `AppBadge`, `AppInput`, `SmartSelect`, `AppButton`, `AppIcon`) tanpa komponen hardcode dan kompatibel dengan mode gelap.
-
-
----
-
-## 2.4 Integrasi Xendit Payment Gateway
-
-### Spesifikasi API Xendit Invoices V2
-1. **Inquiry Transaksi (`POST /v2/invoices`)**:
-   - Authentication: Basic Auth (`withBasicAuth(secret_key, "")`)
-   - Payload: `external_id`, `amount`, `description`, `customer`, `currency = "IDR"`, `invoice_duration = 86400`.
-   - Response: `id`, `invoice_url`, `expiry_date`, `status = "PENDING"`.
-2. **Pengecekan Status Transaksi (`GET /v2/invoices/{invoice_id}`)**:
-   - Checking status: `PENDING`, `PAID`, `SETTLED`, `EXPIRED`.
-3. **Webhook Callback (`POST /xendit/callback`)**:
-   - Verification Header: `x-callback-token` (dibandingkan dengan `verifyCallbackToken()`).
-   - Handler memverifikasi token dan status `PAID` / `SETTLED`, lalu memicu `InvoicePaymentService::handleXenditCallback()`.
+- `Tests\Feature\Billing\InAppPaymentChannelTest`
+- `Tests\Feature\Billing\DuitkuPaymentIntegrationTest`
+- `Tests\Feature\Billing\XenditPaymentIntegrationTest`
+- `Tests\Feature\Billing\SubscriptionGateSyncTest`
+- `Tests\Feature\Billing\InvoiceBlockingTest`
+- `Tests\Feature\Billing\TenantInvoicePortalTest`
+- `Tests\Feature\Billing\InvoiceEmailTest`
+- `Tests\Feature\Billing\PaymentCallbackCsrfTest`
