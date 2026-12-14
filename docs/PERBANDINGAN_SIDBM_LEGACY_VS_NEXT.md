@@ -9,9 +9,9 @@
 
 ## 1. Ringkasan Eksekutif
 
-Aplikasi **SIDBM (Sistem Informasi Dana Bergulir Masyarakat)** telah menjadi tulang punggung operasional pengolahan dana bergulir (UPK / BUMDesma LKD) selama bertahun-tahun. Namun, seiring dengan pertumbuhan entitas, kebutuhan pengawasan tingkat Kabupaten, dan tuntutan standar keandalan perangkat lunak modern, arsitektur **SIDBM Legacy** (berada pada repositori F:\Workspace\laragon\www\sidbm) menghadapi batas kemampuan teknis (*technical ceiling*) yang menghambat skalabilitas, keamanan, dan pemeliharaan kode.
+Aplikasi **SIDBM (Sistem Informasi Dana Bergulir Masyarakat)** telah menjadi tulang punggung operasional pengolahan dana bergulir (UPK / BUMDesma LKD) selama bertahun-tahun. Namun, seiring dengan pertumbuhan entitas, kebutuhan pengawasan tingkat Kabupaten, dan tuntutan standar keandalan perangkat lunak modern, arsitektur **SIDBM Legacy** (direpositori `/sidbm`) menghadapi batas kemampuan teknis (*technical ceiling*) yang menghambat skalabilitas, keamanan, dan pemeliharaan kode.
 
-**SIDBM Next** (repositori F:\Workspace\laragon\www\new_sidbm) dibangun kembali secara fundamental (*ground-up architectural rewrite*) untuk menyelesaikan seluruh hambatan tersebut tanpa menghilangkan data historis maupun alur bisnis inti.
+**SIDBM Next** (direpositori `/new_sidbm`) dibangun kembali secara fundamental (*ground-up architectural rewrite*) untuk menyelesaikan hambatan tersebut tanpa menghilangkan data historis maupun alur bisnis inti.
 
 ---
 
@@ -20,7 +20,7 @@ Aplikasi **SIDBM (Sistem Informasi Dana Bergulir Masyarakat)** telah menjadi tul
 Mengapa pembaruan aplikasi ini **wajib** dilakukan dan tidak cukup hanya dengan menambal kode legacy?
 
 ### 2.1 Hambatan Utama pada SIDBM Legacy:
-1. **Schema Drift & Tabel Dinamis Per-Tenant (	ransaksi_1, 	ransaksi_2, nggota_1, ...)**
+1. **Schema Drift & Tabel Dinamis Per-Tenant (`transaksi_1`, `transaksi_2`, `anggota_1`, ...)**
    Pada sistem legacy, setiap tenant baru memicu pembuatan puluhan tabel baru dengan suffix angka ID tenant. Ketika terdapat ratusan tenant, database memiliki **puluhan ribu tabel**. Mengubah struktur kolom (*migration*) mengharuskan eksekusi perintah SQL ke ribuan tabel satu per satu, yang sangat rawan memicu ketidakseragaman skema (*schema drift*) dan kegagalan migrasi pertengahan.
 2. **Ketiadaan Foreign Key & Integritas Data Rentan**
    Sistem legacy tidak menggunakan *Foreign Key Constraints* pada level database. Relasi antar data hanya dijaga pada level aplikasi atau trigger. Hal ini sering mengakibatkan *orphan records* (data anggota/pinjaman terhapus tetapi jurnal transaksi tetap ada, atau sebaliknya).
@@ -39,13 +39,13 @@ Mengapa pembaruan aplikasi ini **wajib** dilakukan dan tidak cukup hanya dengan 
 
 | Komponen | SIDBM Legacy (/sidbm) | SIDBM Next (/new_sidbm) | Keuntungan & Implikasi SIDBM Next |
 |---|---|---|---|
-| **Framework Backend** | PHP 8.1 / Laravel 10.x | **PHP 8.4 / Laravel 13.x** | Menggunakan fitur PHP/Laravel terbaru (Attribute, Enums, Performance improvements, modern container injection). |
+| **Framework Backend** | PHP 8.1 / Laravel 10.x | **PHP ^8.3 / Laravel 13.x** | Menggunakan fitur PHP/Laravel terbaru (Attribute, Enums, Performance improvements, modern container injection). |
 | **Arsitektur Frontend** | Monolithic Blade Views + jQuery + DataTables (Server-side rendering tradisional) | **Single Page Application (SPA) via Inertia.js 2.0 + Vue 3.5 + Tailwind CSS 4 + Vite 7** | Pengalaman pengguna instan tanpa reload halaman, komponen UI modular yang konsisten, proses build & HMR kilat via Vite 7. |
-| **Model Tenancy** | Dynamic Table Name Suffix (	abel_{tenant_id}) pada 1 database | **Platform DB + Shared/Dedicated Shard Databases (	enant_id column-based isolation)** | Skalabilitas hingga ribuan tenant. Skema tabel seragam per shard. Mengeliminasi puluhan ribu tabel dinamis. |
+| **Model Tenancy** | Dynamic Table Name Suffix (`table_{tenant_id}`) pada 1 database | **Platform DB + Shared/Dedicated Shard Databases (`tenant_id` column-based isolation)** | Skalabilitas hingga ribuan tenant. Skema tabel seragam per shard. Mengeliminasi puluhan ribu tabel dinamis. |
 | **Mesin Cache & State** | File Cache / Basic Store | **Redis 8 (predis) — Cache, Session & Queue Worker** | Performa I/O super cepat untuk Session login, caching laporan, dan pemrosesan antrean latar belakang (*background queues*). |
 | **Kecerdasan Buatan (AI)** | WA Gateway Sederhana (External script) | **Embedded enpii/assistant Package + Vector Store (PostgreSQL pgvector) + Local Ollama LLM** | RAG (Retrieval-Augmented Generation) internal untuk query dokumen SOP, analisis jurnal via AI, & interaksi chat dengan widget reaktif. |
 | **Pengetesan (Testing)** | Manual Testing | **PHPUnit 12 (Unit & Feature Tests) + Playwright (End-to-End E2E Tests)** | Menjamin keamanan kode, regresi dapat dideteksi secara otomatis sebelum rilis ke produksi. |
-| **Infrastruktur Deployment** | Server Tradisional / Laragon Manual | **Dockerized Container Architecture (docker-compose.yml)** | Lingkungan dev dan prod 100% identik (PHP-FPM, Nginx, MySQL 8.4, Redis, PostgreSQL, Ollama, Queue Worker). |
+| **Infrastruktur Deployment** | Server Tradisional / Laragon Manual | **Dockerized Container Architecture (docker-compose.yml)** | Menyediakan konfigurasi container yang konsisten: PHP-FPM, Nginx, MySQL 8.4, Redis, PostgreSQL, Ollama, Queue Worker. |
 
 ---
 
@@ -58,21 +58,20 @@ Mengapa pembaruan aplikasi ini **wajib** dilakukan dan tidak cukup hanya dengan 
 
 ### 4.2 SIDBM Next
 - **Topologi Database**:
-  - sidbm_platform: Menyimpan data SaaS global, pengguna (users), tenant (	enants), shard database (database_shards), penempatan tenant (	enant_placements), dan tagihan (invoices).
-  - sidbm_shard_XX: Menggunakan skema yang sama untuk seluruh tenant. Setiap baris data operasional memiliki kolom 	enant_id.
+  - `sidbm_platform`: Menyimpan data SaaS global, pengguna (`users`), tenant (`tenants`), shard database (`database_shards`), penempatan tenant (`tenant_placements`), dan tagihan (`invoices`).
+  - `sidbm_shard_XX`: Menggunakan skema yang sama untuk seluruh tenant. Setiap baris data operasional memiliki kolom `tenant_id`.
 - **Sistem Identitas Ganda (Legacy Compatibility)**:
-  - 
-ow_id: *BIGINT UNSIGNED Auto-Increment* sebagai Primary Key internal teknis database.
+  - `row_id`: *BIGINT UNSIGNED Auto-Increment* sebagai Primary Key internal teknis database.
   - id: Mempertahankan ID lokal/historis legacy secara utuh untuk kebutuhan audit dan laporan (Constraint: UNIQUE (tenant_id, id)).
   - public_id: ULID 26 karakter untuk akses aman API/URL tanpa mengekspos ID internal.
-- **Perpindahan Tenant & Scalability**: Tenant berukuran super besar dapat dipindahkan ke database dedicated hanya dengan mengubah record 	enant_placements tanpa mengubah 1 baris pun kode aplikasi.
+- **Perpindahan Tenant & Scalability**: Tenant berukuran super besar dapat dipindahkan ke database dedicated dengan mengubah record `tenant_placements` tanpa perlu memigrasikan kode aplikasi.
 
 ---
 
 ## 5. Perbandingan Mesin Akuntansi & Transaksi Finansial
 
 ### 5.1 Legacy Accounting
-- Menggunakan file utilitas prosedural (pp/Utils/Keuangan.php).
+- Menggunakan file utilitas prosedural pada repo legacy (`/root/workspace/sidbm/app/Utils/Keuangan.php`).
 - Kolom uang disimpan dalam bentuk teks VARCHAR di beberapa tabel.
 - Saldo akun dihitung dan diperbarui menggunakan trigger database pada tabel saldo_{tenant}.
 - Reversal transaksi dilakukan dengan menghapus baris transaksi atau mengedit baris historis langsung.
@@ -85,8 +84,8 @@ ow_id: *BIGINT UNSIGNED Auto-Increment* sebagai Primary Key internal teknis data
 
 ---
 
-### 5.3 Implementasi Lengkap 17 Skenario Jurnal Umum SOP (JournalEntryOptionResolver)
-Seluruh 17 skenario transaksi jurnal umum dari SOP *Panduan Transaksi SI DBM* telah sepenuhnya diintegrasikan ke dalam resolver jurnal umum (JournalEntryOptionResolver), terbagi menjadi 4 kelompok utama:
+### 5.3 Implementasi 42 Opsi Jurnal Umum (JournalEntryOptionResolver)
+`JournalEntryOptionResolver` mendefinisikan 42 opsi jenis transaksi jurnal umum, terbagi menjadi 5 kelompok label UI: Umum, Pembelian Aset & DP, Beban Operasional, Kewajiban & Modal, serta Penyesuaian & Penyusutan.
 1. **Umum**: Aset Masuk (Penerimaan), Aset Keluar (Pengeluaran/Beban), Pemindahan Saldo (Mutasi Kas/Bank), Investasi Unit Usaha.
 2. **Pembelian Aset & DP**: Pembelian Tanah, Gedung, Kendaraan, Peralatan/Inventaris, Aset Tak Berwujud (Lisensi/Sewa/Asuransi), Uang Muka / Konstruksi Dalam Pengerjaan, dan Pengakuan Aset Tetap dari DP.
 3. **Kewajiban & Modal**: Penerimaan Utang Bank/Pihak ke-3, Pembayaran Utang Bank & Bunga, Penyertaan Modal Desa/Masyarakat, Pembayaran Utang Laba Bagian Desa/Masyarakat, Pembayaran Utang Pajak PPh, dan Pembayaran Utang Bonus Prestasi.
@@ -119,14 +118,14 @@ Pada SIDBM Legacy, manajemen langganan tenant tidak tersedia. Pada SIDBM Next, s
    Tenant dapat memilih metode pembayaran langsung di dalam aplikasi:
    - **QRIS (Scan Langsung)**: Menampilkan QR Code resmi nasional yang dapat di-scan dari aplikasi Mobile Banking (BCA, Mandiri, BRI, BNI, dll.) maupun e-Wallet (GoPay, OVO, Dana, ShopeePay).
    - **Virtual Account Bank (VA)**: BCA VA, BRIVA, BNI VA, Mandiri VA, Permata VA, CIMB VA, BSI VA, dan Danamon VA beserta tombol otomatis salin kode bayar dan instruksi transfer.
-2. **Otomatisasi Tagihan Perpanjangan (subscriptions:generate-invoices)**:
-   Artisan command scheduler yang berjalan harian untuk menerbitkan tagihan perpanjangan 7 hari sebelum masa langganan berakhir.
-3. **Penangguhan Otomatis Tenant Overdue (subscriptions:check-overdue)**:
-   Tenant yang menunggak melewati masa tenggang (*grace period* 3 hari) secara otomatis diubah status langganannya menjadi suspended.
+2. **Penerbitan Tagihan**:
+   Tagihan dibuat melalui layanan `InvoiceService`; tidak ada command scheduler `subscriptions:generate-invoices` pada snapshot `routes/console.php`.
+3. **Restriksi Tenant**:
+   `EnsureSubscriptionActive` dan `SubscriptionGateService` membatasi akses saat status langganan atau invoice memblokir akses; tidak ada command scheduler `subscriptions:check-overdue` pada snapshot `routes/console.php`.
 4. **Middleware Restriksi Akses (EnsureSubscriptionActive)**:
    Membatasi tenant yang ditangguhkan dari akses modul operasional (transaksi/pinjaman/master data) dan mengarahkannya langsung ke halaman pembayaran billing.
 5. **Perpanjangan Langganan Real-Time**:
-   Setelah webhook callback Tripay diterima (POST /api/billing/tripay/callback), masa aktif Subscription otomatis bertambah (1 bulan / 1 tahun sesuai paket).
+   Setelah webhook callback Tripay diterima (POST `/tripay/callback`), masa aktif Subscription diperbarui oleh finalisasi entitlement terkait paket.
 
 ---
 
@@ -137,8 +136,7 @@ SIDBM Next mengintegrasikan asisten cerdas internal **Ariel** yang bertindak seb
 1. **Vector Store RAG (PostgreSQL pgvector)**:
    Membaca dan mencari dokumen SOP, aturan dana bergulir, dan panduan akuntansi menggunakan *Cosine Similarity* sub-milidetik pada indeks HNSW.
 2. **Local LLM & Embedding Server (Ollama)**:
-   Menggunakan model embedding 
-omic-embed-text untuk mengonversi dokumen menjadi vector tanpa mengirim data sensitif keuangan ke layanan pihak ketiga.
+   Menggunakan model embedding `nomic-embed-text` untuk mengonversi dokumen menjadi vector tanpa mengirim data sensitif keuangan ke layanan pihak ketiga.
 3. **Komponen Chat Interaktif (Vue Components)**:
    Mendukung balasan AI berupa **Markdown Tables**, **Interactive Artifacts**, **Tombol Aksi**, dan **Polls (Survei interaktif gaya WhatsApp)**.
 4. **Integrasi Domain Tools**:
@@ -153,8 +151,7 @@ omic-embed-text untuk mengonversi dokumen menjadi vector tanpa mengirim data sen
 | **Koneksi Database** | Single MySQL connection | Dynamic Shard Connection Manager (ShardConnectionManager) |
 | **Cache Engine** | File-based Cache | **Redis 8 Cache (CACHE_STORE=redis)** |
 | **Session Handling** | File-based Session | **Redis 8 Session Driver (SESSION_DRIVER=redis)** |
-| **Queue & Background Jobs** | Synchronous Execution | **Dedicated Redis Queue Worker (QUEUE_CONNECTION=redis, container 
-ew_sidbm-queue-1)** |
+| **Queue & Background Jobs** | Synchronous Execution | **Dedicated Redis Queue Worker (`QUEUE_CONNECTION=redis`, service menjalankan `php artisan queue:work redis`)** |
 | **Search Engine** | Query SQL LIKE parsial per tabel | **Omnibox Global Search (GlobalSearchService)** menembus Anggota, Kelompok, Pinjaman, Jurnal, & Aset |
 | **UI Components** | HTML Select / Inputs bawaan browser | **Reusable Component Suite** (SmartSelect, ReportPeriodFilter, AppRadioGroup, AppDatePicker, AppCard, AppBadge, AppModal, AppToast) |
 
@@ -193,4 +190,3 @@ Pembaruan dari **SIDBM Legacy** ke **SIDBM Next** bukan sekadar pembaruan tampil
 3. **Pengaktifan Tripay Merchant**: Masukkan TRIPAY_API_KEY, TRIPAY_PRIVATE_KEY, dan TRIPAY_MERCHANT_CODE produksi pada .env untuk mengaktifkan penerimaan pembayaran langganan secara otomatis.
 
 Dokumen ini menjadi acuan resmi mengenai keputusan teknis, arsitektur, dan keunggulan SIDBM Next dibanding versi legacy.
-

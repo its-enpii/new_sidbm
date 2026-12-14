@@ -1,6 +1,6 @@
 # Perbandingan Database SIDBM Legacy vs. SIDBM Next (Modern)
 
-Dokumen ini berisi panduan komparasi arsitektur database, pemetaan tabel (*table mapping*), transformasi kolom (*column transformation*), dan relasi data antara **SIDBM Legacy** (sistem monolitik tabel dinamis) dan **SIDBM Next** (arsitektur multi-tenant modern dengan database platform dan sharding).
+Dokumen ini berisi panduan komparasi arsitektur database, pemetaan tabel (*table mapping*), transformasi kolom (*column transformation*), dan relasi data antara **SIDBM Legacy** dan **SIDBM Next** (arsitektur multi-tenant modern dengan database platform dan sharding). Scope legacy memakai `sidbm` pada server SIDBM untuk instansi di luar Jawa Tengah dan `siupk_sidbm` pada server SIUPK untuk Jawa Tengah.
 
 ---
 
@@ -39,7 +39,7 @@ Tabel berikut memetakan setiap tabel/model pada SIDBM Legacy ke entitas tabel pa
 | 11 | `user_token` | Laravel Sanctum / Redis Tokens | `Redis / Platform` | Token autentikasi modern berbasis hash aman. |
 | **C** | **Kependudukan, Anggota & Kelompok** | | | |
 | 12 | `anggota_{id}` (biodata) | `people` | `Shard DB` | Biodata kependudukan (NIK, nama, tempat/tgl lahir, jenis kelamin, foto). |
-| 13 | `anggota_{id}` (keanggotaan) | `members` | `Shard DB` | Status keanggotaan tenant, nomor register (NIA), tanggal bergabung. |
+| 13 | `anggota_{id}` (keanggotaan) | `members` | `Shard DB` | Status keanggotaan tenant, nomor keanggotaan yang dibangun dari NIK atau ID legacy, dan tanggal registrasi. |
 | 14 | `anggota_{id}` (alamat) | `member_addresses` | `Shard DB` | Normalisasi alamat lengkap (RT/RW, desa/kelurahan, kode pos). |
 | 15 | `anggota_{id}` (usaha) | `member_businesses` | `Shard DB` | Detail jenis usaha anggota dan estimasi omzet. |
 | 16 | `data_pemanfaat` | `member_guarantors` + `people` | `Shard DB` | Data keluarga penjamin / pemanfaat kredit dinormalisasi ke entitas orang terhubung. |
@@ -57,7 +57,7 @@ Tabel berikut memetakan setiap tabel/model pada SIDBM Legacy ke entitas tabel pa
 | 27 | `akun_level_3` | `accounts` (`level: 3`) | `Shard DB` | Master COA level 3 (Sub-kategori akun). |
 | 28 | `rekening_{id}` | `accounts` (`level: 4 / postable`) | `Shard DB` | Rekening buku besar operasional per tenant dengan `normal_balance` ('D' / 'C'). |
 | 29 | `transaksi_{id}` (header) | `journal_entries` | `Shard DB` | Header bukti transaksi akuntansi (`journal_number`, `transaction_date`, `status`). |
-| 30 | `transaksi_{id}` (debit/kredit) | `journal_lines` | `Shard DB` | Detail baris jurnal double-entry (`debit_amount`, `credit_amount`, `memo`). |
+| 30 | `transaksi_{id}` (debit/kredit) | `journal_lines` | `Shard DB` | Detail baris jurnal double-entry (`debit`, `credit`, `description`). |
 | 31 | `saldo_{id}` (saldo awal) | `account_opening_balances` | `Shard DB` | Saldo awal akun buku besar per tahun buku / periode fiskal. |
 | 32 | `saldo_{id}` (saldo bulanan) | `account_monthly_balances` | `Shard DB` | Snapshot saldo akhir per bulan yang terindeks cepat tanpa trigger MySQL. |
 | 33 | `ebudgeting_{id}` | `budgets` + `budget_lines` | `Shard DB` | Rencana Anggaran Pendapatan & Belanja (RAPB) tahunan per rekening. |
@@ -71,7 +71,7 @@ Tabel berikut memetakan setiap tabel/model pada SIDBM Legacy ke entitas tabel pa
 | 40 | `rencana_angsuran_{id}` | `loan_installments` | `Shard DB` | Jadwal amortisasi angsuran (pokok, jasa/bunga, tanggal jatuh tempo). |
 | 41 | Pelacakan status cicilan | `loan_installment_tracking` | `Shard DB` | Status pelunasan pokok dan bunga per bulan angsuran. |
 | 42 | `real_angsuran_{id}` | `loan_payments` | `Shard DB` | Transaksi penerimaan setoran angsuran (terhubung langsung ke `journal_entries`). |
-| 43 | `real_angsuran_{id}` (alokasi) | `loan_payment_allocations` | `Shard DB` | Pemecahan setoran ke komponen pokok, jasa, dan denda per cicilan. |
+| 43 | `real_angsuran_{id}` (alokasi) | `loan_payment_allocations` | `Shard DB` | Pemecahan setoran ke komponen pokok dan jasa (`component` + `amount`). |
 | 44 | `penghapusan_{id}` | `loan_write_offs` | `Shard DB` | Catatan penghapusan pinjaman macet beserta persetujuan dan jurnal penghapusbukuan. |
 | 45 | `dokumen_pinjaman` | `documents` / Template PDF Engine | `Shard DB` | Pengelolaan berkas SPK, Surat Perjanjian Kredit, dan Berita Acara. |
 | 46 | `jenis_jasa` & `sistem_angsuran` | Enums / Parameter pada `loan_products` | `Shard DB` | Skema bunga (Flat, Menurun, Anuitas) dan frekuensi cicilan (Bulanan, Musiman). |
@@ -129,9 +129,10 @@ Di sistem legacy, semua data bercampur dalam satu baris `anggota_{id}`. Pada SID
                        |         NEXT (members)        |                 |     NEXT (member_addresses)   |
                        +-------------------------------+                 +-------------------------------+
                        | row_id, public_id, tenant_id  |                 | row_id, member_row_id         |
-                       | person_row_id                 |                 | street_address, rt, rw        |
-                       | member_number (NIA)           |                 | village_code, postal_code     |
-                       | status, joined_at             |                 +-------------------------------+
+                       | person_row_id                 |                 | address, village_code         |
+                       | member_number                 |                 | postal_code, is_primary       |
+                       | organization_unit_row_id      |                 +-------------------------------+
+                       | status, registered_at         |
                        +-------------------------------+
 ```
 
@@ -144,10 +145,10 @@ Di sistem legacy, semua data bercampur dalam satu baris `anggota_{id}`. Pada SID
 | `tempat_lahir`, `tgl_lahir` | `people.birth_place`, `people.birth_date` | `VARCHAR(100)`, `DATE`. |
 | `hp` | `people.phone` | `VARCHAR(20)`. |
 | `foto` | `people.photo_path` | `VARCHAR(500)`. |
-| `nia` | `members.member_number` | `VARCHAR(50)`, nomor induk anggota resmi. |
-| `tgl_bergabung` | `members.joined_at` | `DATE`. |
+| `id` (atau `nik` bila tersedia) | `members.member_number` | `VARCHAR(50)`; normalizer memakai NIK bila tersedia, selain itu ID legacy. |
+| `terdaftar` | `members.registered_at` | `DATE`. |
 | `status` | `members.status` | `VARCHAR(30)` ('active', 'inactive', 'deceased'). |
-| `alamat` | `member_addresses.street_address` | `TEXT`. |
+| `alamat` | `member_addresses.address` | `TEXT`. |
 | `desa` | `member_addresses.village_code` | `VARCHAR(50)` referensi ke unit organisasi desa. |
 | `penjamin`, `hubungan` | `member_guarantors` | Dinormalisasi ke data penjamin independen. |
 
@@ -176,14 +177,14 @@ NEXT: journal_entries (Header)
     │
     ├─► NEXT: journal_lines (Line 1 - Debit)
     │   +--------+------------------+------------+--------------+---------------+
-    │   | row_id | journal_entry_id | account_id | debit_amount | credit_amount |
+    │   | row_id | journal_entry_row_id | account_row_id | debit | credit |
     │   +--------+------------------+------------+--------------+---------------+
     │   | 10001  | 5001             | [Kas Kasir]| 500000.00    | 0.00          |
     │   +--------+------------------+------------+--------------+---------------+
     │
     └─► NEXT: journal_lines (Line 2 - Credit)
         +--------+------------------+------------+--------------+---------------+
-        | row_id | journal_entry_id | account_id | debit_amount | credit_amount |
+        | row_id | journal_entry_row_id | account_row_id | debit | credit |
         +--------+------------------+------------+--------------+---------------+
         | 10002  | 5001             | [Pend Jasa]| 0.00         | 500000.00     |
         +--------+------------------+------------+--------------+---------------+
@@ -191,15 +192,15 @@ NEXT: journal_entries (Header)
 
 | Kolom Legacy `transaksi_{id}` | Tabel & Kolom Target Next | Tipe Data & Transformasi |
 |---|---|---|
-| `idt` | `journal_entries.legacy_id` + mapping | Disimpan pada `legacy_record_mappings` dan metadata jurnal. |
+| `idt` | `journal_entries.id` + `legacy_record_mappings` | Disimpan sebagai ID lokal jurnal dan dipetakan pada `legacy_record_mappings`. |
 | `idtp` | `journal_entries.source_row_id` / reference | ID transaksi induk / pengelompokan batch. |
 | `tgl_transaksi` | `journal_entries.transaction_date` | `DATE` standar ISO YYYY-MM-DD. |
-| `keterangan` | `journal_entries.description` & `journal_lines.memo` | `TEXT`. |
+| `keterangan_transaksi` | `journal_entries.description` | `TEXT`; baris jurnal memakai kolom `description`, tidak `memo`. |
 | `relasi` | `journal_entries.legacy_relation` | Informasi relasi peminjam/kelompok legacy. |
 | `rekening_debit` | `journal_lines.account_row_id` (Line 1) | FK ke tabel `accounts` berdasarkan kode akun. |
 | `rekening_kredit` | `journal_lines.account_row_id` (Line 2) | FK ke tabel `accounts` berdasarkan kode akun. |
-| `jumlah` (string) | `journal_lines.debit_amount` / `credit_amount` | Dikonversi dari string/uang ke `DECIMAL(19, 2)`. |
-| `user_id` | `journal_entries.created_by_user_id` | `BIGINT` referensi pengguna pembuat jurnal. |
+| `jumlah` (string) | `journal_lines.debit` / `credit` | Dikonversi dari string/uang ke `DECIMAL(19, 2)`. |
+| `id_user` | `journal_entries.created_by_user_id` | `BIGINT` referensi pengguna pembuat jurnal. |
 
 ---
 
@@ -231,8 +232,8 @@ Pada SIDBM Legacy, pinjaman kelompok dan pinjaman anggota sering mengalami selis
 |    NEXT: loan_installments   |   |        NEXT: loan_payments         |
 +------------------------------+   +------------------------------------+
 | (Pengganti rencana_angsuran) |   | (Pengganti real_angsuran_1)        |
-| installment_number           |   | payment_number, payment_date       |
-| due_date, principal_due      |   | total_amount_paid, journal_entry_id|
+| component, installment_number|   | payment_number, paid_at            |
+| due_date, principal_due      |   | amount, journal_entry_row_id       |
 | interest_due                 |   +------------------------------------+
 +------------------------------+                     │
                                                      │ 1..N
@@ -240,9 +241,9 @@ Pada SIDBM Legacy, pinjaman kelompok dan pinjaman anggota sering mengalami selis
                                    +------------------------------------+
                                    |   NEXT: loan_payment_allocations   |
                                    +------------------------------------+
+                                   | payment_row_id                     |
                                    | installment_row_id                 |
-                                   | principal_paid, interest_paid      |
-                                   | penalty_paid                       |
+                                   | component, amount                  |
                                    +------------------------------------+
 ```
 
@@ -257,9 +258,8 @@ Pada SIDBM Legacy, pinjaman kelompok dan pinjaman anggota sering mengalami selis
 | `pinjaman_anggota` | `loan_beneficiaries` | Rincian porsi pinjaman yang diterima masing-masing anggota. |
 | `rencana_angsuran` | `loan_installments` | Jadwal kewajiban angsuran pokok dan jasa per termin jatuh tempo. |
 | `real_angsuran` | `loan_payments` | Header pembayaran setoran angsuran oleh kelompok/anggota. |
-| `real_angsuran.realisasi_pokok` | `loan_payment_allocations.principal_paid` | Porsi dana yang memotong baki debet pokok pinjaman. |
-| `real_angsuran.realisasi_jasa` | `loan_payment_allocations.interest_paid` | Porsi dana yang diakui sebagai pendapatan jasa/bunga. |
-| `real_angsuran.denda` | `loan_payment_allocations.penalty_paid` | Porsi denda keterlambatan pembayaran. |
+| `real_angsuran.realisasi_pokok` | `loan_payment_allocations` (`component=principal`, `amount`) | Porsi dana yang direkap kembali ke `loan_installments.principal_paid`. |
+| `real_angsuran.realisasi_jasa` | `loan_payment_allocations` (`component=interest`, `amount`) | Porsi dana yang direkap kembali ke `loan_installments.interest_paid`. |
 
 ---
 
@@ -270,21 +270,14 @@ Pada SIDBM Legacy, struktur akun dipecah ke dalam 4 level tabel terpisah (`akun_
 Pada SIDBM Next, seluruh hirarki akun disatukan ke dalam satu tabel rekursif `accounts` yang fleksibel dengan relasi `parent_row_id`:
 
 ```sql
--- SIDBM Next: Struktur accounts terpadu
-CREATE TABLE `accounts` (
-    `row_id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `tenant_id` BIGINT UNSIGNED NOT NULL,
-    `parent_row_id` BIGINT UNSIGNED NULL,
-    `code` VARCHAR(50) NOT NULL,
-    `name` VARCHAR(180) NOT NULL,
-    `account_type` VARCHAR(30) NOT NULL, -- asset, liability, equity, revenue, expense
-    `normal_balance` CHAR(1) NOT NULL,    -- 'D' (Debit) atau 'C' (Credit)
-    `level` SMALLINT UNSIGNED NOT NULL,   -- 1, 2, 3, 4, dst.
-    `is_postable` BOOLEAN DEFAULT TRUE,   -- FALSE untuk akun Header/Induk, TRUE untuk akun transaksi
-    `is_active` BOOLEAN DEFAULT TRUE,
-    FOREIGN KEY (`tenant_id`, `parent_row_id`) REFERENCES `accounts` (`tenant_id`, `row_id`)
-);
+-- Ringkasan kolom kunci accounts; bukan DDL migrasi aktual.
+row_id, tenant_id, id, public_id, parent_row_id,
+code, name, account_type, normal_balance, level,
+is_postable, is_active, deactivated_at, legacy_parent_code,
+created_at, updated_at
 ```
+
+Relasi induk memakai FK `(tenant_id, parent_row_id)` ke `(tenant_id, row_id)` pada `accounts`.
 
 ### Keuntungan Penyatuan Akun:
 1. **Pohon Akun Tak Terbatas (*Unlimited Depth*)**: Dapat menambah sub-akun level 5 atau 6 tanpa mengubah struktur database.
@@ -299,8 +292,8 @@ Untuk mengeksekusi transformasi data dari tabel legacy ke skema Next, telah dise
 
 ```bash
 # 1. Discover & Analisis Struktur Data Legacy
-php artisan legacy:discover-membership {tenant_id} {lokasi_id}
-php artisan legacy:discover-accounting {tenant_id} {lokasi_id}
+php artisan legacy:discover-membership --suffix={suffix}
+php artisan legacy:discover-accounting --suffix={suffix}
 
 # 2. Migrasi Data Master & Keanggotaan (anggota & kelompok -> people, members, groups)
 php artisan legacy:migrate-membership {tenant_id} {lokasi_id} --dry-run
@@ -315,7 +308,7 @@ php artisan legacy:migrate-lending {tenant_id} {lokasi_id} --dry-run
 php artisan legacy:migrate-lending {tenant_id} {lokasi_id}
 
 # 5. Rekonsiliasi & Validasi Integritas Data Pasca-Migrasi
-php artisan legacy:reconcile-lending {tenant_id}
+php artisan legacy:reconcile-lending {tenant} {suffix}
 ```
 
 ---

@@ -2,7 +2,9 @@
 
 **Status:** ⚠️ **PARITAS SEBAGIAN — laporan inti sesuai format legacy; selisih & kelompok belum-termigrasi tercantum di §Status Riil.**
 
-Sebagian laporan legacy SIDBM telah dipindahkan ke arsitektur modern (Multi-tenant, Clean Domain Service, Inertia Vue 3, Tailwind CSS, dan PDF Rendering Engine berstandar SAK Entitas Privat / PP No. 11/2021). Namun migrasi ini **belum 100% paritas**: dari 55 blade legacy `pelaporan/view/**`, audit 2026-10-05 mencatat 8 IDENTIK, 8 BEDA FORMAT, 6 DIAWASI VARIAN, 5 PINDAH KE HALAMAN WEB, dan sejumlah kelompok laporan operasional yang **belum memiliki padanan** (lihat §Status Riil).
+Sebagian laporan legacy SIDBM telah dipindahkan ke arsitektur modern (Multi-tenant, Clean Domain Service, Inertia Vue 3, Tailwind CSS, dan PDF Rendering Engine berstandar SAK Entitas Privat / PP No. 11/2021). Namun migrasi ini **belum 100% paritas format**: `PelaporanController` me-render 56 view `pelaporan.*` yang unik; inventaris legacy memuat 41 blade dokumen perguliran dan 13 blade dokumen transaksi. Modern `LoanDocumentService` menyediakan 39 key dokumen pinjaman. Selisih format dan padanan tersedia dicatat di §Status Riil.
+
+**Scope legacy database:** `sidbm` di server SIDBM untuk di luar Jawa Tengah dan `siupk_sidbm` di server SIUPK untuk Jawa Tengah. Katalog keuangan keduanya berbeda pada sebagian judul/urutan. Katalog pinjaman berbeda pada status aktif `pinjaman_anggota_hapus`; `sidbm` juga memuat `tidak_layak` dan ID `rekap_proposal_desa` berbeda. Baris katalog `status=0` dilewati secara by-design dan bukan selisih struktur.
 
 ---
 
@@ -27,9 +29,10 @@ Sebagian laporan legacy SIDBM telah dipindahkan ke arsitektur modern (Multi-tena
 ### B. Laporan Perkembangan Pinjaman (LPP & Kolektibilitas)
 | No | Laporan | File Legacy | File Modern (PDF) | Endpoint Web & PDF | Status |
 |---|---|---|---|---|:---:|
-| 1 | **Portofolio Pinjaman (Aging)** | `perkembangan_piutang/kelompok_aktif.blade.php` | `reports/pdf/loan_portfolio.blade.php` | `/lending/reports/portfolio` (+`/pdf`) | ⚠️ BEDA FORMAT |
+| 1 | **Daftar Kelompok Aktif** | `perkembangan_piutang/kelompok_aktif.blade.php` | `reports/pdf/lending/kelompok_aktif.blade.php` | `/lending/reports/kelompok-aktif` (+`/pdf`) | ✅ Selesai |
+| 1a | **Portofolio Pinjaman (Aging)** | - | `reports/pdf/loan_portfolio.blade.php` | `/lending/reports/portfolio` (+`/pdf`) | ✅ Tambahan modern |
 | 2 | **Rencana vs Realisasi** | `perkembangan_piutang/rencana_realisasi.blade.php` | `reports/pdf/loan_schedule_vs_actual.blade.php` | `/lending/reports/schedule-vs-actual` (+`/pdf`) | ⚠️ BEDA FORMAT |
-| 3 | **LPP Rekap per Desa** | `perkembangan_piutang/lpp_desa.blade.php` | `reports/pdf/lending/lpp_desa.blade.php` | `/lending/reports/lpp-desa` (+`/pdf`) | ⚠️ BEDA FORMAT |
+| 3 | **LPP Rekap per Desa** | `perkembangan_piutang/lpp_desa.blade.php` | `reports/pdf/lending/lpp_desa.blade.php` | `/lending/reports/lpp-desa` (+`/pdf`) | ✅ Selesai |
 | 4 | **LPP Rincian per Kelompok** | `perkembangan_piutang/lpp_kelompok.blade.php` | `reports/pdf/lending/lpp_kelompok.blade.php` | `/lending/reports/lpp-kelompok` (+`/pdf`) | ✅ Selesai |
 | 5 | **Kolektibilitas Pinjaman (Rekap Desa)** | `perkembangan_piutang/kolek_desa.blade.php` | `reports/pdf/lending/kolek_desa.blade.php` | `/lending/reports/kolek-desa` (+`/pdf`) | ✅ Selesai |
 | 6 | **Cadangan Penghapusan Piutang (CKPN)** | `perkembangan_piutang/cadangan_penghapusan.blade.php` | `reports/pdf/lending/cadangan_penghapusan.blade.php` | `/lending/reports/cadangan-penghapusan` (+`/pdf`) | ✅ Selesai |
@@ -40,8 +43,8 @@ Sebagian laporan legacy SIDBM telah dipindahkan ke arsitektur modern (Multi-tena
 | No | Laporan | File Legacy | File Modern (PDF) | Endpoint Web & PDF | Status |
 |---|---|---|---|---|:---:|
 | 1 | **Penilaian Tingkat Kesehatan Usaha** | `view/penilaian_kesehatan.blade.php` | `reports/pdf/penilaian_kesehatan.blade.php` | `/accounting/reports/financial-health` (+`/pdf`; tanpa `/excel`) | ⚠️ BEDA FORMAT (dipulihkan ke format legacy 2026-10-06) |
-| 2 | **Rekapitulasi Aset Tetap** | `view/aset_tetap.blade.php` | `reports/pdf/assets/fixed_assets.blade.php` | `/accounting/reports/assets/fixed` (+`/pdf`, `/excel`) | ⚠️ BEDA FORMAT (label judul/kolom) |
-| 3 | **Rekapitulasi Aset Tak Berwujud** | `view/aset_tak_berwujud.blade.php` | `reports/pdf/assets/intangible_assets.blade.php` | `/accounting/reports/assets/intangible` (+`/pdf`, `/excel`) | ⚠️ BEDA FORMAT (judul salah cetak diperbaiki 2026-10-06) |
+| 2 | **Rekapitulasi Aset Tetap** | `view/aset_tetap.blade.php` | `reports/pdf/assets/fixed_assets.blade.php` | PDF: `/accounting/reports/assets/fixed/pdf`; Excel: `/accounting/reports/assets/fixed/excel` | ⚠️ BEDA FORMAT (label judul/kolom) |
+| 3 | **Rekapitulasi Aset Tak Berwujud** | `view/aset_tak_berwujud.blade.php` | `reports/pdf/assets/intangible_assets.blade.php` | PDF: `/accounting/reports/assets/intangible/pdf`; Excel: `/accounting/reports/assets/intangible/excel` | ⚠️ BEDA FORMAT (judul salah cetak diperbaiki 2026-10-06) |
 
 ---
 
@@ -56,42 +59,46 @@ Sebagian laporan legacy SIDBM telah dipindahkan ke arsitektur modern (Multi-tena
 
 ---
 
-### E. Dokumen Perguliran & Akad Pinjaman (37 Dokumen)
-- Seluruh 37 dokumen cetak (SPK, Cover Proposal, Rekomendasi Kredit, Surat Kuasa, Berita Acara Pencairan, Tanggung Renteng, Rencana Angsuran, Kartu Angsuran Kelompok/Anggota, dll.) telah aktif melalui `LoanDocumentService` pada route `/lending/loans/{loan}/documents/{type}`. Status: **🔀 DIAWASI VARIAN** (beberapa nama dokumen legacy dipetakan ulang, bukan salinan literal).
+### E. Dokumen Perguliran & Akad Pinjaman (39 Key Modern)
+- Inventaris legacy mencatat 41 blade dokumen perguliran dan 13 blade dokumen transaksi. Modern `LoanDocumentService` mengekspos 39 key dokumen pinjaman (SPK, Cover Proposal, Rekomendasi Kredit, Surat Kuasa, Berita Acara Pencairan, Tanggung Renteng, Rencana Angsuran, Kartu Angsuran Kelompok/Anggota, dll.) melalui route `/lending/loans/{loan}/documents/{type}`. Status: **🔀 DIAWASI VARIAN** (jumlah key modern tidak berarti pemetaan satu-ke-satu untuk seluruh 54 blade legacy).
 ---
 
-## Status Riil (audit 2026-10-05)
+## Status Riil (snapshot evidence)
 
-Bagian ini menggantikan klaim paritas "100%" sebelumnya. Angka di bawah disalin langsung dari `/root/tasks/f7-app-identities/AUDIT-paritas-laporan-sidbm.md` (mode READ-ONLY, metode: inventaris `find`, `route:list`, render test, graphify).
+Bagian ini menggantikan klaim paritas "100%" sebelumnya. Angka di bawah berasal dari snapshot evidence lane audit.
 
-### Ringkasan angka (55 blade legacy → 78 blade modern + 19 halaman Vue)
+### Ringkasan bukti (snapshot evidence)
 
-| Kategori | Jumlah | Catatan |
-|---|---:|---|
-| `IDENTIK` | 8 | Port literal (Neraca, Laba Rugi, Arus Kas, Perubahan Ekuitas, Neraca Saldo, Buku Besar, Jurnal, + Cover/Surat Pengantar) |
-| `BEDA FORMAT` | 8 | Padanan ada tetapi teks/label/kolom/struktur berubah |
-| `DIAWASI VARIAN` | 6 | Legacy punya `_v2`/`calk_c`/`neraca1-2`; modern memilih satu varian |
-| `PINDAH KE HALAMAN WEB` | 5 | `basis_data` ×3, `e_budgeting`, `tutup_buku/hub` |
-| `TIDAK ADA PADANAN` | 2 POJK + 12 operasional + `ts` | Belum punya view/endpoint padanan |
+| Bukti | Nilai |
+|---|---:|
+| View `pelaporan.*` unik yang dirender controller | 56 |
+| Blade dokumen perguliran | 41 |
+| Blade dokumen transaksi | 13 |
+| Baris katalog keuangan per database | 21 |
+| Baris katalog pinjaman `sidbm` | 18 |
+| Baris katalog pinjaman `siupk_sidbm` | 17 |
+| Key dokumen pinjaman modern | 39 |
 
-### TIDAK ADA PADANAN — 12 laporan operasional `perkembangan_piutang/*`
+### Padanan laporan operasional & POJK yang tersedia
 
-Ke-12 file berikut tidak memiliki view modern, tidak memiliki route, dan tidak disebut sebagai sasaran di `FEATURE_ROADMAP.md`:
+| Blade legacy | Endpoint modern |
+|---|---|
+| `perkembangan_piutang/jatuh_tempo.blade.php` | `/lending/reports/jatuh-tempo` |
+| `perkembangan_piutang/tunggakan.blade.php` | `/lending/reports/tunggakan` |
+| `perkembangan_piutang/pemanfaat_aktif.blade.php` | `/lending/reports/pemanfaat-aktif` |
+| `perkembangan_piutang/lunas.blade.php` | `/lending/reports/lunas` |
+| `perkembangan_piutang/pelunasan.blade.php` | `/lending/reports/pelunasan` |
+| `perkembangan_piutang/proposal.blade.php` | `/lending/reports/proposal` |
+| `perkembangan_piutang/verifikasi.blade.php` | `/lending/reports/verifikasi` |
+| `perkembangan_piutang/waiting.blade.php` | `/lending/reports/waiting` |
+| `perkembangan_piutang/waiting_list.blade.php` | `/lending/reports/waiting-list` |
+| `perkembangan_piutang/rekap_pengajuan_proposal.blade.php` | `/lending/reports/rekap-pengajuan-proposal` |
+| `perkembangan_piutang/pinjaman_hapus.blade.php` | `/lending/reports/pinjaman-hapus` |
+| `perkembangan_piutang/pinjaman_anggota_hapus.blade.php` | `/lending/reports/pinjaman-anggota-hapus` |
+| `perkembangan_piutang/kolek_kelompok*.blade.php` | `/lending/reports/kolek-kelompok` |
+| `pojk/penilaian_tingkat_kesehatan.blade.php` | `/lending/reports/pojk-health` |
 
-1. `perkembangan_piutang/jatuh_tempo.blade.php`
-2. `perkembangan_piutang/tunggakan.blade.php`
-3. `perkembangan_piutang/pemanfaat_aktif.blade.php`
-4. `perkembangan_piutang/lunas.blade.php`
-5. `perkembangan_piutang/pelunasan.blade.php`
-6. `perkembangan_piutang/proposal.blade.php`
-7. `perkembangan_piutang/verifikasi.blade.php`
-8. `perkembangan_piutang/waiting.blade.php`
-9. `perkembangan_piutang/waiting_list.blade.php`
-10. `perkembangan_piutang/rekap_pengajuan_proposal.blade.php`
-11. `perkembangan_piutang/pinjaman_hapus.blade.php`
-12. `perkembangan_piutang/pinjaman_anggota_hapus.blade.php`
-
-Tambahan tanpa padanan: **2 laporan POJK** (`pelaporan/view/pojk/penilaian_tingkat_kesehatan.blade.php`, `pojk/kolektabilitas_detail.blade.php`), **`ts.blade.php`** (Technical Support), dan **`kolek_kelompok` (+`_v2`)** — tidak ada halaman Vue, tidak ada route, di luar ruang lingkup `FEATURE_ROADMAP.md`.
+`ts.blade.php` (Technical Support) tidak punya endpoint modern pada snapshot route production.
 
 ### Rujukan docs yang diperbaiki
 
@@ -106,7 +113,7 @@ Tambahan tanpa padanan: **2 laporan POJK** (`pelaporan/view/pojk/penilaian_tingk
 - **Berita Acara (BA) — jenis dokumen berbeda.** Legacy `ba_pergantian_laporan.blade.php` = *BA Perubahan Format Pelaporan & Migrasi Data Keuangan* (lampiran revaluasi aset + penggolongan inventaris). Modern `annual/ba_pergantian.blade.php` = *BA Pengesahan & Pertanggungjawaban Laporan Keuangan* (acquit et de charge). Ini mengganti jenis, bukan memigrasikan. Status: **BEDA FORMAT / belum paritas.**
 - **MoU Antar Desa — klausul nominal hilang.** Legacy `mou.blade.php:5-11` memuat `$jumlah`, `biaya_tahunan`, `taksiran_jasa`, `saksi_mou`; modern `annual/mou.blade.php:18-20` hanya 3 Pasal generik tanpa nominal. Status: **BEDA FORMAT / belum paritas.**
 - **LPP Rekap Desa.** Legacy menampilkan rincian per-Kelompok/Loan-ID + kolom `%`; modern agregat per desa tanpa kolom `%`. Status: **BEDA FORMAT / belum paritas** (keputusan produk agregasi vs rincian belum diambil).
-- **Portofolio Pinjaman & Rencana vs Realisasi.** Legacy `DAFTAR KELOMPOK AKTIF` / `LAPORAN REALISASI PENCAIRAN KELOMPOK`; modern berubah menjadi aging kolektibilitas (`loan_portfolio`) & schedule-vs-actual. Status: **BEDA FORMAT / belum paritas.**
+- **Rencana vs Realisasi.** Legacy `LAPORAN REALISASI PENCAIRAN KELOMPOK`; modern schedule-vs-actual merupakan subset laporan legacy. Status: **BEDA FORMAT / belum paritas penuh.** Padanan `kelompok_aktif` kini tersedia pada `/lending/reports/kelompok-aktif`; `loan_portfolio` adalah laporan aging modern tambahan.
 - **Kuitansi/Bukti Angsuran.** Legacy judul `K u i t a n s i`; modern `BUKTI PENERIMAAN ANGSURAN`. Status: **BEDA FORMAT** (minor).
 - **Laporan Aset Tetap & Tak Berwujud.** Judul/label sudah dikembalikan ke legacy pada `2026-10-06`; namun struktur sub-total/tfoot modern (`TOTAL <kategori>`) belum ada padanan 1:1 dengan subtotal legacy per `lev4`. Status: **parsial.**
 - **Penilaian Kesehatan.** Kolom & grid sudah dikembalikan ke legacy pada `2026-10-06` (hardcode ambang mengikuti `penilaian_kesehatan.blade.php:230-241`). Skor per rasio tetap memakai kalkulasi service modern sehingga bisa berbeda angka dari legacy; ini dicatat sebagai **selisih kalkulasi yang diketahui**, bukan paritas penuh.
