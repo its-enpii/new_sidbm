@@ -79,7 +79,18 @@ final class HoldingSsoController extends Controller
                     'status' => 'active',
                     'tenant_id' => $tenant->row_id,
                 ];
-                $user = User::query()->where('email', $payload['email'])->first();
+
+                $identityPublicId = $this->identityPublicId($payload);
+                if ($identityPublicId !== null) {
+                    $values['identity_public_id'] = $identityPublicId;
+                    $user = User::query()->where('identity_public_id', $identityPublicId)->first();
+                } else {
+                    $user = null;
+                }
+
+                if ($user === null) {
+                    $user = User::query()->where('email', $payload['email'])->first();
+                }
 
                 if ($user === null) {
                     $user = User::query()->create([
@@ -132,6 +143,22 @@ final class HoldingSsoController extends Controller
             && array_key_exists('sub_tenant_code', $payload)
             && ($payload['sub_tenant_code'] === null || is_string($payload['sub_tenant_code']))
             && is_numeric($payload['exp'] ?? null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function identityPublicId(array $payload): ?string
+    {
+        $value = $payload['user']['public_id'] ?? $payload['public_id'] ?? null;
+
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
     }
 
     /**
