@@ -1045,7 +1045,10 @@ final class LoanController
             ->with([
                 'product:row_id,code,name',
                 'borrower.group:row_id,name,address,organization_unit_row_id',
-                'borrower.group.village:row_id,name,leader_name',
+                'borrower.group.village:row_id,name',
+                'borrower.group.officers:row_id,group_row_id,member_row_id,position,started_at,ended_at',
+                'borrower.group.officers.member:row_id,person_row_id',
+                'borrower.group.officers.member.person:row_id,full_name',
                 'installments',
             ]);
 
@@ -1119,11 +1122,18 @@ final class LoanController
             $totals['principal_remaining'] += $remaining;
 
             $group = $loan->borrower?->group;
+            $chair = $group?->officers
+                ?->sortBy('row_id')
+                ?->first(fn ($officer): bool => in_array(
+                    strtolower((string) $officer->position),
+                    ['ketua', 'chief', 'chair'],
+                    true,
+                ));
             $items[] = [
                 'row_id' => $loan->row_id,
                 'loan_number' => $loan->loan_number,
                 'group_name' => $group?->name ?? 'Pinjaman Perorangan/Lain',
-                'leader_name' => $group?->village?->leader_name ?? '',
+                'chair_name' => $chair?->member?->person?->full_name ?? '',
                 'village_name' => $group?->village?->name ?? '',
                 'address' => $group?->address ?? '',
                 'proposed_at' => $loan->proposed_at?->toDateString(),

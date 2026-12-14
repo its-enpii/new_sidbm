@@ -59,8 +59,8 @@
                 <td class="b l" align="center">{{ $item['loan_number'] ?: ('#' . $item['row_id']) }}</td>
                 <td class="b l">
                     <b>{{ $item['group_name'] }}</b>
-                    @if(!empty($item['leader_name']))
-                        <br><span style="color: #4b5563; font-size: 9px;">Ketua: {{ $item['leader_name'] }}</span>
+                    @if(!empty($item['chair_name']))
+                        <br><span style="color: #4b5563; font-size: 9px;">Ketua: {{ $item['chair_name'] }}</span>
                     @endif
                 </td>
                 <td class="b l">{{ $item['village_name'] ?: ($item['address'] ?: '-') }}</td>
