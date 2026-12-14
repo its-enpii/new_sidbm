@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Lending;
 
-use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Services\LoanService;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupOfficer;
