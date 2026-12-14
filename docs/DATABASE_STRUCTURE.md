@@ -48,6 +48,41 @@ Perbedaan aktual yang wajib dipegang:
 
 Sumber evidence: `modern-mysql-columns.tsv`, `modern-mysql-indexes.tsv`, `modern-mysql-fks.tsv`, `modern-postgres-columns.tsv`, `modern-shards.json`, dan `production-migration-counts.tsv` pada `/root/tasks/new_sidbm-docs-audit/evidence/`.
 
+### 2.1.1 Snapshot legacy live (pembanding)
+
+Angka berikut diambil langsung dari MySQL legacy, bukan dari rancangan atau ingatan historis. Dua instance legacy terpisah dan **tidak** boleh digabung menjadi satu angka:
+
+| Item | `sidbm` (server SIDBM, luar Jawa Tengah) | `siupk_sidbm` (server SIUPK, Jawa Tengah) |
+|---|---:|---:|
+| `BASE TABLE` | 3.926 | 1.509 |
+| `VIEW` | 0 | 0 |
+| `TRIGGER` | 1.336 | 528 |
+| Baris `kecamatan` (jumlah tenant) | 439 | 132 |
+
+Keluarga tabel dinamis yang terverifikasi (prefix `*_{id}`):
+
+| Prefix | `sidbm` | `siupk_sidbm` |
+|---|---:|---:|
+| `pinjaman_*` | 681 | 264 |
+| `inventaris_*` | 468 | 132 |
+| `transaksi_*` | 350 | 132 |
+| `saldo_*` | 350 | 132 |
+| `kelompok_*` | 338 | 132 |
+| `anggota_*` | 337 | 132 |
+| `real_angsuran_*` | 337 | 132 |
+| `rencana_angsuran_*` | 336 | 132 |
+| `ebudgeting_*` | 336 | 132 |
+| `rekening_*` | 335 | 132 |
+
+Jumlah `pinjaman_*` lebih besar karena satu tenant memiliki lebih dari satu tabel pinjaman (`pinjaman_anggota_{id}`, `pinjaman_kelompok_{id}`, `pinjaman_anggota_hapus_{id}`, serta tabel rincian).
+
+Bukti kolom legacy yang dipakai untuk pemetaan (dibaca langsung dari `information_schema`):
+
+- `anggota_{id}`: `id`, `nik`, `namadepan`, `jk`, `tempat_lahir`, `tgl_lahir`, `alamat`, `desa`, `lokasi`, `hp`, `kk`, `nik_penjamin`, `penjamin`, `hubungan`, `usaha`, `foto`, `terdaftar`, `status`, `petugas`. Tidak ada kolom `nama` tunggal, tidak ada `tanggal_daftar`.
+- `transaksi_{id}`: `idt`, `tgl_transaksi`, `rekening_debit`, `rekening_kredit`, `idtp`, `id_pinj`, `id_pinj_i`, `keterangan_transaksi`, `relasi`, `jumlah` (`varchar(50)`), `urutan`, `id_user`. Kolom uang bertipe teks, dan satu baris memuat debit sekaligus kredit — inilah alasan target memakai `journal_entries` + `journal_lines`.
+
+Trigger legacy seluruhnya melekat pada tabel saldo (`saldo_{id}`) dan menjadi alasan target memindahkan rekalkulasi ke application ledger.
+
 ### 2.2 Topologi rancangan target
 
 ```text

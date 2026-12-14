@@ -5,6 +5,8 @@
 **Penulis**: Team Engineering & System Architecture  
 **Status**: Dokumentasi Resmi Transformasi Arsitektur  
 
+> **Batas sumber legacy.** Kata "legacy" pada dokumen ini menunjuk dua instance MySQL yang berbeda dan tidak boleh digabung: `sidbm` di server SIDBM untuk instansi **di luar Jawa Tengah** (3.926 tabel, 1.336 trigger, 439 baris `kecamatan`), dan `siupk_sidbm` di server SIUPK untuk **Jawa Tengah** (1.509 tabel, 528 trigger, 132 baris `kecamatan`). Nama tabel dinamis `*_{id}` identik, tetapi isi, jumlah tenant, dan kelengkapan kolom dapat berbeda antar kedua instance. Angka struktur aktual ada di `docs/DATABASE_STRUCTURE.md` §2.1.1.
+
 ---
 
 ## 1. Ringkasan Eksekutif
