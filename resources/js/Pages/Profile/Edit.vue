@@ -318,7 +318,6 @@ async function confirmUnlinkGoogle() {
                                 label="Username"
                                 icon="alternate_email"
                                 required
-                                hint="Digunakan saat login ke sistem."
                                 :error="accountForm.errors.username"
                             />
                             <div class="grid gap-4 sm:grid-cols-2">

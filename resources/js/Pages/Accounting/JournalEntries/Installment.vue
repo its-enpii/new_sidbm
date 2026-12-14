@@ -396,7 +396,7 @@ function balanceAllocationRemainder(field) {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppDatePicker v-model="form.transaction_date" label="Tanggal Angsuran" required :error="form.errors.transaction_date" />
-                        <AppInput :model-value="installmentLabel" label="Angsuran ke-N" readonly hint="Otomatis dari tanggal; pilih pinjaman untuk melihat daftar" />
+                        <AppInput :model-value="installmentLabel" label="Angsuran ke-N" readonly />
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
