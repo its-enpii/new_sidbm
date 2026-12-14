@@ -140,7 +140,6 @@ function submit() {
                     <AppInput
                         v-model="form.description"
                         label="Deskripsi"
-                        hint="Ringkas isi tagihan, mis. “Setup BUMDes X” atau “Pelatihan kasir batch 2”."
                         :error="form.errors.description"
                     />
                     <AppTextarea v-model="form.notes" label="Catatan internal" :error="form.errors.notes" />
