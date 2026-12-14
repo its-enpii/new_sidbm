@@ -242,8 +242,8 @@ const emptyMessages = {
                         :empty-title="emptyMessages[tab]?.title || 'Belum ada data pinjaman'"
                         :empty-description="emptyMessages[tab]?.description || 'Tidak ditemukan data pinjaman untuk status ini.'"
                     >
-                        <template #cell-loan_number="{ row }">
-                            <span class="font-medium text-primary">{{ row.loan_number || `#${row.row_id}` }}</span>
+                        <template #cell-row_id="{ row }">
+                            <span class="font-medium text-primary tabular-nums">{{ `#${row.row_id}` }}</span>
                         </template>
 
                         <template #cell-group_name="{ row }">
