@@ -53,6 +53,8 @@ const columns = [
     { key: 'lifetime_paid', label: 'Total Terbayar', class: 'text-right' },
 ];
 
+const rowHref = (row) => `/admin/tenants/${row.row_id}`;
+
 function applyFilters(page = 1) {
     router.get(
         '/admin/revenue',
@@ -185,6 +187,7 @@ watch([status, planId, perPage], () => {
                         search-label="Cari tenant / invoice"
                         empty-title="Tidak ada data tenant"
                         empty-description="Tidak ada data tenant yang cocok dengan filter."
+                        :row-href="rowHref"
                     >
                         <template #cell-name="{ row }">
                             <div class="min-w-0">
@@ -247,9 +250,6 @@ watch([status, planId, perPage], () => {
                                 </Link>
                                 <Link :href="`/admin/invoices/create?tenant_id=${row.row_id}`">
                                     <AppButton variant="secondary" size="compact" icon="add">Tagih</AppButton>
-                                </Link>
-                                <Link :href="`/admin/tenants/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
                                 </Link>
                             </div>
                         </template>

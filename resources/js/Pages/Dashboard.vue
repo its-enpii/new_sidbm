@@ -336,7 +336,12 @@ const sourceLabel = {
                     <article v-for="row in pipeline_modal.rows" :key="row.row_id" class="p-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-primary">{{ row.group_name }}</p>
+                                <Link
+                                    :href="`/lending/loans/${row.row_id}`"
+                                    class="block truncate text-sm font-medium text-primary hover:underline"
+                                >
+                                    {{ row.group_name }}
+                                </Link>
                                 <p v-if="row.group_address" class="mt-0.5 truncate text-xs text-on-surface-variant">{{ row.group_address }}</p>
                             </div>
                             <AppBadge :tone="statusTone(row.status)">{{ statusLabel(row.status) }}</AppBadge>
@@ -345,7 +350,6 @@ const sourceLabel = {
                             <span>{{ formatDate(dateForRow(row)) }}</span>
                             <span class="tabular-nums">{{ formatMoney(amountForRow(row)) }}</span>
                             <span v-if="row.principal_remaining > 0" class="tabular-nums">Sisa {{ formatMoney(row.principal_remaining) }}</span>
-                            <Link :href="`/lending/loans/${row.row_id}`" class="font-medium text-primary hover:underline">Detail</Link>
                         </div>
                     </article>
                 </div>
