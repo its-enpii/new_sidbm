@@ -10,11 +10,11 @@
    - `DESKTOP_DOWNLOAD_URL=https://github.com/its-enpii/new_sidbm/releases/latest/download/SIDBM%20Next%20Desktop%20Setup%201.2.0.exe`
    - `DESKTOP_RELEASE_NOTES_URL=https://github.com/its-enpii/new_sidbm/releases/latest`
    - `DESKTOP_SHA512=<hash SHA-512 installer, opsional>`
-5. Pastikan `GET /api/v1/desktop/sync/update/check?platform=win&current_version=<versi>` mengembalikan manifest yang benar.
+5. Pastikan `GET /api/v1/desktop/sync/update/check?current_version=<versi>` mengembalikan manifest yang benar (`platform` tidak dipakai server).
 
 ## Catatan teknis
 - Feed `electron-updater` memakai provider generic dengan URL `https://github.com/its-enpii/new_sidbm/releases/latest/download`, sehingga `latest.yml` dibaca otomatis dari release terbaru.
-- Server update check tetap tersedia untuk kontrol rilis, subscription gate, dan kesiapan mobile.
+- Endpoint `update/check` bersifat publik dan hanya untuk kontrol rilis/ketersediaan versi. Gate lisensi/subscription hanya ada di endpoint terotentikasi `GET /api/v1/desktop/sync/status` (middleware `desktop.session`, `desktop.auth`).
 - Data SQLite dan outbox ada di user-data directory. Installer NSIS tidak menghapus direktori tersebut saat update, sehingga data lokal dan antrean sinkronisasi tetap aman.
 - CI tidak mengunggah installer ke `app.sidbm.id`; server hanya menyimpan metadata versi dan URL.
 

@@ -1,9 +1,9 @@
 # AI In-App Assistant — Project Guide
 
-> Dokumen ini adalah panduan pengembangan untuk project AI in-app chatbot
-> (customer service + task assistant) yang berdiri sendiri di luar scope
-> Enpii Studio. Dokumen mencakup overview, struktur database, dan roadmap
-> pengerjaan.
+> Dokumen ini adalah panduan desain dan roadmap untuk modul asisten AI.
+> Implementasi SIDBM Next saat ini memakai paket in-process `enpii/assistant`
+> (`composer.json`), bukan service orchestrator terpisah. Lihat
+> `docs/ASSISTANT_INTEGRATION.md` untuk arsitektur aktif.
 
 ---
 
@@ -27,16 +27,15 @@ dan mengeksekusi tugas atas nama pengguna.
 
 ### 1.3 Prinsip Desain
 
-- **Self-hosted LLM**, bukan langganan API per-pemakaian (mis. Qwen3.5-9B
-  atau varian lain sesuai kebutuhan beban).
+- **Model LLM diakses lewat endpoint OpenAI-compatible** (`OPENAI_BASE_URL`,
+  `LLM_MODEL`); self-hosted bukan syarat implementasi saat ini.
 - **RAG untuk pengetahuan**, **tool-calling (function calling) untuk
   aksi** — dua mekanisme berbeda, jangan dicampur jadi satu solusi.
 - **Multi-tenant dari awal** — satu instance assistant melayani banyak
   aplikasi/klien, dengan isolasi data ketat antar tenant.
-- **Orchestrator terpusat + adapter tipis per aplikasi klien** — logic
-  inti (RAG, tool-calling loop, model routing) satu tempat; tiap aplikasi
-  klien hanya mengekspos endpoint aksi miliknya sendiri lewat kontrak
-  yang seragam.
+- **Paket in-process di host aplikasi** — logic inti (RAG, tool-calling loop,
+  model routing) berada di paket yang sama dengan aplikasi; tool handler
+  aplikasi klien terekspos lewat registry, bukan layanan terpisah.
 - **Aksi sensitif wajib konfirmasi** sebelum eksekusi final, dan semua
   eksekusi tercatat di audit log.
 - **Karena berdiri sendiri di luar Enpii Studio**, project ini tidak
@@ -390,11 +389,11 @@ real-time.
 
 ## 6. Catatan Tambahan
 
-- Karena project ini di luar scope Enpii Studio, gunakan mekanisme
-  otentikasi & manajemen tenant sendiri (API key per tenant), bukan
-  bergantung pada SSO internal Enpii.
-- Simpan repository ini terpisah dari repo-repo Enpii Studio yang sudah
-  ada, dengan lisensi/kepemilikan yang jelas sejak awal.
+- Implementasi SIDBM Next memakai session autentikasi host dan registry tool
+  in-process; API key per tenant pada §2 adalah desain opsional untuk
+  orchestrator standalone, bukan mekanisme aktif SIDBM.
+- Paket asisten berada di dependency Composer (`enpii/assistant`), bukan
+  repository terpisah di dalam repo SIDBM.
 
 ---
 
@@ -408,19 +407,18 @@ Akses fitur AI dievaluasi oleh `App\Domain\Features\Services\FeatureAccessServic
 2. **Override Eksplisit Tenant:** Kolom platform DB `tenants.ai_enabled` (nullable boolean):
    - `1` (true) = Dipaksa aktif oleh superadmin.
    - `0` (false) = Dipaksa nonaktif oleh superadmin (menang atas mode training maupun plan).
-3. **Default Saat NULL (Fase Pra-Penagihan):** Warisi default berbasis `tenant->is_training_mode`:
+3. **Default Saat NULL:** Warisi default berbasis `tenant->is_training_mode`:
    - Tenant mode pelatihan (`is_training_mode = 1`) -> **Aktif**.
-   - Tenant produksi / non-training -> **Nonaktif** (fail-closed).
-   - Hook penagihan add-on masa depan disediakan melalui method private `planDefault()` pada `FeatureAccessService`.
+   - Tenant produksi / non-training -> mengikuti bundle `ai` aktif (fail-closed bila tidak ada).
 4. **Tenant Null / Tidak Ditemukan:** Fail-closed -> **Nonaktif**.
 
 ### 7.2 Titik Penegakan (Enforcement)
-- **Middleware Server-Side:** Middleware `EnsureFeatureEnabled` (alias `feature:ai`) melindungi rute chat/persona/konfirmasi di `vendor/enpii/assistant/routes/api.php` serta route callback tool server-to-server di `routes/api.php` (`assistant/tools`). Request ditolak dengan HTTP 403 status `feature_disabled`.
+- **Middleware Server-Side:** Middleware `EnsureFeatureEnabled` (alias `feature:ai`) melindungi rute `/assistant/*` (mount paket di `routes/web.php`) serta route callback tool server-to-server di `routes/api.php` (`assistant/tools`). Request ditolak dengan HTTP 403 status `feature_disabled`.
 - **Inertia Shared Props:** `HandleInertiaRequests::resolveAssistant()` membagikan state `{enabled, public_url, gated, feature}`.
   - `enabled`: bernilai `true` hanya jika gate AI aktif **DAN** user memiliki permission `assistant.use`.
   - `gated`: bernilai `true` jika gate AI nonaktif tetapi user memiliki izin `assistant.use` (kondisi pemicu banner CTA).
 - **Frontend CTA & Permintaan Langganan:**
-  - Layout `AuthenticatedLayout.vue` me-mount komponen `AiAccessNotice.vue` yang muncul jika `gated === true` dan user memiliki izin `settings.manage`.
+  - Layout `AuthenticatedLayout.vue` me-mount komponen `AssistantComponents/AiAccessNotice.vue` yang muncul jika `gated === true` dan user memiliki izin `settings.manage`.
   - Tombol "Ajukan Langganan" mengirim `POST /assistant/access-request` yang memicu notifikasi `AiAccessRequestNotification` ke administrator tenant dengan rate-limit harian.
 - **Panel Superadmin:**
   - Halaman `/admin/features` (`Admin/Features/Index.vue`) untuk sakelar global platform, quick-select status AI per tenant, dan bulk action.

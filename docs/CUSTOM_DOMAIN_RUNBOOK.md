@@ -1,8 +1,8 @@
 # Runbook domain kustom tenant — DNS & TLS untuk PublicSite
 
-Cakupan: bagaimana 1 tenant punya domain sendiri (mis. `bumdes-sukamaju.test` / `danasukamaju.or.id`) yang menyajikan **PublicSite ber-branding tenant** (`PublicSite/TenantHome`, `/berita`, `/halaman/{slug}`, `/kontak`, `sitemap.xml`, `robots.txt`) — bukan halaman marketing vendor (`Home`).
+Cakupan: bagaimana 1 tenant punya domain sendiri (mis. `bumdes-sukamaju.test` / `danasukamaju.or.id`) yang menyajikan **PublicSite ber-branding tenant** (`PublicSite/TenantHome`, `/berita`, `/p/{slug}`, `/kontak`, `sitemap.xml`, `robots.txt`) — bukan halaman marketing vendor (`Home`).
 
-Arsitektur terkait: `ResolvePublicSite` → `PublicSiteResolver` → `TenantContext` → `PublicSiteController`. Status di `docs/PROJECT_OVERVIEW.md` dan `docs/ASSISTANT_INTEGRATION.md` tidak berubah; dokumen ini hanya menambah prosedur operasional.
+Arsitektur terkait: `ResolvePublicSite` → `PublicSiteResolver` → `TenantContext` → `PublicSiteController`. Dokumen ini hanya membahas prosedur operasional domain.
 
 ## 1) Bagaimana resolusi host bekerja
 
@@ -16,15 +16,15 @@ Request Host ──► ResolvePublicSite middleware
 ```
 
 - Cache: `PublicSiteResolver` cache versioned (TTL 300s). `flush()` bump version — dipanggil saat `metadata.domains` diubah.
-- Suspended tenant → `resolveTenantSite()` return null → vendor Home (sama seperti host tidak dikenal).
+- Suspended tenant atau host tidak dikenal → controller render vendor `Home` (aman, bukan 500).
 - Di test: `BuildsTenantTestDatabase` meninggalkan context ter-init di setUp; `activateTenantDomain()` = `forceFill(metadata.domains)` + `flush()` + `clearTenantTestContext()`.
 
 ## 2) Prasyarat
 
 | Item | Cek |
 |---|---|
-| Tenant aktif (`status=active` atau `read_only`) | `tenants.code`, `tenant_registry.status` |
-| `metadata.domains` berisi FQDN yang diminta | `SELECT metadata FROM tenant_registry WHERE code=:code` |
+| Tenant aktif (`status=active` atau `read_only`) | `tenants.code`, `tenants.status` |
+| `metadata.domains` berisi FQDN yang diminta | `SELECT metadata FROM tenants WHERE code=:code` |
 | DNS sudah mengarah ke platform | `dig` / `nslookup` (lihat §3) |
 | TLS valid untuk FQDN | §4 |
 | Shard migrasi `site_settings`/`site_messages` sudah jalan | `tenancy:migrate-shards` (Fase 3: `2026_09_03_000003`) |
@@ -43,7 +43,7 @@ Contoh: platform `sidbm.or.id` (A → VPS), tenant `bumdes-sukamaju.sidbm.or.id`
 
 Tenant punya domain sendiri — vendor hanya mengarahkan.
 
-1. Di admin platform: set `tenant_registry.metadata.domains = ["bumdessukamaju.or.id", "www.bumdessukamaju.or.id"]` (simpan + `PublicSiteResolver::flush()`).
+1. Di admin platform: set `tenants.metadata.domains = ["bumdessukamaju.or.id", "www.bumdessukamaju.or.id"]` (simpan + `PublicSiteResolver::flush()`).
 2. Instruksikan tenant untuk buat record di DNS mereka:
 
 | Tipe | Host | Target | TTL |
@@ -92,7 +92,7 @@ C:\Windows\System32\drivers\etc\hosts
 
 > Jangan pernah serve domain kustom tanpa TLS valid — browser akan block dan SEO hancur.
 
-### Opsi A — Reverse proxy dengan TLS otomatis (disarankan untuk banyak domain kustom)
+### Opsi A — Reverse proxy dengan TLS otomatis (hanya setelah endpoint TLS-ask tersedia)
 
 Pakai **Caddy** di depan Laravel (ganti/letakkan di depan nginx/Apache Laragon di prod).
 
@@ -112,8 +112,9 @@ Pakai **Caddy** di depan Laravel (ganti/letakkan di depan nginx/Apache Laragon d
 ```
 
 - Caddy minta sertifikat ACME (Let's Encrypt) on-demand saat SNI pertama kali.
-- Endpoint `GET /internal/tls-ask?domain=bumdessukamaju.or.id` harus return 200 hanya jika `PublicSiteResolver::resolve(domain)` menemukan tenant aktif (anti-abuse). Implementasi minimal: controller internal yang cek `Tenant::matchesHost()` tanpa init context; return 200/404.
-- Renewal otomatis oleh Caddy.
+- Repo **belum** menyediakan route `GET /internal/tls-ask`. Konfigurasi Caddy di atas baru aman diaktifkan setelah operator menambahkan controller internal yang mengembalikan 200 hanya jika `PublicSiteResolver::resolve(domain)` menemukan tenant aktif (anti-abuse), dan 404 untuk host lain.
+- Tanpa endpoint tersebut, gunakan Opsi B (`certbot` + nginx) agar tidak membuka ACME on-demand untuk domain sembarang.
+- Renewal otomatis oleh Caddy setelah endpoint tersedia.
 
 ### Opsi B — nginx + certbot per domain
 
@@ -144,7 +145,7 @@ certbot renew --dry-run
 2. Operator set `metadata.domains` + `PublicSiteResolver::flush()`.
 3. Kirim instruksi DNS ke tenant (§3b).
 4. Tunggu propagasi (`dig`).
-5. Issue TLS (§4 — Caddy otomatis, atau `certbot` manual + reload).
+5. Issue TLS (§4 — `certbot` manual + reload; Caddy on-demand hanya setelah endpoint TLS-ask diimplementasikan).
 6. Smoke curl/browser (§3b langkah 4).
 7. Catat di `docs/TEST_AUDIT_LOG.md` / CHANGELOG jika perlu.
 
@@ -162,18 +163,16 @@ Durasi tipikal: DNS 5–30 menit (tergantung TTL), TLS <2 menit setelah DNS jadi
 
 | Gejala | Penyebab umum | Periksa |
 |---|---|---|
-| Domain kustom masih tampil vendor `Home` | DNS belum propagasi / `metadata.domains` salah / cache 300s belum flush | `dig`, `SELECT metadata FROM tenant_registry`, `PublicSiteResolver::flush()` |
+| Domain kustom masih tampil vendor `Home` | DNS belum propagasi / `metadata.domains` salah / cache 300s belum flush | `dig`, `SELECT metadata FROM tenants WHERE code=:code`, `PublicSiteResolver::flush()` |
 | `/kontak` 429 | Rate limit `throttle:10,1` di route kontak | Normal — tunggu 1 menit; bot honeypot `website` terisi juga 200 palsu (sengaja) |
 | `sitemap.xml` kosong (hanya `/`) | Tenant suspended atau tidak ada post/page published | `tenants.status`, `site_posts.status='published'` |
 | Mixed content / ikon tidak load | `APP_URL` masih `http` | Set `APP_URL=https://sidbm.or.id`, `ASSET_URL` jika pakai CDN |
-| Cert error `ERR_CERT_COMMON_NAME_INVALID` | nginx server_name tidak mencakup domain / Caddy ask endpoint return 404 | `nginx -T`, log Caddy, endpoint `/internal/tls-ask` |
+| Cert error `ERR_CERT_COMMON_NAME_INVALID` | nginx server_name tidak mencakup domain / Caddy ask endpoint return 404 | `nginx -T`, log Caddy, endpoint TLS-ask (jika sudah diimplementasikan) |
 
 ## 8) Referensi kode
 
 - `app/Tenancy/Services/PublicSiteResolver.php` — `RESERVED_HOSTS`, `resolve()`, `flush()`
-- `app/Tenancy/Middleware/ResolvePublicSite.php` — `finally { clear(); disconnect(); }`
-- `app/Http/Controllers/PublicSite/PublicSiteController.php` — `resolveTenantSite()`, `resolveSettings()`, `sitemap()`, `robots()`
+- `app/Http/Middleware/ResolvePublicSite.php` — `finally { clear(); disconnect(); }`
+- `app/Http/Controllers/PublicSite/PublicSiteController.php` — `home()`, `posts()`, `page()`, `contact()`, `sitemap()`, `robots()`
 - `app/Tenancy/TenantContext.php` — `isInitialized()`, `id()`, `tenant()`
-- `tests/Feature/Website/WebsiteSettingsAndMessagesTest.php` — 20 test / 151 assertions (Fase 3)
-
-> Cabang saat ini: `feat/public-tenant-site` — belum merge ke `main` (live). Merge hanya setelah checklist §4 lolos di staging.
+- `tests/Feature/Website/WebsiteSettingsAndMessagesTest.php` — cakupan domain, settings, dan pesan situs.

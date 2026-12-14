@@ -53,10 +53,10 @@ Untuk menarik laporan per anak usaha, identitas tenant dapat dikirim melalui:
 
 ### 3.2 Parameter Periode Waktu
 Setiap endpoint laporan menerima parameter periode:
-- `year` *(integer, opsional, default: tahun berjalan)*: Contoh `2026` (rentang 2000 ? 2100).
+- `year` *(integer, opsional, default: tahun berjalan)*: Contoh `2026` (rentang 2000–2100).
 - `month` *(integer|string, opsional)*:
   - `1` s/d `12`: Laporan bulanan (misal `month=8` untuk Agustus).
-  - `all` / `0` / kosong: Laporan tahunan kumulatif (Januari ? Desember).
+  - `all` / `0` / kosong: Laporan tahunan kumulatif (Januari–Desember).
 
 ---
 
@@ -65,13 +65,13 @@ Setiap endpoint laporan menerima parameter periode:
 ### 4.1 Direktori Anak Perusahaan (Tenant Directory)
 
 #### `GET /api/v1/holding/tenants`
-Mengambil daftar seluruh anak perusahaan / unit usaha aktif.
+Mengambil daftar anak perusahaan / unit usaha dengan status `active` atau `read_only`.
 
 **Query Parameters (Opsional):**
 - `province_code`: Filter kode provinsi (contoh `32`).
 - `regency_code`: Filter kode kabupaten/kota (contoh `3201`).
 - `district_code`: Filter kode kecamatan.
-- `search`: Pencarian nama atau kode tenant.
+- `search`: Pencarian nama, kode tenant, atau nama kabupaten/kota.
 
 **Contoh Response:**
 ```json
@@ -108,7 +108,7 @@ Mengambil detail informasi profil satu anak perusahaan berdasarkan kode atau ID.
 #### `GET /api/v1/holding/reports/balance-sheet`
 #### `GET /api/v1/holding/tenants/{tenant}/reports/balance-sheet`
 
-Menyajikan laporan posisi keuangan yang terstruktur dalam pohon hierarki Chart of Accounts (Level 1 Header ? Level 2 Kelompok ? Level 3 Akun Rincian beserta saldo).
+Menyajikan laporan posisi keuangan yang terstruktur dalam pohon hierarki Chart of Accounts (Level 1 Header – Level 2 Kelompok – Level 3 Akun Rincian beserta saldo).
 
 **Struktur Data `data.sections`:**
 - **Level 1**: Header Akun Utama (`Aset`, `Utang`, `Modal`) beserta total saldo grup.
@@ -385,7 +385,7 @@ Endpoint konsolidasi menggabungkan data keuangan seluruh anak perusahaan di bawa
 - `GET /api/v1/holding/reports/consolidated/pack`
 
 **Parameter Filter Konsolidasi:**
-- `tenant_ids`: Daftar ID anak perusahaan yang ingin dikonsolidasikan (contoh: `tenant_ids=1,2,3`). Jika tidak diisi, akan mengonsolidasikan seluruh anak perusahaan aktif.
+- `tenant_ids`: Daftar ID anak perusahaan yang ingin dikonsolidasikan (contoh: `tenant_ids=1,2,3`). Jika tidak diisi, akan mengonsolidasikan seluruh anak perusahaan dengan status `active` atau `read_only`.
 - `province_code`: Filter konsolidasi per wilayah provinsi.
 - `regency_code`: Filter konsolidasi per wilayah kabupaten.
 
@@ -404,7 +404,7 @@ curl -X GET "https://app-sidbm.com/api/v1/holding/reports/balance-sheet?tenant=b
 ```php
 use Illuminate\Support\Facades\Http;
 
-$response = Http::withToken(config('services.sidbm.holding_key'))
+$response = Http::withToken(config('services.holding.api_key'))
     ->get('https://app-sidbm.com/api/v1/holding/reports/pack', [
         'tenant' => 'bumdesma-mandiri',
         'year' => 2026,
