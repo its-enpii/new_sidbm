@@ -67,6 +67,10 @@ Platform `/admin/*` = **superadmin only** (bukan role tenant).
 | `kasir` | view master+loan+jurnal+assets+reports; `journals.create`; `installments.record`; `messages.send`; `billing.view`+`pay`; `assistant.use` |
 | `verifikator` | view + `loans.verify` + `assistant.use` |
 | `viewer` | view-only (+ tax, reports, budgeting.view, billing.view, assistant.use) |
+| `regency_supervisor` | `regency.view_reports` |
+| `province_supervisor` | `province.view_reports` |
+| `village_operator` | `members.view`, `members.manage`, `groups.view`, `groups.manage`, `loans.view`, `loans.propose`, `reports.view`, `village_user.access` |
+| `anggota` | `portal.self` |
 
 ## D. Admin platform (bukan role tenant)
 
@@ -80,9 +84,12 @@ Dashboard · Tenant CRUD · Users/role · Repair · Plans · Invoices/void/pay �
 | Controller `denyUnless` | journals/assets/period/reports/loan reports/assistant session |
 | Nav hide by permission | via `auth.permissions` + `nav_map` |
 | GET index members/groups/loans | still mostly auth-only (legacy); nav hides entry |
-| Institutions/villages/billing GET | catalog + nav; controller wire incremental |
+| Institutions/villages writes | enforced via `request_map` (`villages.manage`, `institutions.manage`); GET index auth+nav |
 
-Update packs / keys: `config/permissions.php`.
+Permissions are catalog/code-backed via `PermissionCatalogService` and
+`config/permissions.php`; they are not stored in a production `permissions`
+table. Role records store assignment (code) only. Update packs / keys in
+`config/permissions.php`.
 
 
 ## F. Peran Pengawasan Wilayah & Operator Desa (System Roles)
@@ -91,6 +98,5 @@ Update packs / keys: `config/permissions.php`.
 |---|---|---|---|---|
 | **Superadmin Platform** | is_superadmin = true | /admin/* | * | Manajemen SaaS platform, tenant sharding, subscriptions, billing, pengguna. |
 | **Supervisor Provinsi** | is_province_user = true | /province/* | province.view_reports | Pengawasan keuangan konsolidasi tingkat provinsi (lintas kabupaten & kecamatan). |
-| **Supervisor Kabupaten** | is_regency_user = true | /regency/* | 
-egency.view_reports | Pengawasan keuangan konsolidasi tingkat kabupaten (lintas kecamatan). |
-| **Operator Desa Scoped** | is_village_user = true | Tenant paths | illage_user.access, members.*, groups.*, loans.propose | Pengoperasian tingkat desa, dibatasi secara otomatis oleh global scope VillageScope pada illage_row_id. |
+| **Supervisor Kabupaten** | is_regency_user = true | /regency/* | regency.view_reports | Pengawasan keuangan konsolidasi tingkat kabupaten (lintas kecamatan). |
+| **Operator Desa Scoped** | is_village_user = true | Tenant paths | village_user.access, members.view, members.manage, groups.view, groups.manage, loans.view, loans.propose, reports.view | Pengoperasian tingkat desa, dibatasi secara otomatis oleh global scope VillageScope pada village_row_id. |
