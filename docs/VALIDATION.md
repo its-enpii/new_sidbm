@@ -3,9 +3,6 @@
 ## Pemeriksaan statis
 
 - Seluruh file PHP harus lolos `php -l`.
-## Pemeriksaan statis
-
-- Seluruh file PHP harus lolos `php -l`.
 - `composer.json` dan `package.json` harus valid.
 - Foreign key tenant komposit tidak menggunakan `ON DELETE SET NULL` pada `tenant_id`.
 - Nama constraint/index MySQL harus maksimal 64 karakter.
@@ -31,13 +28,6 @@ Daftarkan shard `local` pada platform sebelum menjalankan command shard. Jalanka
 
 ## Verifikasi wajib sebelum produksi
 
-## Mobile offline sync
-
-- `GET /api/v1/mobile/sync/collection` mengirim `loans`, `installments`, `members`, dan `accounts` yang di-scope per petugas desa. Parameter `?since=ISO8601` bersifat opsional; respons menyediakan `generated_at`/`synced_at` untuk delta berikutnya.
-- `POST /api/v1/mobile/sync/push` menerima format mutasi yang sama dengan desktop push. Whitelist tabel mobile hanya `loan_payments` (`insert`) dan `loans` (`update` terbatas untuk pipeline verifikasi).
-- Pembayaran diteruskan ke `LoanService::recordInstallmentPayment()` agar aturan bisnis, jurnal, dan notifikasi tetap konsisten. `mutation_uuid` memakai mekanisme idempotensi push yang ada, dan konflik status pinjaman dicatat ke `sync_conflicts`.
-- Saat mode offline aktif, endpoint `api/v1/mobile/sync/*` di-whitelist `BlockOfflineMutations`, sedangkan endpoint mutasi mobile lainnya tetap ditolak.
-
 - Import data tenant nyata pada lingkungan rehearsal.
 - Rekonsiliasi jumlah record, legacy ID, debit, kredit, saldo akun, dan saldo pinjaman.
 - Jalankan perbandingan laporan lama dan baru.
@@ -47,41 +37,35 @@ Daftarkan shard `local` pada platform sebelum menjalankan command shard. Jalanka
 
 Jangan menjalankan pipeline migrasi langsung terhadap satu-satunya salinan produksi.
 
+## Mobile offline sync
 
----
+- `GET /api/v1/mobile/sync/collection` mengirim `loans`, `installments`, `members`, dan `accounts` yang di-scope per petugas desa. Parameter `?since=ISO8601` bersifat opsional; respons menyediakan `generated_at`/`synced_at` untuk delta berikutnya.
+- `POST /api/v1/mobile/sync/push` menerima format mutasi yang sama dengan desktop push. Whitelist tabel mobile hanya `loan_payments` (`insert`) dan `loans` (`update` terbatas untuk pipeline verifikasi).
+- Pembayaran diteruskan ke `LoanService::recordInstallmentPayment()` agar aturan bisnis, jurnal, dan notifikasi tetap konsisten. `mutation_uuid` memakai mekanisme idempotensi push yang ada, dan konflik status pinjaman dicatat ke `sync_conflicts`.
+- Saat mode offline aktif, endpoint `api/v1/mobile/sync/*` di-whitelist `BlockOfflineMutations`, sedangkan endpoint mutasi mobile lainnya tetap ditolak.
 
-## Suite Pengujian Otomatis (100% Passed)
+## Suite pengujian otomatis
 
-### 1. Backend PHPUnit Suite (258 Tests - 1.779 Assertions)
-Menguji logika transaksi akuntansi double-entry (termasuk reverse + recreate atomik via `JournalEditService`), lifecycle pinjaman, isolasi multi-tenant sharding, perpanjangan otomatis Tripay billing, scope operator desa (VillageScope), dan konsolidasi laporan supervisi kabupaten/provinsi:
-`ash
+Jalankan perintah berikut dari root repositori. Dokumen ini hanya mendefinisikan perintah yang dapat dieksekusi, bukan hasil eksekusi.
+
+### Backend
+
+```bash
 php artisan test
-`
+```
 
-### 2. Playwright E2E Page & Route Suite (47 Tests)
-Pengujian kelayakan pemuatan halaman (*smoke test*) untuk 47 rute/halaman aplikasi (Admin platform, Tenant operational suite, Master Data, Lending, Accounting, Budgeting, Settings, Profile, dan 40+ laporan legacy PDF/web):
-`ash
-npx playwright test tests/e2e/all_features.spec.ts
-`
+Konfigurasi PHPUnit mengarahkan platform, tenant, dan RAG ke SQLite terpisah untuk pengujian. Pastikan database tersebut disposable dan tidak menunjuk ke data produksi.
 
-### 3. Playwright E2E Interactive CRUD Suite (25 Tests)
-Pengujian otomatis interaktif pada browser nyata (Playwright Chromium) yang mensimulasikan interaksi pengguna secara penuh:
-- Membuka halaman login dan submit kredensial valid.
-- Mengisi form anggota, memilih dropdown SmartSelect, toggle switch, dan submit data.
-- Mengisi form kelompok dan lembaga.
-- Menjalankan proposal pinjaman baru.
-- Membuka modal aksi, memilih opsi tab, dan melakukan pencarian real-time.
-- Memverifikasi error handling, validasi form, dan *redirect after submit*.
+### Browser E2E
 
-`ash
-# Mode Headless (Background)
-npx playwright test tests/e2e/all_interactive_crud.spec.ts
+```bash
+npx playwright test tests/e2e
+```
 
-# Mode Headed (Membuka browser nyata di layar secara otomatis)
-npx playwright test tests/e2e/all_interactive_crud.spec.ts --headed --slow-mo=200
-`
+Konfigurasi Playwright memakai satu worker, mode headless, dan memerlukan aplikasi yang aktif pada `E2E_BASE_URL` atau default `http://localhost:56586`. Jalankan hanya pada lingkungan disposable.
 
-### 4. Pengujian Supervisi Provinsi & Kabupaten
-`ash
-npx playwright test tests/e2e/province.spec.ts
-`
+## Batas bukti pengujian
+
+- **Static inventory** memeriksa kode, konfigurasi, rute, schema, atau daftar aset tanpa menjalankan aplikasi. Ini membuktikan adanya item, bukan perilaku runtime.
+- **Smoke** menjalankan pemeriksaan runtime yang tipis untuk memastikan aplikasi hidup atau halaman dapat dimuat. Ini bukan bukti cakupan bisnis maupun isolasi data.
+- **Real E2E** menjalankan aplikasi nyata di browser pada lingkungan disposable untuk memverifikasi rute, interaksi, data, dan alur bisnis. Ini adalah bukti perilaku runtime, bukan sekadar inventaris.
