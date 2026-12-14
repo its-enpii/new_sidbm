@@ -207,7 +207,7 @@ searchMembers();
                         <h2 class="font-medium text-primary">Anggota Kelompok</h2>
                         <p class="mt-1 text-sm text-on-surface-variant">Tambahkan minimal tiga anggota aktif.</p>
                         <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
-                            <div class="flex-1"><SmartSelect v-model="candidateId" label="Cari Anggota" :options="memberOptions" searchable :loading="memberLoading" :empty-action-label="memberSearchEmpty && memberSearch ? 'Daftarkan anggota baru' : null" placeholder="Cari NIK atau nama" @search-change="updateMemberSearch" @search="searchMembers" @empty-action="openQuickMember" /></div>
+                            <div class="flex-1"><SmartSelect v-model="candidateId" :options="memberOptions" searchable :loading="memberLoading" :empty-action-label="memberSearchEmpty && memberSearch ? 'Daftarkan anggota baru' : null" placeholder="Cari NIK atau nama" @search-change="updateMemberSearch" @search="searchMembers" @empty-action="openQuickMember" /></div>
                             <AppButton variant="secondary" size="large" icon="person_add" :disabled="!candidateId" @click="addMember">Tambahkan</AppButton>
                         </div>
                         <p v-if="memberError" class="mt-2 text-sm text-error">{{ memberError }}</p>

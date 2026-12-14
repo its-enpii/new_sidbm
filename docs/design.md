@@ -122,3 +122,34 @@ Empat viewport wajib: **390 / 768 / 1024 / 1440**.
 7. `SmartSelect` auto-aktifkan search bila opsi > 10.
 8. Gate geometri: `overflowX=0`, `offscreen=0`, `clipped=0` di 390/768/1024/1440.
 9. Bukti tangkapan layar full-page keempat viewport, sudah diperiksa.
+
+## 12. Kebijakan label kontrol
+
+Label menjelaskan **apa yang diisi**, bukan mengulang konteks yang sudah terlihat di sekitarnya.
+
+- **Label WAJIB** bila kontrol berdiri sendiri dan tidak ada teks lain di dekatnya yang
+  menjelaskan isinya: form vertikal, atau field di dalam `AppCard` tanpa header kolom.
+- **Label DILARANG** bila:
+  - kontrol berada di dalam sel/baris tabel yang sudah punya header kolom;
+  - kontrol adalah pencarian/filter di toolbar dan placeholder-nya sudah menyebut objek
+    yang dicari (mis. "Cari anggota, kelompok, pinjaman");
+  - label akan identik dengan placeholder kontrol itu sendiri;
+  - kontrol berada di dalam grup yang sudah diberi judul (`fieldset`/section title) dan
+    hanya ada satu field di grup itu.
+- **Label opsional** untuk kontrol di dalam baris filter multi-field, dengan syarat label
+  berbeda dari placeholder dan menjaga satu baris tanpa wrap.
+
+Label tidak boleh dipakai sebagai pengganti placeholder, atau sebaliknya. Label tetap
+terlihat saat field terisi; placeholder hilang saat pengguna mengetik. Kontrol di dalam
+sel tabel yang sudah berheader tetap tanpa label visual.
+
+## 13. Nav tabs
+
+Nav tabs horizontal (`AppTabs` varian `underline` dan `pills-bar`) mengikuti lebar kontainer,
+bukan lebar label atau isian.
+
+- Grup tab memenuhi lebar parent: `getBoundingClientRect().width` grup = lebar parent ± 1px.
+- Setiap tab memakai `flex-1 basis-0` sehingga lebarnya = lebar kontainer / jumlah tab ± 1px.
+- Label panjang tetap satu baris dan berakhir dengan ellipsis; teks tidak boleh wrap.
+- Varian `pill` vertikal (sidebar) tidak termasuk aturan ini.
+- Pemakaian tab non-navigasi halaman wajib memakai prop `inline` agar tidak dipaksa full-width.

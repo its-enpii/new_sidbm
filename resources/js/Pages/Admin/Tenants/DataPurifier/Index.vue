@@ -310,7 +310,6 @@ function submitResetTraining() {
                     <SmartSelect v-model="source" label="Sumber Jurnal" :options="sourceOptions" />
                     <AppInput
                         v-model="q"
-                        label="Cari"
                         icon="search"
                         placeholder="No jurnal, ID, uraian…"
                     />

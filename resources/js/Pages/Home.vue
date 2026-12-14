@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
 import gsap from 'gsap';
 import { Head, Link } from '@inertiajs/vue3';
 import AppButton from '../Components/AppButton.vue';
@@ -7,7 +7,7 @@ import AppIcon from '../Components/AppIcon.vue';
 import AppCard from '../Components/AppCard.vue';
 import AppBadge from '../Components/AppBadge.vue';
 import AppAccordion from '../Components/AppAccordion.vue';
-import AppIconButton from '../Components/AppIconButton.vue';
+import AppHeaderActions from '../Components/AppHeaderActions.vue';
 
 defineProps({
     name: { type: String, default: 'SIDBM Next' },
@@ -19,6 +19,29 @@ const heroVisualRef = ref(null);
 const heroCardRef = ref(null);
 const floatPill1Ref = ref(null);
 const floatPill2Ref = ref(null);
+
+const headerActions = computed(() => [
+    {
+        key: 'login',
+        label: 'Masuk Portal',
+        icon: 'login',
+        variant: 'secondary',
+        size: 'compact',
+        href: '/login',
+        class: 'font-medium shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5',
+    },
+    {
+        key: 'menu',
+        label: mobileNavOpen.value ? 'Tutup navigasi' : 'Buka navigasi',
+        icon: mobileNavOpen.value ? 'close' : 'menu',
+        iconOnly: true,
+        rounded: 'lg',
+        filled: true,
+        tone: 'neutral',
+        onSelect: () => { mobileNavOpen.value = !mobileNavOpen.value; },
+        class: 'border border-outline-variant md:hidden',
+    },
+]);
 
 const features = [
     {
@@ -417,22 +440,7 @@ onUnmounted(() => {
 
                 <!-- Header Actions -->
                 <div class="flex items-center gap-3">
-                    <Link href="/login">
-                        <AppButton variant="secondary" size="compact" icon="login" class="font-medium shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
-                            Masuk Portal
-                        </AppButton>
-                    </Link>
-
-                    <AppIconButton
-                        :name="mobileNavOpen ? 'close' : 'menu'"
-                        size="md"
-                        rounded="lg"
-                        filled
-                        tone="neutral"
-                        :aria-label="mobileNavOpen ? 'Tutup navigasi' : 'Buka navigasi'"
-                        class="border border-outline-variant md:hidden"
-                        @click="mobileNavOpen = !mobileNavOpen"
-                    />
+                    <AppHeaderActions :items="headerActions" />
                 </div>
             </div>
 

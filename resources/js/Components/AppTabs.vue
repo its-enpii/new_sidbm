@@ -4,14 +4,15 @@ import AppIcon from './AppIcon.vue';
 
 /**
  * Tab navigation dengan 3 varian layout:
- * - 'underline' (default): tab border-b-2 ala Material 3 navigation bar (top tabs)
+ * - 'underline' (default): tab nav horizontal full-width, border-b-2 per tab
  * - 'pill': tab dalam container rounded-xl (sidebar nav, segmented control)
- * - 'pills-bar': tab di dalam rounded container dengan pill aktif (gateway/payment tab)
+ * - 'pills-bar': tab nav horizontal full-width di dalam rounded container
  *
  * Item shape: { key, label, icon?, badge?, disabled? }
  * `icon` = string nama Material icon
  * `badge` = number/string di sebelah kanan label (mis. counter)
  * `disabled` = disable tab tertentu
+ * `inline` = jalur lama untuk sekumpulan tab non-navigasi halaman
  */
 const props = defineProps({
     items: { type: Array, required: true },
@@ -22,6 +23,7 @@ const props = defineProps({
         validator: (value) => ['underline', 'pill', 'pills', 'pills-bar', 'pill-bar'].includes(value),
     },
     vertical: { type: Boolean, default: false },
+    inline: { type: Boolean, default: false },
     ariaLabel: { type: String, default: 'Tab' },
 });
 
@@ -34,15 +36,21 @@ const normalizedVariant = computed(() => {
 });
 
 const wrapperClass = {
-    underline: 'flex flex-wrap gap-x-6 gap-y-1',
+    underline: 'flex w-full border-b border-outline-variant',
     pill: 'flex flex-col gap-1 w-full',
-    'pills-bar': 'flex flex-wrap gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-1',
+    'pills-bar': 'flex w-full gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-1',
+};
+
+const wrapperInlineClass = {
+    underline: 'flex w-auto',
+    pill: 'flex flex-col gap-1 w-full',
+    'pills-bar': 'flex w-auto gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-1',
 };
 
 const tabBase = {
-    underline: 'flex items-center gap-2 border-b-2 px-1 pb-3 pt-2 text-sm font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
+    underline: 'flex min-w-0 flex-1 basis-0 items-center justify-center gap-2 border-b-2 px-1 pb-3 pt-2 text-sm font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
     pill: 'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low',
-    'pills-bar': 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
+    'pills-bar': 'flex min-w-0 flex-1 basis-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest',
 };
 
 const tabActive = {
@@ -67,7 +75,7 @@ function tabClass(item) {
 </script>
 
 <template>
-    <nav :class="wrapperClass[normalizedVariant]" :aria-label="ariaLabel">
+    <nav :class="(props.inline ? wrapperInlineClass : wrapperClass)[normalizedVariant]" :aria-label="ariaLabel">
         <button
             v-for="item in items"
             :key="item.key"
@@ -78,6 +86,7 @@ function tabClass(item) {
             :disabled="item.disabled"
             :class="[
                 ...tabClass(item),
+                props.inline && normalizedVariant !== 'pill' && 'flex-none basis-auto',
                 item.disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent active:scale-100',
             ]"
             @click="!item.disabled && $emit('update:modelValue', item.key)"

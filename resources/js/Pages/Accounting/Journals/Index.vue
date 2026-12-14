@@ -6,6 +6,7 @@ import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
 import AppCheckbox from '../../../Components/AppCheckbox.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import AppInput from '../../../Components/AppInput.vue';
 import AppModal from '../../../Components/AppModal.vue';
 import AppTextarea from '../../../Components/AppTextarea.vue';
@@ -25,6 +26,31 @@ const props = defineProps({
 });
 
 const allowReverse = computed(() => props.can_reverse && can('journals.create'));
+
+const headerActions = computed(() => [
+    ...(can('installments.record') ? [{
+        key: 'installment',
+        label: 'Jurnal Angsuran',
+        icon: 'payments',
+        variant: 'primary',
+        href: '/accounting/journal-entries/installment',
+    }] : []),
+    ...(can('journals.create') ? [{
+        key: 'general-journal',
+        label: 'Jurnal Umum',
+        icon: 'add',
+        variant: 'secondary',
+        href: '/accounting/journal-entries/create',
+    }] : []),
+    {
+        key: 'pdf',
+        label: 'Rekap PDF',
+        icon: 'picture_as_pdf',
+        variant: 'secondary',
+        href: '/accounting/reports/journals/pdf',
+        target: '_blank',
+    },
+]);
 
 const from = ref(props.filters.from);
 const to = ref(props.filters.to);
@@ -261,17 +287,7 @@ function printSelectedDocuments() {
                     <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Jurnal</h1>
                     <p class="text-sm text-on-surface-variant">Daftar seluruh transaksi yang sudah tercatat. Jika ada kekeliruan, batalkan transaksi agar pembukuan tetap rapi dan seimbang.</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="/accounting/reports/journals/pdf" target="_blank" rel="noopener">
-                        <AppButton variant="secondary" icon="picture_as_pdf" size="compact">Rekap PDF</AppButton>
-                    </a>
-                    <a v-if="can('journals.create')" href="/accounting/journal-entries/create">
-                        <AppButton variant="secondary" icon="add" size="compact">Jurnal Umum</AppButton>
-                    </a>
-                    <a v-if="can('installments.record')" href="/accounting/journal-entries/installment">
-                        <AppButton icon="payments" size="compact">Jurnal Angsuran</AppButton>
-                    </a>
-                </div>
+                <AppHeaderActions :items="headerActions" />
             </header>
 
             <AppCard>
@@ -281,7 +297,6 @@ function printSelectedDocuments() {
                     <SmartSelect v-model="source" label="Sumber jurnal" :options="sourceOptions" />
                     <AppInput
                         v-model="q"
-                        label="Cari"
                         icon="search"
                         placeholder="No. jurnal, ID, atau uraian…"
                     />
