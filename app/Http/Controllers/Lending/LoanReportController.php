@@ -236,19 +236,31 @@ final class LoanReportController
             ->villages()
             ->active()
             ->orderBy('name')
-            ->get(['row_id', 'name'])
-            ->map(fn ($v): array => ['value' => (string) $v->row_id, 'label' => (string) $v->name])
+            ->get(['row_id', 'name', 'code'])
+            ->map(fn ($v): array => ['value' => (string) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) ($v->code ?? '')])
             ->values()
             ->all();
 
         $groups = Group::query()
-            ->orderBy('name')
-            ->get(['row_id', 'name', 'organization_unit_row_id'])
-            ->map(fn ($g): array => [
-                'value' => (string) $g->row_id,
-                'label' => (string) $g->name,
-                'village_row_id' => $g->organization_unit_row_id,
+            ->with([
+                'village:row_id,name,code',
+                'activeOfficers.member.person',
             ])
+            ->orderBy('name')
+            ->get(['row_id', 'name', 'code', 'organization_unit_row_id'])
+            ->map(function ($g): array {
+                $chair = $g->activeOfficers->first(fn ($officer): bool => in_array(strtolower((string) $officer->position), ['chair', 'ketua', 'chief'], true));
+                $chairName = $chair?->member?->person?->full_name;
+                $villageName = $g->village?->name;
+
+                return [
+                    'value' => (string) $g->row_id,
+                    'label' => (string) $g->name.' | '.($chairName ?: '-'),
+                    'meta' => (string) $g->code.($villageName ? ' · '.$villageName : ''),
+                    'code' => $g->code,
+                    'village_row_id' => $g->organization_unit_row_id,
+                ];
+            })
             ->values()
             ->all();
 
@@ -349,8 +361,8 @@ final class LoanReportController
             ->villages()
             ->active()
             ->orderBy('name')
-            ->get(['row_id', 'name'])
-            ->map(fn ($v): array => ['value' => (string) $v->row_id, 'label' => (string) $v->name])
+            ->get(['row_id', 'name', 'code'])
+            ->map(fn ($v): array => ['value' => (string) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) ($v->code ?? '')])
             ->values()
             ->all();
 

@@ -392,7 +392,7 @@ function balanceAllocationRemainder(field) {
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
-                    <SmartSelect v-model="form.loan_id" :options="props.loanOptions" label="Pinjaman" placeholder="Cari pinjaman..." required searchable search-placeholder="Cari pinjaman..." />
+                    <SmartSelect v-model="form.loan_id" :options="props.loanOptions" label="Pinjaman" placeholder="Cari pinjaman..." option-variant="two-line" required searchable search-placeholder="Cari pinjaman..." />
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppDatePicker v-model="form.transaction_date" label="Tanggal Angsuran" required :error="form.errors.transaction_date" />
@@ -410,7 +410,7 @@ function balanceAllocationRemainder(field) {
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <SmartSelect v-model="form.reference" :options="availablePeminjam" label="Penyetor" :placeholder="form.loan_id ? 'Pilih peminjam' : 'Pilih pinjaman dulu'" :disabled="!form.loan_id" required :error="form.errors.reference" searchable search-placeholder="Cari peminjam..." />
+                        <SmartSelect v-model="form.reference" :options="availablePeminjam" label="Penyetor" :placeholder="form.loan_id ? 'Pilih peminjam' : 'Pilih pinjaman dulu'" :disabled="!form.loan_id" option-variant="two-line" required :error="form.errors.reference" searchable search-placeholder="Cari peminjam..." />
                         <SmartSelect v-model="form.cash_account_row_id" :options="props.cashAccounts" label="Masuk ke Rekening / Kas" placeholder="Pilih akun kas" required :error="form.errors.cash_account_row_id" />
                     </div>
 

@@ -248,15 +248,8 @@ final class JournalEntryController
 
             return [
                 'value' => (int) $loan->row_id,
-                'label' => sprintf(
-                    'Loan #%d · %s · %s · Ketua: %s · Desa: %s · Sisa Pokok Rp %s',
-                    (int) $loan->id,
-                    strtoupper((string) $loan->product_code),
-                    $groupName ?? '-',
-                    $ketua !== '' ? $ketua : '-',
-                    $desa ?? '-',
-                    number_format($sisa, 0, ',', '.'),
-                ),
+                'label' => ($groupName ?? '-').' | '.($ketua !== '' ? $ketua : '-'),
+                'meta' => sprintf('Loan #%d', (int) $loan->row_id),
                 'product_code' => (string) $loan->product_code,
                 'group_name' => $groupName,
                 'ketua' => $ketua !== '' ? $ketua : null,
@@ -343,7 +336,7 @@ final class JournalEntryController
 
     /**
      * @param  array<int, int>  $loanRowIds
-     * @return array<int, array{loan_row_id:int, value:int, label:string}>
+     * @return array<int, array{loan_row_id:int, value:int, label:string, meta:string}>
      */
     private function buildPeminjamOptions(array $loanRowIds, int $tenantId): array
     {
@@ -426,7 +419,7 @@ final class JournalEntryController
             ->whereIn('m.row_id', $memberIdSet)
             ->where('m.status', 'active')
             ->whereNull('m.deleted_at')
-            ->get(['m.row_id', 'p.full_name']);
+            ->get(['m.row_id', 'p.full_name', 'p.national_identity_number']);
 
         $memberById = $members->keyBy('row_id');
 
@@ -461,7 +454,8 @@ final class JournalEntryController
             $options[] = [
                 'loan_row_id' => $loanRowId,
                 'value' => $memberRowId,
-                'label' => sprintf('#%d · %s', $memberRowId, (string) $member->full_name),
+                'label' => (string) $member->full_name,
+                'meta' => (string) ($member->national_identity_number ?? ''),
             ];
         }
 

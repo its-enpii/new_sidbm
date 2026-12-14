@@ -169,7 +169,7 @@ final class OtherInstitutionController
 
     private function activeVillages(): array
     {
-        return OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name'])->toArray();
+        return OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name', 'code'])->toArray();
     }
 
     private function randomCode(): string

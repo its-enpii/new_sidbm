@@ -118,8 +118,8 @@ const pdfHref = computed(() => {
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
                     <AppDatePicker v-model="selectedYear" mode="year" label="Tahun" />
                     <SmartSelect v-model="selectedMonth" :options="monthOptions" label="Bulan" />
-                    <SmartSelect v-model="selectedVillage" :options="villageOptions" label="Desa" />
-                    <SmartSelect v-model="selectedGroup" :options="groupOptions" label="Kelompok" />
+                    <SmartSelect v-model="selectedVillage" :options="villageOptions" label="Desa" option-variant="two-line" />
+                    <SmartSelect v-model="selectedGroup" :options="groupOptions" label="Kelompok" option-variant="two-line" />
                 </div>
                 <div class="mt-3 pt-3 border-t border-outline-variant/30 flex items-center">
                     <AppSwitch v-model="onlyDue" label="Hanya tampilkan angsuran yang belum lunas (jatuh tempo)" />

@@ -299,7 +299,7 @@ final class GroupController
     private function formOptions(): array
     {
         return [
-            'villages' => OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name'])->toArray(),
+            'villages' => OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name', 'code'])->toArray(),
             'businessTypes' => $this->options(BusinessType::class),
             'activityTypes' => $this->options(ActivityType::class),
             'groupLevels' => $this->options(GroupLevel::class),
@@ -336,11 +336,11 @@ final class GroupController
     {
         $name = $member->person?->full_name;
         $nik = $member->person?->national_identity_number;
-        $identifier = filled($nik) ? $nik : $member->member_number;
 
         return [
             'value' => $member->row_id,
-            'label' => ($name ?? '—').' · '.($identifier ?? '—'),
+            'label' => $name ?? '—',
+            'meta' => (string) ($nik ?? ''),
             'member_number' => $member->member_number,
             'name' => $name,
             'nik' => $nik,

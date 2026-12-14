@@ -206,7 +206,7 @@ final class JournalInstallmentHistoryTest extends TestCase
         self::assertEquals($journal->row_id, $rows[0]['journal_entry_row_id']);
     }
 
-    public function test_loan_options_label_includes_group_ketua_and_desa(): void
+    public function test_loan_options_split_group_ketua_and_loan_id(): void
     {
         $response = $this->actingAs($this->user)->get('/accounting/journal-entries/installment');
         $response->assertOk();
@@ -218,13 +218,11 @@ final class JournalInstallmentHistoryTest extends TestCase
         self::assertSame('Kelompok Mawar', $option['group_name']);
         self::assertSame('Ketua Siti', $option['ketua']);
         self::assertSame('Desa Sukamaju', $option['desa']);
-        self::assertSame(
-            'Loan #'.$this->loan->id.' · SPP · Kelompok Mawar · Ketua: Ketua Siti · Desa: Desa Sukamaju · Sisa Pokok Rp 3.000.000',
-            $option['label'],
-        );
-        // Format lama ('Loan #x · SPP · Sisa Pokok ...') tidak boleh lagi dipakai.
-        self::assertMatchesRegularExpression('/^Loan #\d+ · SPP · Kelompok Mawar · Ketua: \S+ \S+ · Desa: Desa/u', (string) $option['label']);
-        self::assertStringNotContainsString(' · Sisa Pokok Rp 3.000.000 · ', (string) $option['label']);
+        self::assertSame('Kelompok Mawar | Ketua Siti', $option['label']);
+        self::assertSame('Loan #'.$this->loan->row_id, $option['meta']);
+        self::assertSame('SPP', strtoupper((string) $option['product_code']));
+        self::assertSame(3000000.0, (float) $option['sisa_pokok']);
+        self::assertStringNotContainsString('Sisa Pokok', (string) $option['label'].' '.(string) $option['meta']);
     }
 
     private function seedInstallment(int $number): int

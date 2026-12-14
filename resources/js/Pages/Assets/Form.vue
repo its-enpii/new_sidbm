@@ -38,7 +38,7 @@ const categoryOptions = props.categories.map((c) => ({
     label: c.label,
     months: c.default_useful_life_months,
 }));
-const unitOptions = [{ value: '', label: '— Tanpa unit —' }, ...props.units.map((u) => ({ value: String(u.value), label: u.label }))];
+const unitOptions = [{ value: '', label: '— Tanpa unit —' }, ...props.units.map((u) => ({ value: String(u.value), label: u.label, meta: u.meta ?? '' }))];
 
 function submit() {
     form.transform(() => ({
@@ -86,6 +86,7 @@ function submit() {
                             v-model="form.organization_unit_row_id"
                             label="Unit / desa"
                             :options="unitOptions"
+                            option-variant="two-line"
                             :error="form.errors.organization_unit_row_id"
                         />
                     </div>

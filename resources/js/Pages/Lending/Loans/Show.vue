@@ -38,6 +38,7 @@ const cardMemberOptions = computed(() => (props.card_member_urls ?? []).map((ent
     value: entry.member_row_id,
     member_row_id: entry.member_row_id,
     label: entry.name || `#${entry.member_row_id}`,
+    meta: entry.nik || '',
 })));
 
 function openCardMember(memberRowId) {
@@ -978,6 +979,7 @@ function setAllocatedAmount(memberRowId, value) {
                             label="Ketua"
                             placeholder="Pilih ketua"
                             :options="committeeOptions"
+                            option-variant="two-line"
                             :error="committeeForm.errors.chair_id"
                             required
                         />
@@ -986,6 +988,7 @@ function setAllocatedAmount(memberRowId, value) {
                             label="Sekretaris"
                             placeholder="Pilih sekretaris"
                             :options="committeeOptions"
+                            option-variant="two-line"
                             :error="committeeForm.errors.secretary_id"
                             required
                         />
@@ -994,6 +997,7 @@ function setAllocatedAmount(memberRowId, value) {
                             label="Bendahara"
                             placeholder="Pilih bendahara"
                             :options="committeeOptions"
+                            option-variant="two-line"
                             :error="committeeForm.errors.treasurer_id"
                             required
                         />
@@ -1227,6 +1231,7 @@ function setAllocatedAmount(memberRowId, value) {
                     :options="cardMemberOptions"
                     value-key="member_row_id"
                     label-key="label"
+                    option-variant="two-line"
                     searchable
                     @update:model-value="openCardMember"
                 />
