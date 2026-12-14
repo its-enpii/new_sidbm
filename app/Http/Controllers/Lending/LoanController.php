@@ -57,6 +57,8 @@ final class LoanController
                 'product:row_id,code,name',
                 'borrower.group:row_id,name,address,organization_unit_row_id',
                 'borrower.group.village:row_id,name',
+                'borrower.group.officers:row_id,group_row_id,member_row_id,position,ended_at',
+                'borrower.group.officers.member.person:row_id,full_name',
                 'beneficiaries',
                 'installments',
                 'payments.allocations',
@@ -238,34 +240,39 @@ final class LoanController
         return match ($tab) {
             'proposal' => [
                 ['key' => 'row_id', 'label' => 'ID Pinjaman'],
-                ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
+                ['key' => 'group_name', 'label' => 'Kelompok'],
+                ['key' => 'proposed_at', 'label' => 'Tanggal', 'sortable' => true],
                 ['key' => 'proposed_amount', 'label' => 'Nominal Pengajuan', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'verifikasi' => [
                 ['key' => 'row_id', 'label' => 'ID Pinjaman'],
-                ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
+                ['key' => 'group_name', 'label' => 'Kelompok'],
+                ['key' => 'proposed_at', 'label' => 'Tanggal', 'sortable' => true],
                 ['key' => 'verification_amount', 'label' => 'Nominal Verifikasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
             ],
             'waiting' => [
                 ['key' => 'row_id', 'label' => 'ID Pinjaman'],
-                ['key' => 'funded_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
+                ['key' => 'group_name', 'label' => 'Kelompok'],
+                ['key' => 'funded_at', 'label' => 'Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'aktif' => [
                 ['key' => 'row_id', 'label' => 'ID Pinjaman'],
-                ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
+                ['key' => 'group_name', 'label' => 'Kelompok'],
+                ['key' => 'disbursed_at', 'label' => 'Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'principal_remaining', 'label' => 'Sisa Pokok', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'lunas' => [
                 ['key' => 'row_id', 'label' => 'ID Pinjaman'],
-                ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
+                ['key' => 'group_name', 'label' => 'Kelompok'],
+                ['key' => 'disbursed_at', 'label' => 'Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'total_interest_paid', 'label' => 'Total Jasa', 'class' => 'text-right'],
             ],
@@ -327,6 +334,8 @@ final class LoanController
         $approver = $histories->get('approved') ?? $histories->get('waiting');
 
         $group = $loan->borrower?->group;
+        $chair = $group?->officers
+            ?->first(fn ($officer): bool => strtolower((string) $officer->position) === 'ketua');
         $serviceRate = $histories->get('draft')?->principal_amount !== null
             ? (float) ($histories->get('draft')?->service_rate_total ?? $loan->service_rate_total ?? $loan->interest_rate ?? 0)
             : (float) ($loan->service_rate_total ?? $loan->interest_rate ?? 0);
@@ -356,6 +365,7 @@ final class LoanController
             'status' => $loan->status,
             'product' => $loan->product?->only(['row_id', 'code', 'name']),
             'group_name' => $group?->name ?? '—',
+            'leader_name' => $chair?->member?->person?->full_name ?? '',
             'group_address' => trim(($group?->address ?? '').' '.($group?->village?->name ?? '')),
             'beneficiaries_count' => $loan->beneficiaries->count(),
             'beneficiaries' => $loan->beneficiaries->map(fn ($beneficiary): array => [
