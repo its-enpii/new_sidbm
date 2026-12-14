@@ -29,7 +29,7 @@
 21. [Asisten Kecerdasan Buatan (AI Assistant - Ariel)](#21-asisten-kecerdasan-buatan-ai-assistant---ariel)
 22. [Pintasan Keyboard, Tips & Panduan Troubleshooting](#22-pintasan-keyboard-tips--panduan-troubleshooting)
 23. [Lampiran A — Matriks Hak Akses (RBAC)](#lampiran-a--matriks-hak-akses-rbac)
-24. [Lampiran B — Katalog 36 Dokumen Cetak Pinjaman PDF](#lampiran-b--katalog-36-dokumen-cetak-pinjaman-pdf)
+24. [Lampiran B — Katalog 39 Dokumen Cetak Pinjaman PDF](#lampiran-b--katalog-39-dokumen-cetak-pinjaman-pdf)
 
 ---
 
@@ -41,7 +41,7 @@
 Aplikasi ini mengintegrasikan seluruh rantai proses bisnis dalam satu ekosistem terpadu:
 - **Perguliran Pinjaman Terpadu**: Dari pendaftaran proposal, verifikasi lapangan, musyawarah pendanaan (MAD), akad kredit (SPK), pencairan, penagihan angsuran, hingga pelunasan atau restrukturisasi.
 - **Akuntansi Standar SAK EP / ETAP**: Sistem pembukuan berpasangan (*double-entry*) otomatis dan *immutable* yang menjamin akuntabilitas tanpa selisih.
-- **Laporan Keuangan & Piutang Lengkap**: 16+ laporan keuangan standar dan 36 dokumen cetak resmi berstandar hukum.
+- **Laporan Keuangan & Piutang Lengkap**: 16+ laporan keuangan standar dan 39 dokumen cetak resmi berstandar hukum.
 - **Pengawasan Bertingkat**: Portal monitoring real-time untuk Dinas PMD Kabupaten dan Dinas PMD Provinsi.
 - **Automasi Notifikasi & Billing**: Integrasi WhatsApp Gateway dan Multi-Payment Gateway (QRIS & Virtual Account).
 - **Asisten Cerdas (Ariel)**: Konsultasi regulasi (PP No. 11/2021, Permendesa No. 15/2021) dan analisis data berbasis AI.
@@ -228,13 +228,13 @@ Penerimaan angsuran dicatat melalui menu **Jurnal Angsuran** (lihat [Bab 6.3](#6
 
 ---
 
-### 5.8 Cetak 36 Dokumen Resmi Pinjaman
-Aplikasi menyediakan **36 format dokumen resmi siap cetak (PDF)** dari halaman detail pinjaman:
-- Dokumen Proposal: *Cover Proposal, Surat Pengajuan Kredit, Profil Kelompok, Susunan Pengurus, Daftar Pemanfaat & Alokasi, Pernyataan Tanggung Renteng, Checklist Proposal, Daftar Anggota, Cetak KTP, Catatan Bimbingan.*
+### 5.8 Cetak 39 Dokumen Resmi Pinjaman
+Aplikasi menyediakan **39 format dokumen resmi siap cetak (PDF)** dari halaman detail pinjaman:
+- Dokumen Proposal: *Cover Proposal, Surat Pengajuan Kredit, Profil Kelompok, Susunan Pengurus, Daftar Pemanfaat & Alokasi, Daftar Pemanfaat V2, Pernyataan Tanggung Renteng, Checklist Proposal, Daftar Anggota, Cetak KTP, Catatan Bimbingan.*
 - Dokumen Verifikasi: *Surat Rekomendasi Kredit, BA Musyawarah Desa, Undangan Verifikasi, Surat Kelayakan Piutang, Form Verifikasi Kelompok, Form Verifikasi Anggota, Daftar Hadir Verifikasi.*
-- Dokumen Pencairan & Perjanjian: *Surat Perjanjian Kredit (SPK), Berita Acara Pencairan, Kuitansi Pencairan, Cover Pencairan, Rencana Angsuran, Kartu Angsuran Anggota, Tanda Terima Dana, Surat Pemberitahuan ke Desa, BA Rapat Pendanaan, Daftar Asuransi, Kuitansi per Anggota, Surat Tagihan, Surat Pernyataan Ahli Waris, Surat Kuasa SPK, Surat Tanggung Renteng Kematian, Rekening Koran Pinjaman, Surat Pengakuan Utang, Daftar Hadir Pencairan.*
+- Dokumen Pencairan & Perjanjian: *Surat Perjanjian Kredit (SPK), Berita Acara Pencairan, Kuitansi Pencairan, Cover Pencairan, Rencana Angsuran, Kartu Angsuran Anggota, Tanda Terima Dana, Surat Pemberitahuan ke Desa, BA Rapat Pendanaan, Daftar Asuransi, Kuitansi per Anggota, Surat Tagihan, Surat Pernyataan Ahli Waris, Surat Kuasa SPK, Surat Tanggung Renteng Kematian, Rekening Koran Pinjaman, Surat Pengakuan Utang, Daftar Hadir Pencairan, Surat Keterangan Lunas, Surat Perjanjian Pinjaman Restrukturisasi.*
 
-*(Lihat [Lampiran B](#lampiran-b--katalog-36-dokumen-cetak-pinjaman-pdf) untuk daftar lengkap dan orientasi cetak).*
+*(Lihat [Lampiran B](#lampiran-b--katalog-39-dokumen-cetak-pinjaman-pdf) untuk daftar lengkap dan orientasi cetak).*
 
 ---
 
@@ -463,7 +463,7 @@ Terdiri dari **5 Tab Konfigurasi**:
 - **Akun Operator Desa**: Centang opsi *Operator Desa* dan pilih desa penugasan. Pengguna tersebut hanya dapat mengelola data warga dan kelompok di desanya sendiri.
 - **Reset Password**: Administrator dapat mereset kata sandi staf yang lupa password.
 
-### 15.2 Manajemen Peran (Roles) & 37 Hak Akses (Permissions)
+### 15.2 Manajemen Peran (Roles) & 36 Hak Akses (Permissions)
 - Administrator dapat membuat **Role Kustom** baru dan mencentang hak akses granular sesuai tupoksi kerja staf (misal: *Staf Verifikasi, Kasir Lapangan, Kolektor, Akuntan*).
 
 ---
@@ -480,7 +480,7 @@ Terdiri dari **5 Tab Konfigurasi**:
 
 ## 17. Wizard Onboarding & Migrasi Data Mandiri
 
-**Menu:** `Onboarding & Migrasi` (`/onboarding/import`)
+**Menu:** `Onboarding & Migrasi` (`/admin/tenants/{tenant}/onboarding/import`)
 
 Disediakan khusus untuk instansi BUMDesma baru yang ingin bermigrasi dari sistem manual/Excel ke SIDBM Next:
 - **Langkah 1 (Master Anggota & Kelompok)**: Unduh template Excel, isi data warga dan kelompok, lalu unggah ke sistem.
@@ -556,7 +556,7 @@ Disediakan khusus untuk instansi BUMDesma baru yang ingin bermigrasi dari sistem
 
 ---
 
-## Lampiran B — Katalog 36 Dokumen Cetak Pinjaman PDF
+## Lampiran B — Katalog 39 Dokumen Cetak Pinjaman PDF
 
 | No | Nama Dokumen | Tahapan | Orientasi Kertas |
 |---|---|---|---|
@@ -565,37 +565,40 @@ Disediakan khusus untuk instansi BUMDesma baru yang ingin bermigrasi dari sistem
 | 3 | Profil Kelompok Peminjam | Proposal | Portrait |
 | 4 | Susunan Pengurus Kelompok | Proposal | Portrait |
 | 5 | Daftar Pemanfaat & Alokasi Dana | Proposal | Landscape |
-| 6 | Surat Pernyataan Tanggung Renteng | Proposal | Portrait |
-| 7 | Checklist Kelengkapan Proposal | Proposal | Portrait |
-| 8 | Daftar Anggota Kelompok | Proposal | Portrait |
-| 9 | Cetak KTP Pemanfaat | Proposal | Portrait |
-| 10 | Catatan Bimbingan Kelompok | Proposal | Portrait |
-| 11 | Surat Rekomendasi Kredit | Verifikasi | Portrait |
-| 12 | Berita Acara Musyawarah Desa | Verifikasi | Portrait |
-| 13 | Surat Undangan Verifikasi | Verifikasi | Portrait |
-| 14 | Surat Kelayakan Piutang | Verifikasi | Portrait |
-| 15 | Form Verifikasi Kelompok | Verifikasi | Portrait |
-| 16 | Form Verifikasi Anggota | Verifikasi | Portrait |
-| 17 | Daftar Hadir Verifikasi Lapangan | Verifikasi | Portrait |
-| 18 | Surat Perjanjian Kredit (SPK) | Pencairan | Portrait |
-| 19 | Berita Acara Pencairan Dana | Pencairan | Portrait |
-| 20 | Kuitansi Pencairan Pinjaman | Pencairan | Portrait |
-| 21 | Cover Berkas Pencairan | Pencairan | Portrait |
-| 22 | Rencana Jadwal Angsuran | Pencairan | Portrait |
-| 23 | Kartu Angsuran per Anggota | Pencairan | Portrait |
-| 24 | Tanda Terima Dana Pinjaman | Pencairan | Portrait |
-| 25 | Surat Pemberitahuan ke Pemerintah Desa | Pencairan | Portrait |
-| 26 | BA Rapat Penetapan Pendanaan (MAD) | Pencairan | Landscape |
-| 27 | Daftar Peserta Asuransi Pinjaman | Pencairan | Landscape |
-| 28 | Kuitansi Pencairan per Anggota | Pencairan | Portrait |
-| 29 | Surat Tagihan Pembayaran | Pencairan | Portrait |
-| 30 | Surat Pernyataan Ahli Waris | Pencairan | Portrait |
-| 31 | Surat Kuasa Penandatanganan SPK | Pencairan | Portrait |
-| 32 | Surat Pernyataan Tanggung Renteng Kematian | Pencairan | Portrait |
-| 33 | Daftar Penerima Insentif Pengembalian (IPTW) | Pencairan | Portrait |
-| 34 | Rekening Koran Riwayat Pinjaman | Pencairan | Portrait |
-| 35 | Surat Pengakuan Utang Peminjam | Pencairan | Portrait |
-| 36 | Daftar Hadir Pencairan Dana | Pencairan | Portrait |
+| 6 | Daftar Pemanfaat V2 | Proposal | Landscape |
+| 7 | Surat Pernyataan Tanggung Renteng | Proposal | Portrait |
+| 8 | Checklist Kelengkapan Proposal | Proposal | Portrait |
+| 9 | Daftar Anggota Kelompok | Proposal | Portrait |
+| 10 | Cetak KTP Pemanfaat | Proposal | Portrait |
+| 11 | Catatan Bimbingan Kelompok | Proposal | Portrait |
+| 12 | Surat Rekomendasi Kredit | Verifikasi | Portrait |
+| 13 | Berita Acara Musyawarah Desa | Verifikasi | Portrait |
+| 14 | Surat Undangan Verifikasi | Verifikasi | Portrait |
+| 15 | Surat Kelayakan Piutang | Verifikasi | Portrait |
+| 16 | Form Verifikasi Kelompok | Verifikasi | Portrait |
+| 17 | Form Verifikasi Anggota | Verifikasi | Portrait |
+| 18 | Daftar Hadir Verifikasi Lapangan | Verifikasi | Portrait |
+| 19 | Surat Perjanjian Kredit (SPK) | Pencairan | Portrait |
+| 20 | Berita Acara Pencairan Dana | Pencairan | Portrait |
+| 21 | Kuitansi Pencairan Pinjaman | Pencairan | Portrait |
+| 22 | Cover Berkas Pencairan | Pencairan | Portrait |
+| 23 | Rencana Jadwal Angsuran | Pencairan | Portrait |
+| 24 | Kartu Angsuran per Anggota | Pencairan | Portrait |
+| 25 | Tanda Terima Dana Pinjaman | Pencairan | Portrait |
+| 26 | Surat Pemberitahuan ke Pemerintah Desa | Pencairan | Portrait |
+| 27 | BA Rapat Penetapan Pendanaan (MAD) | Pencairan | Landscape |
+| 28 | Daftar Peserta Asuransi Pinjaman | Pencairan | Landscape |
+| 29 | Kuitansi Pencairan per Anggota | Pencairan | Portrait |
+| 30 | Surat Tagihan Pembayaran | Pencairan | Portrait |
+| 31 | Surat Pernyataan Ahli Waris | Pencairan | Portrait |
+| 32 | Surat Kuasa Penandatanganan SPK | Pencairan | Portrait |
+| 33 | Surat Pernyataan Tanggung Renteng Kematian | Pencairan | Portrait |
+| 34 | Daftar Penerima Insentif Pengembalian (IPTW) | Pencairan | Portrait |
+| 35 | Rekening Koran Riwayat Pinjaman | Pencairan | Portrait |
+| 36 | Surat Pengakuan Utang Peminjam | Pencairan | Portrait |
+| 37 | Daftar Hadir Pencairan Dana | Pencairan | Portrait |
+| 38 | Surat Keterangan Lunas | Penyelesaian | Portrait |
+| 39 | Surat Perjanjian Pinjaman Restrukturisasi | Pencairan | Portrait |
 
 ---
 *Dokumentasi Resmi SIDBM Next — Hak Cipta Terlindungi.*
