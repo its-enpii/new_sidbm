@@ -237,34 +237,34 @@ final class LoanController
     {
         return match ($tab) {
             'proposal' => [
-                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'row_id', 'label' => 'ID Pinjaman'],
                 ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'proposed_amount', 'label' => 'Nominal Pengajuan', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'verifikasi' => [
-                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'row_id', 'label' => 'ID Pinjaman'],
                 ['key' => 'proposed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'verification_amount', 'label' => 'Nominal Verifikasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
             ],
             'waiting' => [
-                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'row_id', 'label' => 'ID Pinjaman'],
                 ['key' => 'funded_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'aktif' => [
-                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'row_id', 'label' => 'ID Pinjaman'],
                 ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'principal_remaining', 'label' => 'Sisa Pokok', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'lunas' => [
-                ['key' => 'loan_number', 'label' => 'ID Pinjaman'],
+                ['key' => 'row_id', 'label' => 'ID Pinjaman'],
                 ['key' => 'disbursed_at', 'label' => 'Kelompok & Tanggal', 'sortable' => true],
                 ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
                 ['key' => 'total_interest_paid', 'label' => 'Total Jasa', 'class' => 'text-right'],
@@ -1044,8 +1044,8 @@ final class LoanController
         $query = Loan::query()
             ->with([
                 'product:row_id,code,name',
-                'borrower.group:row_id,name,address,organization_unit_row_id,leader_name',
-                'borrower.group.village:row_id,name',
+                'borrower.group:row_id,name,address,organization_unit_row_id',
+                'borrower.group.village:row_id,name,leader_name',
                 'installments',
             ]);
 
@@ -1123,7 +1123,7 @@ final class LoanController
                 'row_id' => $loan->row_id,
                 'loan_number' => $loan->loan_number,
                 'group_name' => $group?->name ?? 'Pinjaman Perorangan/Lain',
-                'leader_name' => $group?->leader_name ?? '',
+                'leader_name' => $group?->village?->leader_name ?? '',
                 'village_name' => $group?->village?->name ?? '',
                 'address' => $group?->address ?? '',
                 'proposed_at' => $loan->proposed_at?->toDateString(),
