@@ -6,7 +6,6 @@ import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
 import AppCurrencyInput from '../../../Components/AppCurrencyInput.vue';
-import AppEmptyState from '../../../Components/AppEmptyState.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
@@ -14,7 +13,6 @@ import AppIconButton from '../../../Components/AppIconButton.vue';
 import AppInput from '../../../Components/AppInput.vue';
 import AppModal from '../../../Components/AppModal.vue';
 import AppTextarea from '../../../Components/AppTextarea.vue';
-import AppFilterPill from '../../../Components/AppFilterPill.vue';
 import AppTabs from '../../../Components/AppTabs.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
@@ -498,36 +496,10 @@ const LOAN_DOCUMENTS = [
 
 
 const activeTab = ref('overview');
-const docStageFilter = ref('all');
-const docSearch = ref('');
 
 const detailTabs = computed(() => [
     { key: 'overview', label: 'Ringkasan', icon: 'dashboard' },
-    ...(canPrintDocument.value
-        ? [{ key: 'documents', label: 'Dokumen Cetak', icon: 'description', badge: availableDocuments.value.length }]
-        : []),
 ]);
-
-const STAGE_META = {
-    proposal:     { label: 'Proposal',     description: 'Dokumen yang disiapkan pada tahap pengajuan proposal.', tone: 'warning' },
-    verification: { label: 'Verifikasi',   description: 'Dokumen yang disiapkan pada tahap verifikasi lapangan.', tone: 'primary' },
-    disbursement: { label: 'Pencairan',    description: 'Dokumen yang disiapkan pada tahap pencairan & penyaluran.', tone: 'success' },
-    completion:   { label: 'Pelunasan',    description: 'Dokumen yang diterbitkan setelah pinjaman dinyatakan lunas.', tone: 'success' },
-};
-
-const STAGE_ICON = {
-    proposal:     'inventory_2',
-    verification: 'task_alt',
-    disbursement: 'payments',
-    completion:   'verified',
-};
-
-const STAGE_ICON_BG = {
-    proposal:     'bg-warning-container text-on-warning-container',
-    verification: 'bg-primary-container text-on-primary-container',
-    disbursement: 'bg-success-container text-on-success-container',
-    completion:   'bg-secondary-container text-on-secondary-container',
-};
 
 const availableDocuments = computed(() => {
     const status = props.loan.status;
@@ -546,41 +518,6 @@ const availableDocuments = computed(() => {
         }));
 });
 
-const documentsByStage = computed(() => {
-    const docs = availableDocuments.value;
-    const query = docSearch.value.trim().toLowerCase();
-    const filtered = query
-        ? docs.filter((d) => d.label.toLowerCase().includes(query) || d.key.includes(query))
-        : docs;
-    const buckets = { proposal: [], verification: [], disbursement: [], completion: [] };
-    for (const d of filtered) {
-        if (docStageFilter.value !== 'all' && docStageFilter.value !== d.stage) continue;
-        buckets[d.stage].push(d);
-    }
-    return buckets;
-});
-
-const visibleStageKeys = computed(() => {
-    return ['proposal', 'verification', 'disbursement', 'completion'].filter(
-        (stage) => documentsByStage.value[stage].length > 0,
-    );
-});
-
-const documentStageCounts = computed(() => {
-    const counts = { proposal: 0, verification: 0, disbursement: 0, completion: 0 };
-    for (const d of availableDocuments.value) counts[d.stage] += 1;
-    return counts;
-});
-const documentStagePills = computed(() => [
-    { value: 'all', label: 'Semua', count: availableDocuments.value.length },
-    ...['proposal', 'verification', 'disbursement', 'completion']
-        .filter((stage) => documentStageCounts.value[stage] > 0)
-        .map((stage) => ({
-            value: stage,
-            label: STAGE_META[stage].label,
-            count: documentStageCounts.value[stage],
-        })),
-]);
 const canCommitteeSave = computed(() => can('loans.manage'));
 const canShowVerifyForm = computed(() => can('loans.verify') && props.loan.status === 'draft');
 const canShowApproveForm = computed(() => can('loans.approve') && props.loan.status === 'verified');
@@ -1023,101 +960,6 @@ function setAllocatedAmount(memberRowId, value) {
             </AppCard>
             </div>
 
-            <div v-if="activeTab === 'documents' && canPrintDocument" class="space-y-6">
-                <AppCard>
-                    <template #header>
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                                <h2 class="text-lg font-medium text-primary">Dokumen Cetak</h2>
-                                <p class="mt-1 text-sm text-on-surface-variant">
-                                    Pilih dokumen untuk membuka PDF di tab baru. Dokumen mengikuti tahap pinjamanan saat ini
-                                    (<strong>{{ statusMeta.label }}</strong>) — total tersedia
-                                    <strong>{{ availableDocuments.length }}</strong> dokumen.
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <AppInput
-                                    v-model="docSearch"
-                                    type="search"
-                                    icon="search"
-                                    label="Cari dokumen"
-                                    :hide-label="true"
-                                    placeholder="Cari dokumen..."
-                                    class="w-56"
-                                />
-                            </div>
-                        </div>
-                    </template>
-
-                    <div class="border-b border-outline-variant pb-3">
-                        <AppFilterPill
-                            v-model="docStageFilter"
-                            :items="documentStagePills"
-                            variant="solid"
-                            size="compact"
-                            aria-label="Filter tahap dokumen"
-                        />
-                    </div>
-                </AppCard>
-
-                <AppCard v-for="stage in visibleStageKeys" :key="stage" :data-stage="stage">
-                    <template #header>
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                                :class="STAGE_ICON_BG[stage]"
-                            >
-                                <AppIcon :name="STAGE_ICON[stage]" class="text-lg" />
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <h3 class="text-base font-medium text-on-surface">{{ STAGE_META[stage].label }}</h3>
-                                <p class="text-xs text-on-surface-variant">{{ STAGE_META[stage].description }}</p>
-                            </div>
-                            <span class="text-sm font-medium text-primary">{{ documentsByStage[stage].length }}</span>
-                        </div>
-                    </template>
-
-                    <ul class="divide-y divide-outline-variant">
-                        <li v-for="doc in documentsByStage[stage]" :key="doc.key" class="group">
-                            <a
-                                :href="doc.url"
-                                target="_blank"
-                                rel="noopener"
-                                class="flex items-center gap-3 py-2.5 px-1 -mx-1 rounded-md transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                            >
-                                <AppIcon :name="doc.icon" class="text-lg text-on-surface-variant group-hover:text-primary shrink-0" />
-                                <span class="min-w-0 flex-1 truncate text-sm text-on-surface group-hover:text-primary">
-                                    {{ doc.label }}
-                                </span>
-                                <span class="hidden text-xs uppercase tracking-wider text-on-surface-variant sm:inline">
-                                    PDF
-                                </span>
-                                <AppIcon name="chevron_right" class="text-base text-on-surface-variant group-hover:text-primary shrink-0" />
-                            </a>
-                        </li>
-                    </ul>
-                </AppCard>
-
-                <p v-if="visibleStageKeys.length === 0 && availableDocuments.length > 0" class="rounded-xl border border-outline-variant bg-surface-container-low p-6 text-center text-sm text-on-surface-variant">
-                    Tidak ada dokumen yang cocok dengan filter. Coba reset filter di atas.
-                </p>
-
-                <AppEmptyState
-                    v-if="availableDocuments.length === 0"
-                    icon="description"
-                    title="Belum ada dokumen untuk tahap ini"
-                    :description="`Pinjamankan status '${statusMeta.label}' belum memiliki dokumen yang tersedia.`"
-                />
-                <AppEmptyState
-                    v-else-if="documentsByStage.proposal.length === 0
-                        && documentsByStage.verification.length === 0
-                        && documentsByStage.disbursement.length === 0"
-                    icon="search_off"
-                    title="Tidak ada dokumen cocok"
-                    :description="`Pencarian '${docSearch}' tidak menemukan dokumen pada tahap yang dipilih.`"
-                />
-            </div>
-
             <AppModal v-model="committeeConfirmOpen" title="Simpan pengurus?">
                 <p class="text-sm text-on-surface">
                     Setelah disimpan, pengurus pinjaman <strong>tidak dapat diganti</strong>.
@@ -1442,11 +1284,16 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
             </AppCard>
 
-            <AppCard v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)">
-                <template #header>
-                    <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
-                </template>
-                <div class="overflow-x-auto">
+            <div
+                v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)"
+                class="grid grid-cols-1 gap-6"
+                :class="canPrintDocument && availableDocuments.length > 0 ? 'lg:grid-cols-[1fr_320px]' : 'lg:grid-cols-1'"
+            >
+                <AppCard>
+                    <template #header>
+                        <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
+                    </template>
+                    <div class="overflow-x-auto">
                     <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
                     <table class="w-full text-left text-sm">
                         <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
@@ -1492,8 +1339,32 @@ function setAllocatedAmount(memberRowId, value) {
                             </tr>
                         </tbody>
                     </table>
-                </div>
-            </AppCard>
+                    </div>
+                </AppCard>
+
+                <aside v-if="canPrintDocument && availableDocuments.length > 0" class="min-w-0">
+                    <AppCard>
+                        <template #header>
+                            <h2 class="text-lg font-medium text-primary">Cetak Dokumen</h2>
+                            <p class="text-sm text-on-surface-variant">Dokumen pinjaman tersedia untuk dicetak.</p>
+                        </template>
+                        <div class="flex flex-col gap-2">
+                            <a
+                                v-for="doc in availableDocuments"
+                                :key="doc.key"
+                                :href="doc.url"
+                                target="_blank"
+                                rel="noopener"
+                                class="block"
+                            >
+                                <AppButton variant="secondary" size="compact" :icon="doc.icon" class="w-full justify-start">
+                                    {{ doc.label }}
+                                </AppButton>
+                            </a>
+                        </div>
+                    </AppCard>
+                </aside>
+            </div>
 
             <AppCard v-if="canShowVerifyForm">
                 <template #header>
