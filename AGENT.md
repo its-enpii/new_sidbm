@@ -10,7 +10,7 @@ Setiap kali tugas melibatkan **pembuatan, perubahan tampilan, atau perilaku komp
 
 ### Langkah 1 — Inventarisasi komponen yang tersedia
 
-Jalankan dua Glob paralel dan baca hasilnya:
+Jalankan tiga Glob paralel dan baca hasilnya:
 
 ```
 Glob: resources/js/Components/**/*.vue
@@ -18,24 +18,24 @@ Glob: resources/js/Layouts/*.vue
 Glob: resources/js/composables/*.js
 ```
 
-**Inventory wajib diketahui** (cek dulu apakah versi terbaru masih sama sebelum menggunakan — daftar ini bisa bergeser setiap rilis):
+**Inventory representatif wajib diketahui** (cek dulu apakah versi terbaru masih sama sebelum menggunakan — daftar ini bisa bergeser setiap rilis; kelengkapan tetap harus diambil dari Glob):
 
 #### Komponen atomik (`App*` prefix)
 
 | Komponen | Fungsi | Catatan API |
 |---|---|---|
-| `AppButton.vue` | Tombol | Props: `variant` (`primary`/`secondary`/`ghost`/`danger`/`success`), `size` (`compact`/`default`/`large`), `icon`, `iconOnly`, `loading` |
-| `AppIconButton.vue` | Tombol icon-only | Props: `name`, `tone` (`neutral`/`primary`/`success`/`warning`/`danger`/`info`/...), `size` (`sm`/`md`/`lg`), `rounded` (`square`/`lg`/`full`), `filled`, `loading`, `tooltip`, `aria-label` |
-| `AppCard.vue` | Kartu konten | Slot: `header` (opsional, sudah ada border-bottom + flex header), `default`; Props: `padded`, `bordered` |
+| `AppButton.vue` | Tombol | Props: `variant` (`primary`/`secondary`/`outline`/`ghost`/`danger`/`success`/`tertiary`), `size` (`compact`/`sm`/`default`/`large`), `icon`, `iconOnly`, `loading` |
+| `AppIconButton.vue` | Tombol icon-only | Props: `name`, `tone` (`neutral`/`primary`/`success`/`warning`/`danger`/`error`/`info`/`secondary`/`tertiary`), `size` (`sm`/`md`/`lg`), `rounded` (`square`/`lg`/`full`), `filled`, `loading`, `tooltip`, `ariaLabel` |
+| `AppCard.vue` | Kartu konten | Slot: `header` (opsional, flex header), `default`; Props: `padded`, `bordered` |
 | `AppInput.vue` | Input teks | `v-model`, `label` (wajib), `icon`, `error`, `hint`, `tooltip`, `hideLabel` |
 | `AppTextarea.vue` | Textarea | Serupa `AppInput` |
-| `AppCurrencyInput.vue` | Input mata uang | Pakai `useMoney()`; mendukung koma desimal opsional |
+| `AppCurrencyInput.vue` | Input mata uang | Props `allowDecimal`, `maxDecimals`; parser/formatter lokal id-ID, bukan wrapper `useMoney()` |
 | `AppDatePicker.vue` | Date picker | `v-model` ISO string |
 | `AppRadioGroup.vue` | Radio button group | `v-model` |
 | `AppSwitch.vue` | Toggle on/off | `v-model` boolean (wajib `<AppSwitch v-model>` saja — bukan peer + class) |
 | `AppCheckbox.vue` | Checkbox | `v-model` boolean atau array (`+ :value="x"`), `variant` (`cell`/`inline`/`field`), `disabled` |
 | `AppBadge.vue` | Label status | Props: `tone` (`neutral`/`success`/`warning`/`error`/`primary` + `*-soft`) |
-| `AppModal.vue` | Dialog/modal | `v-model:model-value` boolean, `size` (`sm`/`md`/`lg`/`full`), `title`, `closeable`; slot `footer` |
+| `AppModal.vue` | Dialog/modal | `v-model` boolean, `size` (`sm`/`md`/`lg`/`full`), `title`, `closeable`; slot `footer` |
 | `AppConfirmDialog.vue` | Modal konfirmasi | Dipakai via **`useConfirm()`** (lihat komposabel) |
 | `AppEmptyState.vue` | State kosong | `title`, `description`, slot `icon`/`action` |
 | `AppToast.vue` | Notifikasi toast | **Otomatis** lewat `page.props.flash` (Inertia) — tidak perlu komposabel |
@@ -54,15 +54,15 @@ Glob: resources/js/composables/*.js
 | `LoanHistoryTable.vue` | Tabel histori pinjaman (domain Lending) |
 | `TrendBarChart.vue` | Bar chart tren |
 | `NotificationDropdown.vue` | Dropdown notifikasi di navbar |
-| `ThemeMenu.vue` | Pilih tema (light/dark/system) |
+| `ThemeMenu.vue` | Pilih tema tampilan (`classic`, `forest`, `amber`, `violet`, `ocean`, `rose`, `midnight`) |
 | `AssistantWidget.vue` | Widget asisten AI mengambang |
 
 #### Komposabel (`resources/js/composables/`)
 
 - `useConfirm()` — konfirmasi modal destruktif/non-destruktif (`confirmState.variant: 'danger' | 'primary'`)
-- `useMoney()` — format & parse mata uang Rupiah (pakai untuk nilai nominal, jangan format sendiri)
-- `useTheme()` — baca/tulis tema aktif
-- `useCan(permission)` — cek izin user (`v-if="can('...')"`)
+- `useMoney()` — mengembalikan `{ money }`; `money(value, currency)` untuk nilai nominal (jangan format sendiri)
+- `useTheme()` — baca/tulis tema aktif (palet terdaftar pada `THEMES`)
+- `useCan()` — mengembalikan `{ can, canAll, permissions }`; gunakan `const { can } = useCan()` lalu `can('permission')`
 - `useMarkdown()` — render markdown
 - `usePeriodOptions()` — opsi periode laporan (bulan/tahun)
 
@@ -123,9 +123,9 @@ Gunakan token MD3, **bukan** warna hard-coded:
 | `bg-error`, `text-on-error`, `bg-error-container`, `text-on-error` | Destruktif / validasi gagal |
 | `text-on-surface-variant` | Teks sekunder (label, hint) |
 | `border-outline-variant` | Garis batas tipis |
-| `card-shadow` | Utilitas shadow kartu (sudah ada di `tailwind.config.js`) |
+| `card-shadow` | Utilitas shadow kartu (sudah ada di `resources/css/app.css`) |
 
-Ukuran tombol pakai `min-h-10` / `min-h-12` / `min-h-14` (lihat `AppButton.sizes`).
+Ukuran kontrol mengikuti preset: `AppButton.sizes` saat ini `compact`/`sm`/`default`/`large` (semua `h-10`); form field umumnya memakai `min-h-10`.
 
 **Dilarang** inline `style="color: #..."`, `bg-gray-500`, `text-red-600`, dsb. Selalu pakai token.
 
@@ -201,4 +201,3 @@ Sebelum melakukan git commit dan git push ke remote repository, **WAJIB** memper
    1. git status / git diff --stat untuk inventarisasi semua berkas yang termodifikasi.
    2. Edit CHANGELOG.md pada bagian [Unreleased] atau header tanggal rilis terkait.
    3. Stage berkas CHANGELOG.md bersama perubahan lainnya (git add CHANGELOG.md), jalankan linter jika relevan, lalu commit dan push.
-

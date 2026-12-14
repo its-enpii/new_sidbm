@@ -17,9 +17,17 @@ Desain target menggunakan pola:
 
 Sistem backup yang telah ada tetap dipertahankan. Cron tengah malam tetap membackup setiap database server menjadi satu file `.gz` per database. Setelah penerapan shard, target backup utamanya adalah platform database dan seluruh shard database.
 
+### 1.1 Status klaim
+
+- **Implementasi saat ini**: lockfile dan manifest menunjukkan Laravel v13.45.0, adapter `inertiajs/inertia-laravel` v2.0.24, Vue ^3.5.0, Tailwind CSS ^4.0.0, dan Vite ^7.0.0. Snapshot inventaris route generated menunjukkan 542 method/URI di lokal dan 542 di produksi. `ShardConnectionManager` adalah kelas aktif yang mengganti koneksi tenant MySQL/SQLite.
+- **Arsitektur target**: bagian 3–8 dan 15 menetapkan sasaran, prinsip, dan struktur yang diinginkan; angka 500 tenant adalah target kapasitas, bukan bukti beban produksi.
+- **Riwayat/rencana migrasi**: bagian 2 menjelaskan baseline legacy; bagian 10–12 adalah workstream dan pipeline yang dijalankan bertahap, bukan bukti bahwa seluruh tenant produksi telah dicutover.
+
 ---
 
 ## 2. Latar belakang
+
+Bagian ini menggambarkan baseline legacy sebagai konteks migrasi, bukan kondisi SIDBM Next saat ini.
 
 Skema lama mempunyai karakteristik berikut:
 
@@ -406,7 +414,9 @@ Boilerplate tidak membuat sistem backup baru. Ia hanya memastikan semua tabel te
 
 ---
 
-## 11. Tahapan implementasi
+## 11. Tahapan implementasi target
+
+Tahapan berikut adalah rencana eksekusi bertahap, bukan status cutover produksi.
 
 ### Phase 0 — Freeze dan inventarisasi
 
@@ -470,7 +480,7 @@ Accounting ditempatkan lebih awal karena menjadi area paling sensitif terhadap p
 
 ---
 
-## 12. Pipeline migrasi tenant
+## 12. Pipeline migrasi tenant (rencana)
 
 ```mermaid
 flowchart LR
