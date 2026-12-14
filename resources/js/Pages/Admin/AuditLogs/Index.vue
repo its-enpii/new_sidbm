@@ -136,7 +136,7 @@ function subjectLink(row) {
                             <p>{{ row.description || '—' }}</p>
                             <p v-if="row.ip_address" class="text-xs text-outline">{{ row.subject_type ? `#${row.subject_id} · ${subjectLink(row) ? '' : row.subject_type.split('\\').pop()} · ` : '' }}IP {{ row.ip_address }}</p>
                             <details v-if="row.properties && Object.keys(row.properties).length" class="mt-0.5 text-xs">
-                                <summary class="cursor-pointer text-primary hover:underline">Detail</summary>
+                                <summary class="cursor-pointer text-primary hover:underline">Properti</summary>
                                 <pre class="mt-1 max-w-xl overflow-x-auto rounded bg-surface-container-low p-2 text-[11px] leading-relaxed text-on-surface-variant">{{ JSON.stringify(row.properties, null, 2) }}</pre>
                             </details>
                         </template>

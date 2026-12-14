@@ -44,6 +44,8 @@ const statusOptions = [
     { value: 'draft', label: 'Draft' },
 ];
 
+const rowHref = (row) => `/admin/invoices/${row.row_id}`;
+
 function money(value, currency = 'IDR') {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(value || 0));
 }
@@ -92,6 +94,7 @@ function tone(status) {
                         search-placeholder="Nomor, tenant, deskripsi"
                         empty-title="Belum ada invoice"
                         empty-description="Terbitkan invoice untuk tenant."
+                        :row-href="rowHref"
                     >
                         <template #toolbar>
                             <div class="min-w-48">
@@ -114,9 +117,6 @@ function tone(status) {
             Blokir
         </span>
     </div>
-</template>
-                        <template #actions="{ row }">
-                            <Link :href="`/admin/invoices/${row.row_id}`"><AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton></Link>
                         </template>
                     </SmartDataTable>
                 </div>

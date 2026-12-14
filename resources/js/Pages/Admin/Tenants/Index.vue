@@ -52,6 +52,8 @@ const columns = [
     { key: 'memberships_count', label: 'Users' },
     { key: 'shard', label: 'Shard' },
 ];
+
+const rowHref = (row) => `/admin/tenants/${row.row_id}`;
 </script>
 
 <template>
@@ -81,6 +83,7 @@ const columns = [
                         search-placeholder="Nama, kode, atau kecamatan"
                         empty-title="Belum ada tenant"
                         empty-description="Daftarkan tenant pertama untuk mulai."
+                        :row-href="rowHref"
                     >
                         <template #cell-name="{ row }">
                             <Link :href="`/admin/tenants/${row.row_id}`" class="font-medium text-primary">{{ row.name }}</Link>
@@ -104,9 +107,6 @@ const columns = [
                                 >
                                     Auto Login
                                 </AppButton>
-                                <Link :href="`/admin/tenants/${row.row_id}`">
-                                    <AppButton variant="ghost" size="compact" icon="visibility" aria-label="Detail tenant">Detail</AppButton>
-                                </Link>
                             </div>
                         </template>
                     </SmartDataTable>
