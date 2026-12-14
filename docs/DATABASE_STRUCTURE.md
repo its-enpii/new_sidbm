@@ -15,7 +15,40 @@ Dokumen ini mendefinisikan rancangan database target untuk SIDBM Next dengan keb
 
 ---
 
-## 2. Topologi database
+## 2. Status produksi versus rancangan target
+
+Dokumen ini menggabungkan dua lapisan: snapshot struktur aktual dan rancangan target. Subbab §4–§53 mendeskripsikan rancangan target, sedangkan subbab ini menjadi batas antara fakta produksi dan desain yang diusulkan.
+
+### 2.1 Snapshot aktual
+
+Snapshot berikut diambil dari evidence generated schema, bukan dari ingatan historis:
+
+| Database/schema | Jumlah tabel | Keterangan |
+|---|---:|---|
+| `sidbm_platform` | 38 | Termasuk `migrations` dan `sidbm_shard_credentials`. |
+| `sidbm_legacy` | 30 | Snapshot ini tidak memiliki tabel `migrations`. |
+| `sidbm_shard_dbm` | 60 | Shard aktif berbagi pemakaian. |
+| `sidbm_shard_local` | 60 | Shard aktif berbagi pemakaian. |
+| Assistant `public` (PostgreSQL) | 12 | Termasuk tabel `ai_*` dan `migrations`. |
+
+Dari snapshot `modern-shards.json`, shard aktif yang dimiliki `sidbm` hanya:
+
+```text
+dbm   -> sidbm_shard_dbm    (shared, regency 3308 Kabupaten Magelang)
+local -> sidbm_shard_local  (shared, tanpa metadata provinsi/kabupaten)
+```
+
+Jumlah migration tercatat pada snapshot produksi adalah 40 untuk `sidbm_platform` dan 41 masing-masing untuk `sidbm_shard_dbm` serta `sidbm_shard_local`. Snapshot `sidbm_legacy` mencatat error karena tabel `migrations` tidak tersedia.
+
+Perbedaan aktual yang wajib dipegang:
+
+- Tidak ada tabel fisik `permissions`; katalog permission disimpan pada kolom JSON `roles.permissions`.
+- `groups` tidak memiliki kolom `loan_product_row_id`.
+- `loan_installments` memiliki kolom `component`, dengan unique key yang mencakup `tenant_id`, `loan_row_id`, `component`, dan `installment_number`.
+
+Sumber evidence: `modern-mysql-columns.tsv`, `modern-mysql-indexes.tsv`, `modern-mysql-fks.tsv`, `modern-postgres-columns.tsv`, `modern-shards.json`, dan `production-migration-counts.tsv` pada `/root/tasks/new_sidbm-docs-audit/evidence/`.
+
+### 2.2 Topologi rancangan target
 
 ```text
 sidbm_platform
@@ -54,6 +87,8 @@ sidbm_tenant_dedicated_x
 ```
 
 `sidbm_tenant_dedicated_x` secara teknis tetap dianggap sebagai shard dengan satu tenant. Dengan demikian, kode aplikasi dan migration tidak mempunyai jalur khusus.
+
+Nama `sidbm_shard_01`, `sidbm_shard_02`, dan `sidbm_tenant_dedicated_x` adalah ilustrasi target, bukan nama database produksi pada snapshot §2.1.
 
 ---
 
@@ -606,7 +641,6 @@ name
 address
 phone
 established_at
-loan_product_row_id
 business_type_row_id
 activity_type_row_id
 group_level_row_id
@@ -1046,6 +1080,7 @@ row_id
 tenant_id
 id
 loan_row_id
+component
 installment_number
 due_date
 principal_due
@@ -1064,10 +1099,12 @@ Constraint:
 
 ```text
 UNIQUE (tenant_id, id)
-UNIQUE (tenant_id, loan_row_id, installment_number)
+UNIQUE (tenant_id, loan_row_id, component, installment_number)
 ```
 
 Nilai lama dari `rencana_angsuran_{tenant}` harus dinormalisasi secara eksplisit dari string atau integer menjadi `DECIMAL(19,2)`.
+
+`component` memisahkan schedule gabungan dan komponen-specific; nilai default aktual adalah `combined`.
 
 ---
 
@@ -1337,14 +1374,18 @@ tenant_id
 id
 code
 name
+description
 is_system
+permissions
 created_at
 updated_at
 ```
 
-## 48. `permissions`
+`permissions` berupa JSON katalog permission per role.
 
-Permission dapat berada di platform database bila sama untuk semua tenant, atau di shard bila tenant dapat mempunyai permission custom. Rekomendasi awal: katalog permission berada di kode aplikasi, sedangkan role assignment berada di shard.
+## 48. Permissions
+
+Tidak ada tabel fisik `permissions`. Katalog permission disimpan dalam JSON `roles.permissions`; kontrol akses divalidasi oleh middleware/katalog kode aplikasi.
 
 ## 49. `user_roles`
 
@@ -1356,6 +1397,12 @@ platform_user_id
 role_row_id
 created_at
 updated_at
+```
+
+Constraint:
+
+```text
+UNIQUE (tenant_id, platform_user_id, role_row_id)
 ```
 
 `platform_user_id` adalah referensi logis ke platform database dan tidak mempunyai foreign key lintas database.
@@ -1522,7 +1569,7 @@ loans:
 - (tenant_id, loan_product_row_id, status)
 
 loan_installments:
-- UNIQUE (tenant_id, loan_row_id, installment_number)
+- UNIQUE (tenant_id, loan_row_id, component, installment_number)
 - (tenant_id, due_date, status)
 
 loan_payments:
