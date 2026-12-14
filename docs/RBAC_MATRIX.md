@@ -88,8 +88,9 @@ Dashboard · Tenant CRUD · Users/role · Repair · Plans · Invoices/void/pay �
 
 Permissions are catalog/code-backed via `PermissionCatalogService` and
 `config/permissions.php`; they are not stored in a production `permissions`
-table. Role records store assignment (code) only. Update packs / keys in
-`config/permissions.php`.
+table. Katalog aktif berisi **39 permission** (verifikasi: enumerasi
+`config/permissions.php`). Role records store assignment (code) only. Update
+packs / keys in `config/permissions.php`.
 
 
 ## F. Peran Pengawasan Wilayah & Operator Desa (System Roles)
