@@ -1,5 +1,13 @@
 # Audit Domain: master-data
 
+> **Snapshot historis — 2026-08-14.** Hasil PASS dan status HTTP di bawah
+> adalah run audit saat itu, bukan kondisi kini. Baseline source/runtime
+> terukur: `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
+> **Catatan referensi kini:** `/master-data/other-institutions` telah berpindah
+> ke `/master-data/institutions`; baris 3.5 adalah snapshot status 404 pada
+> route lama.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 3.1 Members list | GET /master-data/members | status < 500 | status=200 | PASS |

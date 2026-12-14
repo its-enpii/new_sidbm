@@ -1,5 +1,9 @@
 # Audit Domain: webhooks-province-regency
 
+> **Snapshot historis — 2026-08-14.** Hasil PASS, status HTTP, dan payload
+> pengujian di bawah adalah run audit saat itu, bukan kondisi kini. Baseline
+> source/runtime terukur: `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 12.1 Province auth boundary | GET /province/dashboard (anon) | redirect to /login | status=302 | PASS |

@@ -1,5 +1,14 @@
 # Audit Domain: admin-platform
 
+> **Snapshot historis — 2026-08-14.** Status tabel di bawah adalah hasil run
+> audit saat itu, bukan kondisi kini. Baseline source/runtime terukur:
+> `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
+> **Catatan referensi kini:** `/admin/plans` dan
+> `/admin/ai-assistant/personas` tidak ada pada production-route snapshot
+> 2026-12-13; baris 2.4 dan 2.10 adalah historis/retired. `/admin/ai-assistant`
+> dan `/admin/ai-assistant/tools` masih ada.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 2.1 Admin dashboard | GET /admin | status < 500, h1 visible | status=200 | PASS |

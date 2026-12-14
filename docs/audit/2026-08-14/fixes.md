@@ -3,6 +3,11 @@
 Setiap entri: kode (Fxxx), gejala (symptom), akar masalah (root cause),
 file yang diubah (jalur + baris), dan cara verifikasi ulang (re-verify).
 
+> **Snapshot historis — 2026-08-14/15.** Hasil run, jumlah pass, line number,
+> dan langkah verifikasi merekam state patch saat itu. Path/rute dapat sudah
+> berpindah; jangan membaca hasil pass sebagai kondisi kini. Baseline:
+> `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 ## F000 — Default suffix membuat `discover-accounting` crash
 
 **Symptom:** `php artisan legacy:discover-accounting --json` tanpa `--suffix`
@@ -306,7 +311,8 @@ formatter) tersedia. Setelah komponen tersebut mature (dipakai di
 **Fix:** Migrasi ke `AppCurrencyInput` yang sudah ada di
 `resources/js/Components/AppCurrencyInput.vue`:
 
-- `resources/js/Pages/Admin/Plans/Form.vue:56` — `form.price_amount`.
+- `resources/js/Pages/Admin/Plans/Form.vue:56` — `form.price_amount`
+  (retired pada snapshot source kini; path/rute `/admin/plans` tidak ada lagi).
 - `resources/js/Pages/Admin/Invoices/Create.vue:121-130` — `form.amount`.
 - `resources/js/Pages/Admin/Invoices/Show.vue:109` — `manualForm.amount`.
 - `resources/js/Pages/Onboarding/ImportWizard.vue:227-243` — raw `<input>`

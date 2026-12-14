@@ -3,6 +3,13 @@
 Semua perubahan penting pada proyek **SIDBM Next** didokumentasikan dalam berkas ini.
 Format penulisan mengikuti panduan [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- Menyelaraskan dokumentasi audit/historis dengan baseline source/runtime
+  terukur 2026-12-13: menambahkan banner snapshot, memperjelas status 100%/pass
+  count sebagai hasil run, dan menandai path/rute yang telah berpindah/retired.
+
 ## [2026-10-02]
 
 ### Fixed
@@ -715,4 +722,3 @@ Format penulisan mengikuti panduan [Keep a Changelog](https://keepachangelog.com
 - **Komponen UI Baru:**
   - `AppFilterPill.vue` untuk filter status interaktif.
   - `AppTabs.vue` untuk navigasi tab modular.
-

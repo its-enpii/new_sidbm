@@ -1,5 +1,9 @@
 # Audit Domain: lending
 
+> **Snapshot historis — 2026-08-14.** Hasil PASS, status HTTP, dan form state
+> di bawah adalah run audit saat itu, bukan kondisi kini. Baseline
+> source/runtime terukur: `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 4.1 Loans tabs | GET /lending/loans?tab={5} | all status 2xx/3xx | proposal=200, verifikasi=200, waiting=200, aktif=200, lunas=200 | PASS |

@@ -2,6 +2,11 @@
 
 Tanggal: 2026-08-15 (UTC+7) — sesi audit komprehensif SIDBM Next.
 
+> **Snapshot historis — 2026-08-15.** Jumlah data, hasil run, status
+> pass/fail, dan line number di bawah adalah state audit saat itu. Jangan
+> dibaca sebagai kondisi database/source kini. Baseline source/runtime
+> terukur: `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 ## Tujuan
 
 Mengeksekusi migrasi cutover data **live** (non-dry-run) dari basis legacy
