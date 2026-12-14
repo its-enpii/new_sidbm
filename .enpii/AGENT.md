@@ -4,14 +4,16 @@ _Auto-generated starter brief. Edit freely — enpii will not overwrite once you
 
 Project: new_sidbm
 
-Top-level:
+Top-level directories:
 - app/
 - bootstrap/
 - config/
 - database/
 - docker/
 - docs/
+- electron/
 - lang/
+- mobile/
 - public/
 - resources/
 - routes/
@@ -19,18 +21,19 @@ Top-level:
 - storage/
 - tests/
 - vendor/
+
+Key files:
 - artisan
 - composer.json
 - composer.lock
 - docker-compose.yml
 - Dockerfile
-- nul
 - package-lock.json
 - package.json
-- phpunit.tenancy.xml.example
 - phpunit.xml
+- vite.config.js
 
-Stack signals: Vue, Vite
+Stack signals: PHP 8.4, Laravel v13.45.0, Inertia v2.0.24, Vue ^3.5.0, Tailwind CSS ^4.0.0, Vite ^7.0.0
 
 npm scripts:
 - build: vite build
