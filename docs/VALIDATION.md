@@ -69,3 +69,19 @@ Konfigurasi Playwright memakai satu worker, mode headless, dan memerlukan aplika
 - **Static inventory** memeriksa kode, konfigurasi, rute, schema, atau daftar aset tanpa menjalankan aplikasi. Ini membuktikan adanya item, bukan perilaku runtime.
 - **Smoke** menjalankan pemeriksaan runtime yang tipis untuk memastikan aplikasi hidup atau halaman dapat dimuat. Ini bukan bukti cakupan bisnis maupun isolasi data.
 - **Real E2E** menjalankan aplikasi nyata di browser pada lingkungan disposable untuk memverifikasi rute, interaksi, data, dan alur bisnis. Ini adalah bukti perilaku runtime, bukan sekadar inventaris.
+
+## Baseline suite terukur (jangan dibaca sebagai klaim hijau)
+
+Suite penuh `php artisan test` pada tree yang memuat audit dokumentasi ini menghasilkan **963 passed, 131 failed, 5 skipped (3.404 assertions), exit 2**. Set kegagalan itu **identik** dengan baseline commit `09bac74` (951 passed, 131 failed, 5 skipped) — nama tes yang gagal sama persis, sehingga tidak ada regresi yang berasal dari perubahan dokumentasi.
+
+Prasyarat menjalankan suite tanpa gangguan SQLite:
+
+```bash
+rm -f database/platform_test.sqlite* database/tenant_test.sqlite* database/rag_test.sqlite*
+touch database/platform_test.sqlite database/tenant_test.sqlite database/rag_test.sqlite
+php artisan test
+```
+
+Tanpa reset file `*_test.sqlite` di atas, suite menghasilkan ratusan kegagalan palsu berupa `disk I/O error`, `attempt to write a readonly database`, dan `database disk image is malformed`. Kegagalan itu artefak lingkungan, bukan cacat aplikasi. Jalankan satu suite per satu waktu — dua proses suite paralel pada file SQLite yang sama saling merusak.
+
+Bukti: `final-isolated-suite.log` dan `baseline-suite-09bac74.log` pada `/root/tasks/new_sidbm-docs-audit/evidence/`.
