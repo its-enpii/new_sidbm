@@ -2,6 +2,7 @@
 
 Rehearsal per tenant: **legacy suffix** → Next tenant code.  
 Pilot referensi: `suffix=1` → `tenant=local` (Phase 3–4 hijau).
+Snapshot produksi shard aktif hanya `sidbm_shard_dbm` dan `sidbm_shard_local`; jalur pilot ini memakai `local`.
 
 ## Prinsip (PROJECT_OVERVIEW §12.2)
 
@@ -134,7 +135,7 @@ php artisan tenancy:initialize-sequences TENANT
 - [ ] `/accounting/reports/*`  
 - [ ] Dashboard KPI load  
 
-## Known gaps pilot `local` / suffix `1` (signed disposition)
+## Known gaps pilot `local` / suffix `1` (snapshot historis)
 
 | Item | Status | Disposition |
 |---|---|---|

@@ -9,6 +9,12 @@ menulis tenant atau shard.
 Nama placeholder sintetis dalam fallback bukan bukti kabupaten terverifikasi
 dan tidak boleh membuat shard.
 
+Snapshot produksi `modern-shards.json` menunjukkan shard aktif berpemilik
+`sidbm` hanya `dbm` (`sidbm_shard_dbm`) dan `local` (`sidbm_shard_local`).
+Provisioning lazy berlaku untuk shard kabupaten baru; snapshot tersebut tidak
+membuktikan ada shard per kabupaten lain, dan tidak menyediakan nama database
+baru untuk snapshot lama.
+
 Nama shard baru memakai slug kabupaten tanpa awalan KAB./KABUPATEN/KOTA,
 maksimal 52 karakter: `magelang` menjadi `sidbm_shard_magelang` (maksimal
 64 karakter nama database). Nama reserved ditolak. Benturan slug, termasuk
