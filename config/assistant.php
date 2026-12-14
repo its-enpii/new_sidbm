@@ -12,6 +12,11 @@ return [
     'application_id' => 'sidbm',
 
     /**
+     * HMAC secret shared with the orchestrator/identity authority.
+     */
+    'shared_secret' => (string) env('ASSISTANT_SHARED_SECRET', ''),
+
+    /**
      * System actor fallback — User row_id used when a tool is invoked without
      * an authenticated user (e.g. cron jobs). 0 → use first superadmin.
      */

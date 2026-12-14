@@ -81,10 +81,19 @@ final class AuthController
 
         if (trim((string) $user->email) !== '' && $this->identityAuthority->isConfigured()) {
             try {
-                if ($this->identityAuthority->verify((string) $user->email, $password) === null) {
+                $authorityPayload = $this->identityAuthority->verify((string) $user->email, $password);
+
+                if ($authorityPayload === null) {
                     throw ValidationException::withMessages([
                         'identifier' => 'Kredensial yang diberikan tidak valid.',
                     ]);
+                }
+
+                $authorityPublicId = $authorityPayload['user']['public_id'] ?? null;
+                if (is_string($authorityPublicId)
+                    && trim($authorityPublicId) !== ''
+                    && $user->identity_public_id === null) {
+                    $user->forceFill(['identity_public_id' => trim($authorityPublicId)])->save();
                 }
 
                 $authorityDecision = 'authority';
