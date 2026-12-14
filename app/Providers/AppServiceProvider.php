@@ -23,6 +23,8 @@ use App\Assistant\Handlers\SearchMembersHandler;
 use App\Assistant\Handlers\SendBillingNoticesHandler;
 use App\Assistant\Handlers\SimulateLoanHandler;
 use App\Domain\Features\Services\FeatureAccessService;
+use App\Domain\Lending\Contracts\ExternalBeneficiaryChecker;
+use App\Domain\Lending\Services\NullExternalBeneficiaryChecker;
 use App\Domain\Migration\Support\LegacyConnection;
 use App\Domain\Notifications\Contracts\QuotaChecker;
 use App\Domain\Notifications\Services\WhatsappQuotaService;
@@ -50,6 +52,11 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             QuotaChecker::class,
             WhatsappQuotaService::class,
+        );
+
+        $this->app->bind(
+            ExternalBeneficiaryChecker::class,
+            NullExternalBeneficiaryChecker::class,
         );
 
         // enpii/assistant package bindings
