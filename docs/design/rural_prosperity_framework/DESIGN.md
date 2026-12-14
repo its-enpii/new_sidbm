@@ -108,6 +108,12 @@ spacing:
   stack-lg: 2rem
 ---
 
+Catatan akurasi: frontmatter di atas adalah spesifikasi referensi ekspor design tool. Token warna
+tema `classic` di `resources/css/app.css` cocok dengan daftar warna di sini, dan kontrak UI yang
+mengikat tetap `docs/design.md`. Untuk implementasi web, kontrol input/field memakai radius 8px
+(`rounded-lg`), sedangkan tombol dan kartu memakai radius 12px (`rounded-xl`). Panduan ikon
+2px stroke adalah arah untuk aset ikon kustom; `AppIcon` memakai Material Symbols.
+
 ## Brand & Style
 
 The design system is engineered for BUMDesma/LKD, focusing on financial stewardship and communal growth. The brand personality is **Institutional yet Accessible**, bridging the gap between professional banking standards and village-level usability. 
@@ -148,12 +154,12 @@ Active elements like modals or dropdowns should use a slightly more pronounced e
 
 The design system uses a **Rounded** shape language to soften the institutional nature of financial management, making it feel approachable. 
 
-The standard corner radius for primary UI elements (buttons, inputs, small cards) is **12px (rounded-xl)**. Large containers or dashboard sections may use **16px** to emphasize their structural role. Selection indicators (like radio buttons or active tab markers) should remain consistent with this rounded language, avoiding sharp corners entirely.
+The implemented radius for input/field controls is **8px (`rounded-lg`)**, while buttons and small cards use **12px (`rounded-xl`)**. Large containers or dashboard sections may use **16px** to emphasize their structural role. Selection indicators (like radio buttons or active tab markers) should remain consistent with this rounded language, avoiding sharp corners entirely.
 
 ## Components
 
 ### Buttons
-- **Primary:** Navy Blue background, white text, 12px radius, bold weight.
+- **Primary:** Navy Blue background, white text, 12px radius, medium weight.
 - **Secondary:** White background, 1px Navy Blue border, Navy Blue text.
 - **Ghost:** No background or border, Navy Blue text, used for less frequent actions.
 
@@ -165,7 +171,7 @@ The standard corner radius for primary UI elements (buttons, inputs, small cards
 - Use a "Header" section within the card for titles, often separated by a very faint horizontal line.
 
 ### Data Tables
-- Header row: Light gray background (#F1F4F7), Bold text.
+- Header row: `--color-surface-container-low` (#f2f4f6), medium-weight text.
 - Rows: White background with a subtle hover state.
 - Numeric columns should be right-aligned for easier comparison.
 
