@@ -1,15 +1,33 @@
-# DOKUMENTASI LENGKAP AUDIT KESELURUHAN CODEBASE SIDBM NEXT (100% CAKUPAN 45 CONTROLLER, 312 ROUTES, 78 HALAMAN VUE, 27 KOMPONEN UI, & 40+ TEMPLATE CETAK)
+# DOKUMENTASI AUDIT CODEBASE SIDBM NEXT — SNAPSHOT 2026-08-14
+
+> **Snapshot historis — 14 Agustus 2026.** Angka, rute, nama berkas, hasil
+> uji, dan status di bawah mencerminkan run audit saat itu; jangan dibaca
+> sebagai kondisi permanen. Klaim "100%" dalam badan dokumen tetap dipertahankan
+> sebagai klaim lingkup audit snapshot, bukan sertifikasi cakupan kini.
+
+## Ground Truth Snapshot Source (2026-12-13)
+
+Baseline workdir ini pada snapshot dokumen baru mencatat **542 named routes**,
+**77 controller PHP**, **129 halaman Vue**, **48 komponen Vue**, dan **172 file
+test PHP** (`tests/Unit` + `tests/Feature`). Ini juga snapshot terukur, bukan
+angka permanen. Bukti:
+
+- `/root/tasks/new_sidbm-docs-audit/evidence/production-routes-summary.json` — 542 named routes.
+- `/root/tasks/new_sidbm-docs-audit/evidence/source-inventory.json` — inventory source saat snapshot.
+- `/root/tasks/new_sidbm-docs-audit/evidence/production-routes.json` — daftar rute produksi per URI/action.
+- `/root/projects/new_sidbm/graphify-out/graph.json` — 11.863 nodes dan 29.288 edges.
 
 **Tanggal Audit:** 14 Agustus 2026  
 **Lingkungan Audit:** Docker Desktop (Laravel 13, PHP 8.4, MySQL 8.4, PostgreSQL/pgvector, Redis, Nginx, Playwright E2E Engine)  
 **Base URL Aplikasi:** `http://localhost:56586`  
-**Status Audit:** **100% DI-AUDIT LENGKAP PADA SELURUH MODUL APLIKASI**
+**Status Audit:** snapshot terukur — lingkup modul pada 14 Agustus 2026
+tercatat 100% selesai di-audit. Ini bukan klaim cakupan source/runtime kini.
 
 ---
 
-## 1. Pemetaan Arsitektur Keseluruhan Fitur (45 Controller & 12 Domain Sistem)
+## 1. Pemetaan Arsitektur Snapshot (45 Controller & 12 Domain Sistem)
 
-Seluruh 45 Controller backend Laravel beserta jalurnya telah di-inventarisasi dan dipastikan terhubung presisi dengan frontend:
+Pada snapshot 2026-08-14, 45 Controller backend Laravel beserta jalurnya telah di-inventarisasi. Pemetaan ini tidak menggantikan baseline kini di atas:
 
 ### 1. Otentikasi, Profil & Pengguna (`app/Http/Controllers/`)
 - `AuthController.php`: Alur login (`/login`), verifikasi kredensial, logout (`/logout`), dan penanganan sesi multi-tenant/superadmin/regency.
@@ -48,7 +66,7 @@ Seluruh 45 Controller backend Laravel beserta jalurnya telah di-inventarisasi da
 - `BudgetController.php`: Penganggaran operasional (`/budgeting`, `/budgeting/{year}/{month}`, `/approve`, `/reopen`).
 
 ### 7. Import Data Legacy (`app/Http/Controllers/Tenant/`)
-- `TenantOnboardingImportController.php`: Import Saldo Awal (`/onboarding/opening-balances`), Saldo Awal Manual per Tahun (`/onboarding/opening-balances/manual`, source=`manual` di `account_opening_balances`), Jurnal Agregat Mid-Year (`/onboarding/aggregate-journal`, multi-line `pemindahan_saldo`), Import Anggota (`/membership/members/import`), Import Kelompok (`/membership/groups/import`), Import Pinjaman Aktif (`/onboarding/active-loans`), Download Template CSV (`/onboarding/templates/{type}`).
+- `TenantOnboardingImportController.php`: Pada snapshot ini, jalur onboarding direkam pada root tenant (`/onboarding/opening-balances`, `/onboarding/opening-balances/manual`, `/onboarding/aggregate-journal`, `/onboarding/active-loans`, dan `/onboarding/templates/{type}`). Baseline kini memakai per-tenant admin path `/admin/tenants/{tenant}/onboarding/*`.
 
 ### 8. Platform Admin & Migration (`app/Http/Controllers/Admin/`)
 - `Admin\DashboardController.php`: Dashboard Admin Platform (`/admin`).
@@ -80,4 +98,4 @@ Seluruh 45 Controller backend Laravel beserta jalurnya telah di-inventarisasi da
 
 ## 2. Kesimpulan Pemetaan Codebase
 
-Seluruh 45 Controller backend, 312 Route Laravel, 78 Halaman Vue, 27 Komponen UI Reusable, 40+ Template Cetak PDF, 3 Webhook, dan GUI Migrasi Legacy `kecamatan_id 76` telah ter-inventarisasi dan terpetakan 100% presisi.
+Pada snapshot audit: 45 Controller backend, 312 Route Laravel, 78 Halaman Vue, 27 Komponen UI Reusable, 40+ Template Cetak PDF, 3 Webhook, dan GUI Migrasi Legacy `kecamatan_id 76` tercatat ter-inventarisasi. Angka tersebut bukan baseline runtime/source kini.

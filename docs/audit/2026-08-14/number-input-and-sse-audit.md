@@ -7,6 +7,15 @@ Lingkup:
 2. Audit SSE migrasi data di `MigrationController::stream` →
    `TenantCutoverRunnerService::executeStream` → `RunTenantCutoverJob`.
 
+> **Snapshot historis — 2026-08-15.** Jumlah form, line number, status race
+> condition, dan rekomendasi di bawah adalah state audit saat itu, bukan
+> kondisi kini. Baseline source/runtime terukur: `docs/TEST_AUDIT_LOG.md`
+> §Ground Truth Snapshot Source.
+
+> **Catatan referensi kini:** `resources/js/Pages/Admin/Plans/Form.vue` dan
+> rute `/admin/plans` sudah retired. `TenantCutoverRunnerService` kini memakai
+> `observeStream()`; baris dan saran patch `executeStream()` tetap historis.
+
 ## Ringkasan Eksekutif
 
 | #   | Topik                                | Temuan                                                | Status |

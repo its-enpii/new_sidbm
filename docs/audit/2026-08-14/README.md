@@ -1,7 +1,14 @@
 # Audit Komprehensif SIDBM Next — README
 
 Tanggal sesi: 2026-08-14 s/d 2026-08-15 (UTC+7)
-Sesi: `tests/TEST_AUDIT_LOG.md` → komprehensif via Playwright + manual fix.
+Sesi: `docs/TEST_AUDIT_LOG.md` → komprehensif via Playwright + manual fix.
+
+> **Snapshot historis — 2026-08-14/15.** Jumlah pass/fail, hasil PHPUnit dan
+> Playwright, jumlah controller/route/page/component, serta status fitur di
+> dokumen ini adalah hasil audit saat itu, bukan kondisi kini. Baseline source
+> kini pada 2026-12-13: 77 controller, 129 halaman Vue, 48 komponen Vue, 172
+> file test PHP, dan 542 named routes (snapshot terukur); lihat
+> `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
 
 ## Tujuan
 
@@ -32,8 +39,9 @@ Sesi: `tests/TEST_AUDIT_LOG.md` → komprehensif via Playwright + manual fix.
 | D12 | Province/Regency + Webhooks           | `webhooks-province-regency.md`          | 6/6        |   ✅   |
 | D13 | AI Assistant Widget                   | `assistant-widget.md`                   | 2/2        |   ✅   |
 
-Hasil `full-audit.spec.ts`: **49/49 PASS** dalam ~15.3 menit (setelah perbaikan F000-F007).
-Lihat `fixes.md` untuk daftar bug + patch.
+Hasil snapshot `tests/e2e/full-audit.spec.ts`: **49/49 PASS** dalam ~15.3 menit
+(setelah perbaikan F000-F007). Ini adalah hasil run historis, bukan jumlah pass
+saat ini. Lihat `fixes.md` untuk daftar bug + patch.
 
 ## Re-eval pasca refactor Saldo Awal (2026-08-15)
 
@@ -43,7 +51,7 @@ Lihat `fixes.md` untuk daftar bug + patch.
 | PHPUnit Feature                    | **174/174 PASS** (1406 asr.) | 929.9s    |
 | Playwright `full-audit.spec.ts`    | **49/49 PASS** | 19.4m      |
 
-Catatan teknis (3 bug ditemukan & diperbaiki selama re-eval):
+Catatan teknis snapshot (3 bug ditemukan & diperbaiki selama re-eval):
 
 - **Bug F011**: SQLite test DB (`database/platform_test.sqlite`,
   `tenant_test.sqlite`) corrupt "database disk image is malformed" setelah
@@ -61,7 +69,7 @@ Catatan teknis (3 bug ditemukan & diperbaiki selama re-eval):
 
 Lihat `fixes.md` untuk detail tiap patch.
 
-## Tahap 4 — Migrasi Live kecamatan_id 76
+## Snapshot Tahap 4 — Migrasi Live kecamatan_id 76
 
 Lihat `migration-76.md`. Ringkas:
 
@@ -82,6 +90,11 @@ Lihat `migration-76.md`. Ringkas:
 - Queue worker: `php artisan queue:work redis --tries=3 --timeout=90`.
 
 ## Cara Reproduksi Audit
+
+> **Catatan kini:** file spec masih ada di `tests/e2e/`, tetapi beberapa
+> ekspektasinya tidak memperkirakan perubahan rute setelah snapshot. Cek
+> `tests/e2e/README.md` §Known stale references in preserved specs sebelum
+> menganggap ulang suite ini sebagai validasi current-state.
 
 ```bash
 # Pre-flight

@@ -11,6 +11,11 @@ ada angsuran dibayar di pinjaman baru. Tujuan: recovery dari kesalahan input
 parameter reschedule (mis. suku bunga) tanpa meninggalkan jejak jurnal yang
 merusak laporan.
 
+> **Snapshot fitur — 2026-08-18.** Jumlah test, hasil pass, API, dan trade-off
+> di bawah adalah hasil implementasi/audit saat itu, bukan jumlah pass kini.
+> Baseline source/runtime terukur: `docs/TEST_AUDIT_LOG.md`
+> §Ground Truth Snapshot Source.
+
 ## Mekanisme
 
 `LoanService::reschedule()` membuat **2 jurnal posted** yang saling offset:

@@ -8,6 +8,14 @@ Investigasi read-only terhadap seluruh jalur kode yang menyentuh entitas
 dokumen ini hanya memetakan state quo dan mengusulkan opsi perbaikan
 sebagai persiapan diskusi.
 
+> **Snapshot historis — 2026-08-15.** Semua jawaban "saat ini", line number,
+> status endpoint, dan kesimpulan di bawah adalah state audit saat itu.
+> Pada snapshot source kini, `LoanController::destroy()` untuk proposal draft
+> dan `writeOffBeneficiary()`/rute penghapusan piutang pemanfaat sudah ada;
+> line number juga sudah bergeser. Jangan gunakan peta di bawah sebagai
+> peta current-state. Baseline terukur: `docs/TEST_AUDIT_LOG.md`
+> §Ground Truth Snapshot Source.
+
 ---
 
 ## TL;DR
@@ -23,7 +31,7 @@ sebagai persiapan diskusi.
 
 ---
 
-## 1. Peta Kode Saat Ini
+## 1. Peta Kode Saat Audit
 
 ### 1.1 Routes (`routes/web.php` lines 299–320)
 

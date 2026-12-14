@@ -7,6 +7,11 @@
 
 ## Latar Belakang
 
+> **Snapshot fitur — 2026-08-18.** Jumlah test, hasil pass, API, dan keputusan
+> di bawah adalah hasil implementasi/audit saat itu, bukan jumlah pass kini.
+> Baseline source/runtime terukur: `docs/TEST_AUDIT_LOG.md`
+> §Ground Truth Snapshot Source.
+
 Sistem akuntansi SIDBM Next memberlakukan **immutability** terhadap jurnal
 yang sudah `posted` (`app/Domain/Accounting/Models/JournalEntry.php`: save
 & delete melempar `DomainException`). Prinsip ini penting untuk menjaga

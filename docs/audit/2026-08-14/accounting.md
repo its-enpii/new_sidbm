@@ -1,5 +1,9 @@
 # Audit Domain: accounting
 
+> **Snapshot historis — 2026-08-14.** Baris PASS dan status HTTP di bawah
+> adalah hasil run audit, bukan kondisi kini. Baseline source/runtime terukur:
+> `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 5.1 COA list | GET /accounting/chart-of-accounts | status < 500 | status=200 | PASS |

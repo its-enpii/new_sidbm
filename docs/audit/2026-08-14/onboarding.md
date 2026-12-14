@@ -1,5 +1,10 @@
 # Audit Domain: onboarding
 
+> **Snapshot historis — 2026-08-14/15.** Hasil PASS/FAIL dan status HTTP di
+> bawah adalah run audit saat itu, bukan kondisi kini. Catatan refactor menjelaskan
+> transisi route, bukan bukti bahwa state lama masih aktif. Baseline
+> source/runtime terukur: `docs/TEST_AUDIT_LOG.md` §Ground Truth Snapshot Source.
+
 | # | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
 | 1 | 7.1 Onboarding import (legacy route) | GET /onboarding/import | status < 500 | status=200 (route lama, sebelum refactor) | PASS |
