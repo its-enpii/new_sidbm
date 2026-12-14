@@ -207,11 +207,12 @@ Forum Musyawarah Antar Desa (MAD) atau Tim Pendanaan menetapkan keputusan pendan
 
 1. Klik tombol **Cairkan Pinjaman**.
 2. Masukkan **Tanggal Pencairan Riil** dan pilih **Rekening Kas/Bank Penyalur** (misal: *Kas Operasional* atau *Bank BPD*).
-3. **Automasi Akuntansi**: Sistem secara otomatis memposting jurnal pencairan:
+3. Jika anggota pemanfaat atau kelompok masih memiliki kewajiban pinjaman berstatus `Active` atau `Waiting`, tombol **Cairkan Pinjaman** dinonaktifkan dan server menolak pencairan.
+4. **Automasi Akuntansi**: Sistem secara otomatis memposting jurnal pencairan:
    - *(Debit)* Piutang Pinjaman Kelompok (SPP/UEP)
    - *(Kredit)* Kas atau Bank Penyalur
-4. Cetak dokumen akad: **Surat Perjanjian Kredit (SPK)**, **Kuitansi Pencairan**, **Berita Acara Pencairan**, dan **Kartu Angsuran**.
-5. Status pinjaman beralih menjadi `Active` (Aktif Berjalan).
+5. Cetak dokumen akad: **Surat Perjanjian Kredit (SPK)**, **Kuitansi Pencairan**, **Berita Acara Pencairan**, dan **Kartu Angsuran**.
+6. Status pinjaman beralih menjadi `Active` (Aktif Berjalan).
 
 ---
 

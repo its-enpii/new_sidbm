@@ -7,9 +7,11 @@ namespace App\Http\Controllers\Lending;
 use App\Domain\Access\Services\PermissionChecker;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Lending\Exceptions\LoanEligibilityException;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanProduct;
+use App\Domain\Lending\Services\LoanEligibilityGuard;
 use App\Domain\Lending\Services\LoanService;
 use App\Domain\Lending\Services\Reports\LoanCardService;
 use App\Domain\Membership\Models\Group;
@@ -556,15 +558,34 @@ final class LoanController
         return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Alokasi pinjaman berhasil ditetapkan.');
     }
 
-    public function disburse(LoanDisburseRequest $request, Loan $loan, LoanService $loans): RedirectResponse
+    public function disburse(LoanDisburseRequest $request, Loan $loan, LoanService $loans): RedirectResponse|JsonResponse
     {
-        $loans->disburse($loan, $request->validated(), (int) $request->user()->row_id);
+        try {
+            $loans->disburse($loan, $request->validated(), (int) $request->user()->row_id);
+        } catch (LoanEligibilityException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'errors' => ['disbursement' => [$exception->getMessage()]],
+                'blockers' => $exception->blockers(),
+            ], 422);
+        }
 
         if ($request->boolean('from_kanban')) {
             return redirect('/lending/loans?view=kanban')->with('success', 'Pencairan pinjaman berhasil dicatat.');
         }
 
         return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Pencairan pinjaman berhasil dicatat.');
+    }
+
+    public function disbursementEligibility(
+        Request $request,
+        Loan $loan,
+        LoanEligibilityGuard $eligibility,
+        PermissionChecker $permissions,
+    ): JsonResponse {
+        $permissions->denyUnless($request->user(), 'loans.disburse');
+
+        return response()->json($eligibility->check($loan));
     }
 
     public function revert(Loan $loan, LoanService $loans): RedirectResponse

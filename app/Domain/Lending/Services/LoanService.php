@@ -101,6 +101,7 @@ final class LoanService
         private readonly TenantContext $tenantContext,
         private readonly LoanTrackingService $tracking,
         private readonly LoanNumberGenerator $loanNumberGenerator,
+        private readonly LoanEligibilityGuard $eligibility,
     ) {}
 
     public function createProposal(array $data, int $userId): Loan
@@ -487,6 +488,8 @@ final class LoanService
             } else {
                 $loanNumber = $this->loanNumberGenerator->next($loan, (string) $data['disbursed_at']);
             }
+
+            $this->eligibility->assertDisbursable($loan);
 
             $loan->update([
                 'loan_number' => $loanNumber,
