@@ -356,7 +356,7 @@ function openHistoryModal() {
                                 :placeholder="currentType === 'pembelian_aset_tanah' ? '0' : '48'"
                                 :hint="currentType === 'pembelian_aset_tanah' ? 'Tanah: 0 = tidak disusutkan' : null"
                             />
-                            <AppCurrencyInput v-model="form.amount" label="Total Harga Beli" icon="payments" :min="1" required readonly :error="form.errors.amount" placeholder="0" hint="Dihitung otomatis: jumlah unit × harga satuan" />
+                            <AppCurrencyInput v-model="form.amount" label="Total Harga Beli" icon="payments" :min="1" required readonly :error="form.errors.amount" placeholder="0" />
                         </div>
                     </template>
 

@@ -828,7 +828,7 @@ onBeforeUnmount(() => {
                             </div>
                         </header>
 
-                        <AppInput v-model="configuration.name" label="Nama Asisten" placeholder="Contoh: Asisten SIDBM" hint="Nama yang ditampilkan pada widget chat." />
+                        <AppInput v-model="configuration.name" label="Nama Asisten" placeholder="Contoh: Asisten SIDBM" />
 
                         <AppTextarea
                             v-model="configuration.system_prompt"
