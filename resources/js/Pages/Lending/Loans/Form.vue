@@ -297,7 +297,7 @@ function addBeneficiary() {
                         <h2 class="font-medium text-primary">Produk & Kelompok</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             <SmartSelect v-model="selectedProductId" label="Produk Pinjaman" :options="productOptions" placeholder="Pilih produk (SPP/UEP/PL)" required searchable :error="form.errors.loan_product_id" />
-                            <SmartSelect v-model="selectedGroupId" label="Kelompok" :options="groups.map((g) => ({ value: g.value, label: g.label }))" required searchable :error="form.errors.group_id" />
+                            <SmartSelect v-model="selectedGroupId" label="Kelompok" :options="groups.map((g) => ({ value: g.value, label: g.label, meta: g.meta }))" option-variant="two-line" required searchable :error="form.errors.group_id" />
                         </div>
                     </section>
 
@@ -341,15 +341,15 @@ function addBeneficiary() {
                         <p class="mt-1 text-sm text-on-surface-variant">Pengurus saat proposal didaftarkan. Disimpan sebagai snapshot.</p>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <div>
-                                <SmartSelect v-model="form.chair_id" label="Ketua" :options="committeeOption" placeholder="Cari anggota aktif" searchable required :error="form.errors.chair_id" />
+                                <SmartSelect v-model="form.chair_id" label="Ketua" :options="committeeOption" placeholder="Cari anggota aktif" option-variant="two-line" searchable required :error="form.errors.chair_id" />
                                 <p v-if="selectedGroup?.chair?.name" class="mt-1 text-xs text-on-surface-variant">Pengurus saat ini: {{ selectedGroup.chair.name }}</p>
                             </div>
                             <div>
-                                <SmartSelect v-model="form.secretary_id" label="Sekretaris" :options="committeeOption" placeholder="Cari anggota aktif" searchable required :error="form.errors.secretary_id" />
+                                <SmartSelect v-model="form.secretary_id" label="Sekretaris" :options="committeeOption" placeholder="Cari anggota aktif" option-variant="two-line" searchable required :error="form.errors.secretary_id" />
                                 <p v-if="selectedGroup?.secretary?.name" class="mt-1 text-xs text-on-surface-variant">Pengurus saat ini: {{ selectedGroup.secretary.name }}</p>
                             </div>
                             <div>
-                                <SmartSelect v-model="form.treasurer_id" label="Bendahara" :options="committeeOption" placeholder="Cari anggota aktif" searchable required :error="form.errors.treasurer_id" />
+                                <SmartSelect v-model="form.treasurer_id" label="Bendahara" :options="committeeOption" placeholder="Cari anggota aktif" option-variant="two-line" searchable required :error="form.errors.treasurer_id" />
                                 <p v-if="selectedGroup?.treasurer?.name" class="mt-1 text-xs text-on-surface-variant">Pengurus saat ini: {{ selectedGroup.treasurer.name }}</p>
                             </div>
                         </div>
@@ -362,7 +362,7 @@ function addBeneficiary() {
                             <div v-if="!selectedGroup" class="rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Pilih kelompok terlebih dahulu.</div>
                             <template v-else>
                                 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-                                    <div class="flex-1"><SmartSelect v-model="beneficiaryCandidateId" :options="beneficiaryCandidateOptions" searchable :loading="beneficiaryLoading" placeholder="Cari NIK atau nama" @search-change="updateBeneficiarySearch" @search="searchBeneficiaries" /></div>
+                                    <div class="flex-1"><SmartSelect v-model="beneficiaryCandidateId" :options="beneficiaryCandidateOptions" option-variant="two-line" searchable :loading="beneficiaryLoading" placeholder="Cari NIK atau nama" @search-change="updateBeneficiarySearch" @search="searchBeneficiaries" /></div>
                                     <AppButton type="button" variant="secondary" icon="person_add" class="min-h-10 w-full sm:w-auto" :disabled="!beneficiaryCandidateId" @click="addBeneficiary">Tambahkan</AppButton>
                                 </div>
                                 <div v-if="memberOptions.length === 0" class="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada pemanfaat.</div>

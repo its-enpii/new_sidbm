@@ -106,7 +106,7 @@ final class TenantUserManagementController
         return Inertia::render('Access/Users/Form', [
             'user' => null,
             'roleOptions' => $roles,
-            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => "{$v->code} - {$v->name}"])->all(),
+            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) $v->code])->all(),
         ]);
     }
 
@@ -176,7 +176,7 @@ final class TenantUserManagementController
                 'member_name' => $memberLink?->member?->person?->full_name,
             ],
             'roleOptions' => $roles,
-            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => "{$v->code} - {$v->name}"])->all(),
+            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) $v->code])->all(),
         ]);
     }
 

@@ -141,7 +141,7 @@ const pdfUrl = computed(() => {
                     <SmartSelect v-model="selectedYear" label="Tahun" :options="yearOptions" @update:model-value="apply" />
                     <SmartSelect v-model="selectedMonth" label="Bulan" :options="monthOptions" @update:model-value="apply" />
                     <SmartSelect v-model="selectedDay" label="Hari / Tanggal" :options="dayOptions" @update:model-value="apply" />
-                    <SmartSelect v-model="selectedVillage" label="Desa" :options="villageOptions" @update:model-value="apply" />
+                    <SmartSelect v-model="selectedVillage" label="Desa" :options="villageOptions" option-variant="two-line" @update:model-value="apply" />
                 </div>
             </AppCard>
 

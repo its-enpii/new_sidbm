@@ -107,7 +107,8 @@ final class LoanFormCommitteeOptionsTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Lending/Loans/Form')
                 ->has('committee_members', 4)
-                ->where('committee_members.0.label', 'Non-Pengurus · ANG-COM')
+                ->where('committee_members.0.label', 'Non-Pengurus')
+                ->where('committee_members.0.meta', '3273010203040099')
             );
     }
 

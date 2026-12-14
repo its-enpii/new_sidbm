@@ -160,7 +160,7 @@ function submit() {
                         <h2 class="font-medium text-primary">Alamat dan Registrasi</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" required :error="form.errors.address" />
-                            <SmartSelect v-model="form.village_id" label="Desa" :options="villages.map((village) => ({ value: village.row_id, label: village.name }))" required :error="form.errors.village_id" searchable />
+                            <SmartSelect v-model="form.village_id" label="Desa" :options="villages.map((village) => ({ value: village.row_id, label: village.name, meta: village.code ?? village.address ?? '' }))" option-variant="two-line" required :error="form.errors.village_id" searchable />
                             <AppDatePicker v-model="form.registered_at" label="Tanggal Terdaftar" :max="today" required :error="form.errors.registered_at" />
                         </div>
                     </section>

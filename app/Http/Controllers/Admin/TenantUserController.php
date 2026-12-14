@@ -79,7 +79,7 @@ final class TenantUserController
             'tenant' => $tenant->only(['row_id', 'code', 'name']),
             'user' => null,
             'roleOptions' => $this->roleOptions($tenant, $workbench),
-            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => "{$v->code} - {$v->name}"])->all(),
+            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) $v->code])->all(),
         ]);
     }
 
@@ -111,7 +111,7 @@ final class TenantUserController
                 'role' => $roles[0] ?? null,
             ],
             'roleOptions' => $this->roleOptions($tenant, $workbench),
-            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => "{$v->code} - {$v->name}"])->all(),
+            'villageOptions' => $villages->map(fn ($v) => ['value' => (int) $v->row_id, 'label' => (string) $v->name, 'meta' => (string) $v->code])->all(),
         ]);
     }
 

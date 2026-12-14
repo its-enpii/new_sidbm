@@ -119,6 +119,7 @@ function submit() {
                                 v-model="form.member_row_id"
                                 label="Anggota Terhubung"
                                 :options="memberOptions"
+                                option-variant="two-line"
                                 searchable
                                 required
                                 clearable
@@ -178,6 +179,7 @@ function submit() {
                                     v-model="form.village_row_id"
                                     label="Pilih Desa Penugasan"
                                     :options="villageOptions"
+                                    option-variant="two-line"
                                     searchable
                                     placeholder="Cari nama atau kode desa..."
                                     :error="form.errors.village_row_id"

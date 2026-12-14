@@ -302,7 +302,7 @@ final class MemberController
 
     private function villages(): array
     {
-        return OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name'])->toArray();
+        return OrganizationUnit::query()->villages()->active()->orderBy('name')->get(['row_id', 'name', 'code'])->toArray();
     }
 
     public function formMember(Member $member): array

@@ -103,7 +103,7 @@ const visibleRows = computed(() => {
 });
 
 function estimatedPopupHeight() {
-    const itemHeight = 36;
+    const itemHeight = props.optionVariant === 'inline' ? 40 : props.optionVariant === 'two-line' ? 56 : 64;
     const optionHeight = Math.min(visibleRows.value.length, 8) * itemHeight;
     const searchHeight = effectiveSearchable.value ? 52 : 0;
     return optionHeight + searchHeight + 16;
@@ -335,7 +335,7 @@ watch(() => props.modelValue, (value) => {
                                         @click="choose(row.option)"
                                     >
                                         <div class="min-w-0 flex-1">
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex min-w-0 items-center gap-2">
                                                 <span class="min-w-0 truncate font-medium" :class="String(row.option[valueKey]) === String(modelValue) ? 'text-primary' : 'text-on-surface'">
                                                     {{ optionTitle(row.option) }}
                                                 </span>
@@ -343,7 +343,7 @@ watch(() => props.modelValue, (value) => {
                                                     {{ row.option.badge }}
                                                 </span>
                                             </div>
-                                            <p v-if="optionMeta(row.option)" class="mt-0.5 text-xs text-on-surface-variant" :class="optionVariant === 'stacked' ? 'line-clamp-2' : 'truncate'">
+                                            <p v-if="optionVariant !== 'inline' && optionMeta(row.option)" class="mt-0.5 min-w-0 text-xs text-on-surface-variant" :class="optionVariant === 'stacked' ? 'line-clamp-2' : 'truncate'">
                                                 {{ optionMeta(row.option) }}
                                             </p>
                                         </div>

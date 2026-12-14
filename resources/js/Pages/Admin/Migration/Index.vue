@@ -409,6 +409,7 @@ const getStepStatusVariant = (status) => {
                                         :options="legacyTenantOptions"
                                         :error="form.errors.legacy_id"
                                         :loading="isLoadingLegacyTenants"
+                                        option-variant="two-line"
                                         hint="Nama kecamatan dicocokkan dengan district_code tenant Next."
                                         searchable
                                         required
@@ -456,6 +457,7 @@ const getStepStatusVariant = (status) => {
                                         v-model="form.tenant_id"
                                         label="Pilih Tenant Next"
                                         :options="manualFallbackTenantOptions"
+                                        option-variant="two-line"
                                         :error="form.errors.tenant_id"
                                         searchable
                                         required
@@ -479,6 +481,7 @@ const getStepStatusVariant = (status) => {
                                             v-model="form.tenant_id"
                                             label="Pilih Tenant Target"
                                             :options="tenantOptions"
+                                            option-variant="two-line"
                                             :error="form.errors.tenant_id"
                                             searchable
                                             required
@@ -491,6 +494,7 @@ const getStepStatusVariant = (status) => {
                                             v-model="form.suffix"
                                             label="ID Lokasi (Suffix Terdeteksi)"
                                             :options="suffixOptions"
+                                            option-variant="two-line"
                                             :error="form.errors.suffix"
                                             searchable
                                             required

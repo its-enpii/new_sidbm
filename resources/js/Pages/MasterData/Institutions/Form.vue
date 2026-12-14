@@ -53,7 +53,8 @@ function submit() {
                             <SmartSelect
                                 v-model="form.parent_row_id"
                                 label="Desa"
-                                :options="villages.map((village) => ({ value: village.row_id, label: village.name }))"
+                                :options="villages.map((village) => ({ value: village.row_id, label: village.name, meta: village.code ?? '' }))"
+                                option-variant="two-line"
                                 required
                                 :error="form.errors.parent_row_id"
                                 searchable

@@ -90,7 +90,8 @@ final class AssetController
             ->get(['row_id', 'name', 'code', 'type'])
             ->map(fn (OrganizationUnit $u): array => [
                 'value' => (int) $u->row_id,
-                'label' => $u->name.($u->code ? " ({$u->code})" : ''),
+                'label' => $u->name,
+                'meta' => (string) ($u->code ?? ''),
             ])
             ->all();
     }

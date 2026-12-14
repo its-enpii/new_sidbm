@@ -223,7 +223,8 @@ final class LoanController
             ->get()
             ->map(fn (Member $member): array => [
                 'value' => $member->row_id,
-                'label' => ($member->person?->full_name ?? '—').' · '.$member->member_number,
+                'label' => $member->person?->full_name ?? '—',
+                'meta' => (string) ($member->person?->national_identity_number ?? ''),
             ])
             ->values();
 
@@ -465,6 +466,7 @@ final class LoanController
                     ->map(fn ($b): array => [
                         'member_row_id' => (int) $b->member_row_id,
                         'name' => (string) ($b->member?->person?->full_name ?? ''),
+                        'nik' => (string) ($b->member?->person?->national_identity_number ?? ''),
                         'url' => route('lending.loans.card.member', ['loan' => $loan->row_id, 'member' => $b->member_row_id]),
                     ])
                     ->values()
@@ -742,22 +744,31 @@ final class LoanController
             'products' => LoanProduct::query()->active()->orderBy('name')->get(['row_id', 'code', 'name', 'default_interest_rate', 'default_term_months', 'minimum_amount', 'maximum_amount', 'borrower_scope'])->toArray(),
             'groups' => Group::query()
                 ->with([
+                    'village:row_id,name,code',
                     'activeOfficers.member.person',
                     'activeMemberships.member.person',
                 ])
                 ->orderBy('name')
                 ->get()
-                ->map(fn (Group $group): array => [
-                    'value' => $group->row_id,
-                    'label' => $group->name,
-                    'chair' => $this->officerOption($group, 'chair'),
-                    'secretary' => $this->officerOption($group, 'secretary'),
-                    'treasurer' => $this->officerOption($group, 'treasurer'),
-                    'members' => $group->activeMemberships->map(fn ($membership): array => [
-                        'value' => $membership->member?->row_id,
-                        'label' => ($membership->member?->person?->full_name ?? '—').' · '.$membership->member?->member_number,
-                    ])->values()->all(),
-                ])->values()->all(),
+                ->map(function (Group $group): array {
+                    $chair = $this->officerOption($group, 'chair');
+                    $villageName = $group->village?->name;
+
+                    return [
+                        'value' => $group->row_id,
+                        'label' => $group->name.' | '.($chair['name'] ?? '-'),
+                        'meta' => $group->code.($villageName ? ' · '.$villageName : ''),
+                        'code' => $group->code,
+                        'chair' => $chair,
+                        'secretary' => $this->officerOption($group, 'secretary'),
+                        'treasurer' => $this->officerOption($group, 'treasurer'),
+                        'members' => $group->activeMemberships->map(fn ($membership): array => [
+                            'value' => $membership->member?->row_id,
+                            'label' => $membership->member?->person?->full_name ?? '—',
+                            'meta' => (string) ($membership->member?->person?->national_identity_number ?? ''),
+                        ])->values()->all(),
+                    ];
+                })->values()->all(),
             'committee_members' => Member::query()
                 ->where('status', 'active')
                 ->with('person')
@@ -766,7 +777,8 @@ final class LoanController
                 ->get()
                 ->map(fn (Member $member): array => [
                     'value' => (int) $member->row_id,
-                    'label' => ($member->person?->full_name ?? '—').' · '.$member->member_number,
+                    'label' => $member->person?->full_name ?? '—',
+                    'meta' => (string) ($member->person?->national_identity_number ?? ''),
                 ])
                 ->values()
                 ->all(),
@@ -986,7 +998,7 @@ final class LoanController
     }
 
     /**
-     * @return list<array{value: int, label: string}>
+     * @return list<array{value: int, label: string, meta: string}>
      */
     private function committeeMemberOptions(Loan $loan): array
     {
@@ -994,7 +1006,8 @@ final class LoanController
             ->filter(fn ($b) => $b->member !== null)
             ->map(fn ($b): array => [
                 'value' => (int) $b->member_row_id,
-                'label' => ($b->member?->person?->full_name ?? '—').' · '.($b->member?->member_number ?? $b->member?->id ?? ''),
+                'label' => $b->member?->person?->full_name ?? '—',
+                'meta' => (string) ($b->member?->person?->national_identity_number ?? ''),
             ])
             ->values()
             ->all();
@@ -1014,7 +1027,8 @@ final class LoanController
             ->filter(fn ($m) => $m->member !== null)
             ->map(fn ($m): array => [
                 'value' => (int) $m->member_row_id,
-                'label' => ($m->member?->person?->full_name ?? '—').' · '.($m->member?->member_number ?? ''),
+                'label' => $m->member?->person?->full_name ?? '—',
+                'meta' => (string) ($m->member?->person?->national_identity_number ?? ''),
             ])
             ->values()
             ->all();
