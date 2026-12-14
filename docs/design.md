@@ -35,8 +35,9 @@ Diambil dari `@theme` di `resources/css/app.css`. Dilarang menulis hex langsung 
 | Aksen | `--color-primary-container` | `#0b3d66` |
 | Bahaya | `--color-error` | `#ba1a1a` |
 
-Pasangan teks/latar wajib ≥ 4.5:1. `--color-on-surface` di putih = 16.4:1.
-`--color-on-surface-variant` di putih = 8.9:1. `--color-primary` di putih = 14.9:1.
+Pasangan teks/latar wajib ≥ 4.5:1. Dihitung dengan rumus kontras WCAG dari token di
+`resources/css/app.css`: `--color-on-surface` di putih = 17.1:1,
+`--color-on-surface-variant` di putih = 9.4:1, dan `--color-primary` di putih = 15.2:1.
 
 ## 4. Tipografi
 
@@ -60,7 +61,8 @@ Ini standar baru setelah owner menilai kontrol terlalu tinggi:
 
 - **Tinggi kontrol tunggal: `h-10` (40px)** untuk `AppInput`, `AppTextarea` (min-h), `SmartSelect`,
   `AppDatePicker`, `AppCurrencyInput`, `AppRadioGroup`, dan seluruh kontrol sejenis.
-  Satu nilai, bukan variasi per komponen. Token: `--control-height: 2.5rem`.
+  Satu nilai, bukan variasi per komponen. Komponen menerapkan kelas `h-10` langsung; token CSS
+  terpisah untuk tinggi kontrol tidak ada.
 - Padding horizontal 12px (`px-3`), radius 8px (`rounded-lg`).
 - Ikon di dalam kontrol 16–18px, jarak ke teks 8px.
 - Celah vertikal antar field: 12px (`space-y-3`); antar kelompok: 20px.

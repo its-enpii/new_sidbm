@@ -12,7 +12,7 @@ Aplikasi mobile **SIDBM Mobile** dirancang sebagai pendamping operasional (*comp
 1. **Kecepatan Operasional Lapangan**: Memfasilitasi petugas penagihan (kolektor/mantri) dan surveyor lapangan dengan aplikasi ringan, responsif, dan siap digunakan langsung di depan nasabah.
 2. **Pemanfaatan Sensor & Hardware Perangkat**: Integrasi langsung dengan printer thermal Bluetooth (58mm/80mm), kamera ponsel dengan geo-tagging GPS, dan kanvas tanda tangan digital.
 3. **Ketahanan di Lapangan (*Offline-First*)**: Mampu mencatat setoran dan data survei di wilayah desa tanpa sinyal internet, lalu melakukan sinkronisasi otomatis ke cloud server begitu terhubung internet.
-4. **Pengambilan Keputusan Cepat (*On-the-Go Approval*)**: Memungkinkan manajer dan pengurus untuk memantau performa harian dan menyetujui (*approve*) proposal pinjaman di mana saja melalui notifikasi push seketika.
+4. **Pengambilan Keputusan Cepat (*On-the-Go Approval*)**: Memungkinkan manajer dan pengurus untuk memantau performa harian dan menyetujui (*approve*) proposal pinjaman di mana saja melalui notifikasi aplikasi (push belum termasuk implementasi saat ini).
 
 ---
 
@@ -28,24 +28,26 @@ Aplikasi mobile **SIDBM Mobile** dirancang sebagai pendamping operasional (*comp
    +------------------------------+------------------------------+
                                   |
                                   | HTTPS RESTful JSON API
-                                  | (Sanctum Auth + Push FCM)
+                                  | (Sanctum Auth)
                                   v
    +-------------------------------------------------------------+
    |              SIDBM MOBILE APP (FLUTTER 3.x)                 |
    |                                                             |
    |  +-------------------------------------------------------+  |
-   |  | Presentation Layer: BLoC / Riverpod + Material 3 UI   |  |
+   |  | Presentation Layer: BLoC (flutter_bloc) + Material 3  |  |
    |  +-------------------------------------------------------+  |
    |  | Domain Layer: Use Cases, Repositories, Entities       |  |
    |  +-------------------------------------------------------+  |
    |  | Data Layer: Dio Client + Interceptors + Outbox Queue  |  |
    |  +-------------------------------------------------------+  |
-   |  | Local Storage: Isar / Drift (SQLite) + SecureStorage  |  |
+   |  | Local Storage: flutter_secure_storage + prefs queue  |  |
    |  +-------------------------------------------------------+  |
    |  | Hardware: Bluetooth Thermal ESC/POS, GPS, Camera, Sign|  |
    |  +-------------------------------------------------------+  |
    +-------------------------------------------------------------+
 ```
+
+Bukti audit: `composer.json` (`laravel/framework ^13.0`), `mobile/pubspec.yaml` (`flutter >=3.16.0`, `flutter_bloc`, `dio`, `flutter_secure_storage`, `shared_preferences`), `mobile/lib/core/network/dio_client.dart` (interceptor), dan `mobile/lib/core/storage/offline_queue_service.dart` (outbox queue). Tidak ada dependensi Firebase/FCM, Riverpod, Isar, atau Drift di source saat snapshot audit ini.
 
 ---
 
@@ -82,7 +84,7 @@ Pemisahan fitur ditentukan secara ketat berdasarkan kenyamanan antarmuka (UX), e
 - [x] **0.2. Middleware Multi-Tenant API (`tenant.api`)**
 - [x] **0.3. Standard API Response & Exception Handler**
 - [x] **0.4. Auth Endpoints API**
-- [x] **0.5. Automated Test Backend API (7 passed)**
+- [x] **0.5. Automated Test Backend API (`MobileAuthApiTest`, 7 test method per snapshot audit)**
 
 ---
 
@@ -100,7 +102,7 @@ Pemisahan fitur ditentukan secara ketat berdasarkan kenyamanan antarmuka (UX), e
 - [x] **2.2. UI Mobile Alur Penagihan (`CollectionListPage` & `PaymentPage`)**
 - [x] **2.3. Integrasi Cetak Struk Printer Thermal Bluetooth (`ThermalPrinterService`)**
 - [x] **2.4. Integrasi WhatsApp Receipt Trigger (`WhatsAppHelper`)**
-- [x] **2.5. Feature Test Otomatis (3 passed, 21 assertions)**
+- [x] **2.5. Feature Test Otomatis (`MobileCollectionApiTest`, 3 test method per snapshot audit)**
 
 ---
 
@@ -109,7 +111,7 @@ Pemisahan fitur ditentukan secara ketat berdasarkan kenyamanan antarmuka (UX), e
 - [x] **3.2. Form Checksheet Verifikasi 5C (`SurveyFormPage`)**
 - [x] **3.3. Integrasi Kamera & Geo-Tagging GPS (`CameraGpsWidget`)**
 - [x] **3.4. Kanvas Tanda Tangan Digital (`SignatureCanvasWidget`)**
-- [x] **3.5. Feature Test Otomatis (`MobileVerificationApiTest` - 4 passed, 32 assertions)**
+- [x] **3.5. Feature Test Otomatis (`MobileVerificationApiTest`, 4 test method per snapshot audit)**
 
 ---
 
@@ -117,7 +119,7 @@ Pemisahan fitur ditentukan secara ketat berdasarkan kenyamanan antarmuka (UX), e
 - [x] **4.1. Backend API Executive Dashboard & Approval (`MobileExecutiveController`)**
 - [x] **4.2. UI Executive Dashboard Ringkas (`ExecutiveDashboardPage`)**
 - [x] **4.3. Quick Action Persetujuan Pinjaman (`ApprovalListPage` & `ApprovalDetailPage`)**
-- [x] **4.4. Feature Test Otomatis (`MobileExecutiveApiTest` - 5 passed, 33 assertions)**
+- [x] **4.4. Feature Test Otomatis (`MobileExecutiveApiTest`, 5 test method per snapshot audit)**
 
 ---
 
