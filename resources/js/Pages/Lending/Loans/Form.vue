@@ -362,7 +362,7 @@ function addBeneficiary() {
                             <div v-if="!selectedGroup" class="rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Pilih kelompok terlebih dahulu.</div>
                             <template v-else>
                                 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-                                    <div class="flex-1"><SmartSelect v-model="beneficiaryCandidateId" label="Cari anggota di luar kelompok" :options="beneficiaryCandidateOptions" searchable :loading="beneficiaryLoading" placeholder="Cari NIK atau nama" @search-change="updateBeneficiarySearch" @search="searchBeneficiaries" /></div>
+                                    <div class="flex-1"><SmartSelect v-model="beneficiaryCandidateId" :options="beneficiaryCandidateOptions" searchable :loading="beneficiaryLoading" placeholder="Cari NIK atau nama" @search-change="updateBeneficiarySearch" @search="searchBeneficiaries" /></div>
                                     <AppButton type="button" variant="secondary" icon="person_add" class="min-h-10 w-full sm:w-auto" :disabled="!beneficiaryCandidateId" @click="addBeneficiary">Tambahkan</AppButton>
                                 </div>
                                 <div v-if="memberOptions.length === 0" class="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-sm text-on-surface-variant">Belum ada pemanfaat.</div>

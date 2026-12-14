@@ -8,6 +8,7 @@ import AppCard from '../../../Components/AppCard.vue';
 import AppCurrencyInput from '../../../Components/AppCurrencyInput.vue';
 import AppEmptyState from '../../../Components/AppEmptyState.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppIconButton from '../../../Components/AppIconButton.vue';
 import AppInput from '../../../Components/AppInput.vue';
@@ -32,6 +33,7 @@ const props = defineProps({
 const { can } = useCan();
 
 const selectedCardMember = ref(null);
+const cardMemberModalOpen = ref(false);
 const cardMemberOptions = computed(() => (props.card_member_urls ?? []).map((entry) => ({
     value: entry.member_row_id,
     member_row_id: entry.member_row_id,
@@ -39,6 +41,7 @@ const cardMemberOptions = computed(() => (props.card_member_urls ?? []).map((ent
 })));
 
 function openCardMember(memberRowId) {
+    cardMemberModalOpen.value = false;
     const target = (props.card_member_urls ?? []).find((entry) => String(entry.member_row_id) === String(memberRowId));
     if (target?.url) {
         window.open(target.url, '_blank', 'noopener');
@@ -770,6 +773,73 @@ const validReturnTo = computed(() => {
 });
 const backUrl = computed(() => validReturnTo.value ?? `/lending/loans?tab=${backTab.value}`);
 
+const headerActions = computed(() => [
+    ...(canCompleteAction.value ? [{
+        key: 'complete',
+        label: 'Validasi Lunas',
+        icon: 'task_alt',
+        variant: 'success',
+        onSelect: openCompleteModal,
+    }] : []),
+    ...(can('loans.view') ? [{
+        key: 'audit',
+        label: 'Riwayat & Audit Parameter',
+        icon: 'history',
+        variant: 'secondary',
+        onSelect: () => { auditHistoryModalOpen.value = true; },
+    }] : []),
+    ...(props.card_url && can('loans.view') ? [{
+        key: 'card',
+        label: 'Kartu Angsuran',
+        icon: 'credit_card',
+        variant: 'secondary',
+        href: props.card_url,
+        target: '_blank',
+    }] : []),
+    ...(props.card_member_urls?.length > 0 && can('loans.view') ? [{
+        key: 'member-card',
+        label: 'Kartu Angsuran per Anggota',
+        icon: 'credit_card',
+        variant: 'secondary',
+        onSelect: () => { cardMemberModalOpen.value = true; },
+    }] : []),
+    ...(canEdit.value ? [{
+        key: 'edit',
+        label: 'Edit Proposal',
+        icon: 'edit',
+        variant: 'secondary',
+        onSelect: openEditModal,
+    }] : []),
+    ...(canDeleteProposal.value ? [{
+        key: 'delete-proposal',
+        label: 'Hapus Proposal',
+        icon: 'delete_outline',
+        variant: 'danger',
+        onSelect: confirmDeleteLoan,
+    }] : []),
+    ...(canReschedule.value ? [{
+        key: 'reschedule',
+        label: 'Reschedule Pinjaman',
+        icon: 'event_repeat',
+        variant: 'secondary',
+        onSelect: openRescheduleModal,
+    }] : []),
+    ...(canCancelReschedule.value ? [{
+        key: 'cancel-reschedule',
+        label: 'Batalkan Reschedule',
+        icon: 'undo',
+        variant: 'danger',
+        onSelect: openCancelRescheduleModal,
+    }] : []),
+    ...(canWriteOff.value ? [{
+        key: 'write-off',
+        label: 'Penghapusan Piutang',
+        icon: 'delete_sweep',
+        variant: 'danger',
+        onSelect: openWriteOffModal,
+    }] : []),
+]);
+
 function getAllocatedAmount(memberRowId) {
     const row = approveForm.beneficiaries.find((entry) => entry.member_row_id === memberRowId);
     return row ? Number(row.allocated_amount || 0) : 0;
@@ -795,28 +865,7 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <AppBadge :tone="statusMeta.tone">{{ statusMeta.label }}</AppBadge>
-                    <AppButton v-if="can('loans.view')" type="button" variant="secondary" icon="history" size="compact" @click="auditHistoryModalOpen = true">Riwayat &amp; Audit Parameter</AppButton>
-                    <a v-if="card_url && can('loans.view')" :href="card_url" target="_blank" rel="noopener">
-                        <AppButton type="button" variant="secondary" icon="credit_card" size="compact">Kartu Angsuran</AppButton>
-                    </a>
-                    <SmartSelect
-                        v-if="card_member_urls.length && can('loans.view')"
-                        v-model="selectedCardMember"
-                        label="Kartu Angsuran per Anggota"
-                        placeholder="Kartu Angsuran per Anggota"
-                        :options="cardMemberOptions"
-                        value-key="member_row_id"
-                        label-key="label"
-                        size="compact"
-                        searchable
-                        @update:model-value="openCardMember"
-                    />
-                    <AppButton v-if="canCompleteAction" variant="success" icon="task_alt" @click="openCompleteModal">Validasi Lunas</AppButton>
-                    <AppButton v-if="canEdit" variant="secondary" icon="edit" @click="openEditModal">Edit Proposal</AppButton>
-                    <AppButton v-if="canDeleteProposal" variant="danger" icon="delete_outline" @click="confirmDeleteLoan">Hapus Proposal</AppButton>
-                    <AppButton v-if="canReschedule" variant="secondary" icon="event_repeat" @click="openRescheduleModal">Reschedule Pinjaman</AppButton>
-                    <AppButton v-if="canCancelReschedule" variant="danger" icon="undo" @click="openCancelRescheduleModal">Batalkan Reschedule</AppButton>
-                    <AppButton v-if="canWriteOff" variant="danger" icon="delete_sweep" @click="openWriteOffModal">Penghapusan Piutang</AppButton>
+                    <AppHeaderActions :items="headerActions" />
                 </div>
             </header>
 
@@ -1167,6 +1216,22 @@ function setAllocatedAmount(memberRowId, value) {
 
                 <template #footer>
                     <AppButton variant="secondary" @click="auditHistoryModalOpen = false">Tutup</AppButton>
+                </template>
+            </AppModal>
+
+            <AppModal v-model="cardMemberModalOpen" title="Kartu Angsuran per Anggota" size="sm">
+                <SmartSelect
+                    v-model="selectedCardMember"
+                    label="Pilih anggota"
+                    placeholder="Cari nama anggota"
+                    :options="cardMemberOptions"
+                    value-key="member_row_id"
+                    label-key="label"
+                    searchable
+                    @update:model-value="openCardMember"
+                />
+                <template #footer>
+                    <AppButton variant="secondary" @click="cardMemberModalOpen = false">Tutup</AppButton>
                 </template>
             </AppModal>
 

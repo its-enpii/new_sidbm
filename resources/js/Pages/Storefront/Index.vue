@@ -6,7 +6,7 @@ import AppButton from '../../Components/AppButton.vue';
 import AppCard from '../../Components/AppCard.vue';
 import AppBadge from '../../Components/AppBadge.vue';
 import AppIcon from '../../Components/AppIcon.vue';
-import AppIconButton from '../../Components/AppIconButton.vue';
+import AppHeaderActions from '../../Components/AppHeaderActions.vue';
 import AppAccordion from '../../Components/AppAccordion.vue';
 import AppRadioGroup from '../../Components/AppRadioGroup.vue';
 import AppInput from '../../Components/AppInput.vue';
@@ -42,6 +42,26 @@ function scrollTo(anchor) {
     }
     document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+const headerActions = computed(() => [
+    {
+        key: 'login',
+        label: 'Mulai sekarang',
+        icon: 'login',
+        variant: 'primary',
+        size: 'compact',
+        href: '/login',
+        class: 'hidden sm:inline-flex',
+    },
+    {
+        key: 'menu',
+        label: mobileOpen.value ? 'Tutup menu navigasi' : 'Buka menu navigasi',
+        icon: mobileOpen.value ? 'close' : 'menu',
+        iconOnly: true,
+        onSelect: () => { mobileOpen.value = !mobileOpen.value; },
+        class: 'lg:hidden',
+    },
+]);
 
 // ── Untuk siapa ────────────────────────────────────────────────────────────
 const audiences = [
@@ -404,45 +424,36 @@ onBeforeUnmount(() => {
                 </Link>
 
                 <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
-                    <AppButton
+                    <a
                         v-for="link in navLinks"
                         :key="link.anchor"
-                        variant="ghost"
-                        size="compact"
+                        :href="`#${link.anchor}`"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
                         @click="scrollTo(link.anchor)"
                     >
                         {{ link.label }}
-                    </AppButton>
+                    </a>
                 </nav>
 
                 <div class="flex items-center gap-2">
                     <Link :href="route('login')" class="hidden text-sm font-medium text-primary hover:text-primary-container sm:inline-flex sm:items-center sm:px-3 sm:py-2.5">
                         Masuk
                     </Link>
-                    <Link :href="route('login')" class="hidden sm:inline-flex">
-                        <AppButton variant="primary" size="compact" icon="login">Mulai sekarang</AppButton>
-                    </Link>
-                    <AppIconButton
-                        class="lg:hidden"
-                        name="menu"
-                        ariaLabel="Buka menu navigasi"
-                        @click="mobileOpen = !mobileOpen"
-                    />
+                    <AppHeaderActions :items="headerActions" />
                 </div>
             </div>
 
             <div v-if="mobileOpen" class="border-t border-outline-variant bg-surface-container-lowest lg:hidden">
                 <div class="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6">
-                    <AppButton
+                    <a
                         v-for="link in navLinks"
                         :key="`m-${link.anchor}`"
-                        variant="ghost"
-                        size="compact"
-                        class="w-full justify-start"
+                        :href="`#${link.anchor}`"
+                        class="block rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
                         @click="scrollTo(link.anchor)"
                     >
                         {{ link.label }}
-                    </AppButton>
+                    </a>
                     <Link :href="route('login')" class="block pt-1 sm:hidden">
                         <AppButton variant="primary" class="w-full" icon="login">Mulai sekarang</AppButton>
                     </Link>

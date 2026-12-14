@@ -508,9 +508,9 @@ function balanceAllocationRemainder(field) {
                                 <tr v-for="(row, idx) in allocationRows" :key="row.member_row_id" class="border-t border-outline-variant">
                                     <td class="px-3 py-3 font-medium text-primary">{{ row.full_name }}</td>
                                     <td class="px-3 py-2 text-right text-on-surface-variant">{{ currency(row.allocated_amount) }}</td>
-                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].principal_paid" placeholder="0" /></td>
-                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].interest_paid" placeholder="0" /></td>
-                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].penalty_paid" placeholder="0" /></td>
+                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].principal_paid" label="Pokok" hide-label placeholder="0" /></td>
+                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].interest_paid" label="Jasa" hide-label placeholder="0" /></td>
+                                    <td class="px-3 py-2"><AppCurrencyInput v-model="allocationRows[idx].penalty_paid" label="Denda" hide-label placeholder="0" /></td>
                                 </tr>
                             </tbody>
                             <tfoot class="border-t-2 border-outline-variant bg-surface-container-low text-xs">
