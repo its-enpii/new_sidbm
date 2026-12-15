@@ -35,9 +35,15 @@ final class LoanNumberFallbackTest extends TestCase
 
     private int $productId;
 
+    private OrganizationUnit $village;
+
     private Group $group;
 
     private Member $member;
+
+    private Group $secondaryGroup;
+
+    private Member $secondaryMember;
 
     private Account $cashAccount;
 
@@ -58,7 +64,7 @@ final class LoanNumberFallbackTest extends TestCase
             'status' => 'active',
         ]);
 
-        $village = OrganizationUnit::query()->create([
+        $this->village = OrganizationUnit::query()->create([
             'id' => 1,
             'code' => 'V001',
             'name' => 'Desa Sukamaju',
@@ -70,7 +76,7 @@ final class LoanNumberFallbackTest extends TestCase
             'code' => 'KLP-01',
             'name' => 'Kelompok Melati',
             'status' => 'active',
-            'organization_unit_row_id' => $village->row_id,
+            'organization_unit_row_id' => $this->village->row_id,
         ]);
 
         $person = Person::query()->create([
@@ -81,8 +87,29 @@ final class LoanNumberFallbackTest extends TestCase
 
         $this->member = Member::query()->create([
             'person_row_id' => $person->row_id,
-            'organization_unit_row_id' => $village->row_id,
+            'organization_unit_row_id' => $this->village->row_id,
             'member_number' => 'MBR-001',
+            'registered_at' => '2026-01-01',
+            'status' => 'active',
+        ]);
+
+        $this->secondaryGroup = Group::query()->create([
+            'code' => 'KLP-02',
+            'name' => 'Kelompok Anggrek',
+            'status' => 'active',
+            'organization_unit_row_id' => $this->village->row_id,
+        ]);
+
+        $secondaryPerson = Person::query()->create([
+            'national_identity_number' => '3507010101900002',
+            'full_name' => 'Rina Kartika',
+            'gender' => 'P',
+        ]);
+
+        $this->secondaryMember = Member::query()->create([
+            'person_row_id' => $secondaryPerson->row_id,
+            'organization_unit_row_id' => $this->village->row_id,
+            'member_number' => 'MBR-002',
             'registered_at' => '2026-01-01',
             'status' => 'active',
         ]);
@@ -126,7 +153,7 @@ final class LoanNumberFallbackTest extends TestCase
     public function test_two_consecutive_disbursements_get_unique_sequential_numbers(): void
     {
         $loan1 = $this->createApprovedLoan();
-        $loan2 = $this->createApprovedLoan();
+        $loan2 = $this->createApprovedLoan($this->secondaryGroup, $this->secondaryMember);
 
         $disbursed1 = app(LoanService::class)->disburse($loan1, [
             'disbursed_at' => '2026-09-10',
@@ -162,7 +189,7 @@ final class LoanNumberFallbackTest extends TestCase
     public function test_duplicate_manual_loan_number_is_rejected_with_validation_exception(): void
     {
         $loan1 = $this->createApprovedLoan();
-        $loan2 = $this->createApprovedLoan();
+        $loan2 = $this->createApprovedLoan($this->secondaryGroup, $this->secondaryMember);
 
         app(LoanService::class)->disburse($loan1, [
             'disbursed_at' => '2026-09-10',
@@ -179,8 +206,11 @@ final class LoanNumberFallbackTest extends TestCase
         ], (int) $this->user->row_id);
     }
 
-    private function createApprovedLoan(): Loan
+    private function createApprovedLoan(?Group $group = null, ?Member $member = null): Loan
     {
+        $group ??= $this->group;
+        $member ??= $this->member;
+
         $loan = Loan::query()->create([
             'legacy_source' => 'group_loan',
             'loan_product_row_id' => $this->productId,
@@ -202,13 +232,13 @@ final class LoanNumberFallbackTest extends TestCase
 
         LoanBorrower::query()->create([
             'loan_row_id' => $loan->row_id,
-            'group_row_id' => $this->group->row_id,
+            'group_row_id' => $group->row_id,
             'member_row_id' => null,
         ]);
 
         LoanBeneficiary::query()->create([
             'loan_row_id' => $loan->row_id,
-            'member_row_id' => $this->member->row_id,
+            'member_row_id' => $member->row_id,
             'allocated_amount' => 5000000,
         ]);
 

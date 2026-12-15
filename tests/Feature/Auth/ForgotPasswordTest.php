@@ -261,7 +261,7 @@ final class ForgotPasswordTest extends TestCase
             'driver' => 'sqlite',
             'host' => 'localhost',
             'port' => 0,
-            'database_name' => database_path('tenant_test.sqlite'),
+            'database_name' => (string) config('database.connections.tenant.database', database_path('tenant_test.sqlite')),
             'credential_reference' => 'test',
             'status' => 'active',
         ]);
