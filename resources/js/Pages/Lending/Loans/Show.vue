@@ -753,8 +753,6 @@ function setAllocatedAmount(memberRowId, value) {
             </nav>
 
             <div v-if="activeTab === 'overview'" class="space-y-6">
-            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <div class="min-w-0 space-y-6">
             <section class="overflow-hidden rounded-2xl shadow-md" :class="heroToneClass">
                 <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
                     <div class="space-y-2">
@@ -1222,10 +1220,12 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
             </AppCard>
 
-            <AppCard
+            <div
                 v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)"
-                class="min-w-0"
+                class="grid grid-cols-1 items-start gap-6"
+                :class="canPrintDocument && availableDocuments.length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_320px]' : 'lg:grid-cols-1'"
             >
+            <AppCard class="min-w-0">
                 <template #header>
                     <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
                 </template>
@@ -1277,6 +1277,29 @@ function setAllocatedAmount(memberRowId, value) {
                 </table>
                 </div>
             </AppCard>
+
+            <aside v-if="canPrintDocument && availableDocuments.length > 0" class="min-w-0">
+                <AppCard>
+                    <template #header>
+                        <h2 class="text-lg font-medium text-primary">Cetak Dokumen</h2>
+                    </template>
+                    <div class="flex flex-col gap-2">
+                        <a
+                            v-for="doc in availableDocuments"
+                            :key="doc.key"
+                            :href="doc.url"
+                            target="_blank"
+                            rel="noopener"
+                            class="block"
+                        >
+                            <AppButton variant="secondary" size="compact" :icon="doc.icon" class="w-full justify-start">
+                                {{ doc.label }}
+                            </AppButton>
+                        </a>
+                    </div>
+                </AppCard>
+            </aside>
+            </div>
             <AppCard v-if="canShowVerifyForm">
                 <template #header>
                     <h2 class="text-lg font-medium text-primary">Form Verifikasi</h2>
