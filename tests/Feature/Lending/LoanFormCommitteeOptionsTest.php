@@ -108,7 +108,34 @@ final class LoanFormCommitteeOptionsTest extends TestCase
                 ->component('Lending/Loans/Form')
                 ->has('committee_members', 4)
                 ->where('committee_members.0.label', 'Non-Pengurus')
-                ->where('committee_members.0.meta', '3273010203040099')
+                ->where('committee_members.0.meta', 'NIK: 3273010203040099')
+            );
+    }
+
+    public function test_create_form_meta_is_empty_when_member_has_no_nik(): void
+    {
+        $person = Person::query()->create([
+            'national_identity_number' => null,
+            'full_name' => 'Tanpa NIK',
+            'gender' => 'L',
+        ]);
+
+        Member::query()->create([
+            'organization_unit_row_id' => 1,
+            'person_row_id' => $person->row_id,
+            'member_number' => 'ZZZ-NONIK',
+            'status' => 'active',
+            'registered_at' => '2026-01-01',
+        ]);
+
+        $response = $this->actingAs($this->user)->get('/lending/loans/create');
+
+        $response->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Lending/Loans/Form')
+                ->has('committee_members', 5)
+                ->where('committee_members.4.label', 'Tanpa NIK')
+                ->where('committee_members.4.meta', '')
             );
     }
 
