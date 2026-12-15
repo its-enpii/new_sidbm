@@ -418,20 +418,21 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
     <Head title="Simulasi Pinjaman" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
-            <!-- Header Section -->
-            <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center rounded-2xl bg-surface-container-low p-5 border border-outline-variant shadow-xs">
+            <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <div class="flex items-center gap-2.5">
-                        <span class="grid size-9 place-items-center rounded-xl bg-primary text-on-primary shadow-xs">
-                            <AppIcon name="calculate" class="text-xl" />
-                        </span>
-                        <h1 class="text-2xl font-medium text-on-surface sm:text-3xl">Simulasi Pinjaman</h1>
-                    </div>
-                    <p class="mt-1.5 text-sm text-on-surface-variant max-w-2xl">
-                        Hitung perkiraan cicilan pinjaman pokok dan bunga/jasa secara mudah dan cepat.
-                    </p>
+                    <p class="text-xs font-medium tracking-[0.18em] text-on-surface-variant">Perencanaan</p>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Simulasi Pinjaman</h1>
+                    <p class="mt-1 text-on-surface-variant">Hitung perkiraan angsuran pokok dan jasa sebelum pengajuan.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <AppButton
+                        :icon="copied ? 'check' : 'content_copy'"
+                        variant="secondary"
+                        size="sm"
+                        @click="copySummary"
+                    >
+                        {{ copied ? 'Tersalin' : 'Salin Ringkasan' }}
+                    </AppButton>
                     <AppButton
                         icon="restart_alt"
                         variant="secondary"
@@ -452,22 +453,11 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                 </div>
             </header>
 
-            <div class="flex justify-end">
-                <AppButton
-                    :icon="copied ? 'check' : 'content_copy'"
-                    variant="secondary"
-                    size="sm"
-                    @click="copySummary"
-                >
-                    {{ copied ? 'Tersalin!' : 'Salin Ringkasan' }}
-                </AppButton>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                 <!-- Left Column: Input Form (5 cols on lg) -->
-                <div class="lg:col-span-5 space-y-5">
+                <div class="lg:col-span-5 min-w-0 space-y-4">
                     <!-- Section 1: Template & Peminjam -->
-                    <AppCard title="Template & Identitas" icon="badge" class="shadow-xs">
+                    <AppCard title="Template & Identitas" icon="badge">
                         <div class="space-y-4">
                             <SmartSelect
                                 v-model="form.selectedProduct"
@@ -486,7 +476,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </AppCard>
 
                     <!-- Section 2: Jumlah Pinjaman & Tenor -->
-                    <AppCard title="Jumlah Pinjaman & Jangka Waktu" icon="payments" class="shadow-xs">
+                    <AppCard title="Jumlah Pinjaman & Jangka Waktu" icon="payments">
                         <div class="space-y-4">
                             <!-- Jumlah Pinjaman -->
                             <div>
@@ -550,7 +540,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </AppCard>
 
                     <!-- Section 3: Skema Jasa & Pembulatan -->
-                    <AppCard title="Skema Bunga & Pembulatan" icon="tune" class="shadow-xs">
+                    <AppCard title="Skema Bunga & Pembulatan" icon="tune">
                         <div class="space-y-4">
                             <!-- Sistem Bunga (Segmented Card Selection) -->
                             <div>
@@ -632,11 +622,11 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </AppCard>
                 </div>
                 <!-- Right Column: KPIs & Schedule Table (7 cols on lg) -->
-                <div class="lg:col-span-7 space-y-5">
+                <div class="lg:col-span-7 min-w-0 space-y-4">
                     <!-- 4 Summary KPI Cards -->
-                    <div class="grid grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-2 gap-3">
                         <!-- Card 1: Pokok Pinjaman -->
-                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
+                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Pokok Pinjaman</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -652,7 +642,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         </div>
 
                         <!-- Card 2: Total Jasa -->
-                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
+                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Total Jasa</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary/15 text-secondary">
@@ -670,7 +660,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         </div>
 
                         <!-- Card 3: Total Pengembalian -->
-                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
+                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Pengembalian</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-tertiary/15 text-tertiary">
@@ -686,7 +676,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         </div>
 
                         <!-- Card 4: Est. Angsuran -->
-                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xs flex flex-col justify-between">
+                        <div class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 flex flex-col justify-between">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="min-w-0 break-words text-xs font-medium uppercase tracking-wider leading-tight text-on-surface-variant">Est. Angsuran</span>
                                 <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -721,10 +711,10 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </div>
 
                     <!-- Amortization Schedule Table Card -->
-                    <AppCard title="Proyeksi Jadwal Angsuran" icon="table_chart" :padded="false" class="shadow-xs overflow-hidden">
+                    <AppCard title="Proyeksi Jadwal Angsuran" icon="table_chart" :padded="false">
                         <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table class="w-full text-left text-xs sm:text-sm">
-                                <thead class="sticky top-0 z-10 border-b border-outline-variant bg-surface-container text-xs font-medium text-on-surface-variant shadow-xs">
+                                <thead class="sticky top-0 z-10 border-b border-outline-variant bg-surface-container text-xs font-medium text-on-surface-variant">
                                     <tr>
                                         <th class="px-3.5 py-3 text-center w-12">Ke</th>
                                         <th class="px-3.5 py-3 min-w-[100px]">Jatuh Tempo</th>
@@ -762,7 +752,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                                         </td>
                                     </tr>
                                 </tbody>
-                                <tfoot class="sticky bottom-0 z-10 border-t-2 border-outline-variant bg-surface-container text-xs font-medium text-on-surface shadow-xs">
+                                <tfoot class="sticky bottom-0 z-10 border-t-2 border-outline-variant bg-surface-container text-xs font-medium text-on-surface">
                                     <tr>
                                         <td colspan="2" class="px-3.5 py-3 text-center uppercase tracking-wider text-on-surface">
                                             TOTAL

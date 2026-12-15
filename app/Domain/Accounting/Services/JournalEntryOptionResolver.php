@@ -358,6 +358,13 @@ final class JournalEntryOptionResolver
             return ['sumber_dana' => [], 'disimpan_ke' => []];
         }
 
+        if ($type === 'angsuran') {
+            return [
+                'sumber_dana' => $this->cashBankAccountOptions(),
+                'disimpan_ke' => $this->filter($this->activePostableAccounts(), $type, 'disimpan_ke'),
+            ];
+        }
+
         return [
             'sumber_dana' => $this->filter($this->activePostableAccounts(), $type, 'sumber_dana'),
             'disimpan_ke' => $this->filter($this->activePostableAccounts(), $type, 'disimpan_ke'),
@@ -389,6 +396,35 @@ final class JournalEntryOptionResolver
             ->where('level', 4)
             ->orderBy('code')
             ->get(['row_id', 'code', 'name', 'account_type']);
+    }
+
+    /**
+     * Akun kas dan bank yang dapat menerima setoran angsuran. Level 4 wajib
+     * diprioritaskan; level kosong diterima untuk data migrasi lama yang belum
+     * membawa metadata level.
+     *
+     * @return array<int, array{value: int, label: string}>
+     */
+    private function cashBankAccountOptions(): array
+    {
+        return Account::on('tenant')
+            ->where('is_active', true)
+            ->where('is_postable', true)
+            ->where(function ($query): void {
+                $query->where('level', 4)->orWhereNull('level');
+            })
+            ->where(function ($query): void {
+                $query->where('code', 'like', '1.1.01%')
+                    ->orWhere('code', 'like', '1.1.02%');
+            })
+            ->orderBy('code')
+            ->get(['row_id', 'code', 'name', 'account_type'])
+            ->map(fn (Account $account): array => [
+                'value' => (int) $account->row_id,
+                'label' => "{$account->code} · {$account->name} ({$account->account_type})",
+            ])
+            ->values()
+            ->all();
     }
 
     /**

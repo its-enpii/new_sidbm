@@ -14,6 +14,7 @@ use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Lending\Services\LoanEligibilityGuard;
 use App\Domain\Lending\Services\LoanService;
 use App\Domain\Lending\Services\Reports\LoanCardService;
+use App\Domain\Lending\Services\Reports\LoanDocumentService;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\OrganizationProfile;
@@ -240,37 +241,41 @@ final class LoanController
     {
         return match ($tab) {
             'proposal' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & ID Pinjaman'],
+                ['key' => 'group', 'label' => 'Kelompok'],
+                ['key' => 'group_address', 'label' => 'Alamat'],
                 ['key' => 'proposed_at', 'label' => 'Tanggal', 'sortable' => true],
-                ['key' => 'proposed_amount', 'label' => 'Nominal Pengajuan', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
+                ['key' => 'proposed_amount', 'label' => 'Nominal', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'tenor', 'label' => 'Tenor'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'verifikasi' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & ID Pinjaman'],
+                ['key' => 'group', 'label' => 'Kelompok'],
+                ['key' => 'group_address', 'label' => 'Alamat'],
                 ['key' => 'proposed_at', 'label' => 'Tanggal', 'sortable' => true],
-                ['key' => 'verification_amount', 'label' => 'Nominal Verifikasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
+                ['key' => 'verification_amount', 'label' => 'Nominal', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'tenor', 'label' => 'Tenor'],
             ],
             'waiting' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & ID Pinjaman'],
+                ['key' => 'group', 'label' => 'Kelompok'],
+                ['key' => 'group_address', 'label' => 'Alamat'],
                 ['key' => 'funded_at', 'label' => 'Tanggal', 'sortable' => true],
-                ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'service_rate', 'label' => 'Jasa & Jangka'],
+                ['key' => 'allocated_amount', 'label' => 'Nominal', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'tenor', 'label' => 'Tenor'],
                 ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
             ],
             'aktif' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & ID Pinjaman'],
+                ['key' => 'group', 'label' => 'Kelompok'],
+                ['key' => 'group_address', 'label' => 'Alamat'],
                 ['key' => 'disbursed_at', 'label' => 'Tanggal', 'sortable' => true],
-                ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'principal_remaining', 'label' => 'Sisa Pokok', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'beneficiaries_count', 'label' => 'Pemanfaat', 'class' => 'text-right'],
+                ['key' => 'allocated_amount', 'label' => 'Nominal', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'tenor', 'label' => 'Tenor'],
             ],
             'lunas' => [
-                ['key' => 'group_name', 'label' => 'Kelompok & ID Pinjaman'],
+                ['key' => 'group', 'label' => 'Kelompok'],
+                ['key' => 'group_address', 'label' => 'Alamat'],
                 ['key' => 'disbursed_at', 'label' => 'Tanggal', 'sortable' => true],
-                ['key' => 'allocated_amount', 'label' => 'Alokasi', 'sortable' => true, 'class' => 'text-right'],
-                ['key' => 'total_interest_paid', 'label' => 'Total Jasa', 'class' => 'text-right'],
+                ['key' => 'allocated_amount', 'label' => 'Nominal', 'sortable' => true, 'class' => 'text-right'],
+                ['key' => 'tenor', 'label' => 'Tenor'],
             ],
             default => [],
         };
@@ -331,11 +336,21 @@ final class LoanController
 
         $group = $loan->borrower?->group;
         $chair = $group?->officers
-            ?->first(fn ($officer): bool => strtolower((string) $officer->position) === 'ketua');
+            ?->first(fn ($officer): bool => in_array(strtolower((string) $officer->position), ['ketua', 'chief', 'chair'], true));
         $serviceRate = $histories->get('draft')?->principal_amount !== null
             ? (float) ($histories->get('draft')?->service_rate_total ?? $loan->service_rate_total ?? $loan->interest_rate ?? 0)
             : (float) ($loan->service_rate_total ?? $loan->interest_rate ?? 0);
         $termMonths = (int) ($histories->get('draft')?->term_months ?? $loan->term_months ?? 0);
+        [$statusLabel, $statusTone] = match ((string) $loan->status) {
+            'draft' => ['Proposal', 'warning'],
+            'verified' => ['Verifikasi', 'primary'],
+            'waiting', 'approved' => ['Menunggu Cair', 'warning'],
+            'active', 'disbursed' => ['Aktif', 'success'],
+            'completed' => ['Lunas', 'primary'],
+            'rescheduled' => ['Reschedule', 'warning'],
+            'written_off' => ['Dihapus', 'error'],
+            default => [(string) $loan->status, 'neutral'],
+        };
 
         return [
             'row_id' => $loan->row_id,
@@ -356,9 +371,14 @@ final class LoanController
             'allocated_amount' => $snapshot('active') ?? $snapshot('disbursed'),
             'service_rate' => round($serviceRate, 2),
             'term_months' => $termMonths,
+            'installment_method' => $loan->installment_method ?? 'flat',
+            'principal_frequency' => $loan->principal_frequency ?? 'monthly',
+            'interest_frequency' => $loan->interest_frequency ?? 'monthly',
             'verifier_name' => $verifier?->changed_by_user_id ? '#'.$verifier->changed_by_user_id : '—',
             'approver_name' => $approver?->changed_by_user_id ? '#'.$approver->changed_by_user_id : '—',
             'status' => $loan->status,
+            'status_label' => $statusLabel,
+            'status_badge_tone' => $statusTone,
             'product' => $loan->product?->only(['row_id', 'code', 'name']),
             'group_name' => $group?->name ?? '—',
             'leader_name' => $chair?->member?->person?->full_name ?? '',
@@ -434,7 +454,7 @@ final class LoanController
         return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Pemanfaat berhasil dihapus dari proposal.');
     }
 
-    public function show(Request $request, Loan $loan): Response
+    public function show(Request $request, Loan $loan, LoanDocumentService $documents): Response
     {
         $returnTo = $request->query('from');
         $returnTo = is_string($returnTo)
@@ -462,6 +482,7 @@ final class LoanController
 
         return Inertia::render('Lending/Loans/Show', [
             'loan' => $this->presentLoanDetail($loan),
+            'available_documents' => $documents->availableDocuments($loan),
             'return_to' => $returnTo,
             'card_url' => $loan->installments->isNotEmpty()
                 ? route('lending.loans.card', ['loan' => $loan->row_id])

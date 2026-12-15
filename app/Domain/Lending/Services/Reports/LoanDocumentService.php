@@ -85,9 +85,9 @@ final class LoanDocumentService
      * @var array<string, list<string>>
      */
     private const STAGE_ALLOWED_STATUS = [
-        'proposal' => ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'],
-        'verification' => ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'],
-        'disbursement' => ['waiting', 'approved', 'active', 'disbursed', 'completed'],
+        'proposal' => ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed', 'rescheduled', 'written_off'],
+        'verification' => ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed', 'rescheduled', 'written_off'],
+        'disbursement' => ['waiting', 'approved', 'active', 'disbursed', 'completed', 'rescheduled', 'written_off'],
         'completion' => ['completed'],
     ];
 

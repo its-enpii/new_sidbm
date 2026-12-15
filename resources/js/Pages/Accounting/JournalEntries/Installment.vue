@@ -78,7 +78,7 @@ watch([() => form.loan_id, availablePeminjam], () => {
     const defaultPeminjam = ketuaMemberRowId == null
         ? null
         : availablePeminjam.value.find((p) => p.value === Number(ketuaMemberRowId));
-    if (defaultPeminjam) form.reference = defaultPeminjam.value;
+    form.reference = defaultPeminjam?.value ?? '';
 }, { immediate: true });
 
 watch(() => form.transaction_date, () => {
@@ -410,7 +410,7 @@ function balanceAllocationRemainder(field) {
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <SmartSelect v-model="form.reference" :options="availablePeminjam" label="Penyetor" :placeholder="form.loan_id ? 'Pilih peminjam' : 'Pilih pinjaman dulu'" :disabled="!form.loan_id" option-variant="two-line" required :error="form.errors.reference" searchable search-placeholder="Cari peminjam..." />
+                        <SmartSelect v-model="form.reference" :options="availablePeminjam" label="Penyetor" :placeholder="!form.loan_id ? 'Pilih pinjaman dulu' : availablePeminjam.length ? 'Pilih penyetor' : 'Kelompok belum memiliki ketua'" :disabled="!form.loan_id || availablePeminjam.length === 0" option-variant="two-line" required :error="form.errors.reference" searchable search-placeholder="Cari peminjam..." />
                         <SmartSelect v-model="form.cash_account_row_id" :options="props.cashAccounts" label="Masuk ke Rekening / Kas" placeholder="Pilih akun kas" required :error="form.errors.cash_account_row_id" />
                     </div>
 
