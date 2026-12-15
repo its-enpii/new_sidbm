@@ -2,11 +2,11 @@
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
-import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
 import AppCurrencyInput from '../../../Components/AppCurrencyInput.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppFilterPill from '../../../Components/AppFilterPill.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppInput from '../../../Components/AppInput.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
@@ -413,6 +413,30 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
         setTimeout(() => { copied.value = false; }, 2000);
     });
 }
+
+const headerActions = computed(() => [
+    ...(can('loans.view') ? [{
+        key: 'pdf',
+        label: 'Unduh PDF',
+        icon: 'picture_as_pdf',
+        variant: 'primary',
+        onSelect: openPdf,
+    }] : []),
+    {
+        key: 'copy',
+        label: copied.value ? 'Tersalin' : 'Salin Ringkasan',
+        icon: copied.value ? 'check' : 'content_copy',
+        variant: 'secondary',
+        onSelect: copySummary,
+    },
+    {
+        key: 'reset',
+        label: 'Reset',
+        icon: 'restart_alt',
+        variant: 'secondary',
+        onSelect: resetForm,
+    },
+]);
 </script>
 <template>
     <Head title="Simulasi Pinjaman" />
@@ -424,38 +448,12 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     <h1 class="mt-1 text-2xl font-medium text-primary">Simulasi Pinjaman</h1>
                     <p class="mt-1 text-on-surface-variant">Hitung perkiraan angsuran pokok dan jasa sebelum pengajuan.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <AppButton
-                        :icon="copied ? 'check' : 'content_copy'"
-                        variant="secondary"
-                        size="sm"
-                        @click="copySummary"
-                    >
-                        {{ copied ? 'Tersalin' : 'Salin Ringkasan' }}
-                    </AppButton>
-                    <AppButton
-                        icon="restart_alt"
-                        variant="secondary"
-                        size="sm"
-                        @click="resetForm"
-                    >
-                        Reset
-                    </AppButton>
-                    <AppButton
-                        v-if="can('loans.view')"
-                        icon="picture_as_pdf"
-                        variant="primary"
-                        size="sm"
-                        @click="openPdf"
-                    >
-                        Unduh PDF
-                    </AppButton>
-                </div>
+                <AppHeaderActions :items="headerActions" />
             </header>
 
-            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-                <!-- Left Column: Input Form (5 cols on lg) -->
-                <div class="lg:col-span-5 min-w-0 space-y-4">
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                <!-- Left Column: Input Form -->
+                <div class="space-y-4">
                     <!-- Section 1: Template & Peminjam -->
                     <AppCard title="Template & Identitas" icon="badge">
                         <div class="space-y-4">
@@ -621,8 +619,8 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                         </div>
                     </AppCard>
                 </div>
-                <!-- Right Column: KPIs & Schedule Table (7 cols on lg) -->
-                <div class="lg:col-span-7 min-w-0 space-y-4">
+                <!-- Right Column: KPIs & Schedule Table -->
+                <div class="space-y-4">
                     <!-- 4 Summary KPI Cards -->
                     <div class="grid grid-cols-2 gap-3">
                         <!-- Card 1: Pokok Pinjaman -->
@@ -637,7 +635,6 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                                 <p class="text-lg font-medium text-on-surface tabular-nums">
                                     {{ money(simulationResult.summary.principal_amount) }}
                                 </p>
-                                <p class="text-[11px] text-on-surface-variant mt-0.5">Pinjaman awal</p>
                             </div>
                         </div>
 
@@ -711,7 +708,7 @@ Est. Angsuran/Bln: ${money(s.estimated_monthly)}`;
                     </div>
 
                     <!-- Amortization Schedule Table Card -->
-                    <AppCard title="Proyeksi Jadwal Angsuran" icon="table_chart" :padded="false">
+                    <AppCard title="Proyeksi Jadwal Angsuran" icon="table_chart">
                         <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table class="w-full text-left text-xs sm:text-sm">
                                 <thead class="sticky top-0 z-10 border-b border-outline-variant bg-surface-container text-xs font-medium text-on-surface-variant">
