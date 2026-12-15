@@ -340,7 +340,7 @@ final class GroupController
         return [
             'value' => $member->row_id,
             'label' => $name ?? '—',
-            'meta' => (string) ($nik ?? ''),
+            'meta' => $nik ? 'NIK: '.$nik : '',
             'member_number' => $member->member_number,
             'name' => $name,
             'nik' => $nik,

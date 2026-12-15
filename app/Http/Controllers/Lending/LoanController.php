@@ -226,7 +226,8 @@ final class LoanController
             ->map(fn (Member $member): array => [
                 'value' => $member->row_id,
                 'label' => $member->person?->full_name ?? '—',
-                'meta' => (string) ($member->person?->national_identity_number ?? ''),
+                'meta' => $member->person?->national_identity_number ? 'NIK: '.$member->person->national_identity_number : '',
+                'nik' => (string) ($member->person?->national_identity_number ?? ''),
             ])
             ->values();
 
@@ -775,7 +776,8 @@ final class LoanController
                         'members' => $group->activeMemberships->map(fn ($membership): array => [
                             'value' => $membership->member?->row_id,
                             'label' => $membership->member?->person?->full_name ?? '—',
-                            'meta' => (string) ($membership->member?->person?->national_identity_number ?? ''),
+                            'meta' => $membership->member?->person?->national_identity_number ? 'NIK: '.$membership->member->person->national_identity_number : '',
+                            'nik' => (string) ($membership->member?->person?->national_identity_number ?? ''),
                         ])->values()->all(),
                     ];
                 })->values()->all(),
@@ -788,7 +790,8 @@ final class LoanController
                 ->map(fn (Member $member): array => [
                     'value' => (int) $member->row_id,
                     'label' => $member->person?->full_name ?? '—',
-                    'meta' => (string) ($member->person?->national_identity_number ?? ''),
+                    'meta' => $member->person?->national_identity_number ? 'NIK: '.$member->person->national_identity_number : '',
+                    'nik' => (string) ($member->person?->national_identity_number ?? ''),
                 ])
                 ->values()
                 ->all(),
@@ -1017,7 +1020,8 @@ final class LoanController
             ->map(fn ($b): array => [
                 'value' => (int) $b->member_row_id,
                 'label' => $b->member?->person?->full_name ?? '—',
-                'meta' => (string) ($b->member?->person?->national_identity_number ?? ''),
+                'meta' => $b->member?->person?->national_identity_number ? 'NIK: '.$b->member->person->national_identity_number : '',
+                'nik' => (string) ($b->member?->person?->national_identity_number ?? ''),
             ])
             ->values()
             ->all();
@@ -1038,7 +1042,8 @@ final class LoanController
             ->map(fn ($m): array => [
                 'value' => (int) $m->member_row_id,
                 'label' => $m->member?->person?->full_name ?? '—',
-                'meta' => (string) ($m->member?->person?->national_identity_number ?? ''),
+                'meta' => $m->member?->person?->national_identity_number ? 'NIK: '.$m->member->person->national_identity_number : '',
+                'nik' => (string) ($m->member?->person?->national_identity_number ?? ''),
             ])
             ->values()
             ->all();
