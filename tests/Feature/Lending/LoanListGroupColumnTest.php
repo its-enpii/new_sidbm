@@ -113,9 +113,12 @@ final class LoanListGroupColumnTest extends TestCase
             $columns = $method->invoke($controller, $tab);
             $keys = array_column($columns, 'key');
 
-            $this->assertContains('group_name', $keys, "tab {$tab} kehilangan kolom Kelompok");
+            $this->assertContains('group', $keys, "tab {$tab} kehilangan kolom Kelompok");
             $this->assertNotContains('loan_number', $keys, "tab {$tab} menampilkan nomor SPK sebagai ID Pinjaman");
-            $index = array_search('group_name', $keys, true);
+            $this->assertNotContains('row_id', $keys, "tab {$tab} menampilkan ID Pinjaman sebagai kolom terpisah");
+            $this->assertNotContains('group_name', $keys, "tab {$tab} menampilkan kolom kelompok terpisah");
+            $index = array_search('group', $keys, true);
+            $this->assertNotFalse($index, "tab {$tab} tidak memakai kolom gabungan Kelompok");
             $this->assertSame('Kelompok', $columns[$index]['label'], "tab {$tab} label kolom kelompok salah");
         }
     }

@@ -231,10 +231,14 @@ final class LoanDocumentTest extends TestCase
         $activeDocs = $service->availableDocuments($activeLoan);
         self::assertCount(38, $activeDocs);
 
-        // rescheduled → tidak ada (karena tidak masuk dalam STAGE_ALLOWED_STATUS)
+        // rescheduled → semua 38 (proposal s.d. aktif tetap bisa dicetak)
         $rescheduledLoan = $this->seedLoan('rescheduled');
         $rescheduledDocs = $service->availableDocuments($rescheduledLoan);
-        self::assertCount(0, $rescheduledDocs);
+        self::assertCount(38, $rescheduledDocs);
+        $rescheduledStages = array_unique(array_column($rescheduledDocs, 'stage'));
+        self::assertContains('proposal', $rescheduledStages);
+        self::assertContains('verification', $rescheduledStages);
+        self::assertContains('disbursement', $rescheduledStages);
     }
 
     public function test_payload_contains_blade_render_shape(): void

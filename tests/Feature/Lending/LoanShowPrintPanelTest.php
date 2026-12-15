@@ -96,7 +96,7 @@ final class LoanShowPrintPanelTest extends TestCase
         $source = (string) file_get_contents(resource_path('js/Pages/Lending/Loans/Show.vue'));
 
         self::assertStringContainsString("v-if=\"['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)\"", $source);
-        self::assertStringContainsString('lg:grid-cols-[1fr_320px]', $source);
+        self::assertStringContainsString('lg:grid-cols-[minmax(0,1fr)_320px]', $source);
         self::assertStringContainsString('v-if="canPrintDocument && availableDocuments.length > 0"', $source);
         self::assertStringContainsString('v-for="doc in availableDocuments"', $source);
         self::assertStringNotContainsString("key: 'documents'", $source);
