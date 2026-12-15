@@ -26,6 +26,7 @@ const props = defineProps({
     disbursementAccounts: { type: Array, default: () => [] },
     today: { type: String, required: true },
     return_to: { type: String, default: null },
+    available_documents: { type: Array, default: () => [] },
 });
 
 const { can } = useCan();
@@ -448,75 +449,10 @@ const canCancelReschedule = computed(() =>
 const canDisburseAction = computed(() => can('loans.disburse'));
 const canPrintDocument = computed(() => can('loans.view'));
 
-// Stage → status loan (harus sinkron dengan LoanDocumentService::STAGE_ALLOWED_STATUS di backend).
-const STAGE_PROPOSAL = ['draft', 'verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'];
-const STAGE_VERIFICATION = ['verified', 'waiting', 'approved', 'active', 'disbursed', 'completed'];
-const STAGE_DISBURSEMENT = ['waiting', 'approved', 'active', 'disbursed', 'completed'];
-const STAGE_COMPLETION = ['completed'];
-
-const LOAN_DOCUMENTS = [
-    { key: 'cover_proposal',               label: 'Cover Proposal',                stage: 'proposal',     icon: 'auto_stories' },
-    { key: 'pengajuan_kredit',             label: 'Surat Pengajuan Kredit',         stage: 'proposal',     icon: 'mail' },
-    { key: 'profil_kelompok',              label: 'Profil Kelompok',                stage: 'proposal',     icon: 'groups' },
-    { key: 'susunan_pengurus',             label: 'Susunan Pengurus Kelompok',      stage: 'proposal',     icon: 'badge' },
-    { key: 'daftar_pemanfaat',             label: 'Daftar Pemanfaat & Alokasi',     stage: 'proposal',     icon: 'list_alt' },
-    { key: 'pernyataan_tanggung_renteng',  label: 'Pernyataan Tanggung Renteng',    stage: 'proposal',     icon: 'handshake' },
-    { key: 'check',                        label: 'Checklist Proposal',             stage: 'proposal',     icon: 'checklist' },
-    { key: 'anggota',                      label: 'Daftar Anggota Kelompok',        stage: 'proposal',     icon: 'people' },
-    { key: 'ktp',                          label: 'Cetak KTP Pemanfaat',           stage: 'proposal',     icon: 'badge' },
-    { key: 'catatan_bimbingan',            label: 'Catatan Bimbingan Kelompok',    stage: 'proposal',     icon: 'support_agent' },
-    { key: 'rekomendasi_kredit',           label: 'Surat Rekomendasi Kredit',       stage: 'verification', icon: 'verified' },
-    { key: 'ba_musyawarah',                label: 'Berita Acara Musyawarah',        stage: 'verification', icon: 'groups' },
-    { key: 'surat_verifikasi',             label: 'Surat Undangan Verifikasi',      stage: 'verification', icon: 'mark_email_read' },
-    { key: 'surat_kelayakan',              label: 'Surat Kelayakan Piutang',        stage: 'verification', icon: 'verified_user' },
-    { key: 'form_verifikasi',              label: 'Form Verifikasi Kelompok',       stage: 'verification', icon: 'assignment' },
-    { key: 'form_verifikasi_anggota',      label: 'Form Verifikasi Anggota',        stage: 'verification', icon: 'assignment_ind' },
-    { key: 'daftar_hadir_verifikasi',     label: 'Daftar Hadir Verifikasi',       stage: 'verification', icon: 'event_available' },
-    { key: 'cover_pencairan',              label: 'Cover Pencairan',                stage: 'disbursement', icon: 'auto_stories' },
-    { key: 'spk',                          label: 'Surat Perjanjian Kredit (SPK)',  stage: 'disbursement', icon: 'gavel' },
-    { key: 'berita_acara_pencairan',       label: 'Berita Acara Pencairan',         stage: 'disbursement', icon: 'fact_check' },
-    { key: 'ba_pendanaan',                 label: 'BA Rapat Pendanaan',             stage: 'disbursement', icon: 'fact_check' },
-    { key: 'rencana_angsuran',             label: 'Rencana Angsuran',               stage: 'disbursement', icon: 'calendar_month' },
-    { key: 'kartu_angsuran_anggota',       label: 'Kartu Angsuran per Anggota',     stage: 'disbursement', icon: 'credit_card' },
-    { key: 'pemberitahuan_desa',           label: 'Pemberitahuan ke Desa',          stage: 'disbursement', icon: 'campaign' },
-    { key: 'peserta_asuransi',             label: 'Daftar Peserta Asuransi',        stage: 'disbursement', icon: 'health_and_safety' },
-    { key: 'tanda_terima',                 label: 'Tanda Terima Dana',              stage: 'disbursement', icon: 'task_alt' },
-    { key: 'kuitansi_pencairan',           label: 'Kuitansi Pencairan',             stage: 'disbursement', icon: 'receipt_long' },
-    { key: 'kuitansi_anggota',             label: 'Kuitansi per Anggota',           stage: 'disbursement', icon: 'receipt' },
-    { key: 'tagihan',                      label: 'Surat Tagihan',                  stage: 'disbursement', icon: 'request_quote' },
-    { key: 'surat_ahli_waris',             label: 'Surat Pernyataan Ahli Waris',    stage: 'disbursement', icon: 'family_restroom' },
-    { key: 'surat_kuasa',                  label: 'Surat Kuasa SPK',                stage: 'disbursement', icon: 'assignment_late' },
-    { key: 'tanggung_renteng_kematian',    label: 'Surat Pernyataan TR Kematian',   stage: 'disbursement', icon: 'volunteer_activism' },
-    { key: 'iptw',                         label: 'Daftar Penerima IPTW',          stage: 'disbursement', icon: 'savings' },
-    { key: 'rekening_koran',               label: 'Rekening Koran Pinjaman',       stage: 'disbursement', icon: 'account_balance' },
-    { key: 'pernyataan_peminjam',          label: 'Surat Pengakuan Utang Peminjam','stage': 'disbursement', icon: 'history_edu' },
-    { key: 'daftar_hadir_pencairan',       label: 'Daftar Hadir Pencairan',        stage: 'disbursement', icon: 'event_available' },
-    { key: 'keterangan_lunas',             label: 'Surat Keterangan Lunas',        stage: 'completion',   icon: 'task_alt' },
-];
-
-
-const activeTab = ref('overview');
-
-const detailTabs = computed(() => [
-    { key: 'overview', label: 'Ringkasan', icon: 'dashboard' },
-]);
-
-const availableDocuments = computed(() => {
-    const status = props.loan.status;
-    const stageAllowed = (stage) => {
-        if (stage === 'proposal') return STAGE_PROPOSAL.includes(status);
-        if (stage === 'verification') return STAGE_VERIFICATION.includes(status);
-        if (stage === 'disbursement') return STAGE_DISBURSEMENT.includes(status);
-        if (stage === 'completion') return STAGE_COMPLETION.includes(status);
-        return false;
-    };
-    return LOAN_DOCUMENTS
-        .filter((d) => stageAllowed(d.stage))
-        .map((d) => ({
-            ...d,
-            url: `/lending/loans/${props.loan.row_id}/documents/${d.key}`,
-        }));
-});
+const availableDocuments = computed(() => (props.available_documents ?? []).map((doc) => ({
+    ...doc,
+    url: `/lending/loans/${props.loan.row_id}/documents/${doc.key}`,
+})));
 
 const canCommitteeSave = computed(() => can('loans.manage'));
 const canShowVerifyForm = computed(() => can('loans.verify') && props.loan.status === 'draft');
@@ -817,6 +753,8 @@ function setAllocatedAmount(memberRowId, value) {
             </nav>
 
             <div v-if="activeTab === 'overview'" class="space-y-6">
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <div class="min-w-0 space-y-6">
             <section class="overflow-hidden rounded-2xl shadow-md" :class="heroToneClass">
                 <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
                     <div class="space-y-2">
@@ -1284,88 +1222,61 @@ function setAllocatedAmount(memberRowId, value) {
                 </div>
             </AppCard>
 
-            <div
+            <AppCard
                 v-if="['active', 'disbursed', 'completed', 'written_off', 'rescheduled'].includes(status)"
-                class="grid grid-cols-1 gap-6"
-                :class="canPrintDocument && availableDocuments.length > 0 ? 'lg:grid-cols-[1fr_320px]' : 'lg:grid-cols-1'"
+                class="min-w-0"
             >
-                <AppCard class="min-w-0">
-                    <template #header>
-                        <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
-                    </template>
-                    <div class="overflow-x-auto">
-                    <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
-                    <table class="w-full text-left text-sm">
-                        <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
-                            <tr>
-                                <th class="py-3 pr-4">Tanggal Pembayaran</th>
-                                <th class="py-3 px-4 text-right">Pokok</th>
-                                <th class="py-3 px-4 text-right">Jasa</th>
-                                <th class="py-3 px-4 text-right">Sum Pokok</th>
-                                <th class="py-3 px-4 text-right">Sum Jasa</th>
-                                <th class="py-3 px-4 text-right">Tunggakan Pokok</th>
-                                <th class="py-3 pl-4 text-right">Tunggakan Jasa</th>
-                                <th class="py-3 pl-4 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-outline-variant">
-                            <tr v-if="paymentRows.length === 0">
-                                <td colspan="8" class="px-3 py-10 text-center">
-                                    <p class="font-medium text-on-surface">Belum ada pembayaran</p>
-                                    <p class="mt-1 text-sm text-on-surface-variant">Pembayaran angsuran akan muncul di sini setelah dicatat.</p>
-                                </td>
-                            </tr>
-                            <tr v-for="(row, idx) in paymentRows" :key="idx">
-                                <td class="py-3 pr-4 text-on-surface-variant">{{ formatDate(row.paid_at) }}</td>
-                                <td class="py-3 px-4 text-right text-primary">{{ currency(row.pokok) }}</td>
-                                <td class="py-3 px-4 text-right text-primary">{{ currency(row.jasa) }}</td>
-                                <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(row.sum_pokok) }}</td>
-                                <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(row.sum_jasa) }}</td>
-                                <td class="py-3 px-4 text-right text-error">{{ currency(row.tunggakan_pokok) }}</td>
-                                <td class="py-3 pl-4 text-right text-error">{{ currency(row.tunggakan_jasa) }}</td>
-                                <td class="py-3 pl-4 text-right">
-                                    <div class="flex gap-1 justify-end">
-                                        <a :href="paymentReceiptUrl(row)" target="_blank" rel="noopener">
-                                            <AppButton variant="ghost" size="compact" icon="receipt" icon-only aria-label="Cetak kuitansi pembayaran" />
-                                        </a>
-                                        <a v-if="paymentCardMemberUrl(row)" :href="paymentCardMemberUrl(row)" target="_blank" rel="noopener">
-                                            <AppButton variant="ghost" size="compact" icon="badge" icon-only aria-label="Cetak kartu angsuran anggota" />
-                                        </a>
-                                        <a v-if="card_url" :href="card_url" target="_blank" rel="noopener">
-                                            <AppButton variant="ghost" size="compact" icon="credit_card" icon-only aria-label="Cetak kartu angsuran kelompok" />
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    </div>
-                </AppCard>
-
-                <aside v-if="canPrintDocument && availableDocuments.length > 0" class="min-w-0">
-                    <AppCard>
-                        <template #header>
-                            <h2 class="text-lg font-medium text-primary">Cetak Dokumen</h2>
-                            <p class="text-sm text-on-surface-variant">Dokumen pinjaman tersedia untuk dicetak.</p>
-                        </template>
-                        <div class="flex flex-col gap-2">
-                            <a
-                                v-for="doc in availableDocuments"
-                                :key="doc.key"
-                                :href="doc.url"
-                                target="_blank"
-                                rel="noopener"
-                                class="block"
-                            >
-                                <AppButton variant="secondary" size="compact" :icon="doc.icon" class="w-full justify-start">
-                                    {{ doc.label }}
-                                </AppButton>
-                            </a>
-                        </div>
-                    </AppCard>
-                </aside>
-            </div>
-
+                <template #header>
+                    <h2 class="text-lg font-medium text-primary">Tabel Pembayaran</h2>
+                </template>
+                <div class="overflow-x-auto">
+                <!-- component-first: tabel laporan multi-header colspan — belum bisa dimigrasikan ke SmartDataTable tanpa mengubah tampilan. Laporan ini WAJIB sesuai format akuntansi. -->
+                <table class="w-full text-left text-sm">
+                    <thead class="text-xs font-medium uppercase tracking-widest text-on-surface-variant">
+                        <tr>
+                            <th class="py-3 pr-4">Tanggal Pembayaran</th>
+                            <th class="py-3 px-4 text-right">Pokok</th>
+                            <th class="py-3 px-4 text-right">Jasa</th>
+                            <th class="py-3 px-4 text-right">Sum Pokok</th>
+                            <th class="py-3 px-4 text-right">Sum Jasa</th>
+                            <th class="py-3 px-4 text-right">Tunggakan Pokok</th>
+                            <th class="py-3 pl-4 text-right">Tunggakan Jasa</th>
+                            <th class="py-3 pl-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant">
+                        <tr v-if="paymentRows.length === 0">
+                            <td colspan="8" class="px-3 py-10 text-center">
+                                <p class="font-medium text-on-surface">Belum ada pembayaran</p>
+                                <p class="mt-1 text-sm text-on-surface-variant">Pembayaran angsuran akan muncul di sini setelah dicatat.</p>
+                            </td>
+                        </tr>
+                        <tr v-for="(row, idx) in paymentRows" :key="idx">
+                            <td class="py-3 pr-4 text-on-surface-variant">{{ formatDate(row.paid_at) }}</td>
+                            <td class="py-3 px-4 text-right text-primary">{{ currency(row.pokok) }}</td>
+                            <td class="py-3 px-4 text-right text-primary">{{ currency(row.jasa) }}</td>
+                            <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(row.sum_pokok) }}</td>
+                            <td class="py-3 px-4 text-right text-on-surface-variant">{{ currency(row.sum_jasa) }}</td>
+                            <td class="py-3 px-4 text-right text-error">{{ currency(row.tunggakan_pokok) }}</td>
+                            <td class="py-3 pl-4 text-right text-error">{{ currency(row.tunggakan_jasa) }}</td>
+                            <td class="py-3 pl-4 text-right">
+                                <div class="flex gap-1 justify-end">
+                                    <a :href="paymentReceiptUrl(row)" target="_blank" rel="noopener">
+                                        <AppButton variant="ghost" size="compact" icon="receipt" icon-only aria-label="Cetak kuitansi pembayaran" />
+                                    </a>
+                                    <a v-if="paymentCardMemberUrl(row)" :href="paymentCardMemberUrl(row)" target="_blank" rel="noopener">
+                                        <AppButton variant="ghost" size="compact" icon="badge" icon-only aria-label="Cetak kartu angsuran anggota" />
+                                    </a>
+                                    <a v-if="card_url" :href="card_url" target="_blank" rel="noopener">
+                                        <AppButton variant="ghost" size="compact" icon="credit_card" icon-only aria-label="Cetak kartu angsuran kelompok" />
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+            </AppCard>
             <AppCard v-if="canShowVerifyForm">
                 <template #header>
                     <h2 class="text-lg font-medium text-primary">Form Verifikasi</h2>

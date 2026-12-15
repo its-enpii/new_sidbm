@@ -17,7 +17,7 @@ const props = defineProps({
     account_options: { type: Array, required: true },
     monthLabels: { type: Object, required: true },
     filters: { type: Object, required: true },
-    error: { type: String, default: null },
+    notice: { type: String, default: null },
 });
 
 const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -105,7 +105,7 @@ function onAccountChange() {
                         </div>
                     </template>
                 </ReportPeriodFilter>
-                <p v-if="error" class="text-sm text-error">{{ error }}</p>
+                <p v-if="notice" class="rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">{{ notice }}</p>
             </AppCard>
 
             <AppCard v-if="!account" class="p-8 text-center text-on-surface-variant">

@@ -379,12 +379,15 @@ final class ReportController
         [$year, $month] = $this->period($request, defaultMonth: (int) date('n'));
         $day = $this->optionalDay($request);
         $accountId = (int) $request->query('account', 0);
+        $accountOptions = $this->generalLedgerAccountOptions();
+        $validAccountIds = array_map(static fn (array $option): int => (int) $option['row_id'], $accountOptions);
 
-        if ($accountId <= 0) {
+        if ($accountId <= 0 || ! in_array($accountId, $validAccountIds, true)) {
             return Inertia::render('Accounting/Reports/GeneralLedger', [
-                ...$this->generalLedgerEmpty($year, $month),
+                ...$this->generalLedgerEmpty($year, $month, $accountOptions),
                 'monthLabels' => $this->monthLabels(),
                 'filters' => ['year' => $year, 'month' => $month ?? 'all', 'day' => $day, 'account' => null],
+                'notice' => $accountId > 0 ? 'Akun tidak tersedia untuk periode ini. Pilih akun lain.' : null,
             ]);
         }
 
@@ -392,10 +395,10 @@ final class ReportController
             $payload = $this->generalLedger->build($year, $month, $accountId, $day);
         } catch (InvalidArgumentException $e) {
             return Inertia::render('Accounting/Reports/GeneralLedger', [
-                ...$this->generalLedgerEmpty($year, $month),
-                'error' => $e->getMessage(),
+                ...$this->generalLedgerEmpty($year, $month, $accountOptions),
                 'monthLabels' => $this->monthLabels(),
-                'filters' => ['year' => $year, 'month' => $month ?? 'all', 'day' => $day, 'account' => $accountId],
+                'filters' => ['year' => $year, 'month' => $month ?? 'all', 'day' => $day, 'account' => null],
+                'notice' => $e->getMessage(),
             ]);
         }
 
@@ -714,20 +717,9 @@ final class ReportController
     /**
      * @return array<string, mixed>
      */
-    private function generalLedgerEmpty(int $year, ?int $month): array
+    private function generalLedgerEmpty(int $year, ?int $month, ?array $options = null): array
     {
-        $options = Account::query()
-            ->where('is_postable', true)
-            ->where('is_active', true)
-            ->orderBy('code')
-            ->get(['row_id', 'code', 'name'])
-            ->map(fn ($a) => [
-                'row_id' => (int) $a->row_id,
-                'code' => (string) $a->code,
-                'name' => (string) $a->name,
-                'label' => $a->code.' · '.$a->name,
-            ])
-            ->all();
+        $options ??= $this->generalLedgerAccountOptions();
 
         $balances = app(AccountBalanceQuery::class);
         $period = $balances->resolvePeriod($year, $month);
@@ -758,6 +750,27 @@ final class ReportController
             ],
             'account_options' => $options,
         ];
+    }
+
+    /**
+     * @return array<int, array{row_id: int, code: string, name: string, label: string}>
+     */
+    private function generalLedgerAccountOptions(): array
+    {
+        return Account::query()
+            ->where('is_postable', true)
+            ->where('is_active', true)
+            ->where('code', '!=', AccountBalanceQuery::CURRENT_EARNINGS_CODE)
+            ->orderBy('code')
+            ->get(['row_id', 'code', 'name'])
+            ->map(fn (Account $account): array => [
+                'row_id' => (int) $account->row_id,
+                'code' => (string) $account->code,
+                'name' => (string) $account->name,
+                'label' => $account->code.' · '.$account->name,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

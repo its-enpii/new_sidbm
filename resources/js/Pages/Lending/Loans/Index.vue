@@ -4,13 +4,10 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppIconButton from '../../../Components/AppIconButton.vue';
 import AppInput from '../../../Components/AppInput.vue';
-import AppModal from '../../../Components/AppModal.vue';
 import AppTabs from '../../../Components/AppTabs.vue';
-import SmartSelect from '../../../Components/SmartSelect.vue';
 import SmartDataTable from '../../../Components/SmartDataTable.vue';
 import LoanKanbanBoard from '../../../Components/LoanKanbanBoard.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
@@ -56,40 +53,6 @@ const tabs = [
     { key: 'lunas', label: 'Lunas' },
 ];
 
-const pdfModalOpen = ref(false);
-const pdfForm = ref({
-    tab: 'all_active',
-    start_date: '',
-    end_date: '',
-});
-
-const pdfTabOptions = [
-    { value: 'all_active', label: 'Pinjaman Terkini (Proposal, Verifikasi, Waiting & Aktif)' },
-    { value: 'proposal', label: 'Proposal (Pengajuan Baru)' },
-    { value: 'verifikasi', label: 'Terverifikasi (Pemeriksaan)' },
-    { value: 'waiting', label: 'Menunggu Pencairan' },
-    { value: 'aktif', label: 'Aktif (Sedang Berjalan)' },
-    { value: 'lunas', label: 'Lunas / Selesai' },
-    { value: 'all', label: 'Semua Status Pinjaman' },
-];
-
-function openPdfModal() {
-    pdfForm.value.tab = props.tab || 'all_active';
-    pdfModalOpen.value = true;
-}
-
-function submitPdfPrint() {
-    const params = new URLSearchParams();
-    if (pdfForm.value.tab) params.append('tab', pdfForm.value.tab);
-    if (pdfForm.value.start_date) params.append('start_date', pdfForm.value.start_date);
-    if (pdfForm.value.end_date) params.append('end_date', pdfForm.value.end_date);
-    if (props.search) params.append('search', props.search);
-
-    const url = `/lending/loans/pdf?${params.toString()}`;
-    window.open(url, '_blank');
-    pdfModalOpen.value = false;
-}
-
 function switchTab(tabKey) {
     router.get('/lending/loans', { tab: tabKey, view: props.view }, { preserveState: false });
 }
@@ -132,6 +95,19 @@ function formatCurrency(value) {
 
 function formatServiceRate(value) {
     return `${Number(value ?? 0).toFixed(2)}%`;
+}
+
+function tenorLabel(row) {
+    const months = Number(row.term_months || 0);
+    if (!months) return '—';
+    if (row.principal_frequency === 'weekly') return `${months * 4} minggu`;
+    if (row.principal_frequency === 'biweekly') return `${months * 2} minggu`;
+    return `${months} bulan`;
+}
+
+function tenorMethodLabel(row) {
+    const method = { flat: 'Flat', annuity: 'Anuitas', effective: 'Efektif', declining: 'Efektif' }[row.installment_method] || row.installment_method || 'Flat';
+    return `${method} · jasa ${formatServiceRate(row.service_rate)}`;
 }
 
 function formatDate(value) {
@@ -180,15 +156,6 @@ const emptyMessages = {
                                     <AppIcon :name="view === 'kanban' ? 'table_chart' : 'view_kanban'" class="text-lg text-on-surface-variant" />
                                     {{ view === 'kanban' ? 'Tampilan Tabel' : 'Tampilan Kanban' }}
                                 </button>
-                                <button
-                                    v-if="can('loans.view')"
-                                    type="button"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
-                                    @click="actionsOpen = false; openPdfModal()"
-                                >
-                                    <AppIcon name="print" class="text-lg text-on-surface-variant" />
-                                    Cetak PDF
-                                </button>
                             </div>
                         </Transition>
                     </div>
@@ -223,6 +190,7 @@ const emptyMessages = {
                         :pagination="loans"
                         :url="`/lending/loans?tab=${tab}`"
                         :row-href="rowHref"
+                        :show-actions="tab === 'proposal'"
                         :search="search"
                         :per-page="perPage"
                         :sort="sort"
@@ -232,14 +200,25 @@ const emptyMessages = {
                         :empty-title="emptyMessages[tab]?.title || 'Belum ada data pinjaman'"
                         :empty-description="emptyMessages[tab]?.description || 'Tidak ditemukan data pinjaman untuk status ini.'"
                     >
-                        <template #cell-row_id="{ row }">
-                            <span class="font-medium text-primary tabular-nums">{{ `#${row.row_id}` }}</span>
+                        <template #cell-group="{ row }">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="font-medium text-primary">{{ row.group_name }}</p>
+                                    <span v-if="row.leader_name" class="text-on-surface-variant">| {{ row.leader_name }}</span>
+                                    <AppBadge :tone="row.status_badge_tone">{{ row.status_label }}</AppBadge>
+                                </div>
+                                <p class="mt-0.5 text-xs text-on-surface-variant tabular-nums">Loan ID #{{ row.id ?? row.row_id }}</p>
+                            </div>
                         </template>
 
-                        <template #cell-group_name="{ row }">
+                        <template #cell-group_address="{ row }">
+                            <p class="max-w-[16rem] text-sm text-on-surface-variant">{{ row.group_address || '—' }}</p>
+                        </template>
+
+                        <template #cell-tenor="{ row }">
                             <div>
-                                <p class="font-medium text-primary">{{ row.group_name }}</p>
-                                <p v-if="row.leader_name" class="text-xs text-on-surface-variant">Ketua: {{ row.leader_name }}</p>
+                                <p class="font-medium text-primary">{{ tenorLabel(row) }}</p>
+                                <p class="mt-0.5 text-xs text-on-surface-variant">{{ tenorMethodLabel(row) }}</p>
                             </div>
                         </template>
 
@@ -300,7 +279,7 @@ const emptyMessages = {
                         </template>
 
                         <template #cell-status="{ row }">
-                            <AppBadge :variant="row.status_badge_variant">{{ row.status_label }}</AppBadge>
+                            <AppBadge :tone="row.status_badge_tone">{{ row.status_label }}</AppBadge>
                         </template>
 
                         <template #actions="{ row }">
@@ -321,26 +300,5 @@ const emptyMessages = {
             </AppCard>
         </div>
 
-        <!-- Modal Cetak PDF -->
-        <AppModal v-model="pdfModalOpen" title="Cetak Laporan Daftar Pinjaman (PDF)" size="md">
-            <div class="space-y-4">
-                <SmartSelect
-                    v-model="pdfForm.tab"
-                    label="Status Pinjaman"
-                    :options="pdfTabOptions"
-                    required
-                />
-
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <AppDatePicker v-model="pdfForm.start_date" label="Dari Tanggal Pengajuan" hint="Kosongkan untuk dari awal." clearable />
-                    <AppDatePicker v-model="pdfForm.end_date" label="Sampai Tanggal" hint="Kosongkan untuk sampai sekarang." clearable />
-                </div>
-            </div>
-
-            <template #footer>
-                <AppButton variant="secondary" @click="pdfModalOpen = false">Batal</AppButton>
-                <AppButton variant="primary" icon="picture_as_pdf" @click="submitPdfPrint">Cetak / Buka PDF</AppButton>
-            </template>
-        </AppModal>
     </AuthenticatedLayout>
 </template>

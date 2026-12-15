@@ -155,17 +155,17 @@ function monthMeta(month) {
 
             <AppDatePicker v-model="selectedYear" mode="year" label="Tahun" />
 
-            <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-6 xl:grid-cols-12">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 xl:grid-cols-12">
                 <AppButton
                     v-for="m in 12"
                     :key="m"
                     type="button"
                     :variant="m === month ? 'primary' : 'secondary'"
-                    class="!min-h-0 !flex-col !items-start !gap-0 !rounded-xl !px-2 !py-3 !text-left"
+                    class="!h-auto !min-h-[4.75rem] !flex-col !items-start !justify-start !gap-1 !rounded-xl !px-4 !py-3 !text-left normal-case"
                     @click="selectMonth(m)"
                 >
-                    <span class="text-xs font-medium uppercase tracking-wide opacity-80">{{ monthLabels[m]?.slice(0, 3) }}</span>
-                    <span class="mt-1 text-sm font-medium">
+                    <span class="w-full text-xs font-medium tracking-wide opacity-80">{{ monthLabels[m]?.slice(0, 3) }}</span>
+                    <span class="w-full truncate text-sm font-medium tabular-nums">
                         {{ monthMeta(m).line_count > 0 ? formatMoney(monthMeta(m).surplus) : '—' }}
                     </span>
                 </AppButton>

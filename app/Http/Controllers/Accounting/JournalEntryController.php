@@ -417,7 +417,6 @@ final class JournalEntryController
             })
             ->where('m.tenant_id', $tenantId)
             ->whereIn('m.row_id', $memberIdSet)
-            ->where('m.status', 'active')
             ->whereNull('m.deleted_at')
             ->get(['m.row_id', 'p.full_name', 'p.national_identity_number']);
 
