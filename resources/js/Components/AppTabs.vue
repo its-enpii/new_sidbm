@@ -92,10 +92,10 @@ function tabClass(item) {
             @click="!item.disabled && $emit('update:modelValue', item.key)"
         >
             <AppIcon v-if="item.icon" :name="item.icon" class="shrink-0 text-lg" />
-            <span class="truncate">{{ item.label }}</span>
+            <span class="min-w-0 truncate">{{ item.label }}</span>
             <span
                 v-if="item.badge !== undefined && item.badge !== null"
-                class="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-error/15 px-1.5 text-[10px] font-medium leading-4 text-error"
+                class="ml-auto inline-flex min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-error/15 px-1.5 text-[10px] font-medium leading-4 text-error"
             >{{ item.badge }}</span>
         </button>
     </nav>

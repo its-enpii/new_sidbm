@@ -1,12 +1,11 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
-import AppIcon from '../../../Components/AppIcon.vue';
-import AppIconButton from '../../../Components/AppIconButton.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import AppInput from '../../../Components/AppInput.vue';
 import AppModal from '../../../Components/AppModal.vue';
 import AppTabs from '../../../Components/AppTabs.vue';
@@ -102,22 +101,31 @@ function refreshBoard() {
     router.get('/lending/loans', { tab: props.tab, view: 'kanban' }, { preserveState: false, preserveScroll: true });
 }
 
-const actionsOpen = ref(false);
-const actionsRef = ref(null);
+const headerActions = computed(() => [
+    ...(can('loans.propose') ? [{
+        key: 'create',
+        label: 'Ajukan Pinjaman',
+        icon: 'add',
+        variant: 'primary',
+        href: '/lending/loans/create',
+    }] : []),
+    {
+        key: 'view',
+        label: props.view === 'kanban' ? 'Tampilan Tabel' : 'Tampilan Kanban',
+        icon: props.view === 'kanban' ? 'table_chart' : 'view_kanban',
+        variant: 'secondary',
+        onSelect: () => switchView(props.view === 'kanban' ? 'table' : 'kanban'),
+    },
+    ...(can('loans.view') ? [{
+        key: 'pdf',
+        label: 'Cetak PDF',
+        icon: 'print',
+        variant: 'secondary',
+        onSelect: openPdfModal,
+    }] : []),
+]);
 
-function toggleActions() {
-    actionsOpen.value = ! actionsOpen.value;
-}
-
-function handleClickOutside(event) {
-    if (! actionsOpen.value) return;
-    const path = event.composedPath ? event.composedPath() : [];
-    if (actionsRef.value && (actionsRef.value.contains(event.target) || path.includes(actionsRef.value))) return;
-    actionsOpen.value = false;
-}
-
-onMounted(() => document.addEventListener('click', handleClickOutside));
-onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
+const hasRowActions = computed(() => props.loans.data?.some((row) => row.status === 'draft' && (can('loans.manage') || can('loans.propose'))) ?? false);
 
 const moneyFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 
@@ -159,40 +167,7 @@ const emptyMessages = {
                     <h1 class="text-2xl font-medium text-primary">Tahapan Perguliran</h1>
                     <p class="mt-1 text-on-surface-variant">Pantau pergerakan pinjaman dari pengajuan hingga pelunasan.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <Link v-if="can('loans.propose')" href="/lending/loans/create"><AppButton icon="add">Ajukan Pinjaman</AppButton></Link>
-                    <div ref="actionsRef" class="relative" @click.stop>
-                        <AppIconButton name="more_vert" aria-label="Aksi lainnya" @click="toggleActions" />
-                        <Transition
-                            enter-active-class="transition duration-150 ease-out"
-                            enter-from-class="transform scale-95 opacity-0 -translate-y-1"
-                            enter-to-class="transform scale-100 opacity-100 translate-y-0"
-                            leave-active-class="transition duration-100 ease-in"
-                            leave-from-class="transform scale-100 opacity-100 translate-y-0"
-                            leave-to-class="transform scale-95 opacity-0 -translate-y-1"
-                        >
-                            <div v-if="actionsOpen" class="absolute right-0 top-12 z-50 w-56 rounded-xl border border-outline-variant bg-surface p-2 shadow-2xl" @click.stop>
-                                <button
-                                    type="button"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
-                                    @click="actionsOpen = false; switchView(view === 'kanban' ? 'table' : 'kanban')"
-                                >
-                                    <AppIcon :name="view === 'kanban' ? 'table_chart' : 'view_kanban'" class="text-lg text-on-surface-variant" />
-                                    {{ view === 'kanban' ? 'Tampilan Tabel' : 'Tampilan Kanban' }}
-                                </button>
-                                <button
-                                    v-if="can('loans.view')"
-                                    type="button"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
-                                    @click="actionsOpen = false; openPdfModal()"
-                                >
-                                    <AppIcon name="print" class="text-lg text-on-surface-variant" />
-                                    Cetak PDF
-                                </button>
-                            </div>
-                        </Transition>
-                    </div>
-                </div>
+                <AppHeaderActions :items="headerActions" />
             </header>
 
             <div v-if="view === 'table'" class="border-b border-outline-variant">
@@ -223,6 +198,7 @@ const emptyMessages = {
                         :pagination="loans"
                         :url="`/lending/loans?tab=${tab}`"
                         :row-href="rowHref"
+                        :show-actions="hasRowActions"
                         :search="search"
                         :per-page="perPage"
                         :sort="sort"
@@ -232,14 +208,10 @@ const emptyMessages = {
                         :empty-title="emptyMessages[tab]?.title || 'Belum ada data pinjaman'"
                         :empty-description="emptyMessages[tab]?.description || 'Tidak ditemukan data pinjaman untuk status ini.'"
                     >
-                        <template #cell-row_id="{ row }">
-                            <span class="font-medium text-primary tabular-nums">{{ `#${row.row_id}` }}</span>
-                        </template>
-
                         <template #cell-group_name="{ row }">
                             <div>
                                 <p class="font-medium text-primary">{{ row.group_name }}</p>
-                                <p v-if="row.leader_name" class="text-xs text-on-surface-variant">Ketua: {{ row.leader_name }}</p>
+                                <p class="text-xs tabular-nums text-on-surface-variant">#{{ row.row_id }}<span v-if="row.leader_name"> · Ketua: {{ row.leader_name }}</span></p>
                             </div>
                         </template>
 
@@ -332,8 +304,8 @@ const emptyMessages = {
                 />
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <AppDatePicker v-model="pdfForm.start_date" label="Dari Tanggal Pengajuan" hint="Kosongkan untuk dari awal." clearable />
-                    <AppDatePicker v-model="pdfForm.end_date" label="Sampai Tanggal" hint="Kosongkan untuk sampai sekarang." clearable />
+                    <AppDatePicker v-model="pdfForm.start_date" label="Dari Tanggal Pengajuan" clearable />
+                    <AppDatePicker v-model="pdfForm.end_date" label="Sampai Tanggal" clearable />
                 </div>
             </div>
 

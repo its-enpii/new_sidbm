@@ -1,8 +1,9 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
-import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import CsvImportExport from '../../../Components/CsvImportExport.vue';
 import SmartDataTable from '../../../Components/SmartDataTable.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
@@ -26,6 +27,21 @@ const columns = [
 const rowHref = (row) => `/master-data/institutions/${row.row_id}`;
 
 const csvColumns = ['nama', 'desa', 'nomor_identitas', 'pimpinan', 'penanggungjawab', 'alamat', 'no_hp', 'status'];
+const csvActions = ref(null);
+
+function exportCsv() {
+    csvActions.value?.exportCsv();
+}
+
+function openCsvImport() {
+    csvActions.value?.openImport();
+}
+
+const headerActions = computed(() => can('institutions.manage') ? [
+    { key: 'create', label: 'Tambah Lembaga', icon: 'add', variant: 'primary', href: '/master-data/institutions/create' },
+    { key: 'export', label: 'Export CSV', icon: 'download', onSelect: exportCsv },
+    { key: 'import', label: 'Import CSV', icon: 'upload', onSelect: openCsvImport },
+] : []);
 </script>
 
 <template>
@@ -37,17 +53,18 @@ const csvColumns = ['nama', 'desa', 'nomor_identitas', 'pimpinan', 'penanggungja
                     <h1 class="text-2xl font-medium text-primary">Lembaga Lain</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola lembaga penerima layanan di luar anggota dan kelompok.</p>
                 </div>
-                <div v-if="can('institutions.manage')" class="flex flex-wrap items-center gap-2">
-                    <CsvImportExport
-                        export-url="/master-data/institutions/export"
-                        import-url="/master-data/institutions/import"
-                        :columns="csvColumns"
-                        title="Impor Lembaga Lain"
-                        hint="nomor_identitas wajib & unik. status: aktif/nonaktif. Duplikat nomor identitas dilewati."
-                    />
-                    <Link href="/master-data/institutions/create"><AppButton icon="add">Tambah Lembaga</AppButton></Link>
-                </div>
+                <AppHeaderActions v-if="can('institutions.manage')" :items="headerActions" />
             </header>
+            <div class="hidden">
+                <CsvImportExport
+                    ref="csvActions"
+                    export-url="/master-data/institutions/export"
+                    import-url="/master-data/institutions/import"
+                    :columns="csvColumns"
+                    title="Impor Lembaga Lain"
+                    hint="nomor_identitas wajib & unik. status: aktif/nonaktif. Duplikat nomor identitas dilewati."
+                />
+            </div>
             <AppCard :padded="false">
                 <div class="p-6">
                     <SmartDataTable

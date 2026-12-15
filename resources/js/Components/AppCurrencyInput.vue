@@ -32,7 +32,7 @@ function normalizeMinus(value) {
     return value.replace(/^[\u2212\u2013\u2014]/, '-');
 }
 
-function formatCurrency(val) {
+function formatCurrency(val, preserveNegative = false) {
     if (val === null || val === undefined || val === '') return '';
 
     let str = normalizeMinus(String(val).trim());
@@ -73,7 +73,7 @@ function formatCurrency(val) {
     // Bersihkan: decPart — hanya digit (koma tambahan diabaikan — user error).
     const decDigits = decPartRaw.replace(/\D/g, '');
 
-    if (intDigits === '' && decDigits === '') return '';
+    if (intDigits === '' && decDigits === '') return preserveNegative && isNegative ? '-' : '';
 
     const formattedInt = intDigits
         ? Number(intDigits).toLocaleString('id-ID')
@@ -153,7 +153,7 @@ function onInput(event) {
     const isTypingDecimal = props.allowDecimal && (raw.endsWith(',') || raw.endsWith('.'));
     const isNegative = raw.trimStart().startsWith('-');
 
-    let formatted = formatCurrency(raw);
+    let formatted = formatCurrency(raw, true);
 
     if (isTypingDecimal && !formatted.includes(',')) {
         formatted = formatted || (isNegative ? '-' : '');
