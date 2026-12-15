@@ -1,11 +1,9 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { Head } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
-import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppIcon from '../../../Components/AppIcon.vue';
-import AppIconButton from '../../../Components/AppIconButton.vue';
+import AppHeaderActions from '../../../Components/AppHeaderActions.vue';
 import CsvImportExport from '../../../Components/CsvImportExport.vue';
 import SmartDataTable from '../../../Components/SmartDataTable.vue';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
@@ -31,33 +29,21 @@ const rowHref = (row) => `/master-data/members/${row.row_id}`;
 const csvColumns = ['nik', 'nama', 'jenis_kelamin', 'alamat', 'desa', 'no_hp', 'status'];
 const statusLabels = { active: 'Aktif', exited: 'Keluar', deceased: 'Meninggal' };
 
-const actionsOpen = ref(false);
-const actionsRef = ref(null);
 const csvActions = ref(null);
 
-function toggleActions() {
-    actionsOpen.value = ! actionsOpen.value;
-}
-
 function exportCsv() {
-    actionsOpen.value = false;
     csvActions.value?.exportCsv();
 }
 
 function openCsvImport() {
-    actionsOpen.value = false;
     csvActions.value?.openImport();
 }
 
-function handleClickOutside(event) {
-    if (! actionsOpen.value) return;
-    const path = event.composedPath ? event.composedPath() : [];
-    if (actionsRef.value && (actionsRef.value.contains(event.target) || path.includes(actionsRef.value))) return;
-    actionsOpen.value = false;
-}
-
-onMounted(() => document.addEventListener('click', handleClickOutside));
-onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
+const headerActions = computed(() => can('members.manage') ? [
+    { key: 'create', label: 'Tambah Anggota', icon: 'add', variant: 'primary', href: '/master-data/members/create' },
+    { key: 'export', label: 'Export CSV', icon: 'download', onSelect: exportCsv },
+    { key: 'import', label: 'Import CSV', icon: 'upload', onSelect: openCsvImport },
+] : []);
 </script>
 
 <template>
@@ -69,39 +55,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                     <h1 class="text-2xl font-medium text-primary">Anggota</h1>
                     <p class="mt-1 text-on-surface-variant">Kelola data anggota tenant.</p>
                 </div>
-                <div v-if="can('members.manage')" class="flex items-center gap-2">
-                    <Link href="/master-data/members/create"><AppButton icon="add">Tambah Anggota</AppButton></Link>
-                    <div ref="actionsRef" class="relative" @click.stop>
-                        <AppIconButton name="more_vert" aria-label="Aksi lainnya" @click="toggleActions" />
-                        <Transition
-                            enter-active-class="transition duration-150 ease-out"
-                            enter-from-class="transform scale-95 opacity-0 -translate-y-1"
-                            enter-to-class="transform scale-100 opacity-100 translate-y-0"
-                            leave-active-class="transition duration-100 ease-in"
-                            leave-from-class="transform scale-100 opacity-100 translate-y-0"
-                            leave-to-class="transform scale-95 opacity-0 -translate-y-1"
-                        >
-                            <div v-if="actionsOpen" class="absolute right-0 top-12 z-50 w-56 rounded-xl border border-outline-variant bg-surface p-2 shadow-2xl" @click.stop>
-                                <button
-                                    type="button"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
-                                    @click="exportCsv"
-                                >
-                                    <AppIcon name="download" class="text-lg text-on-surface-variant" />
-                                    Export CSV
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-container-low"
-                                    @click="openCsvImport"
-                                >
-                                    <AppIcon name="upload" class="text-lg text-on-surface-variant" />
-                                    Import CSV
-                                </button>
-                            </div>
-                        </Transition>
-                    </div>
-                </div>
+                <AppHeaderActions v-if="can('members.manage')" :items="headerActions" />
             </header>
             <div class="hidden">
                 <CsvImportExport

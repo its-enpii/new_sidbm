@@ -60,13 +60,13 @@ const syncing = ref(false);
 
 const columns = computed(() => [
     { key: 'selected', label: 'Pilih', class: 'text-center' },
-    { key: 'journal_number', label: 'No / ID' },
-    { key: 'transaction_date', label: 'Tanggal' },
-    { key: 'source_type', label: 'Sumber' },
+    { key: 'journal_number', label: 'No / ID & Tanggal' },
+    { key: 'source_type', label: 'Sumber & Status' },
     { key: 'description', label: 'Uraian' },
     { key: 'amount', label: 'Nominal', class: 'text-right' },
-    { key: 'status', label: 'Status', class: 'text-center' },
 ]);
+
+const rowHref = (row) => row.can_edit ? `/accounting/journals/${row.row_id}/edit` : null;
 
 // Multi-select state
 const selectedRowIds = ref([]);
@@ -292,9 +292,9 @@ function printSelectedDocuments() {
 
             <AppCard>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <AppDatePicker v-model="from" mode="day" label="Dari tanggal" />
-                    <AppDatePicker v-model="to" mode="day" label="Sampai tanggal" />
-                    <SmartSelect v-model="source" label="Sumber jurnal" :options="sourceOptions" />
+                    <AppDatePicker v-model="from" mode="day" label="Dari tanggal" hide-label placeholder="Dari tanggal" />
+                    <AppDatePicker v-model="to" mode="day" label="Sampai tanggal" hide-label placeholder="Sampai tanggal" />
+                    <SmartSelect v-model="source" label="Sumber jurnal" hide-label placeholder="Semua sumber" :options="sourceOptions" />
                     <AppInput
                         v-model="q"
                         icon="search"
@@ -355,6 +355,7 @@ function printSelectedDocuments() {
                         :columns="columns"
                         :pagination="pagination"
                         url="/accounting/journals"
+                        :row-href="rowHref"
                         :search="q"
                         search-placeholder="Cari jurnal..."
                         search-label="Cari jurnal"
@@ -370,13 +371,15 @@ function printSelectedDocuments() {
                         </template>
                         <template #cell-journal_number="{ row }">
                             <span class="font-medium text-primary">{{ row.journal_number }}</span>
-                            <span class="block text-[11px] text-on-surface-variant">#{{ row.id }}</span>
-                        </template>
-                        <template #cell-transaction_date="{ row }">
-                            <span class="text-xs text-on-surface-variant">{{ formatDate(row.transaction_date) }}</span>
+                            <span class="block text-[11px] text-on-surface-variant">#{{ row.id }} · {{ formatDate(row.transaction_date) }}</span>
                         </template>
                         <template #cell-source_type="{ row }">
                             <span class="text-xs font-medium text-primary">{{ sourceLabel(row.source_type) }}</span>
+                            <span class="mt-1 block">
+                                <AppBadge v-if="row.is_reversal" tone="warning">Transaksi Pembatalan</AppBadge>
+                                <AppBadge v-else-if="row.already_reversed" tone="error">Dibatalkan</AppBadge>
+                                <AppBadge v-else tone="success">Tercatat</AppBadge>
+                            </span>
                         </template>
                         <template #cell-description="{ row }">
                             <p class="font-medium text-primary">{{ row.description || '—' }}</p>
@@ -389,11 +392,6 @@ function printSelectedDocuments() {
                         </template>
                         <template #cell-amount="{ row }">
                             <span class="font-mono text-sm font-medium text-primary">{{ formatMoney(row.amount) }}</span>
-                        </template>
-                        <template #cell-status="{ row }">
-                            <AppBadge v-if="row.is_reversal" tone="warning">Transaksi Pembatalan</AppBadge>
-                            <AppBadge v-else-if="row.already_reversed" tone="error">Dibatalkan</AppBadge>
-                            <AppBadge v-else tone="success">Tercatat</AppBadge>
                         </template>
                         <template #actions="{ row }">
                             <div class="inline-flex items-center gap-1">

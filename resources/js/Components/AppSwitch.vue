@@ -42,7 +42,7 @@ const switchId = props.id || useId();
         >
             <span class="flex min-w-0 items-center gap-3">
                 <AppIcon v-if="icon" :name="icon" class="shrink-0 text-xl text-outline" />
-                <span class="truncate text-sm font-medium text-primary">{{ model ? (description || 'Aktif') : (description || 'Nonaktif') }}</span>
+                <span class="min-w-0 truncate text-sm font-medium text-primary">{{ model ? (description || 'Aktif') : (description || 'Nonaktif') }}</span>
             </span>
             <span class="relative inline-flex shrink-0">
                 <input :id="switchId" v-model="model" type="checkbox" role="switch" class="peer sr-only" :aria-label="label || undefined" :disabled="disabled">
@@ -56,14 +56,14 @@ const switchId = props.id || useId();
     <label
         v-else
         :for="switchId"
-        class="flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 transition-all duration-150 active:scale-[0.99] focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/10"
+        class="flex h-10 cursor-pointer items-center justify-between gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 transition-all duration-150 active:scale-[0.99] focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/10"
         :class="disabled && 'cursor-not-allowed opacity-60 active:scale-100'"
     >
-        <span class="flex items-center gap-3">
+        <span class="flex min-w-0 items-center gap-3">
             <AppIcon v-if="icon" :name="icon" class="text-xl text-outline" />
-            <span>
-                <span v-if="label && !hideLabel" class="block text-sm font-medium text-primary">{{ label }}</span>
-                <span v-if="description" class="mt-0.5 block text-xs text-on-surface-variant">{{ description }}</span>
+            <span class="min-w-0">
+                <span v-if="label && !hideLabel" class="block truncate text-sm font-medium text-primary">{{ label }}</span>
+                <span v-if="description" class="block truncate text-xs text-on-surface-variant">{{ description }}</span>
             </span>
         </span>
         <span class="relative inline-flex shrink-0">

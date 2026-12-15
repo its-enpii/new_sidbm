@@ -6,6 +6,7 @@ const model = defineModel({ type: String, default: '' });
 const props = defineProps({
     id: { type: String, default: null },
     label: { type: String, default: '' },
+    hideLabel: { type: Boolean, default: false },
     placeholder: { type: String, default: null },
     error: { type: String, default: null },
     hint: { type: String, default: null },

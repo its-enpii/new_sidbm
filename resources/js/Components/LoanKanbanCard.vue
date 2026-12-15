@@ -1,10 +1,10 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import AppBadge from './AppBadge.vue';
 import AppButton from './AppButton.vue';
 import { useMoney } from '../composables/useMoney';
 
-defineProps({
+const props = defineProps({
     loan: { type: Object, required: true },
     stageLabel: { type: String, required: true },
     actions: { type: Array, default: () => [] },
@@ -13,12 +13,22 @@ defineProps({
 defineEmits(['action']);
 
 const { money } = useMoney();
+
+function openDetail(event) {
+    if (event?.target?.closest?.('a, button, input, select, textarea, [data-row-click-ignore]')) return;
+    router.visit(`/lending/loans/${props.loan.row_id}`);
+}
 </script>
 
 <template>
     <article
         draggable="true"
         class="cursor-grab rounded-xl border border-outline-variant bg-surface-container-lowest p-4 transition hover:border-primary"
+        tabindex="0"
+        role="link"
+        @click="openDetail"
+        @keydown.enter.prevent="openDetail"
+        @keydown.space.prevent="openDetail"
     >
         <div class="flex items-start justify-between gap-2">
             <div>
@@ -33,10 +43,7 @@ const { money } = useMoney();
         </p>
         <p class="text-xs text-on-surface-variant">{{ (loan.beneficiaries ?? []).length }} pemanfaat</p>
 
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-            <Link :href="`/lending/loans/${loan.row_id}`">
-                <AppButton variant="ghost" size="compact" icon="visibility">Detail</AppButton>
-            </Link>
+        <div v-if="actions.length" class="mt-3 flex flex-wrap items-center gap-2">
             <AppButton
                 v-for="action in actions"
                 :key="action.key"
