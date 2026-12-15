@@ -1152,9 +1152,9 @@ final class LoanService
     }
 
     /**
-     * Settle one beneficiary's remaining principal without changing the group loan status.
-     * The schema does not have a dedicated beneficiary status column, so full per-member
-     * installment tracking is used as the durable "lunas" state.
+     * Settle one beneficiary's remaining principal, apply it to the group schedule, and
+     * complete the loan once every beneficiary has been settled. The schema does not have
+     * a dedicated beneficiary status column, so full per-member tracking is the durable state.
      */
     public function settleBeneficiary(Loan $loan, LoanBeneficiary $beneficiary, array $data, int $userId): Loan
     {
@@ -1240,6 +1240,8 @@ final class LoanService
                 (int) $posted->row_id,
                 $settledAt,
             );
+            $this->applyBeneficiarySettlementToSchedule($loan, $remaining, $settledAt);
+            $this->completeLoanIfAllBeneficiariesSettled($loan, $settledAt, $userId);
 
             return $loan->fresh(['installments', 'beneficiaries', 'product']);
         });
@@ -1256,6 +1258,97 @@ final class LoanService
             'penalty_paid' => 0,
             'journal_entry_row_id' => $journalEntryRowId,
             'recorded_at' => $settledAt,
+        ]);
+    }
+
+    private function applyBeneficiarySettlementToSchedule(Loan $loan, float $amount, string $settledAt): void
+    {
+        $remainingAmount = round($amount, 2);
+        if ($remainingAmount <= 0) {
+            return;
+        }
+
+        $rows = LoanInstallment::query()
+            ->where('loan_row_id', (int) $loan->row_id)
+            ->where('component', 'principal')
+            ->whereRaw('principal_paid < principal_due')
+            ->orderBy('due_date')
+            ->orderBy('installment_number')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($rows as $row) {
+            if ($remainingAmount <= 0) {
+                break;
+            }
+
+            $due = round((float) $row->principal_due, 2);
+            $outstanding = round($due - (float) $row->principal_paid, 2);
+            if ($outstanding <= 0) {
+                continue;
+            }
+
+            $applied = min($remainingAmount, $outstanding);
+            $paidPrincipal = round((float) $row->principal_paid + $applied, 2);
+            $isPaid = $paidPrincipal + 0.009 >= $due;
+
+            $row->update([
+                'principal_paid' => $paidPrincipal,
+                'status' => $isPaid ? 'paid' : 'partial',
+                'paid_at' => $isPaid ? $settledAt : null,
+            ]);
+
+            $remainingAmount = round($remainingAmount - $applied, 2);
+        }
+    }
+
+    private function completeLoanIfAllBeneficiariesSettled(Loan $loan, string $settledAt, int $userId): void
+    {
+        $loan->unsetRelation('installments');
+        $loan->load('installments');
+        if ($this->principalRemaining($loan) > 0.009) {
+            return;
+        }
+
+        $beneficiaries = LoanBeneficiary::query()
+            ->where('loan_row_id', (int) $loan->row_id)
+            ->get();
+        if ($beneficiaries->isEmpty()) {
+            return;
+        }
+
+        $paidByMember = DB::connection('tenant')
+            ->table('loan_installment_tracking')
+            ->where('loan_row_id', (int) $loan->row_id)
+            ->groupBy('member_row_id')
+            ->pluck(DB::raw('CAST(COALESCE(SUM(principal_paid), 0) AS CHAR)'), 'member_row_id');
+
+        foreach ($beneficiaries as $beneficiary) {
+            if ($beneficiary->written_off_at !== null) {
+                continue;
+            }
+
+            $paid = (float) ($paidByMember[(int) $beneficiary->member_row_id] ?? 0);
+            if (round((float) $beneficiary->allocated_amount - $paid, 2) > 0.009) {
+                return;
+            }
+        }
+
+        $fromStatus = (string) $loan->status;
+        $loan->update([
+            'status' => 'completed',
+            'completed_at' => $settledAt,
+        ]);
+
+        $loan->statusHistories()->create([
+            'from_status' => $fromStatus,
+            'to_status' => 'completed',
+            'principal_amount' => (float) $loan->principal_amount,
+            'product_row_id' => $loan->loan_product_row_id,
+            'term_months' => (int) $loan->term_months,
+            'notes' => 'Seluruh pemanfaat telah dilunasi.',
+            'changed_by_user_id' => $userId,
+            'changed_at' => now(),
         ]);
     }
 

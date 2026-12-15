@@ -71,12 +71,12 @@ final class Catv2NikPlacementTest extends TestCase
         $loan = (string) file_get_contents(dirname(__DIR__, 3).'/app/Http/Controllers/Lending/LoanController.php');
 
         self::assertStringContainsString(
-            "'meta' => (string) (\$nik ?? '')",
+            "'meta' => \$nik ? 'NIK: '.\$nik : ''",
             $group,
             'memberOption tidak lagi mengirim NIK sebagai meta'
         );
-        self::assertMatchesRegularExpression(
-            "/'meta'\s*=>\s*\(string\)\s*\([^;]*national_identity_number/",
+        self::assertStringContainsString(
+            "'meta' => \$member->person?->national_identity_number ? 'NIK: '.",
             $loan,
             'Opsi anggota pinjaman tidak lagi mengirim NIK sebagai meta'
         );

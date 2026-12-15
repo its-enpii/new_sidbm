@@ -454,7 +454,8 @@ final class JournalEntryController
                 'loan_row_id' => $loanRowId,
                 'value' => $memberRowId,
                 'label' => (string) $member->full_name,
-                'meta' => (string) ($member->national_identity_number ?? ''),
+                'meta' => $member->national_identity_number ? 'NIK: '.$member->national_identity_number : '',
+                'nik' => (string) ($member->national_identity_number ?? ''),
             ];
         }
 
@@ -904,7 +905,9 @@ final class JournalEntryController
         return response()->json([
             'members' => array_map(fn ($m) => [
                 'value' => $m['row_id'],
-                'label' => sprintf('#%d · %s', $m['row_id'], $m['full_name']),
+                'label' => $m['full_name'],
+                'meta' => $m['nik'] !== '' ? 'NIK: '.$m['nik'] : '',
+                'nik' => $m['nik'],
                 'status' => $m['status'],
                 'allocated_amount' => $m['allocated_amount'] ?? 0.0,
             ], $members),

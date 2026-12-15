@@ -158,7 +158,11 @@ function removeMember(memberId) {
 
 function submit() { editing ? form.put(`${path}/${props.group.row_id}`) : form.post(path); }
 watch(() => form.village_id, async (villageId) => {
-    if (editing || !villageId) return;
+    if (!villageId) {
+        generatedCode.value = '';
+        return;
+    }
+
     try {
         const response = await window.axios.get(`${path}/preview-code`, { params: { village_id: villageId } });
         generatedCode.value = response.data.code;
@@ -181,7 +185,7 @@ searchMembers();
                     <section>
                         <h2 class="font-medium text-primary">Identitas Kelompok</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                            <AppInput :model-value="editing ? group.code : generatedCode" label="Kode Kelompok" icon="tag" readonly />
+                            <AppInput :model-value="generatedCode" label="Kode Kelompok" icon="tag" readonly />
                             <AppInput v-model="form.name" label="Nama Kelompok" icon="groups" required :error="form.errors.name" />
                             <SmartSelect v-model="form.village_id" label="Desa" :options="villageOptions" option-variant="two-line" searchable required :error="form.errors.village_id" />
                             <AppDatePicker v-model="form.established_at" label="Tanggal Berdiri" :max="today" clearable :error="form.errors.established_at" />

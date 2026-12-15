@@ -87,9 +87,6 @@ const roleLabels = {
                             <template v-if="Number(loan.allocated_amount) !== Number(loan.principal_amount)">
                                 alokasi {{ formatMoney(loan.allocated_amount) }}
                             </template>
-                            <template v-else>
-                                pinjaman kelompok {{ formatMoney(loan.loan_principal_amount) }}
-                            </template>
                         </div>
                     </td>
                     <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(loan.principal_amount) }}</td>

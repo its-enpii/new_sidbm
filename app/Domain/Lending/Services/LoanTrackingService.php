@@ -71,7 +71,7 @@ final class LoanTrackingService
     }
 
     /**
-     * @return array<int, array{row_id:int, full_name:string, status:string}>
+     * @return array<int, array{row_id:int, full_name:string, nik:string, status:string, allocated_amount:float}>
      */
     public function getGroupMembers(int $loanId): array
     {
@@ -102,10 +102,11 @@ final class LoanTrackingService
             ->where('m.status', 'active')
             ->whereNull('m.deleted_at')
             ->orderBy('p.full_name')
-            ->get(['m.row_id', 'p.full_name', 'm.status'])
+            ->get(['m.row_id', 'p.full_name', 'p.national_identity_number', 'm.status'])
             ->map(fn ($r) => [
                 'row_id' => (int) $r->row_id,
                 'full_name' => (string) $r->full_name,
+                'nik' => (string) ($r->national_identity_number ?? ''),
                 'status' => (string) $r->status,
                 'allocated_amount' => $beneficiaryMap->get((int) $r->row_id, 0.0),
             ])
