@@ -155,3 +155,10 @@ bukan lebar label atau isian.
 - Label panjang tetap satu baris dan berakhir dengan ellipsis; teks tidak boleh wrap.
 - Varian `pill` vertikal (sidebar) tidak termasuk aturan ini.
 - Pemakaian tab non-navigasi halaman wajib memakai prop `inline` agar tidak dipaksa full-width.
+
+## 14. Lebar konten halaman
+
+Semua halaman yang memakai `AuthenticatedLayout` memakai SATU lebar konten: shell layout
+membungkus konten dalam `mx-auto w-full max-w-7xl` tepat di dalam `<main>`. Halaman tidak
+boleh menimpanya dengan `max-w-3xl` s.d. `max-w-6xl` pada pembungkus terluar halaman.
+`max-w-*` di dalam modal, kartu, dropdown, dan dialog bukan lebar konten halaman.
