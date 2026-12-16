@@ -78,8 +78,8 @@ const columns = [
                 </div>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="users.data"
                         :columns="columns"

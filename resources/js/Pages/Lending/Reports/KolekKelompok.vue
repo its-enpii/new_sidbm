@@ -139,7 +139,7 @@ const riskOf = (totals) => (Number(totals.kolek2_diragukan) || 0) * 0.5 + (Numbe
                 </div>
 
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
-                    <AppCard class="overflow-x-auto p-0">
+                    <AppCard :padded="false" class="overflow-x-auto">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
                             <p class="text-xs font-medium text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
                             <AppBadge tone="neutral">{{ village.loans.length }} Pinjaman</AppBadge>

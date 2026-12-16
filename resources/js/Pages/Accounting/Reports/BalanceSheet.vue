@@ -45,7 +45,7 @@ function sectionTotalLabel(l1) {
                 </AppBadge>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <ReportPeriodFilter
                     :year="filters.year"
                     :month="filters.month"
@@ -55,7 +55,7 @@ function sectionTotalLabel(l1) {
                 />
             </AppCard>
 
-            <AppCard class="overflow-hidden p-0">
+            <AppCard :padded="false" class="overflow-hidden">
                 <table class="min-w-full text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                         <tr>

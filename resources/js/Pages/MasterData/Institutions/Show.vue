@@ -43,7 +43,7 @@ const { can } = useCan();
             </header>
 
             <div class="grid gap-6 lg:grid-cols-5">
-                <AppCard class="lg:col-span-2 p-5">
+                <AppCard density="dense" class="lg:col-span-2">
                     <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Profil</h2>
                     <dl class="mt-4 space-y-3 text-sm">
                         <div class="flex justify-between gap-4">
@@ -73,7 +73,7 @@ const { can } = useCan();
                     </dl>
                 </AppCard>
 
-                <AppCard class="lg:col-span-3 overflow-hidden p-0">
+                <AppCard :padded="false" class="lg:col-span-3 overflow-hidden">
                     <div class="border-b border-outline-variant px-5 py-4">
                         <h2 class="font-medium text-primary">Riwayat pinjaman</h2>
                         <p v-if="loan_note" class="mt-1 text-xs text-on-surface-variant">{{ loan_note }}</p>

@@ -153,8 +153,8 @@ function scrollToSection(id) {
                 <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:items-start">
                     <!-- Sticky side rail: status + table of contents -->
                     <aside class="space-y-4 lg:sticky lg:top-24">
-                        <AppCard :padded="false">
-                            <div class="space-y-3 p-5">
+                        <AppCard density="dense">
+                            <div class="space-y-3">
                                 <div class="flex items-center justify-between gap-3">
                                     <span class="text-xs font-medium uppercase tracking-wider text-outline">Status Dokumen</span>
                                     <AppBadge tone="success-soft">Berlaku</AppBadge>

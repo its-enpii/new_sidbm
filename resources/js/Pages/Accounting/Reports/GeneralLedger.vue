@@ -81,7 +81,7 @@ function onAccountChange() {
                 </p>
             </div>
 
-            <AppCard class="space-y-4 p-4">
+            <AppCard density="dense" class="space-y-4">
                 <ReportPeriodFilter
                     :year="filters.year"
                     :month="filters.month"
@@ -108,11 +108,11 @@ function onAccountChange() {
                 <p v-if="notice" class="rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">{{ notice }}</p>
             </AppCard>
 
-            <AppCard v-if="!account" class="p-8 text-center text-on-surface-variant">
+            <AppCard v-if="!account" class="text-center text-on-surface-variant">
                 Pilih akun untuk menampilkan buku besar.
             </AppCard>
 
-            <AppCard v-else class="overflow-hidden p-0">
+            <AppCard v-else :padded="false" class="overflow-hidden">
                 <ReportTable
                     :columns="columns"
                     :rows="rows"

@@ -28,7 +28,7 @@ defineProps({
                     :href="report.href"
                     class="block transition hover:-translate-y-0.5"
                 >
-                    <AppCard class="h-full p-5 hover:shadow-md">
+                    <AppCard density="dense" class="h-full hover:shadow-md">
                         <div class="flex items-start gap-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                 <AppIcon :name="report.icon" class="text-xl" />

@@ -143,8 +143,8 @@ async function removeSetting(key) {
                 </p>
             </AppCard>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="settings.data"
                         :columns="columns"

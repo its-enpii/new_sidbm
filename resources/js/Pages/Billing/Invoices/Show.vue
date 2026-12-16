@@ -168,7 +168,7 @@ const paymentColumns = [
             </header>
 
             <!-- Payment Instruction Sheet (active in-app payment only) -->
-            <AppCard v-if="invoice.is_open && active_payment" :padded="false">
+            <AppCard v-if="invoice.is_open && active_payment">
                 <template #header>
                     <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex min-w-0 items-center gap-3">
@@ -447,7 +447,7 @@ const paymentColumns = [
                 </AppCard>
 
                 <!-- Paid Status Card -->
-                <AppCard v-else-if="invoice.status === 'paid'" class="lg:col-span-2 border border-secondary bg-secondary-container/30 p-6">
+                <AppCard v-else-if="invoice.status === 'paid'" class="lg:col-span-2 border border-secondary bg-secondary-container/30">
                     <div class="flex items-center gap-3">
                         <AppIcon name="check_circle" tone="success" size="28" container-size="12" container-shape="pill" />
                         <div>

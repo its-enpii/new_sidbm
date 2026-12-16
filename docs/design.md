@@ -63,7 +63,13 @@ Ini standar baru setelah owner menilai kontrol terlalu tinggi:
   `AppDatePicker`, `AppCurrencyInput`, `AppRadioGroup`, dan seluruh kontrol sejenis.
   Satu nilai, bukan variasi per komponen. Komponen menerapkan kelas `h-10` langsung; token CSS
   terpisah untuk tinggi kontrol tidak ada.
+- **Kontrol dua-baris:** `AppSwitch` varian `field` dan compact yang memuat label + deskripsi
+  memakai `min-h-10` + `py-2` agar boleh tumbuh; tiap baris tetap `truncate`. Varian `bare`
+  tetap pill polos tanpa padding wadah.
 - Padding horizontal 12px (`px-3`), radius 8px (`rounded-lg`).
+- Padding kartu satu sumber dari `AppCard`: standar `p-6`; kepadatan rapat memakai
+  `density="dense"` (`p-4 sm:p-5`); `padded="false"` hanya untuk kartu full-bleed.
+  Kelas `p-*` manual tidak dipakai untuk menimpa padding kartu.
 - Ikon di dalam kontrol 16–18px, jarak ke teks 8px.
 - Celah vertikal antar field: 12px (`space-y-3`); antar kelompok: 20px.
 - **Dilarang text wrap di dalam kontrol.** Label terpilih, nilai, dan placeholder wajib

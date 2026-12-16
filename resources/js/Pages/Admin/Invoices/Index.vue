@@ -80,8 +80,8 @@ function tone(status) {
                 <Link href="/admin/invoices/create"><AppButton icon="add">Buat Invoice</AppButton></Link>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="invoices.data"
                         :columns="columns"

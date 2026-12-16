@@ -175,8 +175,8 @@ watch([status, planId, perPage], () => {
             </AppCard>
 
             <!-- Main Table: Per-Tenant Billing Monitor -->
-            <AppCard :padded="false">
-                <div class="p-4">
+            <AppCard density="dense">
+                <div>
                     <SmartDataTable
                         :rows="tenants.data || []"
                         :columns="columns"

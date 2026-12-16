@@ -49,8 +49,8 @@ function confirmDelete(role) {
                 </div>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-4">
+            <AppCard density="dense">
+                <div>
                     <SmartDataTable
                         :rows="roles"
                         :columns="columns"
