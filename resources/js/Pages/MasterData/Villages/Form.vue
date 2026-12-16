@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -50,7 +50,7 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar desa</Link>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar desa</button>
                 <h1 class="mt-3 text-2xl font-medium text-primary">Edit Desa</h1>
                 <p class="mt-1 text-on-surface-variant">Identitas wilayah berasal dari master wilayah dan tidak dapat diubah.</p>
             </header>
