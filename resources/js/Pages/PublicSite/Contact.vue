@@ -51,7 +51,7 @@ const social = computed(() => props.settings?.social ?? {});
 
     <div class="min-h-screen bg-surface">
         <header class="sticky top-0 z-10 border-b border-outline-variant bg-surface/80 backdrop-blur">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+            <div class="mx-auto flex max-w-[72rem] items-center justify-between px-4 py-3 sm:px-6">
                 <a href="/" class="flex items-center gap-3">
                     <img v-if="organization.logo_url" :src="organization.logo_url" :alt="orgName" class="size-9 rounded-lg object-contain" />
                     <span class="font-medium tracking-tight text-primary">{{ orgName }}</span>
@@ -65,7 +65,7 @@ const social = computed(() => props.settings?.social ?? {});
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <main class="mx-auto max-w-[72rem] px-4 py-10 sm:px-6 sm:py-12">
             <div class="grid gap-8 lg:grid-cols-5">
                 <!-- Info -->
                 <div class="space-y-6 lg:col-span-2">

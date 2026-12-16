@@ -809,7 +809,6 @@ onBeforeUnmount(() => {
             <AppTabs
                 v-model="activeTab"
                 :items="aiTabs"
-                variant="pills-bar"
                 aria-label="Tab AI Assistant"
             />
 

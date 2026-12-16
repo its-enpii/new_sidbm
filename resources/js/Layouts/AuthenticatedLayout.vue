@@ -558,7 +558,7 @@ function logout() {
             </div>
         </header>
         <main class="p-4 sm:p-5 lg:ml-64 lg:p-6 xl:p-8">
-            <div class="mx-auto max-w-7xl">
+            <div class="mx-auto w-full max-w-7xl">
                 <div
                     v-if="impersonatedBy"
                     class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary-container/30 px-4 py-3 text-sm text-primary shadow-sm"
@@ -589,12 +589,12 @@ function logout() {
                     </div>
                 </div>
                 <AiAccessNotice />
+                <Transition name="page" mode="out-in" appear>
+                    <div :key="currentPath" class="min-w-0 flex-1">
+                        <slot />
+                    </div>
+                </Transition>
             </div>
-            <Transition name="page" mode="out-in" appear>
-                <div :key="currentPath" class="min-w-0 flex-1">
-                    <slot />
-                </div>
-            </Transition>
         </main>
         <AssistantWidget v-if="assistantEnabled" />
         <AppConfirmDialog />

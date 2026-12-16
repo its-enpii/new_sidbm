@@ -162,7 +162,7 @@ function reloadPage() {
         </header>
 
         <!-- Main Card -->
-        <main class="relative z-10 max-w-5xl w-full mx-auto p-6 flex-1 flex items-center justify-center">
+        <main class="relative z-10 max-w-[64rem] w-full mx-auto p-6 flex-1 flex items-center justify-center">
             <div class="w-full bg-surface-container-lowest border border-outline-variant/50 rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
                 <!-- Left Visual Panel -->
                 <div class="md:col-span-5 bg-gradient-to-br from-primary/5 to-secondary/5 border-b md:border-b-0 md:border-r border-outline-variant/40 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">

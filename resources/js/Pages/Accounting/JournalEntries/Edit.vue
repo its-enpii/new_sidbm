@@ -142,7 +142,7 @@ function transactionTypeLabel(value) {
 <template>
     <Head :title="`Koreksi Jurnal #${originalEntry.id}`" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header>
                 <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Koreksi Transaksi</p>
                 <h1 class="mt-1 text-2xl font-medium text-primary sm:text-3xl">Koreksi Jurnal #{{ originalEntry.id }}</h1>

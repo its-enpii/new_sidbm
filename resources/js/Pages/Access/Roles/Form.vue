@@ -85,7 +85,7 @@ function submit() {
 <template>
     <Head :title="editing ? `Role: ${role.name}` : 'Tambah Role Kustom'" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-5xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header>
                 <Link href="/access/roles" class="text-sm font-medium text-primary hover:underline">
                     ← Kembali ke Daftar Role

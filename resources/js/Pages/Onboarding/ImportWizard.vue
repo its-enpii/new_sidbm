@@ -632,7 +632,7 @@ const uploadLoans = () => {
                     <template #header>
                         <div>
                             <h2 class="text-lg font-medium text-primary">Jurnal Agregat Mid-Year (Backfill Banyak Bulan)</h2>
-                            <p class="text-xs text-on-surface-variant max-w-3xl">
+                            <p class="text-xs text-on-surface-variant max-w-[48rem]">
                                 Posting 1 jurnal <strong>multi-line</strong> untuk backfill agregat transaksi antar tanggal opening balance dan tanggal join (mis. Jan-Mei). Saldo akhir bulan = Opening + Jurnal Agregat + jurnal reguler bulanan.
                             </p>
                         </div>

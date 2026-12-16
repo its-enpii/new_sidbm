@@ -207,7 +207,6 @@ const gatewayTabs = [
             <AppTabs
                 v-model="activeTab"
                 :items="gatewayTabs"
-                variant="pills-bar"
                 aria-label="Tab payment gateway"
             />
 
