@@ -64,7 +64,7 @@ const canonicalUrl = computed(() => `${usePage().props.meta.canonical_base}/p/${
         </header>
 
         <main class="flex-1">
-            <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+            <article class="mx-auto max-w-[48rem] px-4 py-12 sm:px-6 lg:px-8">
                 <header>
                     <h1 class="text-3xl font-medium leading-tight tracking-tight text-primary sm:text-4xl">
                         {{ page.title }}

@@ -644,7 +644,7 @@ onUnmounted(() => {
             <!-- Features Grid Section -->
             <section id="fitur" class="reveal-group py-20 sm:py-28 bg-surface scroll-mt-20">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
-                    <div class="text-center space-y-4 max-w-3xl mx-auto">
+                    <div class="text-center space-y-4 max-w-[48rem] mx-auto">
                         <AppBadge tone="primary" class="font-medium">Fitur Unggulan</AppBadge>
                         <h2 class="text-3xl sm:text-4xl font-medium text-primary tracking-tight">
                             Solusi Komprehensif untuk BUMDesma & Instansi Pembina
@@ -706,7 +706,7 @@ onUnmounted(() => {
 
             <!-- FAQ Section -->
             <section id="faq" class="reveal-group py-20 bg-surface scroll-mt-20">
-                <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
+                <div class="mx-auto max-w-[56rem] px-4 sm:px-6 lg:px-8 space-y-10">
                     <div class="text-center space-y-4">
                         <AppBadge tone="neutral" class="font-medium">Tanya Jawab</AppBadge>
                         <h2 class="text-3xl font-medium text-primary tracking-tight">Pertanyaan yang Sering Diajukan</h2>
@@ -736,7 +736,7 @@ onUnmounted(() => {
             <!-- Bottom CTA Section -->
             <section class="reveal-group py-16 bg-gradient-to-br from-primary via-primary-container to-primary text-on-primary text-center relative overflow-hidden">
                 <div class="ambient-orb absolute -left-20 top-0 size-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-                <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
+                <div class="mx-auto max-w-[56rem] px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
                     <h2 class="text-3xl sm:text-4xl font-medium tracking-tight">Siap Mengoptimalkan Tata Kelola BUMDesma Anda?</h2>
                     <p class="text-primary-fixed-dim text-base max-w-xl mx-auto leading-relaxed">
                         Masuk ke portal operasional atau hubungi admin teknis untuk pendaftaran unit BUMDesma baru.

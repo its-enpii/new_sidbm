@@ -704,7 +704,7 @@ const getStepStatusVariant = (status) => {
         <!-- Modal Detail Output Log & Live Step Progress -->
         <Teleport to="body">
             <div v-if="activeLogModal && selectedRun" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm">
-                <div class="w-full max-w-4xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-2xl">
+                <div class="w-full max-w-[56rem] overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-2xl">
                     <div class="flex items-center justify-between border-b border-outline-variant p-4">
                         <div>
                             <h3 class="text-lg font-medium text-primary">

@@ -71,7 +71,7 @@ function formatDateTime(value) {
         </header>
 
         <main class="flex-1">
-            <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+            <article class="mx-auto max-w-[48rem] px-4 py-12 sm:px-6 lg:px-8">
                 <Link href="/berita" class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                     <AppIcon name="arrow_back" />
                     Kembali ke daftar berita

@@ -706,7 +706,7 @@ onBeforeUnmount(() => {
 
             <!-- 6 · SIMULASI ANGSURAN — band bertona (act) -->
             <section data-anim="section" id="simulasi" class="border-b border-outline-variant bg-primary-container">
-                <div class="mx-auto max-w-5xl px-4 py-20 text-on-primary-container sm:px-6 lg:px-8 lg:py-28">
+                <div class="mx-auto max-w-[64rem] px-4 py-20 text-on-primary-container sm:px-6 lg:px-8 lg:py-28">
                     <h2 class="text-3xl font-medium tracking-tight text-on-primary lg:text-4xl">Simulasi angsuran</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-primary">
@@ -855,7 +855,7 @@ onBeforeUnmount(() => {
 
             <!-- 10 · FAQ -->
             <section data-anim="section" id="faq" class="border-b border-outline-variant bg-surface-container-low">
-                <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+                <div class="mx-auto max-w-[48rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
                     <h2 class="text-3xl font-medium tracking-tight text-primary lg:text-4xl">Tanya jawab</h2>
                     <span class="mt-4 block h-[3px] w-16 rounded-full bg-tertiary-fixed-dim" aria-hidden="true" />
                     <p class="mt-4 text-lg leading-relaxed text-on-surface-variant">

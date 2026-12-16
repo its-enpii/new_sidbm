@@ -99,7 +99,7 @@ const styles = computed(() => {
     if (template.value === 'minimal') {
         return {
             shell: 'bg-surface-container-lowest text-on-surface',
-            section: 'mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8',
+            section: 'mx-auto max-w-[64rem] px-4 py-16 sm:px-6 lg:px-8',
             rule: 'border-t border-outline-variant',
             card: 'rounded-none border border-outline-variant bg-surface-container-lowest p-6 sm:p-8',
             cardSoft: 'rounded-none border border-outline-variant bg-surface-container-low p-5',
@@ -269,7 +269,7 @@ function initials(officer) {
                         <AppIcon name="verified" />
                         {{ heroTagline }}
                     </span>
-                    <h1 class="max-w-3xl text-3xl font-medium leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                    <h1 class="max-w-[48rem] text-3xl font-medium leading-tight tracking-tight sm:text-4xl md:text-5xl">
                         {{ heroTitle }}
                     </h1>
                     <p class="max-w-2xl text-base leading-relaxed text-on-primary-container sm:text-lg">
@@ -344,7 +344,7 @@ function initials(officer) {
                 </div>
 
                 <!-- minimal: editorial hero -->
-                <div v-else class="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
+                <div v-else class="mx-auto max-w-[64rem] px-4 py-20 sm:px-6 lg:px-8">
                     <p class="text-[11px] font-medium uppercase tracking-[0.28em] text-primary">{{ heroTagline }}</p>
                     <div class="mt-4 border-t border-outline-variant pt-6">
                         <h1 class="text-3xl font-medium leading-tight tracking-tight text-on-surface sm:text-4xl md:text-5xl">

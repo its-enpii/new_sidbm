@@ -31,7 +31,7 @@ async function destroy() {
 <template>
     <Head :title="asset.name" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div>
                     <p class="text-sm text-on-surface-variant">{{ asset.asset_code || `ID #${asset.id}` }}</p>

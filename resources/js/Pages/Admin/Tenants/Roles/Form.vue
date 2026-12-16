@@ -77,7 +77,7 @@ function submit() {
 <template>
     <Head :title="editing ? `Role: ${role.name}` : 'Tambah Role Tenant'" />
     <AdminLayout>
-        <div class="mx-auto max-w-5xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header>
                 <Link :href="baseAction" class="text-sm font-medium text-primary">← Role Tenant {{ tenant.name }}</Link>
                 <div class="mt-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">

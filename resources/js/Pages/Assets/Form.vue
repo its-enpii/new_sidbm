@@ -55,7 +55,7 @@ function submit() {
 <template>
     <Head title="Edit Inventaris" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-3xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header class="flex items-center justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-medium text-primary">Edit Inventaris</h1>

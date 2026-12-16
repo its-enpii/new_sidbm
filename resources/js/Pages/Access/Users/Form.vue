@@ -89,7 +89,7 @@ function submit() {
 <template>
     <Head :title="editing ? 'Edit Pengguna' : 'Tambah Pengguna'" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="mx-auto w-full space-y-6">
             <header>
                 <Link href="/access/users" class="text-sm font-medium text-primary hover:underline">
                     ← Kembali ke Manajemen Pengguna
