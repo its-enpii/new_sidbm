@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -286,7 +286,7 @@ function addBeneficiary() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-medium text-primary">← Kembali</Link>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali</button>
                 <h1 class="mt-3 text-2xl font-medium text-primary">Register Proposal Pinjaman</h1>
                 <p class="mt-1 text-on-surface-variant">Daftarkan proposal pinjaman baru untuk kelompok. Pemanfaat adalah anggota terdaftar pada kelompok tersebut.</p>
             </header>

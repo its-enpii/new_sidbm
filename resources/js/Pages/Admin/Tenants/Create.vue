@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -94,7 +94,7 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="mb-6">
-                <Link href="/admin/tenants" class="text-sm font-medium text-primary">← Kembali ke daftar tenant</Link>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar tenant</button>
                 <h1 class="mt-3 text-2xl font-medium text-primary">Tambah Tenant</h1>
                 <p class="mt-1 text-on-surface-variant">Tenant dibuat bersama desa dari kecamatan terpilih dan pengguna pertama.</p>
             </header>

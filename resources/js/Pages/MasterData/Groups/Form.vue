@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -179,7 +179,7 @@ searchMembers();
     <Head :title="editing ? 'Edit Kelompok' : 'Tambah Kelompok'" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
-            <header class="mb-6"><Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar kelompok</Link><h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Kelompok' : 'Tambah Kelompok' }}</h1><p class="mt-1 text-on-surface-variant">Kelola identitas, anggota, dan pengurus kelompok.</p></header>
+            <header class="mb-6"><button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar kelompok</button><h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Kelompok' : 'Tambah Kelompok' }}</h1><p class="mt-1 text-on-surface-variant">Kelola identitas, anggota, dan pengurus kelompok.</p></header>
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <section>

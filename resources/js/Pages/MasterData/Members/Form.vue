@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -128,7 +128,7 @@ function submit() {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <Link :href="path" class="text-sm font-medium text-primary">← Kembali ke daftar anggota</Link>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar anggota</button>
                 <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Anggota' : 'Tambah Anggota' }}</h1>
                 <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan data pendukung anggota.' : 'Lengkapi identitas dan data pendukung anggota.' }}</p>
             </header>

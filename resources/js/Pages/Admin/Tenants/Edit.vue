@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { reactive, ref, watch, onMounted } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
@@ -145,7 +145,7 @@ function submit() {
     <AdminLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <Link :href="`/admin/tenants/${tenant.row_id}`" class="text-sm font-medium text-primary">← Kembali</Link>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali</button>
                 <h1 class="mt-3 text-2xl font-medium text-primary">Edit Tenant</h1>
                 <p class="mt-1 text-on-surface-variant">{{ tenant.code }} · {{ tenant.name }}</p>
             </header>
