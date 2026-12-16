@@ -19,6 +19,10 @@ const props = defineProps({
 
 const { can } = useCan();
 
+function goBack() {
+    window.history.back();
+}
+
 const form = useForm({
     name: props.asset?.name || '',
     asset_code: props.asset?.asset_code || '',
@@ -63,9 +67,7 @@ function submit() {
                         Meta &amp; status register. Pembelian baru lewat Jurnal Umum — ubah di sini tidak membuat jurnal.
                     </p>
                 </div>
-                <Link :href="`/accounting/assets/${asset.row_id}`">
-                    <AppButton variant="ghost" icon="arrow_back">Kembali</AppButton>
-                </Link>
+                <AppButton variant="ghost" icon="arrow_back" @click="goBack">Kembali</AppButton>
             </header>
 
             <AppCard>
