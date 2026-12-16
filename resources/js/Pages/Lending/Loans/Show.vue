@@ -1104,7 +1104,7 @@ function setAllocatedAmount(memberRowId, value) {
                                     <span v-else class="font-medium text-primary">{{ currency(b.verified_amount ?? 0) }}</span>
                                 </td>
                                 <td v-if="canShowAllocatedAmount" class="py-3 px-4 text-right">
-                                    <AppCurrencyInput v-if="canAllocatePerBeneficiary" :model-value="getAllocatedAmount(b.member_row_id)" @update:model-value="(value) => setAllocatedAmount(b.member_row_id, value)" label="" hide-label :min="0" :max="loan.principal_amount" :error="approveForm.errors[`beneficiaries.${b.member_row_id}.allocated_amount`]" placeholder="0" />
+                                    <AppCurrencyInput aria-label="Jumlah alokasi" v-if="canAllocatePerBeneficiary" :model-value="getAllocatedAmount(b.member_row_id)" @update:model-value="(value) => setAllocatedAmount(b.member_row_id, value)" label="" hide-label :min="0" :max="loan.principal_amount" :error="approveForm.errors[`beneficiaries.${b.member_row_id}.allocated_amount`]" placeholder="0" />
                                     <span v-else class="font-medium text-primary">{{ currency(b.allocated_amount ?? 0) }}</span>
                                 </td>
                                 <td v-if="canRemoveBeneficiary" class="py-3 px-4 text-right">

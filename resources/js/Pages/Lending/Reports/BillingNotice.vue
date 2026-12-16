@@ -192,7 +192,7 @@ const pdfHref = computed(() => {
                                         <td class="px-3 py-2 text-right tabular-nums">Rp {{ formatMoney(item.principal_due) }}</td>
                                         <td class="px-3 py-2 text-right tabular-nums">Rp {{ formatMoney(item.interest_due) }}</td>
                                         <td class="px-3 py-2 text-right tabular-nums">Rp {{ formatMoney(item.penalty_due) }}</td>
-                                        <td class="px-3 py-2 text-right tabular-nums font-bold text-primary">Rp {{ formatMoney(item.total_due) }}</td>
+                                        <td class="px-3 py-2 text-right tabular-nums font-medium text-primary">Rp {{ formatMoney(item.total_due) }}</td>
                                         <td class="px-3 py-2 text-xs font-mono text-on-surface-variant">{{ item.phone || '—' }}</td>
                                         <td class="px-3 py-2 text-center">
                                             <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider bg-surface-container-high text-on-surface">

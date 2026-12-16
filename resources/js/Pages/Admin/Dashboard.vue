@@ -138,7 +138,7 @@ const { money } = useMoney();
                                 </p>
                             </div>
                             <div class="text-right shrink-0">
-                                <p class="text-sm font-bold text-primary tabular-nums">{{ money(invoice.amount, invoice.currency) }}</p>
+                                <p class="text-sm font-medium text-primary tabular-nums">{{ money(invoice.amount, invoice.currency) }}</p>
                                 <AppBadge :tone="invoice.status === 'overdue' ? 'error' : 'warning'" class="mt-0.5">
                                     {{ invoice.status === 'overdue' ? 'Overdue' : 'Menunggu' }}
                                 </AppBadge>

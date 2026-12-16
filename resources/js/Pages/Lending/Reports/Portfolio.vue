@@ -255,7 +255,7 @@ const villageSections = computed(() => {
                                     </td>
                                     <td class="px-3 py-2 whitespace-nowrap">{{ formatDate(row.disbursed_at) }}</td>
                                     <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_disbursed) }}</td>
-                                    <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ formatMoney(row.principal_remaining) }}</td>
+                                    <td class="px-3 py-2 text-right tabular-nums font-medium">{{ formatMoney(row.principal_remaining) }}</td>
                                     <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.interest_remaining) }}</td>
                                     <td
                                         class="px-3 py-2 text-right tabular-nums"

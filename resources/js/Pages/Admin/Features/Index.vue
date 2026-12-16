@@ -148,6 +148,8 @@ const columns = [
                     <div class="flex items-center gap-3">
                         <AppSwitch
                             v-model="globalEnabled"
+                            label="Aktifkan asisten AI untuk seluruh tenant"
+                            bare
                             :disabled="updatingGlobal"
                             @update:model-value="toggleGlobal"
                         />

@@ -32,7 +32,7 @@ const reports = [
                     <AppIcon name="description" class="text-base" />
                 </span>
                 <div class="min-w-0">
-                    <p class="font-mono text-xs font-bold tabular-nums text-on-surface">{{ report.code }}</p>
+                    <p class="font-mono text-xs font-medium tabular-nums text-on-surface">{{ report.code }}</p>
                     <p class="text-[11px] leading-tight text-on-surface-variant">{{ report.label }}</p>
                 </div>
             </div>

@@ -128,7 +128,7 @@ function onAccountChange() {
                             <td class="px-3 py-2 font-medium">{{ opening.year.label }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ money.format(opening.year.debit) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ money.format(opening.year.credit) }}</td>
-                            <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ money.format(opening.year.balance) }}</td>
+                            <td class="px-3 py-2 text-right tabular-nums font-medium">{{ money.format(opening.year.balance) }}</td>
                         </tr>
                         <tr v-if="opening" class="bg-surface-container-low/40">
                             <td class="px-3 py-2"></td>
@@ -137,7 +137,7 @@ function onAccountChange() {
                             <td class="px-3 py-2 font-medium">{{ opening.prior.label }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ money.format(opening.prior.debit) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ money.format(opening.prior.credit) }}</td>
-                            <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ money.format(opening.prior.balance) }}</td>
+                            <td class="px-3 py-2 text-right tabular-nums font-medium">{{ money.format(opening.prior.balance) }}</td>
                         </tr>
                     </template>
                     <template #cell-debit="{ row }">{{ row.debit ? money.format(row.debit) : '' }}</template>

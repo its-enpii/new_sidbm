@@ -166,7 +166,7 @@ const pdfHref = computed(() => {
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.plan_principal) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.actual_principal) }}</td>
                                 <td
-                                    class="px-3 py-2 text-right tabular-nums font-semibold"
+                                    class="px-3 py-2 text-right tabular-nums font-medium"
                                     :class="row.gap_principal > 0 ? 'text-error' : ''"
                                 >
                                     {{ formatMoney(row.gap_principal) }}
@@ -174,7 +174,7 @@ const pdfHref = computed(() => {
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.plan_interest) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.actual_interest) }}</td>
                                 <td
-                                    class="px-3 py-2 text-right tabular-nums font-semibold"
+                                    class="px-3 py-2 text-right tabular-nums font-medium"
                                     :class="row.gap_interest > 0 ? 'text-error' : ''"
                                 >
                                     {{ formatMoney(row.gap_interest) }}

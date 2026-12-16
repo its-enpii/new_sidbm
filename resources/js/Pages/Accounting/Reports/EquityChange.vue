@@ -88,7 +88,7 @@ function formatMoney(v) {
                                 >
                                     {{ formatMoney(row.movement) }}
                                 </td>
-                                <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ formatMoney(row.closing) }}</td>
+                                <td class="px-3 py-2 text-right tabular-nums font-medium">{{ formatMoney(row.closing) }}</td>
                             </tr>
                         </tbody>
                         <tfoot v-if="rows.length > 0">

@@ -494,10 +494,10 @@ const sourceLabel = {
                                 <td class="px-4 py-4">
                                     <div class="flex flex-col gap-2">
                                         <div class="flex items-center gap-2">
-                                            <AppSwitch :model-value="instance.is_default" bare @update:model-value="toggleDefault(instance)" />
+                                            <AppSwitch :model-value="instance.is_default" bare label="Jadikan nomor default" @update:model-value="toggleDefault(instance)" />
                                             <span class="text-sm text-on-surface-variant">Default</span>
                                         </div>
-                                        <AppSwitch :model-value="instance.is_active" @update:model-value="toggleActive(instance)" />
+                                        <AppSwitch :model-value="instance.is_active" label="Aktifkan nomor WhatsApp" bare @update:model-value="toggleActive(instance)" />
                                     </div>
                                 </td>
                                 <td class="px-4 py-4">
@@ -544,7 +544,7 @@ const sourceLabel = {
                             <p class="text-sm font-medium text-primary">Aktifkan Gateway</p>
                             <p class="text-xs text-on-surface-variant">Jika nonaktif, seluruh pengiriman WhatsApp akan diblokir.</p>
                         </div>
-                        <AppSwitch v-model="globalForm.is_enabled" />
+                        <AppSwitch v-model="globalForm.is_enabled" label="Aktifkan gateway WhatsApp" bare />
                     </div>
 
                     <div class="flex justify-end border-t border-outline-variant pt-4">
@@ -636,7 +636,7 @@ const sourceLabel = {
                                 :class="!item.can_send && 'opacity-60'"
                             >
                                 <td class="px-4 py-3">
-                                    <AppCheckbox v-model="selected[item.installment_row_id]" :disabled="!item.can_send" />
+                                    <AppCheckbox v-model="selected[item.installment_row_id]" :label="`Pilih tagihan ${item.borrower}`" :disabled="!item.can_send" />
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="font-medium text-primary">{{ item.borrower }}</p>

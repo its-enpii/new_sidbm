@@ -490,9 +490,9 @@ const getStepStatusVariant = (status) => {
 
                                     <div class="space-y-2">
                                         <SmartSelect
+                                            label="ID Lokasi (Suffix Terdeteksi)"
                                             v-if="discoveredSuffixes.length > 0"
                                             v-model="form.suffix"
-                                            label="ID Lokasi (Suffix Terdeteksi)"
                                             :options="suffixOptions"
                                             option-variant="two-line"
                                             :error="form.errors.suffix"

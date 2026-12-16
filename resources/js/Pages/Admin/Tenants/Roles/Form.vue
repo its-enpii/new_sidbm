@@ -191,6 +191,7 @@ function submit() {
                         >
                             <AppCheckbox
                                 :model-value="form.permissions.includes(permission.key)"
+                                :label="`Hak akses ${permission.label}`"
                                 :disabled="isLocked"
                                 @click.stop="togglePermission(permission.key)"
                             />

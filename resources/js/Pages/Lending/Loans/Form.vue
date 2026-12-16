@@ -382,7 +382,7 @@ function addBeneficiary() {
                                                     <AppCurrencyInput v-model="form.beneficiary_amounts[member.value]" label="" hide-label :min="0" :error="form.errors[`beneficiary_amounts.${member.value}`]" placeholder="0" />
                                                 </td>
                                                 <td class="py-2 px-4 text-center">
-                                                    <AppCheckbox :value="member.value" v-model="form.beneficiary_ids" />
+                                                    <AppCheckbox :value="member.value" v-model="form.beneficiary_ids" :label="`Pilih ${member.label} sebagai penerima manfaat`" />
                                                 </td>
                                             </tr>
                                         </tbody>

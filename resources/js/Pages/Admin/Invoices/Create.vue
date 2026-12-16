@@ -133,7 +133,7 @@ function submit() {
                                     Jika diaktifkan, pengguna tenant tidak dapat mengakses fitur operasional (hanya dapat membuka halaman pembayaran invoice) sampai tagihan ini diselesaikan.
                                 </p>
                             </div>
-                            <AppSwitch v-model="form.blocks_access" bare />
+                            <AppSwitch v-model="form.blocks_access" bare label="Blokir akses operasional tenant" />
                         </div>
                     </div>
 

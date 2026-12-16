@@ -392,7 +392,7 @@ function applySignatureStarter() {
                                     <p class="text-sm font-medium text-primary">Aktifkan Akses Offline</p>
                                     <p class="text-xs text-on-surface-variant">Jika nonaktif, mode offline akan kembali hanya-baca.</p>
                                 </div>
-                                <AppSwitch v-model="offlineForm.is_enabled" />
+                                <AppSwitch v-model="offlineForm.is_enabled" label="Aktifkan akses offline" bare />
                             </div>
                             <SmartSelect
                                 v-model="offlineForm.user_id"
