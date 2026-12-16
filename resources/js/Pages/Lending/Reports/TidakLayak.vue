@@ -170,7 +170,7 @@ function statusLabel(status) {
                     <AppBadge tone="warning-soft">{{ village.subtotal.groups_count }} Kelompok</AppBadge>
                 </div>
 
-                <AppCard class="overflow-x-auto p-0">
+                <AppCard :padded="false" class="overflow-x-auto">
                     <table class="w-full border-collapse text-left text-xs">
                         <thead class="bg-surface-container-low text-on-surface-variant">
                             <tr>

@@ -34,8 +34,8 @@ const columns = [
                 <h1 class="text-2xl font-medium text-primary">Daftar Desa</h1>
                 <p class="mt-1 text-on-surface-variant">Data desa berasal dari kecamatan tenant.</p>
             </header>
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="villages.data"
                         :columns="columns"

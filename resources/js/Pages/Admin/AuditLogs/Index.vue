@@ -78,8 +78,8 @@ function subjectLink(row) {
                 <p class="mt-1 text-on-surface-variant">Jejak semua aksi sensitif superadmin: perubahan tenant, impersonasi, penagihan, dan penghapusan data.</p>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="logs.data"
                         :columns="columns"

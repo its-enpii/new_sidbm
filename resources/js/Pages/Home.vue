@@ -559,7 +559,7 @@ onUnmounted(() => {
 
                             <!-- Main Mockup Dashboard Card -->
                             <div ref="heroCardRef" class="hero-preview-card w-full max-w-md will-change-transform transform-gpu">
-                                <AppCard class="space-y-4 border-2 border-primary/15 bg-surface-container-lowest/95 backdrop-blur-xl p-6 shadow-2xl rounded-3xl relative overflow-hidden">
+                                <AppCard class="space-y-4 border-2 border-primary/15 bg-surface-container-lowest/95 backdrop-blur-xl shadow-2xl rounded-3xl relative overflow-hidden">
                                     <!-- Top Card Gradient Aura -->
                                     <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-secondary to-primary-container" />
 

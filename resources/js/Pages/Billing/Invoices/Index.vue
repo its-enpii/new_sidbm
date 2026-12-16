@@ -87,8 +87,8 @@ function statusLabel(status) {
                 <p class="mt-1 text-on-surface-variant">Daftar tagihan lembaga: langganan, setup, support, dan lainnya.</p>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="invoices.data"
                         :columns="columns"

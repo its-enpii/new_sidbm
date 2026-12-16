@@ -62,8 +62,8 @@ const headerActions = computed(() => can('groups.manage') ? [
                     hint="Import minimal: hanya shell kelompok. Anggota & pengurus dilengkapi lewat form edit. Duplikat nama+desa dilewati."
                 />
             </div>
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Belum ada kelompok" empty-description="Tambahkan kelompok untuk mulai mengelola anggota dan pengurus.">
                         <template #cell-name="{ row }">
                             <span class="font-medium text-primary">{{ row.name }}</span>

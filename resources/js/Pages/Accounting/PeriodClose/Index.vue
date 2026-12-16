@@ -254,7 +254,7 @@ async function submitAllocation() {
             </div>
 
             <!-- TAB 1: periods -->
-            <AppCard v-show="tab === 'periods'" class="overflow-hidden p-0">
+            <AppCard v-show="tab === 'periods'" :padded="false" class="overflow-hidden">
                 <div class="border-b border-outline-variant px-4 py-3">
                     <h2 class="text-sm font-medium text-primary">Periode bulanan {{ year }}</h2>
                     <p class="text-xs text-on-surface-variant">
@@ -321,7 +321,7 @@ async function submitAllocation() {
             </AppCard>
 
             <!-- TAB 2: Neraca Saldo -->
-            <AppCard v-show="tab === 'trial_balance'" class="overflow-hidden p-0">
+            <AppCard v-show="tab === 'trial_balance'" :padded="false" class="overflow-hidden">
                 <div class="flex flex-wrap items-start justify-between gap-2 border-b border-outline-variant px-4 py-3">
                     <div>
                         <h2 class="text-sm font-medium text-primary">Neraca Saldo per 31-12-{{ year }}</h2>
@@ -425,7 +425,7 @@ async function submitAllocation() {
             </AppCard>
 
             <!-- TAB 3: allocate -->
-            <AppCard v-show="tab === 'allocate'" class="overflow-hidden p-0">
+            <AppCard v-show="tab === 'allocate'" :padded="false" class="overflow-hidden">
                 <div class="border-b border-outline-variant px-4 py-3">
                     <h2 class="text-sm font-medium text-primary">Bagi Hasil Laba tahun {{ year }}</h2>
                     <p class="text-xs text-on-surface-variant">
@@ -643,4 +643,3 @@ async function submitAllocation() {
         </div>
     </AuthenticatedLayout>
 </template>
-

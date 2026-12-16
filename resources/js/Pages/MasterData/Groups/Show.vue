@@ -100,7 +100,7 @@ const positionLabels = {
 
             <div class="grid gap-6 lg:grid-cols-5">
                 <div class="space-y-6 lg:col-span-2">
-                    <AppCard class="p-5">
+                    <AppCard density="dense">
                         <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Profil</h2>
                         <dl class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4">
@@ -138,7 +138,7 @@ const positionLabels = {
                         </dl>
                     </AppCard>
 
-                    <AppCard class="p-5">
+                    <AppCard density="dense">
                         <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Pengurus</h2>
                         <ul v-if="group.officers?.length" class="mt-3 space-y-2 text-sm">
                             <li v-for="(o, i) in group.officers" :key="i" class="flex justify-between gap-3">
@@ -156,7 +156,7 @@ const positionLabels = {
                         <p v-else class="mt-3 text-sm text-on-surface-variant">Belum ada pengurus.</p>
                     </AppCard>
 
-                    <AppCard class="p-5">
+                    <AppCard density="dense">
                         <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">
                             Anggota ({{ group.members_count }})
                         </h2>
@@ -172,7 +172,7 @@ const positionLabels = {
                     </AppCard>
                 </div>
 
-                <AppCard class="lg:col-span-3 overflow-hidden p-0">
+                <AppCard :padded="false" class="lg:col-span-3 overflow-hidden">
                     <div class="border-b border-outline-variant px-5 py-4">
                         <h2 class="font-medium text-primary">Riwayat pinjaman kelompok</h2>
                         <p class="text-xs text-on-surface-variant">Klik nomor pinjaman untuk membuka detail.</p>

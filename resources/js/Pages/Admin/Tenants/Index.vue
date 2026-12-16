@@ -68,8 +68,8 @@ const rowHref = (row) => `/admin/tenants/${row.row_id}`;
                 <Link href="/admin/tenants/create"><AppButton icon="add">Tambah Tenant</AppButton></Link>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="tenants.data"
                         :columns="columns"

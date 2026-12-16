@@ -263,7 +263,7 @@ const parameters = computed(() => {
                 </div>
             </AppCard>
 
-            <AppCard class="p-0">
+            <AppCard :padded="false">
                 <template #header>
                     <p class="font-medium text-on-surface">B. Analisis Rasio Kuantitatif &amp; Skoring (SEOJK No. 21/SEOJK.06/2015)</p>
                 </template>
@@ -282,7 +282,7 @@ const parameters = computed(() => {
                 </SmartDataTable>
             </AppCard>
 
-            <AppCard class="p-0">
+            <AppCard :padded="false">
                 <template #header>
                     <p class="font-medium text-on-surface">C. Ringkasan Cadangan PPAP per Kolektibilitas POJK</p>
                 </template>
@@ -331,7 +331,7 @@ const parameters = computed(() => {
                 </div>
             </AppCard>
 
-            <AppCard class="p-0">
+            <AppCard :padded="false">
                 <template #header>
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="font-medium text-on-surface">F. Lampiran Kolektibilitas Detail POJK</p>

@@ -86,7 +86,7 @@ const docs = computed(() => [
             </div>
 
             <!-- Filters -->
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <SmartSelect v-model="selectedYear" label="Tahun Buku" :options="yearOptions" @update:model-value="apply" />
@@ -95,7 +95,7 @@ const docs = computed(() => [
             </AppCard>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <AppCard class="p-5 flex flex-col justify-between">
+                <AppCard density="dense" class="flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2">
                             <AppIcon name="folder_zip" class="text-primary text-xl" />
@@ -114,7 +114,7 @@ const docs = computed(() => [
                     </div>
                 </AppCard>
 
-                <AppCard class="p-5 flex flex-col justify-between">
+                <AppCard density="dense" class="flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2">
                             <AppIcon name="table_view" class="text-primary text-xl" />
@@ -136,7 +136,7 @@ const docs = computed(() => [
 
             <!-- Document Cards Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <AppCard v-for="doc in docs" :key="doc.title" class="p-5 flex flex-col justify-between hover:shadow-md transition">
+                <AppCard v-for="doc in docs" :key="doc.title" density="dense" class="flex flex-col justify-between hover:shadow-md transition">
                     <div class="flex items-start gap-3">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <AppIcon :name="doc.icon" class="text-xl" />

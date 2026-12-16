@@ -68,7 +68,7 @@ function save() {
                 </a>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <ReportPeriodFilter
                     :year="filters.year"
                     :month="filters.month"
@@ -77,7 +77,7 @@ function save() {
                 />
             </AppCard>
 
-            <AppCard class="p-5">
+            <AppCard density="dense">
                 <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Identitas entitas</h2>
                 <p class="mt-2 text-lg font-medium text-primary">{{ identity.legal_name }}</p>
                 <p v-if="identity.address" class="text-sm text-on-surface-variant">{{ identity.address }}</p>
@@ -100,14 +100,14 @@ function save() {
                 </AppCard>
             </div>
 
-            <AppCard class="p-5">
+            <AppCard density="dense">
                 <h2 class="mb-3 text-sm font-medium uppercase tracking-wide text-on-surface-variant">Kebijakan akuntansi (ringkas)</h2>
                 <ol class="list-decimal space-y-2 pl-5 text-sm text-on-surface">
                     <li v-for="(p, i) in policies" :key="i">{{ p }}</li>
                 </ol>
             </AppCard>
 
-            <AppCard class="p-5">
+            <AppCard density="dense">
                 <h2 class="mb-3 text-sm font-medium uppercase tracking-wide text-on-surface-variant">Catatan tambahan</h2>
                 <form v-if="allowEdit" class="space-y-3" @submit.prevent="save">
                     <AppTextarea

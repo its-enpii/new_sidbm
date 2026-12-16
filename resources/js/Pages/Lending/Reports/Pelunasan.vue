@@ -143,7 +143,7 @@ const paginationFor = (count) => ({ current_page: 1, last_page: 1, from: 1, to: 
                 </div>
 
                 <div v-for="village in prod.villages" :key="village.village_code" class="space-y-2">
-                    <AppCard class="p-0">
+                    <AppCard :padded="false">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
                             <p class="text-xs font-medium text-on-surface">{{ village.village_code }}. {{ village.village_name }}</p>
                         </div>

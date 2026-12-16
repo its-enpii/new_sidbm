@@ -99,7 +99,7 @@ const pagination = computed(() => ({
                 </p>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <ReportPeriodFilter
                     :year="filters.year"
                     :month="filters.month"
@@ -108,13 +108,13 @@ const pagination = computed(() => ({
                 />
             </AppCard>
 
-            <AppCard class="p-5">
+            <AppCard density="dense">
                 <p class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Catatan Atas Laporan Keuangan</p>
                 <p class="mt-2 text-lg font-medium uppercase text-primary">{{ identity.legal_name }}</p>
                 <p class="text-base font-medium uppercase text-on-surface">{{ sub_judul }}</p>
             </AppCard>
 
-            <AppCard class="p-0">
+            <AppCard :padded="false">
                 <SmartDataTable
                     :rows="pagedRows"
                     :columns="columns"
@@ -153,7 +153,7 @@ const pagination = computed(() => ({
                 </AppCard>
             </div>
 
-            <AppCard v-if="difference !== 0" class="border border-error/40 p-4">
+            <AppCard v-if="difference !== 0" density="dense" class="border border-error/40">
                 <p class="text-sm text-error">
                     Ada selisih antara Jumlah Aset dan Jumlah Liabilitas + Ekuitas sebesar
                     Rp. {{ formatMoney(total_asset - total_liability_equity) }}

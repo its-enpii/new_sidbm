@@ -25,7 +25,7 @@ function submitRequest() {
 
 <template>
     <div v-if="shouldShow" class="mx-auto mb-4 max-w-7xl sm:mb-5">
-        <AppCard :padded="false" class="border-primary/20 bg-primary-container/10 p-3.5 sm:p-4 lg:p-4.5">
+        <AppCard density="dense" class="border-primary/20 bg-primary-container/10">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
                     <AppIcon name="smart_toy" tone="primary" container-size="8" container-shape="pill" />

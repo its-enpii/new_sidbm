@@ -122,7 +122,7 @@ const villageSections = computed(() => {
                 </a>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <div class="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
                     <AppDatePicker v-model="asOf" mode="day" label="Posisi per" />
                     <div>
@@ -160,7 +160,7 @@ const villageSections = computed(() => {
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                <AppCard v-for="bucket in aging" :key="bucket.key" class="p-4">
+                <AppCard v-for="bucket in aging" :key="bucket.key" density="dense">
                     <p class="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{{ bucket.label }}</p>
                     <p class="mt-2 text-lg font-medium text-primary">{{ bucket.count }}</p>
                     <p class="mt-1 text-sm tabular-nums text-on-surface">{{ formatMoney(bucket.principal) }}</p>
@@ -170,7 +170,7 @@ const villageSections = computed(() => {
                 </AppCard>
             </div>
 
-            <AppCard v-if="by_village.length" class="overflow-hidden p-0">
+            <AppCard v-if="by_village.length" :padded="false" class="overflow-hidden">
                 <div class="border-b border-outline-variant px-4 py-3">
                     <h2 class="text-sm font-medium text-primary">Kolektibilitas ringkas per desa</h2>
                 </div>
@@ -200,7 +200,7 @@ const villageSections = computed(() => {
                 </div>
             </AppCard>
 
-            <AppCard class="overflow-hidden p-0">
+            <AppCard :padded="false" class="overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">

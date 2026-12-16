@@ -114,7 +114,7 @@ const pdfHref = computed(() => {
                 </a>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
                     <AppDatePicker v-model="selectedYear" mode="year" label="Tahun" />
                     <SmartSelect v-model="selectedMonth" :options="monthOptions" label="Bulan" />
@@ -146,13 +146,13 @@ const pdfHref = computed(() => {
             </div>
 
             <div v-if="groups.length === 0">
-                <AppCard class="p-8 text-center text-on-surface-variant">
+                <AppCard class="text-center text-on-surface-variant">
                     Tidak ada data tagihan pinjaman untuk periode dan filter terpilih.
                 </AppCard>
             </div>
 
             <div v-else class="space-y-4">
-                <AppCard v-for="group in groups" :key="group.group_name" class="overflow-hidden p-0">
+                <AppCard v-for="group in groups" :key="group.group_name" :padded="false" class="overflow-hidden">
                     <div class="bg-surface-container-low px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/30">
                         <div>
                             <span class="font-medium text-primary text-base">{{ group.group_name }}</span>

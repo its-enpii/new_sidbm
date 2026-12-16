@@ -34,7 +34,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                 </AppBadge>
             </div>
 
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <ReportPeriodFilter
                     :year="filters.year"
                     :month="filters.month"
@@ -44,7 +44,7 @@ const money = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximum
                 />
             </AppCard>
 
-            <AppCard class="overflow-hidden p-0">
+            <AppCard :padded="false" class="overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">

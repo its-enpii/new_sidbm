@@ -82,7 +82,7 @@ watch(selectedTenant, () => {
             </div>
 
             <!-- I. Gambaran Umum & Kebijakan -->
-            <AppCard class="p-6">
+            <AppCard>
                 <h2 class="text-base font-medium text-primary">I. Gambaran Umum Wilayah Kabupaten</h2>
                 <div class="mt-3 space-y-2 text-sm text-on-surface leading-relaxed">
                     <p>
@@ -95,7 +95,7 @@ watch(selectedTenant, () => {
             </AppCard>
 
             <!-- II. Kebijakan Akuntansi Standar -->
-            <AppCard class="p-6">
+            <AppCard>
                 <h2 class="text-base font-medium text-primary">II. Kebijakan Akuntansi Standar yang Diterapkan</h2>
                 <div class="mt-3 space-y-3 text-sm text-on-surface">
                     <div class="flex gap-3">

@@ -152,7 +152,7 @@ const pdfUrl = computed(() => {
                 :description="`Tidak ditemukan tagihan jatuh tempo pada periode ${period_label}.`"
             />
 
-            <AppCard v-else class="overflow-x-auto p-0">
+            <AppCard v-else :padded="false" class="overflow-x-auto">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 px-3 py-2">
                     <p class="text-sm font-medium text-on-surface">DAFTAR TAGIHAN HARI INI</p>
                     <AppBadge tone="primary-soft">{{ loans.length }} Pinjaman</AppBadge>

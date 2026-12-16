@@ -95,7 +95,7 @@ const pdfUrl = computed(() => {
             </div>
 
             <!-- Filters -->
-            <AppCard class="p-4">
+            <AppCard density="dense">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <SmartSelect v-model="selectedYear" :options="yearOptions" label="Tahun" @update:model-value="apply" />
                     <SmartSelect v-model="selectedMonth" :options="monthOptions" label="Bulan" @update:model-value="apply" />
@@ -104,7 +104,7 @@ const pdfUrl = computed(() => {
 
             <!-- Score Summary Card -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <AppCard class="p-6 md:col-span-1 flex flex-col items-center justify-center text-center">
+                <AppCard class="md:col-span-1 flex flex-col items-center justify-center text-center">
                     <p class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Total Skor Evaluasi</p>
                     <div class="mt-2 text-5xl font-medium text-primary">
                         {{ total_score }}
@@ -115,7 +115,7 @@ const pdfUrl = computed(() => {
                     </div>
                 </AppCard>
 
-                <AppCard class="p-6 md:col-span-2 space-y-4">
+                <AppCard class="md:col-span-2 space-y-4">
                     <h3 class="text-sm font-medium text-on-surface">Data Pokok Finansial (Basis Perhitungan)</h3>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                         <div class="p-3 rounded-lg bg-surface-variant/30">
@@ -155,7 +155,7 @@ const pdfUrl = computed(() => {
             </div>
 
             <!-- Indicators Detail Table -->
-            <AppCard class="overflow-x-auto p-0">
+            <AppCard :padded="false" class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead class="bg-surface-variant/40 text-on-surface font-medium">
                         <tr class="border-b border-outline-variant/30">

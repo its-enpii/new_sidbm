@@ -158,8 +158,8 @@ const columns = [
             </AppCard>
 
             <!-- Card 2: Tenant List & Overrides -->
-            <AppCard :padded="false">
-                <div class="p-3.5 sm:p-5 lg:p-6">
+            <AppCard>
+                <div>
                     <div v-if="selectedTenantIds.length > 0" class="mb-3.5 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-primary/20 bg-primary-container/20 p-3 sm:p-4">
                         <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-primary">
                             <AppIcon name="checklist" class="text-lg" />

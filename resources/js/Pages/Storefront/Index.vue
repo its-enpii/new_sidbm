@@ -601,9 +601,9 @@ onBeforeUnmount(() => {
                         <!-- Kartu mengambang: atas kanan -->
                         <AppCard
                             data-anim="hero-float"
-                            :padded="false"
+                            density="dense"
                             bordered
-                            class="absolute -top-4 -right-4 z-20 hidden items-center gap-3 rounded-xl border-outline-variant bg-surface-container-lowest p-3 shadow-xl sm:flex"
+                            class="absolute -top-4 -right-4 z-20 hidden items-center gap-3 rounded-xl border-outline-variant bg-surface-container-lowest shadow-xl sm:flex"
                         >
                             <AppIcon name="verified" tone="secondary" :containerSize="9" containerShape="rounded" />
                             <div class="min-w-0">
@@ -615,9 +615,9 @@ onBeforeUnmount(() => {
                         <!-- Kartu mengambang: bawah kiri -->
                         <AppCard
                             data-anim="hero-float"
-                            :padded="false"
+                            density="dense"
                             bordered
-                            class="absolute -bottom-4 -left-4 z-20 hidden items-center gap-3 rounded-xl border-outline-variant bg-surface-container-lowest p-3 shadow-xl sm:flex"
+                            class="absolute -bottom-4 -left-4 z-20 hidden items-center gap-3 rounded-xl border-outline-variant bg-surface-container-lowest shadow-xl sm:flex"
                         >
                             <AppIcon name="receipt_long" tone="primary" :containerSize="9" containerShape="rounded" />
                             <div class="min-w-0">

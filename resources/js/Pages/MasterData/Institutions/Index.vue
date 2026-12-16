@@ -65,8 +65,8 @@ const headerActions = computed(() => can('institutions.manage') ? [
                     hint="nomor_identitas wajib & unik. status: aktif/nonaktif. Duplikat nomor identitas dilewati."
                 />
             </div>
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="institutions.data"
                         :columns="columns"

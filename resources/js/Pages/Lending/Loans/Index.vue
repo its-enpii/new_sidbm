@@ -203,8 +203,8 @@ const emptyMessages = {
                 />
             </template>
 
-            <AppCard v-else :padded="false">
-                <div class="p-6">
+            <AppCard v-else>
+                <div>
                     <SmartDataTable
                         :rows="loans.data"
                         :columns="columns"

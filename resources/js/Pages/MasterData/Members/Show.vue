@@ -140,7 +140,7 @@ const genderLabels = { male: 'Laki-laki', female: 'Perempuan', L: 'Laki-laki', P
             </div>
 
             <div class="grid gap-6 lg:grid-cols-5">
-                <AppCard class="lg:col-span-2 p-5">
+                <AppCard density="dense" class="lg:col-span-2">
                     <h2 class="text-sm font-medium uppercase tracking-wide text-on-surface-variant">Profil</h2>
                     <dl class="mt-4 space-y-3 text-sm">
                         <div class="flex justify-between gap-4">
@@ -254,7 +254,7 @@ const genderLabels = { male: 'Laki-laki', female: 'Perempuan', L: 'Laki-laki', P
                     </div>
                 </AppCard>
 
-                <AppCard class="lg:col-span-5 overflow-hidden p-0">
+                <AppCard :padded="false" class="lg:col-span-5 overflow-hidden">
                     <div class="border-b border-outline-variant px-5 py-4">
                         <h2 class="font-medium text-primary">Riwayat pinjaman</h2>
                         <p class="text-xs text-on-surface-variant">Klik nomor pinjaman untuk membuka detail.</p>

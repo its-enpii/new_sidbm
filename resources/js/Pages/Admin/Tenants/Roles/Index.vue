@@ -68,8 +68,8 @@ async function confirmDelete(role) {
                 </div>
             </header>
 
-            <AppCard :padded="false">
-                <div class="p-6">
+            <AppCard>
+                <div>
                     <SmartDataTable
                         :rows="roles"
                         :columns="columns"
