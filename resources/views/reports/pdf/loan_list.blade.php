@@ -18,20 +18,20 @@
     <tr><td colspan="11" height="12"></td></tr>
 </table>
 
-<table border="0" width="100%" cellspacing="0" cellpadding="4" style="font-size: 10px;">
+<table border="0" width="100%" cellspacing="0" cellpadding="4" style="font-size: 10px; table-layout: fixed;">
     <thead>
         <tr style="background: #e5e7eb; font-weight: bold; text-align: center;">
-            <th class="t b l" width="24" height="22">No</th>
-            <th class="t b l" width="85">No. Kode</th>
-            <th class="t b l" align="left">Kelompok / Peminjam</th>
-            <th class="t b l" align="left" width="90">Desa / Alamat</th>
-            <th class="t b l" width="70">Pengajuan</th>
-            <th class="t b l" align="right" width="90">Plafond Pokok</th>
-            <th class="t b l" width="60">Jasa & Metode</th>
-            <th class="t b l" width="40">Jangka</th>
-            <th class="t b l" align="right" width="85">Pokok Dibayar</th>
-            <th class="t b l" align="right" width="85">Sisa Pokok</th>
-            <th class="t b l r" width="70">Status</th>
+            <th class="t b l" width="4%" height="22">No</th>
+            <th class="t b l" width="10%">No. Kode</th>
+            <th class="t b l" align="left" width="18%">Kelompok / Peminjam</th>
+            <th class="t b l" align="left" width="12%">Desa / Alamat</th>
+            <th class="t b l" width="8%">Pengajuan</th>
+            <th class="t b l" align="right" width="11%">Plafond Pokok</th>
+            <th class="t b l" width="9%">Jasa & Metode</th>
+            <th class="t b l" width="6%">Jangka</th>
+            <th class="t b l" align="right" width="11%">Pokok Dibayar</th>
+            <th class="t b l" align="right" width="11%">Sisa Pokok</th>
+            <th class="t b l r" width="10%">Status</th>
         </tr>
     </thead>
     <tbody>
