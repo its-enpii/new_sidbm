@@ -54,7 +54,11 @@ final class Catv2Pack2HintTest extends TestCase
         $source = (string) file_get_contents(self::PAGES.'/Dashboard.vue');
 
         self::assertSame(1, preg_match('/<section\b[^>]*aria-label="KPI utama"[^>]*>([\s\S]*?)<\/section>/', $source, $kpi));
-        $kpiCards = str_contains($kpi[1], 'v-for="card in legacy_cards"')
+        self::assertStringContainsString('const summaryCards = computed(() => props.legacy_cards.slice(0, 6));', $source);
+        self::assertStringContainsString('v-for="card in summaryCards"', $kpi[1]);
+        self::assertSame(1, preg_match_all('/<AppCard\b/', $kpi[1]));
+
+        $kpiCards = str_contains($kpi[1], 'v-for="card in summaryCards"')
             ? 4
             : preg_match_all('/<AppCard\b/', $kpi[1]);
 
@@ -64,8 +68,9 @@ final class Catv2Pack2HintTest extends TestCase
         $renderedBlocks = $appCardTemplates - 1 + 4;
 
         self::assertLessThanOrEqual(8, $renderedBlocks, 'Dashboard maksimal 8 blok.');
-        self::assertSame(1, substr_count($source, '<h2 class="text-base font-medium text-primary">Pipeline Pinjaman</h2>'));
-        self::assertSame(1, substr_count($source, '<h2 class="text-base font-medium text-primary">Jurnal Terbaru</h2>'));
+        self::assertSame(1, substr_count($source, 'Pendapatan dan Beban'));
+        self::assertSame(1, substr_count($source, 'Jurnal Terbaru'));
+        self::assertSame(0, substr_count($source, 'Pipeline Pinjaman'));
     }
 
     /** @return array<string, string> */

@@ -54,12 +54,14 @@ final class Catv2DetailRemovalTest extends TestCase
         }
     }
 
-    public function test_dashboard_loans_link_from_the_item_name(): void
+    public function test_dashboard_does_not_link_loans_but_loans_index_keeps_detail_navigation(): void
     {
-        $source = (string) file_get_contents($this->pagesPath.'/Dashboard.vue');
+        $dashboardSource = (string) file_get_contents($this->pagesPath.'/Dashboard.vue');
+        $loansIndexSource = (string) file_get_contents($this->pagesPath.'/Lending/Loans/Index.vue');
 
-        self::assertStringContainsString(':href="`/lending/loans/${row.row_id}`"', $source);
-        self::assertStringContainsString('{{ row.group_name }}', $source);
-        self::assertStringNotContainsString('>Detail<', $source);
+        self::assertStringNotContainsString('>Detail<', $dashboardSource);
+        self::assertStringNotContainsString('/lending/loans/', $dashboardSource);
+        self::assertStringContainsString('row.group_name', $loansIndexSource);
+        self::assertStringContainsString('/lending/loans/${row.row_id}', $loansIndexSource);
     }
 }
