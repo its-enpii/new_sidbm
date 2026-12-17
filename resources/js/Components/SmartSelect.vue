@@ -255,7 +255,7 @@ watch(() => props.modelValue, (value) => {
 </script>
 
 <template>
-    <div class="space-y-2" :data-smart-select="selectId">
+    <div class="min-w-0 space-y-2" :data-smart-select="selectId">
         <label v-if="label && !hideLabel" :for="selectId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
         <label v-else-if="label" :for="selectId" class="sr-only">{{ label }}</label>
         <div class="relative">

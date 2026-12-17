@@ -190,7 +190,7 @@ searchMembers();
                             <SmartSelect v-model="form.village_id" label="Desa" :options="villageOptions" option-variant="two-line" searchable required :error="form.errors.village_id" />
                             <AppDatePicker v-model="form.established_at" label="Tanggal Berdiri" :max="today" clearable :error="form.errors.established_at" />
                         </div>
-                        <div class="mt-4 grid gap-4 xl:grid-cols-3">
+                        <div class="mt-4 grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-3">
                             <AppInput v-model="form.address" label="Alamat" icon="home" placeholder="Masukkan alamat lengkap kelompok" :error="form.errors.address" />
                             <AppInput v-model="form.phone" label="No. HP" icon="phone" type="tel" :error="form.errors.phone" />
                             <AppSwitch v-model="isActive" label="Kelompok aktif" description="Kelompok tersedia untuk proses SIDBM." icon="toggle_on" />

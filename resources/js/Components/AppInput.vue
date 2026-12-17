@@ -24,7 +24,7 @@ const inputId = props.id || generatedId;
 </script>
 
 <template>
-    <div class="space-y-2">
+    <div class="min-w-0 space-y-2">
         <div v-if="label && !hideLabel" class="flex items-center gap-1.5 ml-1">
             <label :for="inputId" class="block text-sm font-medium text-primary">{{ label }}</label>
             <AppTooltip v-if="tooltip" :id="`${inputId}-tooltip`" :text="tooltip" />
