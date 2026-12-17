@@ -2,7 +2,6 @@
 
 @section('content')
     <style>
-        html { margin-left: 40px; margin-right: 40px; }
         .lpp-table th, .lpp-table td { overflow-wrap: anywhere; word-break: break-word; }
         .lpp-gap { width: 2%; border: 0 !important; }
     </style>

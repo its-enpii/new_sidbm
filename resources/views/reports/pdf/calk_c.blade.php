@@ -1,10 +1,6 @@
 @extends('reports.pdf.layout')
 
 @section('content')
-    <style>
-        html { margin-left: 40px; margin-right: 40px; }
-    </style>
-
     @php
         $saldo_aset = 0;
         $debit = 0;

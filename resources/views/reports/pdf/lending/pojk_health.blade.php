@@ -5,7 +5,7 @@
     <style>
         .num { text-align: right; white-space: nowrap; }
         .section-title { font-size: 11px; font-weight: bold; background: rgb(232,232,232); padding: 4px; margin-top: 10px; }
-        @page landscape_page { size: 297mm 210mm; margin: 30mm 15mm 15mm 15mm; }
+        @page landscape_page { size: 297mm 210mm; margin: 30mm 15mm 25mm 15mm; }
         .landscape-page { page: landscape_page; page-break-before: always; }
     </style>
 
@@ -339,7 +339,7 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 16px;"></div>
+    <div style="margin-top: 8px;"></div>
     {!! $tanda_tangan ?? '' !!}
 
     {{-- ===== LAMPIRAN LANDSCAPE: KOLEKTIBILITAS DETAIL POJK ===== --}}

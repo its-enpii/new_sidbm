@@ -2,7 +2,6 @@
 
 @section('content')
     <style>
-        html { margin-left: 40px; margin-right: 40px; }
         .num { text-align: right; white-space: nowrap; }
     </style>
 
