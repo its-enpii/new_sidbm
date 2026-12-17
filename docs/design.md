@@ -99,10 +99,22 @@ Tabel data 100% `SmartDataTable`. Kartu 100% `AppCard`. Tombol 100% `AppButton`/
 
 Dashboard mendekati dashboard legacy: **ringkas, bukan konsol analitik**.
 
-- Maksimal 4 kartu KPI di baris pertama.
-- Satu blok pipeline/status, satu blok daftar terbaru.
+- Maksimal 4 kartu KPI di baris pertama, berasal dari `legacy_cards`: Pemanfaat,
+  Proposal Pinjaman, Jatuh Tempo, Pinjaman Tidak Layak.
+- Satu kartu grafik `Pendapatan dan Beban` dan satu kartu `Jurnal Terbaru`; kondisi kosong
+  memakai `AppEmptyState`.
 - Dilarang menumpuk lebih dari 8 blok dalam satu halaman.
 - Angka besar satu kali per kartu; label pendek tanpa kalimat penjelas.
+- Modal pipeline dan tautan daftar pinjaman di dashboard dihapus atas perintah owner
+  (commit `3137c3c`); jangan dihidupkan kembali tanpa perintah owner baru.
+
+**Kontrak props**
+
+`DashboardController` mengirim enam props: `unitName`, `as_of`, `legacy_cards`,
+`income_expense_trend`, `recent_journals`, dan `counts`. Props `cards`, `installment_today`,
+`pipeline`, `pipeline_modal`, `pipeline_modal_key`, `upcoming_due`, dan `overdue_summary`
+sudah tidak dikirim. `DashboardService::build()` masih menghitungnya, tetapi controller
+memfilternya.
 
 ## 9. Responsif
 
