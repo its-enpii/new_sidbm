@@ -227,18 +227,22 @@ final class UnfeasibleLoanReportTest extends TestCase
         app(LoanService::class)->markUnfeasible($loan, [], (int) $this->user->row_id);
     }
 
-    public function test_dashboard_pipeline_modal_loads_unfeasible_loans(): void
+    public function test_dashboard_unfeasible_legacy_card_counts_unfeasible_loans(): void
     {
         $this->seedUnfeasibleLoan($this->group1, $this->member1, 6000000, 'unfeasible');
 
         $this->actingAs($this->user)
-            ->get('/dashboard?pipeline=tidak_layak')
+            ->get('/dashboard')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('pipeline_modal_key', 'tidak_layak')
-                ->where('pipeline_modal.label', 'Tidak Layak')
-                ->where('pipeline_modal.total', 1)
-                ->has('pipeline_modal.rows', 1)
+                ->component('Dashboard')
+                ->missing('pipeline_modal')
+                ->missing('pipeline_modal_key')
+                ->where('legacy_cards.3.key', 'unfeasible')
+                ->where('legacy_cards.3.label', 'Pinjaman Tidak Layak')
+                ->where('legacy_cards.3.value', 1)
+                ->where('legacy_cards.1.meta.1.label', 'tidak layak')
+                ->where('legacy_cards.1.meta.1.value', 1)
             );
     }
 

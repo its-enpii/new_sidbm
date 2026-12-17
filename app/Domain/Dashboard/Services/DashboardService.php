@@ -193,7 +193,8 @@ final class DashboardService
 
         $proposed = (int) ($statusCounts->get('proposed') ?? 0);
         $waiting = (int) ($statusCounts->get('waiting') ?? 0);
-        $writtenOff = (int) ($statusCounts->get('written_off') ?? 0);
+        $unfeasibleStatuses = ['unfeasible', 'tidak_layak'];
+        $unfeasible = (int) collect($unfeasibleStatuses)->sum(fn (string $status): int => (int) ($statusCounts->get($status) ?? 0));
 
         return [
             [
@@ -218,7 +219,7 @@ final class DashboardService
                 'tone' => null,
                 'meta' => [
                     ['label' => 'waiting', 'value' => $waiting, 'format' => 'number', 'tone' => 'warning-soft'],
-                    ['label' => 'tidak layak', 'value' => $writtenOff, 'format' => 'number', 'tone' => 'error-soft'],
+                    ['label' => 'tidak layak', 'value' => $unfeasible, 'format' => 'number', 'tone' => 'error-soft'],
                 ],
             ],
             [
@@ -237,7 +238,7 @@ final class DashboardService
                 'key' => 'unfeasible',
                 'label' => 'Pinjaman Tidak Layak',
                 'icon' => 'block',
-                'value' => $writtenOff,
+                'value' => $unfeasible,
                 'format' => 'number',
                 'unit' => 'Pinjaman',
                 'tone' => 'error',
