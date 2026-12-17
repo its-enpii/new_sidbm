@@ -45,8 +45,6 @@ final class DashboardTest extends TestCase
         $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Dashboard')
-                ->where('cards.0.key', 'cash')
-                ->where('cards.0.value', 0)
                 ->has('legacy_cards', 4)
                 ->where('legacy_cards.0.label', 'Pemanfaat')
                 ->where('legacy_cards.0.value', 0)
@@ -56,20 +54,19 @@ final class DashboardTest extends TestCase
                 ->where('legacy_cards.2.value', 0)
                 ->where('legacy_cards.3.label', 'Pinjaman Tidak Layak')
                 ->where('legacy_cards.3.value', 0)
-                ->has('installment_today.components', 6)
-                ->where('installment_today.total', 0)
                 ->has('income_expense_trend', 12)
-                ->has('pipeline', 5)
-                ->where('pipeline.4.status', 'unfeasible')
-                ->where('pipeline.4.label', 'Tidak Layak')
-                ->where('pipeline.0.count', 0)
                 ->where('recent_journals', [])
-                ->where('upcoming_due', [])
                 ->where('counts.members', 0)
                 ->where('counts.groups', 0)
                 ->where('counts.active_loans', 0)
                 ->missing('auth.user.password')
-                ->missing('auth.user.remember_token'));
+                ->missing('auth.user.remember_token')
+                ->missing('pipeline')
+                ->missing('pipeline_modal')
+                ->missing('pipeline_modal_key')
+                ->missing('cards')
+                ->missing('installment_today')
+                ->missing('upcoming_due'));
     }
 
     public function test_authenticated_user_without_membership_is_forbidden(): void

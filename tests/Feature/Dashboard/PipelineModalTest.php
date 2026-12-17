@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\IssuesTenantLicense;
 use Tests\TestCase;
 
@@ -31,7 +32,7 @@ final class PipelineModalTest extends TestCase
         ]);
     }
 
-    public function test_dashboard_without_pipeline_query_returns_null_modal(): void
+    public function test_dashboard_without_pipeline_query_omits_pipeline_modal(): void
     {
         $user = $this->createTenantMember();
 
@@ -40,12 +41,12 @@ final class PipelineModalTest extends TestCase
         $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Dashboard')
-                ->where('pipeline_modal', null)
-                ->where('pipeline_modal_key', null)
+                ->missing('pipeline_modal')
+                ->missing('pipeline_modal_key')
             );
     }
 
-    public function test_dashboard_with_invalid_pipeline_key_keeps_modal_null(): void
+    public function test_dashboard_with_invalid_pipeline_key_omits_pipeline_modal(): void
     {
         $user = $this->createTenantMember();
 
@@ -54,28 +55,51 @@ final class PipelineModalTest extends TestCase
         $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Dashboard')
-                ->where('pipeline_modal', null)
-                ->where('pipeline_modal_key', null)
+                ->missing('pipeline_modal')
+                ->missing('pipeline_modal_key')
             );
     }
 
-    public function test_dashboard_with_valid_pipeline_key_returns_modal_payload(): void
+    public function test_dashboard_with_valid_pipeline_key_still_omits_pipeline_modal(): void
     {
         $user = $this->createTenantMember();
 
-        $response = $this->actingAs($user)->get('/dashboard?pipeline=proposal');
+        $baselineProps = $this->dashboardProps($this->actingAs($user)->get('/dashboard'));
+        $pipelineProps = $this->dashboardProps($this->actingAs($user)->get('/dashboard?pipeline=proposal'));
+        $relevantProps = [
+            'unitName',
+            'as_of',
+            'legacy_cards',
+            'income_expense_trend',
+            'recent_journals',
+            'counts',
+        ];
+
+        self::assertSame(
+            $relevantProps,
+            array_values(array_intersect(array_keys($baselineProps), $relevantProps)),
+        );
+        self::assertSame(
+            array_intersect_key($baselineProps, array_flip($relevantProps)),
+            array_intersect_key($pipelineProps, array_flip($relevantProps)),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function dashboardProps(TestResponse $response): array
+    {
+        $props = [];
 
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Dashboard')
-                ->where('pipeline_modal_key', 'proposal')
-                ->has('pipeline_modal')
-                ->where('pipeline_modal.key', 'proposal')
-                ->where('pipeline_modal.label', 'Proposal')
-                ->where('pipeline_modal.limit', 25)
-                ->has('pipeline_modal.total')
-                ->has('pipeline_modal.rows')
-            );
+            ->assertInertia(function ($page) use (&$props): void {
+                $page->component('Dashboard')
+                    ->missing('pipeline_modal')
+                    ->missing('pipeline_modal_key');
+
+                $props = $page->toArray()['props'];
+            });
+
+        return $props;
     }
 
     private function createTenantMember(): User
