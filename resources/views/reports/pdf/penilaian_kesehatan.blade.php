@@ -110,10 +110,10 @@
             <tr style="background: rgb(232, 232, 232)">
                 <th class="t l b" rowspan="2" width="3%">No</th>
                 <th class="t l b" rowspan="2" width="22%">Rasio</th>
-                <th class="t l b" rowspan="2" width="25%">Parameter</th>
+                <th class="t l b" rowspan="2" width="21%">Parameter</th>
                 <th class="t l b" colspan="4" width="40%">Klasifikasi Tingkat Kesehatan</th>
                 <th class="t l b" rowspan="2" width="5%">Skor</th>
-                <th class="t l b r" rowspan="2" width="5%">Status</th>
+                <th class="t l b r" rowspan="2" width="9%">Status</th>
             </tr>
             <tr style="background: rgb(232, 232, 232)">
                 <th class="t l b" width="10%">Sehat</th>
@@ -175,7 +175,7 @@
         </tbody>
         <tfoot>
             <tr style="background: rgb(232, 232, 232); font-weight: bold;">
-                <th class="t l b" colspan="4" align="left">Komulatif skor dalam parameter Bumdesma dengan usaha utama DBM</th>
+                <th class="t l b" colspan="3" align="left">Komulatif skor dalam parameter Bumdesma dengan usaha utama DBM</th>
                 <th class="t l b" align="center">&gt; 87.5 - 100</th>
                 <th class="t l b" align="center">&gt; 62.5 - 87.5</th>
                 <th class="t l b" align="center">&gt; 37.5 - 62.5</th>

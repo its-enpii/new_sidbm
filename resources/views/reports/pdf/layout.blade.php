@@ -98,7 +98,7 @@
         </table>
     </header>
 
-    <main style="position: relative; top: 60px; font-size: 12px; padding-bottom: 37.79px;">
+    <main style="margin-top: 60px; font-size: 12px; padding-bottom: 37.79px;">
         @yield('content')
     </main>
 </body>
