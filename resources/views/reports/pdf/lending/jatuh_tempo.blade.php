@@ -1,10 +1,6 @@
 @extends('reports.pdf.layout')
 
 @section('content')
-    <style>
-        html { margin-left: 40px; margin-right: 40px; }
-    </style>
-
     <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
         <tr>
             <td colspan="3" align="center">

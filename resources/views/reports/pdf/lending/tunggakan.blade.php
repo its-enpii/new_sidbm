@@ -1,10 +1,6 @@
 @extends('reports.pdf.layout')
 
 @section('content')
-    <style>
-        html { margin-left: 40px; margin-right: 40px; }
-    </style>
-
     @foreach ($products as $idx => $prod)
         @if ($idx > 0)
             <div class="break"></div>

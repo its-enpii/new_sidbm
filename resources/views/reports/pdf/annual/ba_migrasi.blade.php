@@ -124,7 +124,7 @@
 
     <table border="0" width="100%" cellspacing="0" cellpadding="0">
         <tr>
-            <td colspan="3" height="20">&nbsp;</td>
+            <td colspan="3" height="4">&nbsp;</td>
         </tr>
         <tr>
             <td width="60%">&nbsp;</td>
