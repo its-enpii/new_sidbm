@@ -175,7 +175,7 @@
         </tbody>
         <tfoot>
             <tr style="background: rgb(232, 232, 232); font-weight: bold;">
-                <th class="t l b" colspan="4" align="left" width="50%">Komulatif skor dalam parameter Bumdesma dengan usaha utama DBM</th>
+                <th class="t l b" colspan="4" align="left">Komulatif skor dalam parameter Bumdesma dengan usaha utama DBM</th>
                 <th class="t l b" align="center">&gt; 87.5 - 100</th>
                 <th class="t l b" align="center">&gt; 62.5 - 87.5</th>
                 <th class="t l b" align="center">&gt; 37.5 - 62.5</th>
@@ -188,13 +188,13 @@
 
     <table border="0" width="100%" style="margin-top: 25px; font-size: 10px;">
         <tr>
-            <td width="50%" align="center">
+            <td style="width: 50%;" align="center">
                 <div>Mengetahui,</div>
                 <div><b>Badan Pengawas</b></div>
                 <div style="height: 45px;"></div>
                 <div><u>( {{ $identity['supervisor_name'] ?? '........................' }} )</u></div>
             </td>
-            <td width="50%" align="center">
+            <td style="width: 50%;" align="center">
                 <div>{{ $identity['district_name'] ?? '' }}, {{ date('d F Y') }}</div>
                 <div><b>Direktur Utama</b></div>
                 <div style="height: 45px;"></div>
