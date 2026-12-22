@@ -6,6 +6,7 @@ namespace App\Domain\Onboarding\Services;
 
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Accounting\Models\JournalLine;
+use App\Domain\Accounting\Services\JournalNumberGenerator;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanBorrower;
 use App\Domain\Lending\Models\LoanInstallment;
@@ -14,7 +15,6 @@ use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\Person;
 use App\Support\Csv;
-use App\Tenancy\Services\TenantSequenceService;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +23,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class TenantOnboardingService
 {
+    public function __construct(
+        private readonly JournalNumberGenerator $journalNumbers,
+    ) {}
+
     /**
      * Post journal saldo awal / opening balances.
      *
@@ -66,9 +70,7 @@ final class TenantOnboardingService
         }
 
         return DB::connection('tenant')->transaction(function () use ($validLines, $asOfDate, $userId): JournalEntry {
-            $prefix = date('ym', strtotime($asOfDate));
-            $seq = app(TenantSequenceService::class)->next('journal_number:'.$prefix);
-            $journalNumber = $prefix.str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+            $journalNumber = $this->journalNumbers->next($asOfDate);
 
             $entry = JournalEntry::query()->create([
                 'journal_number' => $journalNumber,

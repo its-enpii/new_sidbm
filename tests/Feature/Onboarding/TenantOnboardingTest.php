@@ -6,6 +6,7 @@ namespace Tests\Feature\Onboarding;
 
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Services\JournalNumberGenerator;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanInstallment;
 use App\Domain\Lending\Models\LoanProduct;
@@ -76,8 +77,10 @@ final class TenantOnboardingTest extends TestCase
 
         $this->assertInstanceOf(JournalEntry::class, $entry);
         $this->assertEquals('posted', $entry->status);
+        $this->assertSame('260001', $entry->journal_number);
         $this->assertEquals(5000000, (float) $entry->lines()->sum('debit'));
         $this->assertCount(2, $entry->lines);
+        $this->assertSame('260002', app(JournalNumberGenerator::class)->next('2026-12-31'));
     }
 
     public function test_throws_exception_when_opening_balances_unbalanced(): void

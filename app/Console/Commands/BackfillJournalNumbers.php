@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Accounting\Services\JournalNumberGenerator;
 use App\Models\Platform\Tenant;
 use App\Tenancy\Services\ShardConnectionManager;
 use App\Tenancy\Services\TenantRegistrySynchronizer;
-use App\Tenancy\Services\TenantSequenceService;
 use App\Tenancy\TenantContext;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -18,13 +18,13 @@ final class BackfillJournalNumbers extends Command
         {tenant : Tenant row ID or code}
         {--dry-run : Display what would be generated without writing}';
 
-    protected $description = 'Backfill journal_number (YYMM-NNN) for posted journals that have no journal_number yet.';
+    protected $description = 'Backfill journal_number (YYNNNN) for posted journals that have no journal_number yet.';
 
     public function handle(
         TenantContext $context,
         ShardConnectionManager $connections,
         TenantRegistrySynchronizer $registry,
-        TenantSequenceService $sequences,
+        JournalNumberGenerator $journalNumbers,
     ): int {
         $tenant = $this->resolveTenant((string) $this->argument('tenant'));
         $placement = $tenant->placement;
@@ -69,12 +69,7 @@ final class BackfillJournalNumbers extends Command
                 if ($entry->source_type === 'legacy_transaksi') {
                     $journalNumber = (string) $entry->id;
                 } else {
-                    $date = $entry->transaction_date;
-                    $prefix = date('ym', strtotime($date));
-                    $sequenceName = 'journal_number:'.$prefix;
-
-                    $seq = $sequences->next($sequenceName);
-                    $journalNumber = $prefix.str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+                    $journalNumber = $journalNumbers->next((string) $entry->transaction_date);
                 }
 
                 $this->line(sprintf(

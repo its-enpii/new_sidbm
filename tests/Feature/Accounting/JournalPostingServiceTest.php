@@ -51,6 +51,8 @@ final class JournalPostingServiceTest extends TestCase
             'status' => 'draft',
         ]);
 
+        self::assertNull($entry->journal_number);
+
         JournalLine::query()->create([
             'journal_entry_row_id' => $entry->row_id,
             'line_number' => 1,
@@ -70,6 +72,7 @@ final class JournalPostingServiceTest extends TestCase
         $posted = app(JournalPostingService::class)->post($entry, 1);
 
         self::assertSame('posted', $posted->status);
+        self::assertSame('260001', $posted->journal_number);
         self::assertNotNull($posted->posted_at);
     }
 

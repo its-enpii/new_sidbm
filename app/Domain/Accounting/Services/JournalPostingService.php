@@ -6,7 +6,6 @@ namespace App\Domain\Accounting\Services;
 
 use App\Domain\Accounting\Models\FiscalPeriod;
 use App\Domain\Accounting\Models\JournalEntry;
-use App\Tenancy\Services\TenantSequenceService;
 use DomainException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 final class JournalPostingService
 {
     public function __construct(
-        private readonly TenantSequenceService $sequenceService,
+        private readonly JournalNumberGenerator $journalNumbers,
     ) {}
 
     public function post(JournalEntry $entry, int $platformUserId): JournalEntry
@@ -71,7 +70,7 @@ final class JournalPostingService
                 }
 
                 if ($lockedEntry->journal_number === null || $lockedEntry->journal_number === '') {
-                    $lockedEntry->journal_number = $this->generateJournalNumber(
+                    $lockedEntry->journal_number = $this->journalNumbers->next(
                         $lockedEntry->transaction_date,
                     );
                 }
@@ -85,24 +84,5 @@ final class JournalPostingService
             },
             5,
         );
-    }
-
-    /**
-     * Format: YYMMNNN (contoh: 2608001).
-     *
-     * Menggunakan sequence per bulan sehingga nomor reset setiap bulan baru.
-     * Maksimal 999 jurnal per bulan; jika lebih, angka tetap bertambah (4+ digit).
-     */
-    private function generateJournalNumber(\DateTimeInterface $transactionDate): string
-    {
-        $prefix = $transactionDate->format('ym');
-
-        $sequenceName = 'journal_number:'.$prefix;
-
-        $seq = $this->sequenceService->next($sequenceName);
-
-        $number = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-
-        return $prefix.$number;
     }
 }
