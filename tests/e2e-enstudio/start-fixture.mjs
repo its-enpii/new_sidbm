@@ -8,10 +8,18 @@ const fixture = path.join(root, 'storage/framework/testing/enstudio-fixture');
 const php = process.env.PHP_BINARY || 'php';
 const port = process.env.ENSTUDIO_FIXTURE_PORT || '47391';
 const fixtureEnv = {
-    ...process.env,
+    PATH: process.env.PATH || '',
+    HOME: process.env.HOME || '',
+    TMPDIR: process.env.TMPDIR || '',
+    LANG: process.env.LANG || '',
     APP_ENV: 'local',
+    APP_DEBUG: 'true',
     APP_URL: `http://127.0.0.1:${port}`,
     APP_KEY: 'base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=',
+    APP_LOCALE: 'id',
+    APP_TIMEZONE: 'Asia/Jakarta',
+    DB_CONNECTION: 'platform',
+    DB_DATABASE: path.join(fixture, 'platform.sqlite'),
     CACHE_STORE: 'array',
     SESSION_DRIVER: 'cookie',
     QUEUE_CONNECTION: 'sync',
@@ -27,10 +35,16 @@ rmSync(path.join(root, 'public/hot'), { force: true });
 
 if (!existsSync(path.join(root, 'public/build/manifest.json'))) {
     console.error('[fixture] building frontend');
-    const build = spawnSync('npm', ['run', 'build'], {
+    const vite = path.join(root, 'node_modules/vite/bin/vite.js');
+    if (!existsSync(vite)) {
+        console.error(`[fixture] missing Vite dependency: ${vite}`);
+        process.exit(1);
+    }
+    const build = spawnSync(process.execPath, [vite, 'build'], {
         cwd: root,
         env: fixtureEnv,
         stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 64 * 1024 * 1024,
     });
     if (build.stdout) process.stderr.write(build.stdout);
     if (build.stderr) process.stderr.write(build.stderr);

@@ -33,18 +33,31 @@ foreach ([$platform, $tenant] as $database) {
     }
 }
 
-putenv('APP_ENV=local');
-putenv("APP_URL=http://127.0.0.1:{$port}");
-putenv('APP_KEY=base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=');
-putenv('CACHE_STORE=array');
-putenv('SESSION_DRIVER=cookie');
-putenv('QUEUE_CONNECTION=sync');
-putenv('PLATFORM_DB_DRIVER=sqlite');
-putenv("PLATFORM_DB_DATABASE={$platform}");
-putenv('TENANT_DB_DRIVER=sqlite');
-putenv("TENANT_DB_DATABASE={$tenant}");
-putenv('RAG_DB_CONNECTION=sqlite');
-putenv("RAG_DB_DATABASE={$platform}");
+$environment = [
+    'APP_ENV' => 'local',
+    'APP_DEBUG' => 'true',
+    'APP_URL' => "http://127.0.0.1:{$port}",
+    'APP_KEY' => 'base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=',
+    'APP_LOCALE' => 'id',
+    'APP_TIMEZONE' => 'Asia/Jakarta',
+    'DB_CONNECTION' => 'platform',
+    'DB_DATABASE' => $platform,
+    'CACHE_STORE' => 'array',
+    'SESSION_DRIVER' => 'cookie',
+    'QUEUE_CONNECTION' => 'sync',
+    'PLATFORM_DB_DRIVER' => 'sqlite',
+    'PLATFORM_DB_DATABASE' => $platform,
+    'TENANT_DB_DRIVER' => 'sqlite',
+    'TENANT_DB_DATABASE' => $tenant,
+    'RAG_DB_CONNECTION' => 'sqlite',
+    'RAG_DB_DATABASE' => $platform,
+];
+
+foreach ($environment as $key => $value) {
+    putenv("{$key}={$value}");
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+}
 
 require $root.'/vendor/autoload.php';
 
