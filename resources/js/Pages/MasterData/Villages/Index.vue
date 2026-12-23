@@ -27,11 +27,11 @@ const columns = [
 </script>
 
 <template>
-    <Head title="Daftar Desa" />
+    <Head title="Data Desa" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-medium text-primary">Daftar Desa</h1>
+                <h1 class="text-2xl font-medium text-primary">Data Desa</h1>
                 <p class="mt-1 text-on-surface-variant">Data desa berasal dari kecamatan tenant.</p>
             </header>
             <AppCard>
@@ -47,8 +47,8 @@ const columns = [
                         :direction="direction"
                         search-label="Cari desa"
                         search-placeholder="Kode atau nama desa"
-                        empty-title="Belum ada desa"
-                        empty-description="Desa akan dibuat otomatis saat tenant didaftarkan."
+                        empty-title="Data tidak ditemukan"
+                        empty-description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini."
                     >
                         <template #cell-village_naming="{ row }">{{ row.village_naming?.village_name || '—' }}</template>
                         <template #cell-is_active="{ row }"><AppBadge :tone="row.is_active ? 'success' : 'neutral'">{{ row.is_active ? 'Aktif' : 'Nonaktif' }}</AppBadge></template>

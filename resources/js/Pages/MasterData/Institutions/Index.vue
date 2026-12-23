@@ -38,20 +38,20 @@ function openCsvImport() {
 }
 
 const headerActions = computed(() => can('institutions.manage') ? [
-    { key: 'create', label: 'Tambah Lembaga', icon: 'add', variant: 'primary', href: '/master-data/institutions/create' },
+    { key: 'create', label: 'Register Lembaga', icon: 'add', variant: 'primary', href: '/master-data/institutions/create' },
     { key: 'export', label: 'Export CSV', icon: 'download', onSelect: exportCsv },
     { key: 'import', label: 'Import CSV', icon: 'upload', onSelect: openCsvImport },
 ] : []);
 </script>
 
 <template>
-    <Head title="Lembaga Lain" />
+    <Head title="Daftar Lembaga" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-medium text-primary">Lembaga Lain</h1>
-                    <p class="mt-1 text-on-surface-variant">Kelola lembaga penerima layanan di luar anggota dan kelompok.</p>
+                    <h1 class="text-2xl font-medium text-primary">Daftar Lembaga</h1>
+                    <p class="mt-1 text-on-surface-variant">Kelola data lembaga.</p>
                 </div>
                 <AppHeaderActions v-if="can('institutions.manage')" :items="headerActions" />
             </header>
@@ -61,7 +61,7 @@ const headerActions = computed(() => can('institutions.manage') ? [
                     export-url="/master-data/institutions/export"
                     import-url="/master-data/institutions/import"
                     :columns="csvColumns"
-                    title="Impor Lembaga Lain"
+                    title="Impor Lembaga"
                     hint="nomor_identitas wajib & unik. status: aktif/nonaktif. Duplikat nomor identitas dilewati."
                 />
             </div>
@@ -79,8 +79,8 @@ const headerActions = computed(() => can('institutions.manage') ? [
                         :row-href="rowHref"
                         search-label="Cari lembaga"
                         search-placeholder="Kode, nama, atau nomor identitas"
-                        empty-title="Belum ada lembaga"
-                        empty-description="Tambahkan lembaga lain untuk mulai mengelola master data."
+                        empty-title="Data tidak ditemukan"
+                        empty-description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini."
                     >
                         <template #cell-name="{ row }">
                             <span class="font-medium text-primary">{{ row.name }}</span>

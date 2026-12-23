@@ -34,12 +34,12 @@ function submit() {
 </script>
 
 <template>
-    <Head :title="editing ? 'Edit Lembaga' : 'Tambah Lembaga'" />
+    <Head :title="editing ? 'Edit Lembaga' : 'Register Lembaga'" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
                 <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar lembaga</button>
-                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Lembaga' : 'Tambah Lembaga' }}</h1>
+                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Lembaga' : 'Register Lembaga' }}</h1>
                 <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan penanggungjawab lembaga.' : 'Lengkapi identitas dan penanggungjawab lembaga.' }}</p>
             </header>
 
