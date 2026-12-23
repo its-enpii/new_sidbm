@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__, 2);
+$fixture = $root.'/storage/framework/testing/enstudio-fixture';
+
+if (! is_dir($fixture) && ! mkdir($fixture, 0777, true) && ! is_dir($fixture)) {
+    throw new RuntimeException("Unable to create {$fixture}");
+}
+
+$platform = $fixture.'/platform.sqlite';
+$tenant = $fixture.'/tenant.sqlite';
+
+foreach ([$platform, $tenant] as $database) {
+    if (! file_exists($database)) {
+        touch($database);
+    }
+}
+
+putenv('APP_ENV=local');
+putenv('APP_URL=http://127.0.0.1:47391');
+putenv('APP_KEY=base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=');
+putenv('CACHE_STORE=array');
+putenv('SESSION_DRIVER=cookie');
+putenv('QUEUE_CONNECTION=sync');
+putenv('PLATFORM_DB_DRIVER=sqlite');
+putenv("PLATFORM_DB_DATABASE={$platform}");
+putenv('TENANT_DB_DRIVER=sqlite');
+putenv("TENANT_DB_DATABASE={$tenant}");
+putenv('RAG_DB_CONNECTION=sqlite');
+putenv("RAG_DB_DATABASE={$platform}");
+
+require $root.'/vendor/autoload.php';
+
+$app = require $root.'/bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+
+$run = static function (string $command, array $arguments = []): void {
+    $exit = Illuminate\Support\Facades\Artisan::call($command, $arguments);
+    if ($exit !== 0) {
+        fwrite(STDERR, Illuminate\Support\Facades\Artisan::output());
+        throw new RuntimeException("{$command} failed with exit code {$exit}");
+    }
+};
+
+$run('migrate:fresh', [
+    '--database' => 'platform',
+    '--path' => 'database/migrations/platform',
+    '--force' => true,
+]);
+
+$shard = App\Models\Platform\DatabaseShard::query()->create([
+    'public_id' => (string) Illuminate\Support\Str::ulid(),
+    'code' => 'local',
+    'name' => 'Local Development Shard',
+    'driver' => 'sqlite',
+    'host' => null,
+    'port' => null,
+    'database_name' => $tenant,
+    'credential_reference' => 'local',
+    'placement_type' => 'shared',
+    'status' => 'active',
+]);
+
+$tenantModel = App\Models\Platform\Tenant::query()->create([
+    'public_id' => (string) Illuminate\Support\Str::ulid(),
+    'code' => 'local',
+    'name' => 'Local Development Tenant',
+    'status' => 'active',
+    'timezone' => 'Asia/Jakarta',
+    'metadata' => ['domains' => ['127.0.0.1', 'localhost']],
+]);
+
+(new App\Models\Platform\License)->setConnection('platform')->newQuery()->create([
+    'tenant_id' => $tenantModel->row_id,
+    'secret_hash' => hash('sha256', random_bytes(32)),
+    'is_active' => true,
+    'expires_at' => now()->addYear(),
+]);
+
+App\Models\Platform\TenantPlacement::query()->create([
+    'tenant_id' => $tenantModel->row_id,
+    'shard_id' => $shard->row_id,
+    'status' => 'active',
+    'placed_at' => now(),
+]);
+
+$run('tenancy:migrate-shards', ['--shard' => 'local', '--force' => true]);
+$run('tenancy:sync-registry', ['--shard' => 'local', '--tenant' => 'local']);
+$run('sidbm:provision-dev-user', [
+    '--username' => 'dev',
+    '--email' => 'dev@example.test',
+    '--password' => 'password',
+    '--tenant' => 'local',
+]);
+
+fwrite(STDOUT, "EnStudio fixture ready\n");
