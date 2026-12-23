@@ -345,7 +345,8 @@ final class LoanController
         [$statusLabel, $statusTone] = match ((string) $loan->status) {
             'draft' => ['Proposal', 'warning'],
             'verified' => ['Verifikasi', 'primary'],
-            'waiting', 'approved' => ['Menunggu Cair', 'warning'],
+            'waiting', 'approved' => ['Waiting', 'warning'],
+            'unfeasible', 'tidak_layak' => ['Tidak Layak', 'error'],
             'active', 'disbursed' => ['Aktif', 'success'],
             'completed' => ['Lunas', 'primary'],
             'rescheduled' => ['Reschedule', 'warning'],
@@ -413,7 +414,7 @@ final class LoanController
     {
         $loan = $loans->createProposal($request->validated(), (int) $request->user()->row_id);
 
-        return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Proposal pinjaman berhasil didaftarkan.');
+        return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Proposal Pinjaman berhasil disimpan.');
     }
 
     public function update(LoanUpdateRequest $request, Loan $loan, LoanService $loans): RedirectResponse
@@ -424,7 +425,7 @@ final class LoanController
 
         $loans->updateProposal($loan, $request->validated(), (int) $request->user()->row_id);
 
-        return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Proposal pinjaman berhasil diperbarui.');
+        return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Proposal Pinjaman berhasil disimpan.');
     }
 
     public function destroy(Request $request, Loan $loan, LoanService $loans, PermissionChecker $permissions): RedirectResponse
@@ -437,7 +438,7 @@ final class LoanController
             return back()->with('error', $e->getMessage());
         }
 
-        return to_route('lending.loans.index')->with('success', 'Proposal pinjaman berhasil dihapus.');
+        return to_route('lending.loans.index')->with('success', 'Proposal Pinjaman berhasil dihapus.');
     }
 
     public function removeBeneficiary(Request $request, Loan $loan, int $member, LoanService $loans): RedirectResponse

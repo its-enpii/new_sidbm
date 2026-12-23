@@ -18,7 +18,11 @@ if (typeof window !== 'undefined' && window.desktopAPI?.onNavigate) {
 }
 
 createInertiaApp({
-    title: (title) => title ? `${title} - SIDBM Next` : 'SIDBM Next',
+    title: (title) => !title
+        ? 'Aplikasi Dana Bergulir Masyarakat SI DBM'
+        : title.startsWith('SIDBM — ')
+            ? title
+            : `${title} — Aplikasi Dana Bergulir Masyarakat SI DBM`,
     resolve: (name) => resolvePageComponent(
         `./Pages/${name}.vue`,
         import.meta.glob('./Pages/**/*.vue'),

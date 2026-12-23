@@ -73,7 +73,7 @@ final class IdentityAuthorityLoginTest extends TestCase
             ])
             ->assertRedirect('/login')
             ->assertSessionHasErrors([
-                'identifier' => 'Kredensial yang diberikan tidak valid.',
+                'identifier' => 'Username atau Password Salah',
             ]);
 
         $this->assertGuest();
@@ -129,7 +129,7 @@ final class IdentityAuthorityLoginTest extends TestCase
             ])
             ->assertRedirect('/login')
             ->assertSessionHasErrors([
-                'identifier' => 'Kredensial yang diberikan tidak valid.',
+                'identifier' => 'Username atau Password Salah',
             ]);
 
         $this->assertGuest();
@@ -151,7 +151,7 @@ final class IdentityAuthorityLoginTest extends TestCase
             ])
             ->assertRedirect('/login')
             ->assertSessionHasErrors([
-                'identifier' => 'Kredensial yang diberikan tidak valid.',
+                'identifier' => 'Username atau Password Salah',
             ]);
 
         $this->assertGuest();
@@ -169,6 +169,43 @@ final class IdentityAuthorityLoginTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_unconfigured_authority_rejects_wrong_password_with_legacy_message(): void
+    {
+        $user = $this->createUser();
+        Http::preventStrayRequests();
+
+        $this->from('/login')
+            ->post('/login', [
+                'identifier' => $user->email,
+                'password' => 'wrong-password',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors([
+                'identifier' => 'Username atau Password Salah',
+            ]);
+
+        Http::assertNothingSent();
+        $this->assertGuest();
+    }
+
+    public function test_unknown_identifier_is_rejected_with_legacy_message(): void
+    {
+        Http::preventStrayRequests();
+
+        $this->from('/login')
+            ->post('/login', [
+                'identifier' => 'unknown@example.test',
+                'password' => 'wrong-password',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors([
+                'identifier' => 'Username atau Password Salah',
+            ]);
+
+        Http::assertNothingSent();
+        $this->assertGuest();
     }
 
     public function test_authority_request_carries_the_expected_signature_headers(): void

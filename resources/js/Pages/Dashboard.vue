@@ -66,11 +66,11 @@ const sourceLabel = {
                         {{ unitName || 'Dashboard' }}
                     </h1>
                     <p class="mt-1 text-sm text-on-surface-variant">
-                        Data per {{ formatDate(as_of) }} · {{ counts.active_loans }} pinjaman aktif · {{ counts.members }} anggota
+                        Periode {{ formatDate(as_of) }} · {{ counts.active_loans }} pinjaman aktif · {{ counts.members }} anggota
                     </p>
                 </div>
                 <Link v-if="can('journals.create')" href="/accounting/journal-entries/create">
-                    <AppButton variant="secondary" size="compact" icon="receipt_long">Catat transaksi</AppButton>
+                    <AppButton variant="secondary" size="compact" icon="receipt_long">Jurnal Umum</AppButton>
                 </Link>
             </section>
 
@@ -151,7 +151,7 @@ const sourceLabel = {
                         </div>
                     </article>
                 </div>
-                <AppEmptyState v-else icon="receipt_long" title="Belum ada transaksi" description="Transaksi tercatat akan muncul di sini." />
+                <AppEmptyState v-else icon="receipt_long" title="Data tidak ditemukan" description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini." />
             </AppCard>
         </div>
     </AuthenticatedLayout>

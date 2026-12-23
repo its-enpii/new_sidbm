@@ -16,8 +16,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="SIDBM Next">
-    <title inertia>{{ config('app.name', 'SIDBM Next') }}</title>
+    <meta name="apple-mobile-web-app-title" content="SI DBM">
+    <meta name="description" content="Sistem Informasi Dana Bergulir Masyarakat — Siap Audit Kapanpun Siapapun">
+    <title inertia>{{ config('app.name', 'Aplikasi Dana Bergulir Masyarakat SI DBM') }}</title>
     @php
         $publicSiteMeta = config('inertia.public_site', []);
     @endphp

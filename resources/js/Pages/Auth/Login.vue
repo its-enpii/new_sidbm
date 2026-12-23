@@ -38,7 +38,7 @@ const brandSubtitle = computed(() => {
         .filter((part) => typeof part === 'string' && part.trim() !== '')
         .join(', ');
 
-    return location || 'Sistem Keuangan BUMDesma';
+    return location || 'Sistem Informasi Dana Bergulir Masyarakat';
 });
 // Logo hanya dari host per-tenant (`organization.logo_url`) atau `logoPath`;
 // tanpa logo -> ikon netral, bukan logo template/dummy.
@@ -52,7 +52,7 @@ const brandLogo = computed(() => {
 
     return null;
 });
-const documentTitle = computed(() => `Masuk · ${brandName.value}`);
+const documentTitle = computed(() => `SIDBM — ${brandName.value}`);
 
 const showPassword = ref(false);
 const form = useForm({ identifier: '', password: '', remember: false, switch_user: false });
@@ -453,8 +453,8 @@ onUnmounted(() => {
                         <AppIcon name="info" class="text-base" />
                     </div>
                     <div>
-                        <p class="font-medium text-primary">Butuh bantuan akses?</p>
-                        <p class="mt-0.5">Lupa kata sandi atau akun terblokir? Hubungi Administrator Utama BUMDesma atau Dinas PMD setempat.</p>
+                        <p class="font-medium text-primary">Silahkan hubungi technical support</p>
+                        <p class="mt-0.5">untuk informasi lebih lengkapnya.</p>
                     </div>
                 </div>
             </div>

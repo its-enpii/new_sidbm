@@ -73,7 +73,7 @@ final class AuthController
 
         if ($user === null) {
             throw ValidationException::withMessages([
-                'identifier' => 'Kredensial yang diberikan tidak valid.',
+                'identifier' => 'Username atau Password Salah',
             ]);
         }
 
@@ -85,7 +85,7 @@ final class AuthController
 
                 if ($authorityPayload === null) {
                     throw ValidationException::withMessages([
-                        'identifier' => 'Kredensial yang diberikan tidak valid.',
+                        'identifier' => 'Username atau Password Salah',
                     ]);
                 }
 
@@ -104,7 +104,7 @@ final class AuthController
 
         if ($authorityDecision === 'local' && ! Hash::check($password, (string) $user->password)) {
             throw ValidationException::withMessages([
-                'identifier' => 'Kredensial yang diberikan tidak valid.',
+                'identifier' => 'Username atau Password Salah',
             ]);
         }
 

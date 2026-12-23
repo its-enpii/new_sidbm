@@ -26,7 +26,7 @@ final class DashboardService
     private const PIPELINE = [
         'draft' => 'Proposal',
         'verified' => 'Verifikasi',
-        'waiting' => 'Menunggu cair',
+        'waiting' => 'Waiting',
         'active' => 'Aktif',
         'unfeasible' => 'Tidak Layak',
     ];
@@ -106,11 +106,11 @@ final class DashboardService
                 ],
                 [
                     'key' => 'overdue',
-                    'label' => 'Tunggakan Cicilan',
+                    'label' => 'Jatuh Tempo',
                     'icon' => 'warning',
                     'value' => $overdue['amount'],
                     'format' => 'money',
-                    'hint' => $overdue['count'].' cicilan lewat tanggal jatuh tempo',
+                    'hint' => $overdue['count'].' menunggak',
                     'tone' => $overdue['count'] > 0 ? 'error' : null,
                 ],
                 [
@@ -206,7 +206,7 @@ final class DashboardService
                 'unit' => 'Kelompok',
                 'tone' => null,
                 'meta' => [
-                    ['label' => 'pemanfaat aktif', 'value' => $borrowerCount, 'format' => 'number', 'tone' => null],
+                    ['label' => 'pemanfaat Aktif', 'value' => $borrowerCount, 'format' => 'number', 'tone' => null],
                 ],
             ],
             [
@@ -240,10 +240,11 @@ final class DashboardService
                 'icon' => 'block',
                 'value' => $unfeasible,
                 'format' => 'number',
-                'unit' => 'Pinjaman',
+                'unit' => 'Kelompok',
                 'tone' => 'error',
                 'meta' => [
                     ['label' => 'tidak layak didanai', 'value' => null, 'format' => 'text', 'tone' => 'error'],
+                    ['label' => 'Status T', 'value' => null, 'format' => 'text', 'tone' => 'error-soft'],
                 ],
             ],
         ];
