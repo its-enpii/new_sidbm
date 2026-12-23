@@ -74,7 +74,7 @@ $tenantModel = App\Models\Platform\Tenant::query()->create([
     'metadata' => ['domains' => ['127.0.0.1', 'localhost']],
 ]);
 
-(new App\Models\Platform\License)->setConnection('platform')->newQuery()->create([
+(new App\Models\Platform\License())->setConnection('platform')->newQuery()->create([
     'tenant_id' => $tenantModel->row_id,
     'secret_hash' => hash('sha256', random_bytes(32)),
     'is_active' => true,
