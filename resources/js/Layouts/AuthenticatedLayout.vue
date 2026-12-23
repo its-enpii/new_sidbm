@@ -237,7 +237,7 @@ const sections = [
         items: [{ label: 'Dashboard', icon: 'dashboard', href: '/dashboard', exact: true }],
     },
     {
-        label: 'Anggota',
+        label: 'Penduduk',
         items: [{ label: 'Portal Saya', icon: 'account_circle', href: '/portal' }],
     },
     {
@@ -251,11 +251,11 @@ const sections = [
                     { label: 'Data Desa', icon: 'location_city', href: '/master-data/villages' },
                     {
                         key: 'members',
-                        label: 'Anggota',
+                        label: 'Penduduk',
                         icon: 'person',
                         children: [
-                            { label: 'Tambah Anggota', href: '/master-data/members/create', exact: true },
-                            { label: 'Daftar Anggota', href: '/master-data/members', exclude: '/master-data/members/create' },
+                            { label: 'Register Penduduk', href: '/master-data/members/create', exact: true },
+                            { label: 'Daftar Penduduk', href: '/master-data/members', exclude: '/master-data/members/create' },
                         ],
                     },
                     {
@@ -263,23 +263,23 @@ const sections = [
                         label: 'Kelompok',
                         icon: 'groups',
                         children: [
-                            { label: 'Tambah Kelompok', href: '/master-data/groups/create', exact: true },
+                            { label: 'Register Kelompok', href: '/master-data/groups/create', exact: true },
                             { label: 'Daftar Kelompok', href: '/master-data/groups', exclude: '/master-data/groups/create' },
                         ],
                     },
                     {
                         key: 'institutions',
-                        label: 'Lembaga Lain',
+                        label: 'Lembaga',
                         icon: 'business',
                         children: [
-                            { label: 'Tambah Lembaga', href: '/master-data/institutions/create', exact: true },
+                            { label: 'Register Lembaga', href: '/master-data/institutions/create', exact: true },
                             { label: 'Daftar Lembaga', href: '/master-data/institutions', exclude: '/master-data/institutions/create' },
                         ],
                     },
                 ],
             },
-            { label: 'Ajukan Pinjaman', icon: 'assignment_add', href: '/lending/loans/create', exact: true },
-            { label: 'Daftar Pinjaman', icon: 'sync_alt', href: '/lending/loans', exclude: '/lending/loans/create' },
+            { label: 'Registrasi Pinjaman', icon: 'assignment_add', href: '/lending/loans/create', exact: true },
+            { label: 'Tahapan Perguliran', icon: 'sync_alt', href: '/lending/loans', exclude: '/lending/loans/create' },
             { label: 'Simulasi Pinjaman', icon: 'calculate', href: '/lending/simulation' },
         ],
     },
@@ -291,9 +291,9 @@ const sections = [
                 label: 'Transaksi',
                 icon: 'receipt_long',
                 children: [
-                    { label: 'Riwayat Transaksi', href: '/accounting/journals' },
-                    { label: 'Catat Transaksi (Jurnal)', href: '/accounting/journal-entries/create' },
-                    { label: 'Catat Pembayaran Angsuran', href: '/accounting/journal-entries/installment' },
+                    { label: 'Jurnal Umum', href: '/accounting/journals' },
+                    { label: 'Input Jurnal Umum', href: '/accounting/journal-entries/create' },
+                    { label: 'Jurnal Angsuran', href: '/accounting/journal-entries/installment' },
                 ],
             },
             {
@@ -301,7 +301,7 @@ const sections = [
                 label: 'Periodik',
                 icon: 'event_note',
                 children: [
-                    { label: 'Rencana Anggaran', href: '/budgeting' },
+                    { label: 'E - Budgeting', href: '/budgeting' },
                     { label: 'Tutup Buku', href: '/accounting/period-close' },
                     { label: 'Hitung Pajak', href: '/accounting/tax-estimate' },
                 ],
@@ -312,8 +312,8 @@ const sections = [
                 icon: 'assessment',
                 children: [
                     { label: 'Ringkasan Laporan', href: '/accounting/reports', exact: true },
-                    { label: 'Catatan Laporan (CALK)', href: '/accounting/reports/calk' },
-                    { label: 'Laba Rugi', href: '/accounting/reports/income-statement' },
+                    { label: 'Custom CALK', href: '/accounting/reports/calk' },
+                    { label: 'Laba / Rugi Bumdesma Lkd', href: '/accounting/reports/income-statement' },
                 ],
             },
         ],
@@ -337,7 +337,7 @@ const sections = [
         items: [
             { label: 'Pengaturan', icon: 'settings', href: '/settings' },
             { label: 'WhatsApp Gateway', icon: 'chat', href: '/settings/whatsapp' },
-            { label: 'Daftar Pos Akun (COA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
+            { label: 'Chart Of Account (CoA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
         ],
     },
 ];
@@ -415,7 +415,7 @@ function logout() {
                     <img v-if="logoPath" :src="logoPath" alt="Logo lembaga" class="size-full object-contain" />
                     <AppIcon v-else name="account_balance" />
                 </div>
-                <div><p class="font-medium leading-none text-on-primary">BUMDesma/LKD</p><p class="mt-1 text-[10px] font-medium text-primary-fixed-dim">Financial Management</p></div>
+                <div><p class="font-medium leading-none text-on-primary">SI DBM</p><p class="mt-1 text-[10px] font-medium text-primary-fixed-dim">Sistem Informasi Dana Bergulir Masyarakat</p></div>
             </div>
 
             <nav ref="sidebarNav" class="scrollbar-hidden flex-1 space-y-5 overflow-y-auto px-2" aria-label="Navigasi utama">
@@ -503,7 +503,7 @@ function logout() {
                 <div class="flex items-center gap-3 rounded-xl bg-primary-container/50 p-3">
                     <Link href="/profile" class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-medium text-primary transition hover:opacity-85" aria-label="Buka Profil"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'User'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'U' }}</span></Link>
                     <Link href="/profile" class="min-w-0 flex-1 group" aria-label="Buka Profil"><p class="truncate font-medium text-on-primary group-hover:underline">{{ user?.name || 'Pengguna' }}</p><p class="truncate text-xs text-primary-fixed-dim">{{ props.unitName || 'Unit belum dipilih' }}</p></Link>
-                    <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Keluar" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="askLogout" />
+                    <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Logout" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="askLogout" />
                 </div>
             </div>
         </aside>
@@ -517,7 +517,7 @@ function logout() {
                 @click="openSearch"
             >
                 <AppIcon name="search" class="text-on-surface-variant" />
-                <span class="min-w-0 flex-1 truncate">Cari anggota, kelompok, pinjaman...</span>
+                <span class="min-w-0 flex-1 truncate">Cari penduduk, kelompok, pinjaman...</span>
                 <kbd class="hidden rounded-md border border-outline-variant bg-surface px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant sm:inline">Ctrl K</kbd>
             </button>
             <p v-if="props.unitName" class="ml-6 hidden items-center gap-2 text-sm font-medium text-primary xl:flex"><AppIcon name="location_on" class="text-secondary" />{{ props.unitName }}</p>
@@ -548,8 +548,8 @@ function logout() {
                     href="/billing/invoices"
                     class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
                     :class="currentPath === '/billing/invoices' || currentPath.startsWith('/billing/invoices/') ? 'bg-surface-container text-primary' : ''"
-                    title="Daftar Tagihan"
-                    aria-label="Daftar Tagihan"
+                    title="Daftar Invoice"
+                    aria-label="Daftar Invoice"
                 >
                     <AppIcon name="receipt_long" class="text-2xl leading-none" />
                 </Link>
@@ -600,14 +600,13 @@ function logout() {
         <AppConfirmDialog />
         <AppToast />
 
-        <AppModal v-model="logoutOpen" title="Keluar dari aplikasi?" size="sm">
+        <AppModal v-model="logoutOpen" title="Peringatan" size="sm">
             <p class="text-sm text-on-surface-variant">
-                Sesi <span class="font-medium text-primary">{{ user?.name || 'Anda' }}</span> akan diakhiri.
-                Lanjutkan?
+                Dengan klik tombol <span class="font-medium text-primary">logout</span> maka anda tidak bisa membuka halaman ini lagi sebelum melakukan login ulang, Logout?
             </p>
             <template #footer>
                 <AppButton variant="secondary" :disabled="logoutForm.processing" @click="logoutOpen = false">Batal</AppButton>
-                <AppButton variant="danger" icon="logout" :loading="logoutForm.processing" @click="logout">Keluar</AppButton>
+                <AppButton variant="danger" icon="logout" :loading="logoutForm.processing" @click="logout">Logout</AppButton>
             </template>
         </AppModal>
 
@@ -635,7 +634,7 @@ function logout() {
                                 ref="searchInput"
                                 v-model="searchQ"
                                 type="search"
-                                placeholder="Cari anggota, kelompok, pinjaman..."
+                                placeholder="Cari penduduk, kelompok, pinjaman..."
                                 aria-label="Kata kunci pencarian"
                                 class="h-14 min-w-0 flex-1 border-0 bg-transparent text-base text-primary placeholder:text-on-surface-variant focus:outline-none focus:ring-0"
                                 autocomplete="off"

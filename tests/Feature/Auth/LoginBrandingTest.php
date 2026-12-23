@@ -115,6 +115,51 @@ final class LoginBrandingTest extends TestCase
 
         // Fallback nama harus netral, tidak mengunci nama aplikasi.
         $this->assertStringContainsString("institutionName.value ?? 'Portal BUMDesma'", $source);
-        $this->assertStringNotContainsString('SIDBM', $source);
+        $this->assertStringContainsString('const documentTitle = computed(() => `SIDBM — ${brandName.value}`);', $source);
+        $this->assertDoesNotMatchRegularExpression('/const brandName = [^\r\n]*SIDBM/', $source);
+    }
+
+    public function test_authenticated_shell_uses_legacy_navigation_and_confirmation_copy(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../resources/js/Layouts/AuthenticatedLayout.vue');
+
+        $navigation = [
+            'Register Penduduk' => '/master-data/members/create',
+            'Daftar Penduduk' => '/master-data/members',
+            'Register Kelompok' => '/master-data/groups/create',
+            'Register Lembaga' => '/master-data/institutions/create',
+            'Registrasi Pinjaman' => '/lending/loans/create',
+            'Tahapan Perguliran' => '/lending/loans',
+            'Jurnal Umum' => '/accounting/journals',
+            'Input Jurnal Umum' => '/accounting/journal-entries/create',
+            'Jurnal Angsuran' => '/accounting/journal-entries/installment',
+            'E - Budgeting' => '/budgeting',
+            'Custom CALK' => '/accounting/reports/calk',
+            'Laba / Rugi Bumdesma Lkd' => '/accounting/reports/income-statement',
+            'Chart Of Account (CoA)' => '/accounting/chart-of-accounts',
+        ];
+
+        foreach ($navigation as $label => $href) {
+            $this->assertMatchesRegularExpression(
+                "/label: '".preg_quote($label, '/')."', [^\r\n]*href: '".preg_quote($href, '/')."'/",
+                $source,
+            );
+        }
+
+        foreach ([
+            "label: 'Penduduk'",
+            "label: 'Lembaga'",
+            '>SI DBM</p>',
+            'Sistem Informasi Dana Bergulir Masyarakat',
+            'Cari penduduk, kelompok, pinjaman...',
+            'title="Daftar Invoice"',
+            'aria-label="Daftar Invoice"',
+            'v-model="logoutOpen" title="Peringatan"',
+            'Dengan klik tombol <span class="font-medium text-primary">logout</span> maka anda tidak bisa membuka halaman ini lagi sebelum melakukan login ulang, Logout?',
+            '@click="logout">Logout</AppButton>',
+            '@click="logoutOpen = false">Batal</AppButton>',
+        ] as $copy) {
+            $this->assertStringContainsString($copy, $source);
+        }
     }
 }
