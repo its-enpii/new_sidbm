@@ -25,6 +25,9 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 
 ## Keputusan owner fase 2 (konten)
 
+- Dashboard legacy parity now treats `Angsuran` as the only `Total Angsuran`; `Pencairan`
+  remains visible as a separate detail row and never inflates that total.
+
 - Pinjaman Aktif memakai envelope `total`/`rows`; baris pemanfaat membawa NIK, nama anggota,
   alamat (bila tersedia), nomor pinjaman, dan nomor telepon tanpa menggabungkan data tenant lain.
 - Pinjaman memakai empat bucket Proposal, Verifikasi, Waiting, dan Tidak Layak. Jatuh Tempo

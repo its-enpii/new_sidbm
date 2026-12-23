@@ -121,6 +121,12 @@ karena modal pipeline bukan keputusan owner saat ini.
 mekanisme saldo tersimpan; tautan tagihan per grup dan tanggal pembayaran WA belum didukung
 API; panduan transaksi new memiliki lebih banyak opsi daripada 17 label legacy.
 
+Dashboard phase 2 keeps the seven-block density limit while restoring legacy content: four KPI
+cards, six SPP/UEP/PL pokok-jasa breakdown items, a separate Pencairan row in the installment
+detail modal, and named Pinjaman Aktif, Pinjaman, and Jatuh Tempo drill-downs. Preview and
+Kirim Pesan are available for the existing billing capability; saldo tersimpan, PDF cetak, and
+non-billing message actions remain owner decisions until their new endpoints exist.
+
 ## 9. Responsif
 
 Empat viewport wajib: **390 / 768 / 1024 / 1440**.

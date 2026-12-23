@@ -112,6 +112,18 @@ for (const device of [
             await page.keyboard.press('Escape');
             await page.getByRole('button', { name: 'Detail Angsuran' }).click();
             await expect(page.getByRole('heading', { name: 'Detail Angsuran Hari Ini' })).toBeVisible();
+            for (const label of ['SPP Pokok', 'SPP Jasa', 'UEP Pokok', 'UEP Jasa', 'PL Pokok', 'PL Jasa', 'Total Angsuran']) {
+                await expect(page.locator('body')).toContainText(label);
+            }
+            await page.keyboard.press('Escape');
+            for (const [key, heading] of [['pemanfaat', 'Pinjaman Aktif'], ['proposal', 'Pinjaman'], ['due_today', 'Jatuh Tempo']] as const) {
+                await page.locator(`[data-kpi="${key}"]`).click();
+                await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+                await expect(page.getByRole('button', { name: 'Tutup' })).toBeVisible();
+                await page.keyboard.press('Escape');
+            }
+            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            expect(overflow).toBe(0);
 
             const checks = [
                 ['/accounting/journals', ['Jurnal Umum']],

@@ -11,6 +11,7 @@ use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\OrganizationProfile;
 use App\Domain\Notifications\Services\WhatsappNotificationService;
 use App\Http\Controllers\Lending\LoanController;
+use App\Services\TenantSettingService;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,7 @@ final class DashboardService
 
     public function __construct(
         private readonly TenantContext $context,
+        private readonly TenantSettingService $settings,
     ) {}
 
     private function tenantId(): int
@@ -73,7 +75,7 @@ final class DashboardService
      *     as_of: string,
      *     cards: list<array{key:string,label:string,icon:string,value:float|int,format:string,hint:?string,tone:?string}>,
      *     legacy_cards: list<array{key:string,label:string,icon:string,value:int,format:string,unit:string,tone:?string,meta:list<array{label:string,value:?int,format:string,tone:?string}>}>,
-     *     installment_today: array{date:string,count:int,components:list<array<string,mixed>>,total:float,paid_total:float,outstanding_total:float},
+     *     installment_today: array{date:string,breakdown:list<array<string,mixed>>,total:float,detail:array{columns:list<string>,rows:list<array<string,mixed>>}},
      *     tagihan_due_date: string,
      *     income_expense_trend: list<array{key:string,label:string,income:float,expense:float,profit:float}>,
      *     pipeline: list<array{status:string,label:string,count:int,amount:float}>,
@@ -285,7 +287,7 @@ final class DashboardService
                 'tone' => null,
                 'meta' => [
                     ['label' => 'menunggak', 'value' => $overdue, 'format' => 'number', 'tone' => $overdue > 0 ? 'error-soft' : null],
-                    ['label' => '! tagihan', 'value' => $dueToday, 'format' => 'number', 'tone' => null],
+                    ['label' => '! tagihan', 'value' => null, 'format' => 'text', 'tone' => 'warning-soft'],
                 ],
             ],
             [
@@ -312,13 +314,11 @@ final class DashboardService
         foreach (['spp', 'uep', 'pl'] as $product) {
             foreach (['principal' => self::DEFAULT_RECEIVABLE_CODES, 'interest' => self::DEFAULT_REVENUE_CODES] as $component => $defaults) {
                 $settingKey = $component === 'principal' ? 'account.pencairan_'.$product : 'account.penerimaan_jasa_'.$product;
-                $configuredCode = $tenant->table('tenant_settings')
-                    ->where('tenant_id', $this->tenantId())
-                    ->where('key', $settingKey)
-                    ->value('value');
+                $configuredCode = $this->settings->get($settingKey);
                 $code = is_string($configuredCode) && $configuredCode !== '' ? $configuredCode : $defaults[$product];
                 $accountMap[$product.'_'.$component] = (int) $tenant->table('accounts')
                     ->where('tenant_id', $this->tenantId())
+                    ->where('is_active', true)
                     ->where('code', $code)
                     ->value('row_id');
             }
@@ -332,7 +332,10 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->whereIn('entries.source_type', ['loan_installment', 'loan'])
+            ->where(function ($query): void {
+                $query->where('entries.transaction_type', 'angsuran')
+                    ->orWhere('entries.source_type', 'loan');
+            })
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
             ->select('entries.source_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
@@ -369,8 +372,8 @@ final class DashboardService
             }
         }
 
-        $total = array_sum($detailRows['Angsuran']) + array_sum($detailRows['Pencairan']);
-        $detailRows['Total'] = array_map(static fn (string $code): float => round($detailRows['Angsuran'][$code] + $detailRows['Pencairan'][$code], 2), ['spp', 'uep', 'pl']);
+        $total = array_sum($detailRows['Angsuran']);
+        $detailRows['Total'] = array_map(static fn (string $code): float => round($detailRows['Angsuran'][$code], 2), ['spp', 'uep', 'pl']);
 
         return [
             'date' => $today->toDateString(),
@@ -382,21 +385,6 @@ final class DashboardService
                 array_values($detailRows),
             )],
         ];
-    }
-
-    private function installmentDetailMatrix(array $components, $journalRows): array
-    {
-        $matrix = ['Angsuran' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0], 'Pencairan' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0]];
-        foreach ($components as $component) {
-            $matrix['Angsuran'][$component['product_code']] += (float) $component['amount'];
-        }
-        foreach ($journalRows as $row) {
-            if ($row->component === 'pencairan' && isset($matrix['Pencairan'][$row->product_code])) {
-                $matrix['Pencairan'][$row->product_code] += (float) $row->amount;
-            }
-        }
-        $matrix['Total'] = array_map(static fn (string $code): float => round($matrix['Angsuran'][$code] + $matrix['Pencairan'][$code], 2), ['spp', 'uep', 'pl']);
-        return ['columns' => ['SPP', 'UEP', 'PL'], 'rows' => $matrix];
     }
 
     private function kpiDetails(CarbonImmutable $today, CarbonImmutable $tagihanDueDate): array
@@ -506,14 +494,16 @@ final class DashboardService
                 $join->on('g.tenant_id', '=', 'b.tenant_id')->on('g.row_id', '=', 'b.group_row_id');
             })
             ->where('i.tenant_id', $tenantId)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString())
             ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'g.phone as group_phone', 'i.due_date')
-            ->selectRaw('i.principal_due - i.principal_paid AS tagihan_pokok')
-            ->selectRaw('i.interest_due - i.interest_paid AS tagihan_jasa')
-            ->selectRaw('i.penalty_due AS tunggakan_pokok')
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'g.phone as group_phone')
+            ->selectRaw('MIN(i.due_date) AS due_date')
+            ->selectRaw('SUM(i.principal_due - i.principal_paid) AS tagihan_pokok')
+            ->selectRaw('SUM(i.interest_due - i.interest_paid) AS tagihan_jasa')
+            ->selectRaw('SUM(i.penalty_due - i.penalty_paid) AS tunggakan_pokok')
             ->selectRaw('0 AS tunggakan_jasa')
-            ->selectRaw('(i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid) AS amount')
-            ->distinct();
+            ->selectRaw('SUM((i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid)) AS amount')
+            ->groupBy('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name', 'g.phone');
 
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
         $tagihanRows = array_map(static fn (array $row): array => [
