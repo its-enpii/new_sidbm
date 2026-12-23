@@ -41,6 +41,7 @@ $run = static function (string $command, array $arguments = []): void {
     $exit = Illuminate\Support\Facades\Artisan::call($command, $arguments);
     if ($exit !== 0) {
         fwrite(STDERR, Illuminate\Support\Facades\Artisan::output());
+
         throw new RuntimeException("{$command} failed with exit code {$exit}");
     }
 };
