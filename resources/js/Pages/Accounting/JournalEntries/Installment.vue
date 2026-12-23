@@ -329,7 +329,7 @@ function balanceAllocationRemainder(field) {
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
-                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Input Jurnal Angsuran</h1>
+                <h1 class="text-2xl font-medium text-primary sm:text-3xl">Jurnal Angsuran</h1>
                 <p class="mt-1 text-on-surface-variant">Catat pembayaran cicilan pinjaman dari peminjam atau kelompok secara praktis.</p>
             </header>
 
@@ -355,7 +355,7 @@ function balanceAllocationRemainder(field) {
                         class="shrink-0"
                     >
                         <AppButton type="button" variant="secondary" icon="print" size="compact">
-                            Cetak Bukti
+                            Cetak Kuitansi
                         </AppButton>
                     </a>
                 </div>
@@ -395,7 +395,7 @@ function balanceAllocationRemainder(field) {
                     <SmartSelect v-model="form.loan_id" :options="props.loanOptions" label="Pinjaman" placeholder="Cari pinjaman..." option-variant="two-line" required searchable search-placeholder="Cari pinjaman..." />
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <AppDatePicker v-model="form.transaction_date" label="Tanggal Angsuran" required :error="form.errors.transaction_date" />
+                        <AppDatePicker v-model="form.transaction_date" label="Tanggal Transaksi" required :error="form.errors.transaction_date" />
                         <AppInput :model-value="installmentLabel" label="Angsuran ke-N" readonly />
                     </div>
 
@@ -406,12 +406,12 @@ function balanceAllocationRemainder(field) {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppCurrencyInput v-model="form.penalty_amount" label="Denda" icon="payments" :min="0" :error="form.errors.penalty_amount" placeholder="0" />
-                        <AppInput :model-value="currency(totalAmount)" label="Total (Pokok + Jasa + Denda)" readonly icon="calculate" />
+                        <AppInput :model-value="currency(totalAmount)" label="Total Bayar" readonly icon="calculate" />
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <SmartSelect v-model="form.reference" :options="availablePeminjam" label="Penyetor" :placeholder="!form.loan_id ? 'Pilih pinjaman dulu' : availablePeminjam.length ? 'Pilih penyetor' : 'Kelompok belum memiliki ketua'" :disabled="!form.loan_id || availablePeminjam.length === 0" option-variant="two-line" required :error="form.errors.reference" searchable search-placeholder="Cari peminjam..." />
-                        <SmartSelect v-model="form.cash_account_row_id" :options="props.cashAccounts" label="Masuk ke Rekening / Kas" placeholder="Pilih akun kas" required :error="form.errors.cash_account_row_id" />
+                        <SmartSelect v-model="form.cash_account_row_id" :options="props.cashAccounts" label="Tujuan" placeholder="Pilih akun kas" required :error="form.errors.cash_account_row_id" />
                     </div>
 
                     <input type="hidden" :value="form.description">
@@ -420,11 +420,11 @@ function balanceAllocationRemainder(field) {
                         <div class="flex flex-wrap gap-2">
                             <AppButton variant="secondary" icon="groups" type="button" :disabled="!selectedLoan" @click="openGroupModal">Detail Kelompok</AppButton>
                             <AppButton variant="secondary" icon="history" type="button" :disabled="!selectedLoan" @click="openHistoryModal">Riwayat Angsuran</AppButton>
-                            <AppButton variant="secondary" icon="person" type="button" :disabled="!selectedLoan" @click="openAllocationModal">Rincian Per Anggota</AppButton>
+                            <AppButton variant="secondary" icon="person" type="button" :disabled="!selectedLoan" @click="openAllocationModal">Angsuran Anggota</AppButton>
                         </div>
                         <div class="flex gap-2">
                             <a :href="pagePath"><AppButton variant="secondary" type="button">Reset</AppButton></a>
-                            <AppButton v-if="can('installments.record')" type="submit" :loading="form.processing" :disabled="form.processing" icon="save">Catat Jurnal Angsuran</AppButton>
+                            <AppButton v-if="can('installments.record')" type="submit" :loading="form.processing" :disabled="form.processing" icon="save">Posting</AppButton>
                         </div>
                     </div>
                 </form>
@@ -464,7 +464,7 @@ function balanceAllocationRemainder(field) {
                                 <th class="px-3 py-2 text-left">No. Jurnal</th>
                                 <th class="px-3 py-2 text-left">Angsuran</th>
                                 <th class="px-3 py-2 text-left">Keterangan</th>
-                                <th class="px-3 py-2 text-right">Rincian Per Anggota</th>
+                                <th class="px-3 py-2 text-right">Angsuran Anggota</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -489,7 +489,7 @@ function balanceAllocationRemainder(field) {
                 <div v-else class="py-8 text-center text-on-surface-variant">Belum ada jurnal angsuran terposting untuk pinjaman ini.</div>
             </AppModal>
 
-            <AppModal v-model="allocationModalOpen" title="Catatan Angsuran Per-Anggota" size="lg">
+            <AppModal v-model="allocationModalOpen" title="Angsuran Anggota" size="lg">
                 <div v-if="allocationLoading" class="py-8 text-center text-on-surface-variant">Memuat…</div>
                 <div v-else-if="allocationMembers.length" class="space-y-4">
                     <p class="text-sm text-on-surface-variant">Atur nominal Pokok, Jasa, dan Denda per anggota. Nilai awal dihitung proporsional sesuai alokasi pinjaman masing-masing.</p>

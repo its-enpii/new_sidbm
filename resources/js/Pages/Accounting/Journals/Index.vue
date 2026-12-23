@@ -278,13 +278,13 @@ function printSelectedDocuments() {
 </script>
 
 <template>
-    <Head title="Daftar Jurnal" />
+    <Head title="Jurnal Umum" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p class="text-xs font-medium uppercase tracking-[0.18em] text-on-surface-variant">Transaksi</p>
-                    <h1 class="mt-1 text-2xl font-medium text-primary">Daftar Jurnal</h1>
+                    <h1 class="mt-1 text-2xl font-medium text-primary">Jurnal Umum</h1>
                     <p class="text-sm text-on-surface-variant">Daftar seluruh transaksi yang sudah tercatat. Jika ada kekeliruan, batalkan transaksi agar pembukuan tetap rapi dan seimbang.</p>
                 </div>
                 <AppHeaderActions :items="headerActions" />
@@ -359,8 +359,8 @@ function printSelectedDocuments() {
                         :search="q"
                         search-placeholder="Cari jurnal..."
                         search-label="Cari jurnal"
-                        empty-title="Tidak ada transaksi jurnal"
-                        empty-description="Tidak ada transaksi jurnal untuk periode ini."
+                        empty-title="Data tidak ditemukan"
+                        empty-description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini."
                     >
                         <template #cell-selected="{ row }">
                             <AppCheckbox
@@ -401,7 +401,7 @@ function printSelectedDocuments() {
                                     icon="description"
                                     @click="openDocuments(row)"
                                 >
-                                    Dokumen
+                                    Cetak Bukti Transaksi
                                 </AppButton>
                                 <a
                                     v-if="can('journals.create') && allowReverse && row.can_edit"
@@ -421,7 +421,7 @@ function printSelectedDocuments() {
                                     title="Hapus / batalkan transaksi lewat jurnal pembalik"
                                     @click="openReverse(row)"
                                 >
-                                    Hapus
+                                    Reversal
                                 </AppButton>
                             </div>
                         </template>
@@ -430,11 +430,10 @@ function printSelectedDocuments() {
             </AppCard>
 
             <!-- Single Reverse Modal -->
-            <AppModal v-model="reverseOpen" title="Hapus transaksi (reverse)">
+            <AppModal v-model="reverseOpen" title="Reversal">
                 <form class="space-y-4" @submit.prevent="submitReverse">
                     <p class="text-sm text-on-surface-variant">
-                        Jurnal <span class="font-medium text-primary">#{{ reverseTarget?.id }}</span>
-                        tidak dihapus begitu saja agar catatan keuangan tetap rapi dan transparan. Sistem akan otomatis mencatat jurnal pembalik (pembatalan).
+                        Setelah menekan tombol Reversal dibawah, maka aplikasi akan membuat transaksi minus (-) senilai Rp. -{{ formatMoney(reverseTarget?.amount) }}
                     </p>
                     <p v-if="reverseTarget" class="rounded-lg bg-surface-container-low px-3 py-2 text-sm">
                         {{ reverseTarget.description || '—' }}
@@ -450,7 +449,7 @@ function printSelectedDocuments() {
                     <div class="flex justify-end gap-2">
                         <AppButton type="button" variant="secondary" @click="reverseOpen = false">Batal</AppButton>
                         <AppButton type="submit" variant="danger" icon="undo" :loading="reverseForm.processing">
-                            Hapus (Reverse)
+                            Reversal
                         </AppButton>
                     </div>
                 </form>
