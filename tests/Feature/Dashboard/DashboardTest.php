@@ -54,6 +54,8 @@ final class DashboardTest extends TestCase
                 ->where('legacy_cards.2.value', 0)
                 ->where('legacy_cards.3.label', 'Pinjaman Tidak Layak')
                 ->where('legacy_cards.3.value', 0)
+                ->has('installment_today.components', 6)
+                ->has('kpi_details')
                 ->has('income_expense_trend', 12)
                 ->where('recent_journals', [])
                 ->where('counts.members', 0)
@@ -65,7 +67,6 @@ final class DashboardTest extends TestCase
                 ->missing('pipeline_modal')
                 ->missing('pipeline_modal_key')
                 ->missing('cards')
-                ->missing('installment_today')
                 ->missing('upcoming_due'));
     }
 

@@ -101,8 +101,9 @@ Dashboard mendekati dashboard legacy: **ringkas, bukan konsol analitik**.
 
 - Maksimal 4 kartu KPI di baris pertama, berasal dari `legacy_cards`: Pemanfaat,
   Proposal Pinjaman, Jatuh Tempo, Pinjaman Tidak Layak.
-- Satu kartu grafik `Pendapatan dan Beban` dan satu kartu `Jurnal Terbaru`; kondisi kosong
-  memakai `AppEmptyState`.
+- Satu kartu `Angsuran Hari Ini`, satu kartu grafik `Pendapatan dan Beban`, dan satu kartu
+  `Jurnal Terbaru`; kondisi kosong memakai `AppEmptyState`. KPI dan angsuran membuka
+  `AppModal` untuk drill-down tenant aktif.
 - Dilarang menumpuk lebih dari 8 blok dalam satu halaman.
 - Angka besar satu kali per kartu; label pendek tanpa kalimat penjelas.
 - Modal pipeline dan tautan daftar pinjaman di dashboard dihapus atas perintah owner
@@ -110,11 +111,15 @@ Dashboard mendekati dashboard legacy: **ringkas, bukan konsol analitik**.
 
 **Kontrak props**
 
-`DashboardController` mengirim enam props: `unitName`, `as_of`, `legacy_cards`,
-`income_expense_trend`, `recent_journals`, dan `counts`. Props `cards`, `installment_today`,
-`pipeline`, `pipeline_modal`, `pipeline_modal_key`, `upcoming_due`, dan `overdue_summary`
-sudah tidak dikirim. `DashboardService::build()` masih menghitungnya, tetapi controller
-memfilternya.
+`DashboardController` mengirim `unitName`, `as_of`, `legacy_cards`, `installment_today`,
+`kpi_details`, `income_expense_trend`, `recent_journals`, dan `counts`. Detail hanya memuat
+25 baris per tab dan selalu dibatasi `tenant_id`; `due_date` opsional dapat dipilih melalui
+query string. Pipeline lama sengaja tidak dikirim karena modal pipeline bukan keputusan
+owner saat ini.
+
+**Keputusan owner yang tertunda:** alert saldo belum ditampilkan karena new belum memiliki
+mekanisme saldo tersimpan; tautan tagihan per grup dan tanggal pembayaran WA belum didukung
+API; panduan transaksi new memiliki lebih banyak opsi daripada 17 label legacy.
 
 ## 9. Responsif
 

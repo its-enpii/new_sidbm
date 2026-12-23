@@ -1,10 +1,12 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AppBadge from '../Components/AppBadge.vue';
 import AppButton from '../Components/AppButton.vue';
 import AppCard from '../Components/AppCard.vue';
 import AppEmptyState from '../Components/AppEmptyState.vue';
+import AppModal from '../Components/AppModal.vue';
+import AppTabs from '../Components/AppTabs.vue';
 import TrendBarChart from '../Components/TrendBarChart.vue';
 import AuthenticatedLayout from '../Layouts/AuthenticatedLayout.vue';
 import { useCan } from '../composables/useCan';
@@ -16,6 +18,8 @@ const props = defineProps({
     income_expense_trend: { type: Array, required: true },
     recent_journals: { type: Array, required: true },
     counts: { type: Object, required: true },
+    installment_today: { type: Object, required: true },
+    kpi_details: { type: Object, required: true },
 });
 
 const money = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
@@ -39,6 +43,24 @@ function formatDate(value) {
 }
 
 const summaryCards = computed(() => props.legacy_cards.slice(0, 6));
+const selectedKpi = ref(null);
+const showKpi = ref(false);
+const showInstallments = ref(false);
+const showGuide = ref(false);
+const detailTabs = [
+    { key: 'pemanfaat', label: 'Pemanfaat' },
+    { key: 'proposal', label: 'Proposal' },
+    { key: 'due_today', label: 'Jatuh Tempo' },
+    { key: 'unfeasible', label: 'Tidak Layak' },
+];
+const detailTab = ref('pemanfaat');
+const selectedRows = computed(() => props.kpi_details[detailTab.value] || []);
+
+function openKpi(card) {
+    selectedKpi.value = card;
+    detailTab.value = card.key === 'due_today' ? 'due_today' : card.key === 'unfeasible' ? 'unfeasible' : card.key;
+    showKpi.value = true;
+}
 
 const chartTrend = computed(() => props.income_expense_trend.map((row) => ({
     key: row.key,
@@ -74,8 +96,13 @@ const sourceLabel = {
                 </Link>
             </section>
 
+            <div class="flex flex-col justify-between gap-3 rounded-xl border border-primary/20 bg-primary-container/40 px-4 py-3 text-sm text-on-surface sm:flex-row sm:items-center">
+                <p>Panduan transaksi membantu Anda mencatat transaksi sesuai alur operasional koperasi.</p>
+                <AppButton variant="secondary" size="compact" @click="showGuide = true">Buka Panduan</AppButton>
+            </div>
+
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="KPI utama">
-                <AppCard v-for="card in summaryCards" :key="card.key" bordered>
+                <AppCard v-for="card in summaryCards" :key="card.key" bordered role="button" tabindex="0" :data-kpi="card.key" @click="openKpi(card)" @keydown.enter="openKpi(card)" @keydown.space.prevent="openKpi(card)">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-sm font-medium text-on-surface-variant">{{ card.label }}</p>
                         <AppBadge v-if="card.tone === 'error'" tone="error">Perhatian</AppBadge>
@@ -102,6 +129,24 @@ const sourceLabel = {
 
             <AppCard>
                 <template #header>
+                    <div class="flex items-start justify-between gap-3">
+                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · {{ installment_today.count }} baris</p></div>
+                        <div class="flex flex-wrap justify-end gap-2">
+                            <Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${installment_today.date}`">
+                                <AppButton variant="ghost" size="compact">Kirim Tagihan</AppButton>
+                            </Link>
+                            <AppButton variant="ghost" size="compact" @click="showInstallments = true">Detail Angsuran</AppButton>
+                        </div>
+                    </div>
+                </template>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                    <div v-for="item in installment_today.components" :key="item.key" class="min-w-0"><p class="truncate text-xs text-on-surface-variant">{{ item.label }}</p><p class="mt-1 text-sm font-medium tabular-nums text-primary">{{ formatMoney(item.amount) }}</p></div>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-outline-variant pt-3 text-sm"><span>Total Angsuran</span><span class="font-medium tabular-nums text-primary">{{ formatMoney(installment_today.total) }}</span></div>
+            </AppCard>
+
+            <AppCard>
+                <template #header>
                     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                         <div>
                             <h2 class="text-base font-medium text-primary">Pendapatan dan Beban</h2>
@@ -124,6 +169,20 @@ const sourceLabel = {
                     />
                 </div>
             </AppCard>
+
+            <AppModal v-model="showKpi" :title="selectedKpi?.label || 'Detail KPI'" size="lg">
+                <AppTabs v-model="detailTab" :items="detailTabs" inline aria-label="Detail KPI" />
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Nomor</th><th class="px-3 py-2">Status</th><th class="px-3 py-2 text-right">Pokok</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.status }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount) }}</td></tr></tbody></table>
+                    <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
+                </div>
+            </AppModal>
+
+            <AppModal v-model="showInstallments" title="Detail Angsuran" size="lg">
+                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Komponen</th><th class="px-3 py-2 text-right">Pokok</th><th class="px-3 py-2 text-right">Jasa</th><th class="px-3 py-2 text-right">Sisa</th></tr></thead><tbody><tr v-for="item in installment_today.components" :key="item.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ item.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(item.due) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ item.component === 'interest' ? formatMoney(item.due) : '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(item.outstanding) }}</td></tr></tbody></table></div>
+            </AppModal>
+
+            <AppModal v-model="showGuide" title="Panduan Transaksi" size="lg"><p class="text-sm text-on-surface-variant">Gunakan menu transaksi untuk mencatat jurnal umum, pinjaman, dan angsuran. Pilih jenis transaksi yang sesuai agar laporan tenant tetap akurat.</p></AppModal>
 
             <AppCard>
                 <template #header>

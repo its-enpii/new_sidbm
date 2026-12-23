@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Dashboard\Services\DashboardService;
 use Illuminate\Http\Request;
+use Carbon\CarbonImmutable;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,12 +25,15 @@ final class DashboardController
             ->orderBy('row_id')
             ->first();
 
-        $payload = $this->dashboard->build();
+        $dueDate = $request->date('due_date');
+        $payload = $this->dashboard->build($dueDate ? CarbonImmutable::instance($dueDate) : null);
 
         return Inertia::render('Dashboard', [
             'unitName' => $membership?->tenant?->name ?? $payload['unit_name'],
             'as_of' => $payload['as_of'],
             'legacy_cards' => $payload['legacy_cards'],
+            'installment_today' => $payload['installment_today'],
+            'kpi_details' => $payload['kpi_details'],
             'income_expense_trend' => $payload['income_expense_trend'],
             'recent_journals' => $payload['recent_journals'],
             'counts' => $payload['counts'],

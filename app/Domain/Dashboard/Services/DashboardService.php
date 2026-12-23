@@ -70,9 +70,9 @@ final class DashboardService
      *     counts: array{members:int,groups:int,active_loans:int}
      * }
      */
-    public function build(): array
+    public function build(?CarbonImmutable $dueDate = null): array
     {
-        $today = CarbonImmutable::today();
+        $today = $dueDate ?? CarbonImmutable::today();
         $profile = OrganizationProfile::query()->first(['short_name', 'legal_name']);
 
         $cashBalance = $this->cashBalance();
@@ -125,6 +125,7 @@ final class DashboardService
             ],
             'legacy_cards' => $this->legacyCards($today),
             'installment_today' => $this->installmentToday($today),
+            'kpi_details' => $this->kpiDetails($today),
             'income_expense_trend' => $this->incomeExpenseTrend($today),
             'pipeline' => $this->pipeline(),
             'trend' => $this->monthlyTrend($today),
@@ -160,7 +161,10 @@ final class DashboardService
                     ->on('l.row_id', '=', 'b.loan_row_id');
             })
             ->where('l.tenant_id', $tenantId)
-            ->where('l.status', 'active')
+            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })
             ->whereNotNull('b.group_row_id')
             ->distinct()
             ->count('b.group_row_id');
@@ -172,26 +176,43 @@ final class DashboardService
                     ->on('l.row_id', '=', 'lb.loan_row_id');
             })
             ->where('lb.tenant_id', $tenantId)
-            ->where('l.status', 'active')
+            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })
             ->whereNotNull('lb.member_row_id')
             ->distinct()
             ->count('lb.member_row_id');
 
         $dueToday = (int) DB::connection('tenant')
-            ->table('loan_installments')
-            ->where('tenant_id', $tenantId)
-            ->where('due_date', $today->toDateString())
-            ->whereIn('status', ['pending', 'partial'])
+            ->table('loan_installments as i')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'i.tenant_id')->on('l.row_id', '=', 'i.loan_row_id');
+            })
+            ->where('i.tenant_id', $tenantId)
+            ->where('i.due_date', $today->toDateString())
+            ->whereIn('i.status', ['pending', 'partial'])
+            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })
+            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
             ->count();
 
         $overdue = (int) DB::connection('tenant')
-            ->table('loan_installments')
-            ->where('tenant_id', $tenantId)
-            ->where('due_date', '<', $today->toDateString())
-            ->whereIn('status', ['pending', 'partial'])
+            ->table('loan_installments as i')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'i.tenant_id')->on('l.row_id', '=', 'i.loan_row_id');
+            })
+            ->where('i.tenant_id', $tenantId)
+            ->where('i.due_date', '<', $today->toDateString())
+            ->whereIn('i.status', ['pending', 'partial'])
+            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
             ->count();
 
-        $proposed = (int) ($statusCounts->get('proposed') ?? 0);
+        $proposed = (int) ($statusCounts->get('draft') ?? 0);
+        $verified = (int) ($statusCounts->get('verified') ?? 0);
         $waiting = (int) ($statusCounts->get('waiting') ?? 0);
         $unfeasibleStatuses = ['unfeasible', 'tidak_layak'];
         $unfeasible = (int) collect($unfeasibleStatuses)->sum(fn (string $status): int => (int) ($statusCounts->get($status) ?? 0));
@@ -218,6 +239,7 @@ final class DashboardService
                 'unit' => 'Proposal',
                 'tone' => null,
                 'meta' => [
+                    ['label' => 'verifikasi', 'value' => $verified, 'format' => 'number', 'tone' => null],
                     ['label' => 'waiting', 'value' => $waiting, 'format' => 'number', 'tone' => 'warning-soft'],
                     ['label' => 'tidak layak', 'value' => $unfeasible, 'format' => 'number', 'tone' => 'error-soft'],
                 ],
@@ -268,6 +290,11 @@ final class DashboardService
             ->where('i.tenant_id', $this->tenantId())
             ->where('i.due_date', $today->toDateString())
             ->whereIn('i.status', ['pending', 'partial'])
+            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })
+            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
             ->selectRaw('LOWER(p.code) AS product_code')
             ->selectRaw('COUNT(*) AS row_count')
             ->selectRaw('COALESCE(SUM(i.principal_due), 0) AS principal_due')
@@ -321,6 +348,41 @@ final class DashboardService
             'total' => $total,
             'paid_total' => $paidTotal,
             'outstanding_total' => round($total - $paidTotal, 2),
+        ];
+    }
+
+    private function kpiDetails(CarbonImmutable $today): array
+    {
+        $tenantId = $this->tenantId();
+        $base = DB::connection('tenant')->table('loans as l')
+            ->leftJoin('loan_products as p', function ($join): void {
+                $join->on('p.tenant_id', '=', 'l.tenant_id')->on('p.row_id', '=', 'l.loan_product_row_id');
+            })
+            ->where('l.tenant_id', $tenantId)
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'p.code as product_code')
+            ->limit(self::PIPELINE_MODAL_LIMIT);
+
+        $rows = static function ($query): array {
+            return $query->get()->map(fn ($row): array => [
+                'row_id' => (int) $row->row_id,
+                'loan_number' => $row->loan_number,
+                'status' => $row->status,
+                'principal_amount' => (float) $row->principal_amount,
+                'product_code' => $row->product_code,
+            ])->all();
+        };
+
+        return [
+            'pemanfaat' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })),
+            'proposal' => $rows((clone $base)->whereIn('l.status', ['draft', 'verified', 'waiting', 'approved'])),
+            'due_today' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
+                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
+            })->whereExists(function ($query) use ($today): void {
+                $query->select(DB::raw(1))->from('loan_installments as i')->whereColumn('i.tenant_id', 'l.tenant_id')->whereColumn('i.loan_row_id', 'l.row_id')->where('i.due_date', $today->toDateString())->whereIn('i.status', ['pending', 'partial']);
+            })),
+            'unfeasible' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
         ];
     }
 
