@@ -34,6 +34,18 @@ final class DashboardService
 
     private const PIPELINE_MODAL_LIMIT = 25;
 
+    private const DEFAULT_RECEIVABLE_CODES = [
+        'spp' => '1.1.03.01',
+        'uep' => '1.1.03.02',
+        'pl' => '1.1.03.03',
+    ];
+
+    private const DEFAULT_REVENUE_CODES = [
+        'spp' => '4.1.01.01',
+        'uep' => '4.1.01.02',
+        'pl' => '4.1.01.03',
+    ];
+
     /**
      * Map pipeline tab key (Indeks di URL) ke daftar status yang harus dicakup.
      * Disengaja reuse dengan {@see LoanController::index()}.
@@ -173,7 +185,7 @@ final class DashboardService
             ->distinct()
             ->count('b.group_row_id');
 
-        $borrowerCount = (int) DB::connection('tenant')
+        $directMemberCount = (int) DB::connection('tenant')
             ->table('loan_beneficiaries as lb')
             ->join('loans as l', function ($join): void {
                 $join->on('l.tenant_id', '=', 'lb.tenant_id')
@@ -187,6 +199,21 @@ final class DashboardService
             ->whereNotNull('lb.member_row_id')
             ->distinct()
             ->count('lb.member_row_id');
+        $directMemberCount += (int) DB::connection('tenant')
+            ->table('loan_borrowers as b')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'b.tenant_id')->on('l.row_id', '=', 'b.loan_row_id');
+            })
+            ->where('b.tenant_id', $tenantId)
+            ->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])
+            ->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString())
+            ->whereNotNull('b.member_row_id')
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')->from('loan_beneficiaries as lb')
+                    ->whereColumn('lb.tenant_id', 'b.tenant_id')
+                    ->whereColumn('lb.loan_row_id', 'b.loan_row_id');
+            })
+            ->distinct()->count('b.member_row_id');
 
         $dueToday = (int) DB::connection('tenant')
             ->table('loan_installments as i')
@@ -231,7 +258,7 @@ final class DashboardService
                 'unit' => 'Kelompok',
                 'tone' => null,
                 'meta' => [
-                    ['label' => 'pemanfaat Aktif', 'value' => $borrowerCount, 'format' => 'number', 'tone' => null],
+                    ['label' => 'pemanfaat Aktif', 'value' => $directMemberCount, 'format' => 'number', 'tone' => null],
                 ],
             ],
             [
@@ -258,6 +285,7 @@ final class DashboardService
                 'tone' => null,
                 'meta' => [
                     ['label' => 'menunggak', 'value' => $overdue, 'format' => 'number', 'tone' => $overdue > 0 ? 'error-soft' : null],
+                    ['label' => '! tagihan', 'value' => $dueToday, 'format' => 'number', 'tone' => null],
                 ],
             ],
             [
@@ -276,28 +304,26 @@ final class DashboardService
         ];
     }
 
-    /** @return array{date:string,count:int,breakdown:list<array<string,mixed>>,components:list<array<string,mixed>>,total:float,detail:array{columns:list<string>,rows:list<array<string,mixed>>},paid_total:float,outstanding_total:float} */
+    /** @return array{date:string,breakdown:list<array<string,mixed>>,total:float,detail:array{columns:list<string>,rows:list<array<string,mixed>>}} */
     private function installmentToday(CarbonImmutable $today): array
     {
         $tenant = DB::connection('tenant');
-        $accountKeys = [];
-        foreach (['spp', 'uep', 'pl'] as $product) {
-            $accountKeys[$product.'_principal'] = 'account.pencairan_'.$product;
-            $accountKeys[$product.'_interest'] = 'account.penerimaan_jasa_'.$product;
-        }
-        $accountIds = $tenant->table('tenant_settings as settings')
-            ->join('accounts', function ($join): void {
-                $join->on('accounts.tenant_id', '=', 'settings.tenant_id')
-                    ->on('accounts.code', '=', 'settings.value');
-            })
-            ->where('settings.tenant_id', $this->tenantId())
-            ->whereIn('settings.key', array_values($accountKeys))
-            ->pluck('accounts.row_id', 'settings.key');
-
         $accountMap = [];
-        foreach ($accountKeys as $component => $setting) {
-            if (isset($accountIds[$setting])) $accountMap[$component] = (int) $accountIds[$setting];
+        foreach (['spp', 'uep', 'pl'] as $product) {
+            foreach (['principal' => self::DEFAULT_RECEIVABLE_CODES, 'interest' => self::DEFAULT_REVENUE_CODES] as $component => $defaults) {
+                $settingKey = $component === 'principal' ? 'account.pencairan_'.$product : 'account.penerimaan_jasa_'.$product;
+                $configuredCode = $tenant->table('tenant_settings')
+                    ->where('tenant_id', $this->tenantId())
+                    ->where('key', $settingKey)
+                    ->value('value');
+                $code = is_string($configuredCode) && $configuredCode !== '' ? $configuredCode : $defaults[$product];
+                $accountMap[$product.'_'.$component] = (int) $tenant->table('accounts')
+                    ->where('tenant_id', $this->tenantId())
+                    ->where('code', $code)
+                    ->value('row_id');
+            }
         }
+        $accountIds = array_values(array_filter($accountMap));
         $rows = $tenant->table('journal_entries as entries')
             ->join('journal_lines as lines', function ($join): void {
                 $join->on('lines.tenant_id', '=', 'entries.tenant_id')
@@ -306,27 +332,28 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->whereIn('entries.source_type', ['loan_installment', 'loan_disbursement', 'pencairan', 'loan'])
-            ->whereIn('lines.account_row_id', array_values($accountMap))
-            ->select('lines.account_row_id')
+            ->whereIn('entries.source_type', ['loan_installment', 'loan'])
+            ->whereIn('lines.account_row_id', $accountIds ?: [0])
+            ->select('entries.source_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
-            ->groupBy('lines.account_row_id')->get()->keyBy('account_row_id');
+            ->groupBy('entries.source_type', 'lines.account_row_id')->get();
 
         $components = [];
-        $total = 0.0;
-        $paidTotal = 0.0;
-        $rowCount = 0;
-        $detailRows = [];
+        $detailRows = [
+            'Angsuran' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0],
+            'Pencairan' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0],
+        ];
 
         foreach (['spp' => 'SPP', 'uep' => 'UEP', 'pl' => 'PL'] as $code => $label) {
-            $rowCount += (int) $rows->filter(fn ($row): bool => in_array((int) $row->account_row_id, [$accountMap[$code.'_principal'] ?? 0, $accountMap[$code.'_interest'] ?? 0], true))->count();
-
             foreach ([
                 'principal' => ['Pokok', 'principal'],
                 'interest' => ['Jasa', 'interest'],
             ] as $component => [$componentLabel, $journalComponent]) {
-                $due = round((float) ($rows->get($accountMap[$code.'_'.$journalComponent] ?? 0)?->amount ?? 0), 2);
-                $paid = $due;
+                $accountId = $accountMap[$code.'_'.$journalComponent] ?? 0;
+                $angsuran = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan_installment' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
+                $pencairan = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
+                $detailRows['Angsuran'][$code] += $angsuran;
+                $detailRows['Pencairan'][$code] += $pencairan;
 
                 $components[] = [
                     'key' => "{$code}_{$component}",
@@ -334,34 +361,26 @@ final class DashboardService
                     'product_label' => $label,
                     'component' => $component,
                     'label' => "{$label} {$componentLabel}",
-                    'due' => $due,
-                    'paid' => $paid,
+                    'due' => $angsuran,
+                    'paid' => $angsuran,
                     'outstanding' => 0.0,
-                    'amount' => $due,
+                    'amount' => $angsuran,
                 ];
-
-                $total += $due;
-                $paidTotal += $paid;
             }
         }
 
-        $total = round($total, 2);
-        $paidTotal = round($paidTotal, 2);
-
-        foreach (['principal' => 'Pokok Angsuran', 'interest' => 'Jasa Angsuran'] as $component => $label) {
-            $detailRows[] = ['key' => 'angsuran_'.$component, 'label' => $label, 'spp' => $components[array_search('spp_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0, 'uep' => $components[array_search('uep_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0, 'pl' => $components[array_search('pl_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0];
-        }
-        $detailRows[] = ['key' => 'total', 'label' => 'Total Angsuran', 'spp' => $detailRows[0]['spp'] + $detailRows[1]['spp'], 'uep' => $detailRows[0]['uep'] + $detailRows[1]['uep'], 'pl' => $detailRows[0]['pl'] + $detailRows[1]['pl']];
+        $total = array_sum($detailRows['Angsuran']) + array_sum($detailRows['Pencairan']);
+        $detailRows['Total'] = array_map(static fn (string $code): float => round($detailRows['Angsuran'][$code] + $detailRows['Pencairan'][$code], 2), ['spp', 'uep', 'pl']);
 
         return [
             'date' => $today->toDateString(),
-            'count' => $rowCount,
             'breakdown' => $components,
-            'components' => $components,
-            'total' => $total,
-            'detail' => ['columns' => ['SPP', 'UEP', 'PL'], 'rows' => $detailRows],
-            'paid_total' => $paidTotal,
-            'outstanding_total' => round($total - $paidTotal, 2),
+            'total' => round($total, 2),
+            'detail' => ['columns' => ['SPP', 'UEP', 'PL'], 'rows' => array_map(
+                static fn (string $label, array $values): array => ['key' => strtolower($label), 'label' => $label, ...$values],
+                array_keys($detailRows),
+                array_values($detailRows),
+            )],
         ];
     }
 
@@ -401,7 +420,7 @@ final class DashboardService
                 $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
             })
             ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
-            ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
+            ->distinct();
 
         $rows = static function ($query): array {
             return $query->get()->map(fn ($row): array => [
@@ -418,6 +437,42 @@ final class DashboardService
                 'nama_anggota' => $row->full_name,
                 'alamat' => null,
                 'phone' => $row->member_phone ?: $row->group_phone,
+            ])->all();
+        };
+
+        $memberBase = DB::connection('tenant')->table('loans as l')
+            ->leftJoin('loan_borrowers as b', function ($join): void {
+                $join->on('b.tenant_id', '=', 'l.tenant_id')->on('b.loan_row_id', '=', 'l.row_id');
+            })
+            ->leftJoin('loan_beneficiaries as lb', function ($join): void {
+                $join->on('lb.tenant_id', '=', 'l.tenant_id')->on('lb.loan_row_id', '=', 'l.row_id');
+            })
+            ->leftJoin('members as m', function ($join): void {
+                $join->on('m.tenant_id', '=', 'l.tenant_id')
+                    ->whereRaw('m.row_id = COALESCE(b.member_row_id, lb.member_row_id)');
+            })
+            ->leftJoin('people as people', function ($join): void {
+                $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
+            })
+            ->where('l.tenant_id', $tenantId)
+            ->where(function ($query): void {
+                $query->whereNotNull('b.member_row_id')->orWhereNotNull('lb.member_row_id');
+            })
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
+            ->distinct();
+
+        $memberRows = static function ($query): array {
+            return $query->get()->map(static fn ($row): array => [
+                'row_id' => (int) $row->row_id,
+                'loan_number' => $row->loan_number,
+                'status' => $row->status,
+                'principal_amount' => (float) $row->principal_amount,
+                'date' => $row->disbursed_at ?: $row->created_at,
+                'borrower' => $row->full_name,
+                'nama_anggota' => $row->full_name,
+                'nik' => $row->national_identity_number,
+                'allocation' => (float) $row->principal_amount,
+                'phone' => $row->member_phone,
             ])->all();
         };
 
@@ -458,7 +513,7 @@ final class DashboardService
             ->selectRaw('i.penalty_due AS tunggakan_pokok')
             ->selectRaw('0 AS tunggakan_jasa')
             ->selectRaw('(i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid) AS amount')
-            ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
+            ->distinct();
 
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
         $tagihanRows = array_map(static fn (array $row): array => [
@@ -472,7 +527,7 @@ final class DashboardService
         return [
             'pemanfaat' => [
                 'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $rows),
-                'pemanfaat' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $rows),
+                'pemanfaat' => $this->kpiEnvelope((clone $memberBase)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $memberRows),
             ],
             'pinjaman' => [
                 'proposal' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['draft']), $rows),
@@ -490,16 +545,18 @@ final class DashboardService
 
     private function kpiEnvelope($query, callable $mapper): array
     {
-        $rows = $mapper($query);
+        $total = (clone $query)->count();
+        $rows = $mapper((clone $query)->limit(self::PIPELINE_MODAL_LIMIT));
 
-        return ['total' => count($rows), 'rows' => $rows];
+        return ['total' => $total, 'rows' => $rows];
     }
 
     private function dueEnvelope($query, callable $mapper): array
     {
-        $rows = $mapper($query);
+        $total = (clone $query)->count();
+        $rows = $mapper((clone $query)->limit(self::PIPELINE_MODAL_LIMIT));
 
-        return ['total' => count($rows), 'rows' => $rows];
+        return ['total' => $total, 'rows' => $rows];
     }
 
     /**
