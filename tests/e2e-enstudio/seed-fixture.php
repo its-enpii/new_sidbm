@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Models\Platform\DatabaseShard;
+use App\Models\Platform\License;
+use App\Models\Platform\Tenant;
+use App\Models\Platform\TenantPlacement;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
+use RuntimeException;
+
 $root = dirname(__DIR__, 2);
 $fixture = $root.'/storage/framework/testing/enstudio-fixture';
 
@@ -34,13 +43,13 @@ putenv("RAG_DB_DATABASE={$platform}");
 require $root.'/vendor/autoload.php';
 
 $app = require $root.'/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 $run = static function (string $command, array $arguments = []): void {
-    $exit = Illuminate\Support\Facades\Artisan::call($command, $arguments);
+    $exit = Artisan::call($command, $arguments);
     if ($exit !== 0) {
-        fwrite(STDERR, Illuminate\Support\Facades\Artisan::output());
+        fwrite(STDERR, Artisan::output());
 
         throw new RuntimeException("{$command} failed with exit code {$exit}");
     }
@@ -52,8 +61,8 @@ $run('migrate:fresh', [
     '--force' => true,
 ]);
 
-$shard = App\Models\Platform\DatabaseShard::query()->create([
-    'public_id' => (string) Illuminate\Support\Str::ulid(),
+$shard = DatabaseShard::query()->create([
+    'public_id' => (string) Str::ulid(),
     'code' => 'local',
     'name' => 'Local Development Shard',
     'driver' => 'sqlite',
@@ -65,8 +74,8 @@ $shard = App\Models\Platform\DatabaseShard::query()->create([
     'status' => 'active',
 ]);
 
-$tenantModel = App\Models\Platform\Tenant::query()->create([
-    'public_id' => (string) Illuminate\Support\Str::ulid(),
+$tenantModel = Tenant::query()->create([
+    'public_id' => (string) Str::ulid(),
     'code' => 'local',
     'name' => 'Local Development Tenant',
     'status' => 'active',
@@ -74,14 +83,14 @@ $tenantModel = App\Models\Platform\Tenant::query()->create([
     'metadata' => ['domains' => ['127.0.0.1', 'localhost']],
 ]);
 
-(new App\Models\Platform\License())->setConnection('platform')->newQuery()->create([
+(new License)->setConnection('platform')->newQuery()->create([
     'tenant_id' => $tenantModel->row_id,
     'secret_hash' => hash('sha256', random_bytes(32)),
     'is_active' => true,
     'expires_at' => now()->addYear(),
 ]);
 
-App\Models\Platform\TenantPlacement::query()->create([
+TenantPlacement::query()->create([
     'tenant_id' => $tenantModel->row_id,
     'shard_id' => $shard->row_id,
     'status' => 'active',
