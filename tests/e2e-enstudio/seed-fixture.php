@@ -20,15 +20,21 @@ if (! is_dir($fixture) && ! mkdir($fixture, 0777, true) && ! is_dir($fixture)) {
 
 $platform = $fixture.'/platform.sqlite';
 $tenant = $fixture.'/tenant.sqlite';
+$port = getenv('ENSTUDIO_FIXTURE_PORT') ?: '47391';
 
 foreach ([$platform, $tenant] as $database) {
+    foreach ([$database, $database.'-wal', $database.'-shm', $database.'-journal'] as $stale) {
+        if (file_exists($stale) && ! unlink($stale)) {
+            throw new RuntimeException("Unable to remove {$stale}");
+        }
+    }
     if (! file_exists($database)) {
         touch($database);
     }
 }
 
 putenv('APP_ENV=local');
-putenv('APP_URL=http://127.0.0.1:47391');
+putenv("APP_URL=http://127.0.0.1:{$port}");
 putenv('APP_KEY=base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=');
 putenv('CACHE_STORE=array');
 putenv('SESSION_DRIVER=cookie');

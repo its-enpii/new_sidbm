@@ -1,15 +1,16 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, openSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const fixture = path.join(root, 'storage/framework/testing/enstudio-fixture');
 const php = process.env.PHP_BINARY || 'php';
+const port = process.env.ENSTUDIO_FIXTURE_PORT || '47391';
 const fixtureEnv = {
     ...process.env,
     APP_ENV: 'local',
-    APP_URL: 'http://127.0.0.1:47391',
+    APP_URL: `http://127.0.0.1:${port}`,
     APP_KEY: 'base64:eZlIBcyZatOUgPCVJxfTGWf/uQioFmDQ906ttBjQu8Y=',
     CACHE_STORE: 'array',
     SESSION_DRIVER: 'cookie',
@@ -22,21 +23,35 @@ const fixtureEnv = {
     RAG_DB_DATABASE: path.join(fixture, 'platform.sqlite'),
 };
 
+rmSync(path.join(root, 'public/hot'), { force: true });
+
 if (!existsSync(path.join(root, 'public/build/manifest.json'))) {
+    console.error('[fixture] building frontend');
     const build = spawnSync('npm', ['run', 'build'], {
         cwd: root,
         env: fixtureEnv,
-        stdio: 'inherit',
+        stdio: ['ignore', 'pipe', 'pipe'],
     });
-    if (build.error) console.error(build.error);
-    if (build.status !== 0) process.exit(build.status ?? 1);
+    if (build.stdout) process.stderr.write(build.stdout);
+    if (build.stderr) process.stderr.write(build.stderr);
+    if (build.error) console.error(`[fixture] build error: ${build.error.message}`);
+    if (build.status !== 0) {
+        console.error(`[fixture] build exited with code ${build.status ?? 1}`);
+        process.exit(build.status ?? 1);
+    }
 }
 
 mkdirSync(path.join(root, 'storage/logs'), { recursive: true });
-const log = openSync(path.join(root, 'storage/logs/enstudio-fixture.log'), 'a');
+const logPath = path.join(root, 'storage/logs/enstudio-fixture.log');
 let child;
 const stop = () => {
-    if (child && !child.killed) child.kill('SIGKILL');
+    if (child && child.pid && !child.killed) {
+        try {
+            process.kill(-child.pid, 'SIGKILL');
+        } catch {
+            child.kill('SIGKILL');
+        }
+    }
 };
 process.on('exit', stop);
 process.on('SIGINT', () => process.exit(130));
@@ -50,22 +65,39 @@ const waitForExit = (process) => new Promise((resolve) => {
     process.on('exit', (code, signal) => resolve(signal ? 1 : code ?? 1));
 });
 
+const stdio = (label) => {
+    const report = (chunk) => {
+        const text = chunk.toString();
+        process.stderr.write(`[fixture:${label}] ${text}`);
+        appendFileSync(logPath, `[fixture:${label}] ${text}`);
+    };
+    return report;
+};
+
 child = spawn(php, ['tests/e2e-enstudio/seed-fixture.php'], {
     cwd: root,
     env: fixtureEnv,
-    stdio: ['ignore', log, log],
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
 });
+child.stdout.on('data', stdio('seed'));
+child.stderr.on('data', stdio('seed'));
 
 const seedExit = await waitForExit(child);
+console.error(`[fixture] seed exited with code ${seedExit}`);
 if (seedExit !== 0) {
     process.exit(seedExit);
 }
 
-child = spawn(php, ['-S', '127.0.0.1:47391', '-t', 'public', 'tests/e2e-enstudio/router.php'], {
+child = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', 'public', 'tests/e2e-enstudio/router.php'], {
     cwd: root,
     env: fixtureEnv,
-    stdio: ['ignore', log, log],
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
 });
+child.stdout.on('data', stdio('server'));
+child.stderr.on('data', stdio('server'));
 
 const serverExit = await waitForExit(child);
+console.error(`[fixture] server exited with code ${serverExit}`);
 process.exit(serverExit);
