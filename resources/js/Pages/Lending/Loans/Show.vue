@@ -1352,7 +1352,7 @@ function setAllocatedAmount(memberRowId, value) {
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <Link :href="backUrl"><AppButton type="button" variant="secondary">Kembali</AppButton></Link>
                         <div class="flex flex-wrap items-center gap-3">
-                            <AppButton v-if="canRevert" type="button" variant="secondary" @click="openRevertModal">Kembalikan ke Draft</AppButton>
+                            <AppButton v-if="canRevert" type="button" variant="secondary" @click="openRevertModal">Kembalikan Ke Proposal</AppButton>
                             <AppButton type="submit" :loading="approveForm.processing">Simpan &amp; Alokasikan</AppButton>
                         </div>
                     </div>
@@ -1374,14 +1374,14 @@ function setAllocatedAmount(memberRowId, value) {
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <Link :href="backUrl"><AppButton type="button" variant="secondary">Kembali</AppButton></Link>
                         <div class="flex flex-wrap items-center gap-3">
-                            <AppButton v-if="canRevert" type="button" variant="secondary" @click="openRevertModal">Kembalikan ke Draft</AppButton>
+                            <AppButton v-if="canRevert" type="button" variant="secondary" @click="openRevertModal">Kembalikan Ke Proposal</AppButton>
                             <AppButton v-if="canDisburseAction" type="submit" :loading="disburseForm.processing">Catat Pencairan</AppButton>
                         </div>
                     </div>
                 </form>
             </AppCard>
 
-            <AppModal v-model="revertModalOpen" title="Kembalikan ke Draft?" size="sm">
+            <AppModal v-model="revertModalOpen" title="Kembalikan Ke Proposal?" size="sm">
                 <p class="text-sm text-on-surface-variant">Pinjaman akan dikembalikan ke status proposal. Data yang sudah diinput akan dipertahankan dan menjadi nilai default saat form dibuka kembali.</p>
                 <p v-if="revertError" class="mt-3 text-sm text-error">{{ revertError }}</p>
                 <template #footer>

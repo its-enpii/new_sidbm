@@ -48,11 +48,11 @@ const props = defineProps({
 });
 
 const tabs = [
-    { key: 'proposal', label: 'Proposal' },
-    { key: 'verifikasi', label: 'Verifikasi' },
-    { key: 'waiting', label: 'Menunggu Cair' },
-    { key: 'aktif', label: 'Aktif' },
-    { key: 'lunas', label: 'Lunas' },
+    { key: 'proposal', label: 'Proposal (P)' },
+    { key: 'verifikasi', label: 'Verifikasi (V)' },
+    { key: 'waiting', label: 'Waiting (W)' },
+    { key: 'aktif', label: 'Aktif (A)' },
+    { key: 'lunas', label: 'Lunas (L)' },
 ];
 
 const pdfModalOpen = ref(false);
@@ -104,7 +104,7 @@ function refreshBoard() {
 const headerActions = computed(() => [
     ...(can('loans.propose') ? [{
         key: 'create',
-        label: 'Ajukan Pinjaman',
+        label: 'Registrasi Pinjaman',
         icon: 'add',
         variant: 'primary',
         href: '/lending/loans/create',
@@ -163,11 +163,11 @@ function formatDate(value) {
 }
 
 const emptyMessages = {
-    proposal: { title: 'Belum ada proposal', description: 'Belum ada pengajuan pinjaman kelompok yang baru didaftarkan.' },
-    verifikasi: { title: 'Belum ada verifikasi', description: 'Tidak ada pinjaman yang sedang menunggu verifikasi.' },
-    waiting: { title: 'Belum ada pinjaman menunggu cair', description: 'Tidak ada pinjaman yang sedang menunggu proses pencairan dana.' },
-    aktif: { title: 'Belum ada pinjaman aktif', description: 'Tidak ada pinjaman yang sedang aktif berjalan.' },
-    lunas: { title: 'Belum ada pinjaman lunas', description: 'Tidak ada pinjaman yang telah dilunasi.' },
+    proposal: { title: 'Data tidak ditemukan', description: 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.' },
+    verifikasi: { title: 'Data tidak ditemukan', description: 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.' },
+    waiting: { title: 'Data tidak ditemukan', description: 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.' },
+    aktif: { title: 'Data tidak ditemukan', description: 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.' },
+    lunas: { title: 'Data tidak ditemukan', description: 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.' },
 };
 </script>
 
@@ -218,8 +218,8 @@ const emptyMessages = {
                         :direction="direction"
                         search-label="Cari pinjaman"
                         search-placeholder="Cari nama kelompok atau desa"
-                        :empty-title="emptyMessages[tab]?.title || 'Belum ada data pinjaman'"
-                        :empty-description="emptyMessages[tab]?.description || 'Tidak ditemukan data pinjaman untuk status ini.'"
+                        :empty-title="emptyMessages[tab]?.title || 'Data tidak ditemukan'"
+                        :empty-description="emptyMessages[tab]?.description || 'Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.'"
                     >
                         <template #cell-group="{ row }">
                             <div class="min-w-0">
@@ -312,7 +312,7 @@ const emptyMessages = {
                                     icon="delete_outline"
                                     @click="confirmDelete(row)"
                                 >
-                                    Hapus
+                                    Hapus Proposal
                                 </AppButton>
                             </div>
                         </template>

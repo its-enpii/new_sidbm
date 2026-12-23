@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 
 const state = reactive({
     open: false,
-    title: 'Konfirmasi',
+    title: 'Peringatan',
     message: '',
     confirmLabel: 'Hapus',
     cancelLabel: 'Batal',
@@ -11,13 +11,13 @@ const state = reactive({
     _resolve: null,
 });
 
-function confirm({ title = 'Konfirmasi', message, confirmLabel = 'Hapus', cancelLabel = 'Batal', variant = 'danger', icon = 'warning' } = {}) {
+function confirm({ title = 'Peringatan', message, confirmLabel = 'Hapus', cancelLabel = 'Batal', variant = 'danger', icon = 'warning' } = {}) {
     return new Promise((resolve) => {
         Object.assign(state, { open: true, title, message, confirmLabel, cancelLabel, variant, icon, _resolve: resolve });
     });
 }
 
-function showAlert({ title = 'Pemberitahuan', message, confirmLabel = 'OK', variant = 'primary', icon = 'info' } = {}) {
+function showAlert({ title = 'Peringatan', message, confirmLabel = 'OK', variant = 'primary', icon = 'info' } = {}) {
     return confirm({ title, message, confirmLabel, cancelLabel: '', variant, icon });
 }
 
