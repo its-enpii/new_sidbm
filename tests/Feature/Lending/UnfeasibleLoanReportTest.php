@@ -241,8 +241,8 @@ final class UnfeasibleLoanReportTest extends TestCase
                 ->where('legacy_cards.3.key', 'unfeasible')
                 ->where('legacy_cards.3.label', 'Pinjaman Tidak Layak')
                 ->where('legacy_cards.3.value', 1)
-                ->where('legacy_cards.1.meta.1.label', 'tidak layak')
-                ->where('legacy_cards.1.meta.1.value', 1)
+                ->where('legacy_cards.1.meta.2.label', 'tidak layak')
+                ->where('legacy_cards.1.meta.2.value', 1)
             );
     }
 

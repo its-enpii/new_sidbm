@@ -9,6 +9,7 @@ use App\Domain\Lending\Models\Loan;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\OrganizationProfile;
+use App\Domain\Notifications\Services\WhatsappNotificationService;
 use App\Http\Controllers\Lending\LoanController;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -61,6 +62,7 @@ final class DashboardService
      *     cards: list<array{key:string,label:string,icon:string,value:float|int,format:string,hint:?string,tone:?string}>,
      *     legacy_cards: list<array{key:string,label:string,icon:string,value:int,format:string,unit:string,tone:?string,meta:list<array{label:string,value:?int,format:string,tone:?string}>}>,
      *     installment_today: array{date:string,count:int,components:list<array<string,mixed>>,total:float,paid_total:float,outstanding_total:float},
+     *     tagihan_due_date: string,
      *     income_expense_trend: list<array{key:string,label:string,income:float,expense:float,profit:float}>,
      *     pipeline: list<array{status:string,label:string,count:int,amount:float}>,
      *     trend: list<array{key:string,label:string,disbursed:float,collected:float}>,
@@ -70,9 +72,10 @@ final class DashboardService
      *     counts: array{members:int,groups:int,active_loans:int}
      * }
      */
-    public function build(?CarbonImmutable $dueDate = null): array
+    public function build(?CarbonImmutable $tagihanDueDate = null): array
     {
-        $today = $dueDate ?? CarbonImmutable::today();
+        $today = CarbonImmutable::today();
+        $tagihanDueDate ??= $today;
         $profile = OrganizationProfile::query()->first(['short_name', 'legal_name']);
 
         $cashBalance = $this->cashBalance();
@@ -125,7 +128,8 @@ final class DashboardService
             ],
             'legacy_cards' => $this->legacyCards($today),
             'installment_today' => $this->installmentToday($today),
-            'kpi_details' => $this->kpiDetails($today),
+            'kpi_details' => $this->kpiDetails($today, $tagihanDueDate),
+            'tagihan_due_date' => $tagihanDueDate->toDateString(),
             'income_expense_trend' => $this->incomeExpenseTrend($today),
             'pipeline' => $this->pipeline(),
             'trend' => $this->monthlyTrend($today),
@@ -161,7 +165,7 @@ final class DashboardService
                     ->on('l.row_id', '=', 'b.loan_row_id');
             })
             ->where('l.tenant_id', $tenantId)
-            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])
             ->where(function ($query) use ($today): void {
                 $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
             })
@@ -176,7 +180,7 @@ final class DashboardService
                     ->on('l.row_id', '=', 'lb.loan_row_id');
             })
             ->where('lb.tenant_id', $tenantId)
-            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])
             ->where(function ($query) use ($today): void {
                 $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
             })
@@ -197,7 +201,7 @@ final class DashboardService
                 $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
             })
             ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
-            ->count();
+            ->distinct()->count('l.row_id');
 
         $overdue = (int) DB::connection('tenant')
             ->table('loan_installments as i')
@@ -209,11 +213,11 @@ final class DashboardService
             ->whereIn('i.status', ['pending', 'partial'])
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
-            ->count();
+            ->distinct()->count('l.row_id');
 
         $proposed = (int) ($statusCounts->get('draft') ?? 0);
         $verified = (int) ($statusCounts->get('verified') ?? 0);
-        $waiting = (int) ($statusCounts->get('waiting') ?? 0);
+        $waiting = (int) ($statusCounts->get('waiting') ?? 0) + (int) ($statusCounts->get('approved') ?? 0);
         $unfeasibleStatuses = ['unfeasible', 'tidak_layak'];
         $unfeasible = (int) collect($unfeasibleStatuses)->sum(fn (string $status): int => (int) ($statusCounts->get($status) ?? 0));
 
@@ -277,33 +281,25 @@ final class DashboardService
      */
     private function installmentToday(CarbonImmutable $today): array
     {
-        $rows = DB::connection('tenant')
-            ->table('loan_installments as i')
-            ->join('loans as l', function ($join): void {
-                $join->on('l.tenant_id', '=', 'i.tenant_id')
-                    ->on('l.row_id', '=', 'i.loan_row_id');
+        $rows = DB::connection('tenant')->table('journal_entries as entries')
+            ->join('journal_lines as lines', function ($join): void {
+                $join->on('lines.tenant_id', '=', 'entries.tenant_id')
+                    ->on('lines.journal_entry_row_id', '=', 'entries.row_id');
             })
-            ->join('loan_products as p', function ($join): void {
-                $join->on('p.tenant_id', '=', 'l.tenant_id')
-                    ->on('p.row_id', '=', 'l.loan_product_row_id');
+            ->join('accounts as accounts', function ($join): void {
+                $join->on('accounts.tenant_id', '=', 'lines.tenant_id')
+                    ->on('accounts.row_id', '=', 'lines.account_row_id');
             })
-            ->where('i.tenant_id', $this->tenantId())
-            ->where('i.due_date', $today->toDateString())
-            ->whereIn('i.status', ['pending', 'partial'])
-            ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
-            ->where(function ($query) use ($today): void {
-                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
-            })
-            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
-            ->selectRaw('LOWER(p.code) AS product_code')
-            ->selectRaw('COUNT(*) AS row_count')
-            ->selectRaw('COALESCE(SUM(i.principal_due), 0) AS principal_due')
-            ->selectRaw('COALESCE(SUM(i.principal_paid), 0) AS principal_paid')
-            ->selectRaw('COALESCE(SUM(i.interest_due), 0) AS interest_due')
-            ->selectRaw('COALESCE(SUM(i.interest_paid), 0) AS interest_paid')
-            ->groupByRaw('LOWER(p.code)')
-            ->get()
-            ->keyBy('product_code');
+            ->where('entries.tenant_id', $this->tenantId())
+            ->where('entries.status', 'posted')
+            ->whereDate('entries.transaction_date', $today->toDateString())
+            ->whereIn('entries.source_type', ['loan_installment', 'loan_disbursement', 'pencairan'])
+            ->selectRaw("CASE WHEN LOWER(accounts.name) LIKE '%spp%' OR accounts.code LIKE '1.1.03.01%' THEN 'spp' WHEN LOWER(accounts.name) LIKE '%uep%' OR accounts.code LIKE '1.1.03.02%' THEN 'uep' WHEN LOWER(accounts.name) LIKE '%pl%' OR accounts.code LIKE '1.1.03.03%' THEN 'pl' ELSE NULL END AS product_code")
+            ->selectRaw("CASE WHEN entries.source_type IN ('loan_disbursement', 'pencairan') THEN 'pencairan' WHEN accounts.account_type = 'revenue' OR LOWER(accounts.name) LIKE '%jasa%' THEN 'interest' ELSE 'principal' END AS component")
+            ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
+            ->groupByRaw("CASE WHEN LOWER(accounts.name) LIKE '%spp%' OR accounts.code LIKE '1.1.03.01%' THEN 'spp' WHEN LOWER(accounts.name) LIKE '%uep%' OR accounts.code LIKE '1.1.03.02%' THEN 'uep' WHEN LOWER(accounts.name) LIKE '%pl%' OR accounts.code LIKE '1.1.03.03%' THEN 'pl' ELSE NULL END")
+            ->groupByRaw("CASE WHEN entries.source_type IN ('loan_disbursement', 'pencairan') THEN 'pencairan' WHEN accounts.account_type = 'revenue' OR LOWER(accounts.name) LIKE '%jasa%' THEN 'interest' ELSE 'principal' END")
+            ->get()->filter(fn ($row): bool => $row->product_code !== null)->keyBy(fn ($row): string => $row->product_code.'_'.$row->component);
 
         $components = [];
         $total = 0.0;
@@ -311,15 +307,14 @@ final class DashboardService
         $rowCount = 0;
 
         foreach (['spp' => 'SPP', 'uep' => 'UEP', 'pl' => 'PL'] as $code => $label) {
-            $row = $rows->get($code);
-            $rowCount += (int) ($row->row_count ?? 0);
+            $rowCount += (int) $rows->filter(fn ($row): bool => $row->product_code === $code)->count();
 
             foreach ([
-                'principal' => ['Pokok', 'principal_due', 'principal_paid'],
-                'interest' => ['Jasa', 'interest_due', 'interest_paid'],
-            ] as $component => [$componentLabel, $dueColumn, $paidColumn]) {
-                $due = round((float) ($row->{$dueColumn} ?? 0), 2);
-                $paid = round((float) ($row->{$paidColumn} ?? 0), 2);
+                'principal' => ['Pokok', 'principal'],
+                'interest' => ['Jasa', 'interest'],
+            ] as $component => [$componentLabel, $journalComponent]) {
+                $due = round((float) ($rows->get($code.'_'.$journalComponent)?->amount ?? 0), 2);
+                $paid = $due;
 
                 $components[] = [
                     'key' => "{$code}_{$component}",
@@ -329,7 +324,7 @@ final class DashboardService
                     'label' => "{$label} {$componentLabel}",
                     'due' => $due,
                     'paid' => $paid,
-                    'outstanding' => round($due - $paid, 2),
+                    'outstanding' => 0.0,
                     'amount' => $due,
                 ];
 
@@ -346,12 +341,28 @@ final class DashboardService
             'count' => $rowCount,
             'components' => $components,
             'total' => $total,
+            'detail' => $this->installmentDetailMatrix($components, $rows),
             'paid_total' => $paidTotal,
             'outstanding_total' => round($total - $paidTotal, 2),
         ];
     }
 
-    private function kpiDetails(CarbonImmutable $today): array
+    private function installmentDetailMatrix(array $components, $journalRows): array
+    {
+        $matrix = ['Angsuran' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0], 'Pencairan' => ['spp' => 0.0, 'uep' => 0.0, 'pl' => 0.0]];
+        foreach ($components as $component) {
+            $matrix['Angsuran'][$component['product_code']] += (float) $component['amount'];
+        }
+        foreach ($journalRows as $row) {
+            if ($row->component === 'pencairan' && isset($matrix['Pencairan'][$row->product_code])) {
+                $matrix['Pencairan'][$row->product_code] += (float) $row->amount;
+            }
+        }
+        $matrix['Total'] = array_map(static fn (string $code): float => round($matrix['Angsuran'][$code] + $matrix['Pencairan'][$code], 2), ['spp', 'uep', 'pl']);
+        return ['columns' => ['SPP', 'UEP', 'PL'], 'rows' => $matrix];
+    }
+
+    private function kpiDetails(CarbonImmutable $today, CarbonImmutable $tagihanDueDate): array
     {
         $tenantId = $this->tenantId();
         $base = DB::connection('tenant')->table('loans as l')
@@ -359,8 +370,14 @@ final class DashboardService
                 $join->on('p.tenant_id', '=', 'l.tenant_id')->on('p.row_id', '=', 'l.loan_product_row_id');
             })
             ->where('l.tenant_id', $tenantId)
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'p.code as product_code')
-            ->limit(self::PIPELINE_MODAL_LIMIT);
+            ->leftJoin('loan_borrowers as b', function ($join): void {
+                $join->on('b.tenant_id', '=', 'l.tenant_id')->on('b.loan_row_id', '=', 'l.row_id');
+            })
+            ->leftJoin('groups as g', function ($join): void {
+                $join->on('g.tenant_id', '=', 'b.tenant_id')->on('g.row_id', '=', 'b.group_row_id');
+            })
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name')
+            ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
 
         $rows = static function ($query): array {
             return $query->get()->map(fn ($row): array => [
@@ -369,20 +386,75 @@ final class DashboardService
                 'status' => $row->status,
                 'principal_amount' => (float) $row->principal_amount,
                 'product_code' => $row->product_code,
+                'group_name' => $row->group_name,
+                'date' => $row->disbursed_at ?: $row->created_at,
+                'borrower' => $row->group_name,
+                'allocation' => (float) $row->principal_amount,
             ])->all();
         };
 
+        $dueRows = static function ($query): array {
+            return $query->get()->map(fn ($row): array => [
+                'row_id' => (int) $row->row_id,
+                'loan_number' => $row->loan_number,
+                'status' => $row->status,
+                'principal_amount' => (float) $row->principal_amount,
+                'group_name' => $row->group_name,
+                'borrower' => $row->group_name,
+                'amount' => (float) $row->amount,
+                'due_date' => $row->due_date,
+                'phone' => null,
+                'can_send' => false,
+            ])->all();
+        };
+
+        $dueBase = DB::connection('tenant')->table('loan_installments as i')
+            ->join('loans as l', function ($join): void {
+                $join->on('l.tenant_id', '=', 'i.tenant_id')->on('l.row_id', '=', 'i.loan_row_id');
+            })
+            ->leftJoin('loan_borrowers as b', function ($join): void {
+                $join->on('b.tenant_id', '=', 'l.tenant_id')->on('b.loan_row_id', '=', 'l.row_id');
+            })
+            ->leftJoin('groups as g', function ($join): void {
+                $join->on('g.tenant_id', '=', 'b.tenant_id')->on('g.row_id', '=', 'b.group_row_id');
+            })
+            ->where('i.tenant_id', $tenantId)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'i.due_date')
+            ->selectRaw('(i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid) AS amount')
+            ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
+
+        $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
+        $tagihanRows = array_map(static fn (array $row): array => [
+            'row_id' => (int) $row['installment_row_id'], 'loan_number' => $row['loan_number'],
+            'status' => 'tagihan', 'principal_amount' => (float) $row['principal'],
+            'group_name' => $row['borrower'], 'borrower' => $row['borrower'],
+            'amount' => (float) $row['amount'], 'due_date' => $row['due_date'],
+            'phone' => $row['phone'], 'can_send' => (bool) $row['can_send'],
+        ], array_slice($tagihan, 0, self::PIPELINE_MODAL_LIMIT));
+
         return [
-            'pemanfaat' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
+            'pemanfaat' => [
+                'kelompok' => $rows((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])),
+                'pemanfaat' => $rows((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])),
+            ],
+            'pinjaman' => [
+                'proposal' => $rows((clone $base)->whereIn('l.status', ['draft'])),
+                'verifikasi' => $rows((clone $base)->whereIn('l.status', ['verified'])),
+                'waiting' => $rows((clone $base)->whereIn('l.status', ['waiting', 'approved'])),
+                'tidak_layak' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
+            ],
+            'jatuh_tempo' => [
+                'hari_ini' => $dueRows((clone $dueBase)->where('i.due_date', $today->toDateString())),
+                'menunggak' => $dueRows((clone $dueBase)->where('i.due_date', '<', $today->toDateString())),
+                'tagihan' => $tagihanRows,
+            ],
+            'unfeasible' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
+            'pemanfaat_legacy' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
                 $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
             })),
             'proposal' => $rows((clone $base)->whereIn('l.status', ['draft', 'verified', 'waiting', 'approved'])),
-            'due_today' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
-                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
-            })->whereExists(function ($query) use ($today): void {
-                $query->select(DB::raw(1))->from('loan_installments as i')->whereColumn('i.tenant_id', 'l.tenant_id')->whereColumn('i.loan_row_id', 'l.row_id')->where('i.due_date', $today->toDateString())->whereIn('i.status', ['pending', 'partial']);
-            })),
-            'unfeasible' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
+            'due_today' => $dueRows((clone $dueBase)->where('i.due_date', $today->toDateString())),
         ];
     }
 

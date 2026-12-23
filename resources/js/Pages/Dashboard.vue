@@ -20,6 +20,7 @@ const props = defineProps({
     counts: { type: Object, required: true },
     installment_today: { type: Object, required: true },
     kpi_details: { type: Object, required: true },
+    tagihan_due_date: { type: String, required: true },
 });
 
 const money = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
@@ -42,23 +43,27 @@ function formatDate(value) {
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const summaryCards = computed(() => props.legacy_cards.slice(0, 6));
+const summaryCards = computed(() => props.legacy_cards.slice(0, 4));
 const selectedKpi = ref(null);
 const showKpi = ref(false);
 const showInstallments = ref(false);
 const showGuide = ref(false);
-const detailTabs = [
-    { key: 'pemanfaat', label: 'Pemanfaat' },
-    { key: 'proposal', label: 'Proposal' },
-    { key: 'due_today', label: 'Jatuh Tempo' },
-    { key: 'unfeasible', label: 'Tidak Layak' },
-];
-const detailTab = ref('pemanfaat');
-const selectedRows = computed(() => props.kpi_details[detailTab.value] || []);
+const detailTab = ref('kelompok');
+const detailTabs = computed(() => selectedKpi.value?.key === 'pemanfaat'
+    ? [{ key: 'kelompok', label: 'Kelompok' }, { key: 'pemanfaat', label: 'Pemanfaat' }]
+    : ['proposal', 'unfeasible'].includes(selectedKpi.value?.key)
+        ? [{ key: 'proposal', label: 'Proposal' }, { key: 'verifikasi', label: 'Verifikasi' }, { key: 'waiting', label: 'Waiting' }, { key: 'tidak_layak', label: 'Tidak Layak' }]
+        : [{ key: 'hari_ini', label: 'Hari Ini' }, { key: 'menunggak', label: 'Menunggak' }, { key: 'tagihan', label: 'Tagihan' }]);
+const selectedRows = computed(() => {
+    if (selectedKpi.value?.key === 'pemanfaat') return props.kpi_details.pemanfaat?.[detailTab.value] || [];
+    if (['proposal', 'unfeasible'].includes(selectedKpi.value?.key)) return props.kpi_details.pinjaman?.[detailTab.value] || [];
+    return props.kpi_details.jatuh_tempo?.[detailTab.value] || [];
+});
+const guideLabels = ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pengajuan Pinjaman', 'Pembayaran Beban', 'Pembelian Tunai', 'Pembelian Secara Tempo', 'Penjualan Tunai', 'Penjualan Secara Tempo', 'Pendapatan Lainnya', 'Beban Lainnya', 'Koreksi Jurnal', 'Pemindahbukuan', 'Setoran Modal', 'Penarikan Modal', 'Penerimaan Piutang', 'Pembayaran Hutang'];
 
 function openKpi(card) {
     selectedKpi.value = card;
-    detailTab.value = card.key === 'due_today' ? 'due_today' : card.key === 'unfeasible' ? 'unfeasible' : card.key;
+    detailTab.value = card.key === 'pemanfaat' ? 'kelompok' : card.key === 'proposal' ? 'proposal' : card.key === 'due_today' ? 'hari_ini' : 'tidak_layak';
     showKpi.value = true;
 }
 
@@ -97,7 +102,7 @@ const sourceLabel = {
             </section>
 
             <div class="flex flex-col justify-between gap-3 rounded-xl border border-primary/20 bg-primary-container/40 px-4 py-3 text-sm text-on-surface sm:flex-row sm:items-center">
-                <p>Panduan transaksi membantu Anda mencatat transaksi sesuai alur operasional koperasi.</p>
+                <p>Pahami Panduan Transaksi SI DBM untuk meminimalisir kesalahan input jurnal. Klik disini untuk melihat panduan lengkap 17 jenis transaksi.</p>
                 <AppButton variant="secondary" size="compact" @click="showGuide = true">Buka Panduan</AppButton>
             </div>
 
@@ -132,9 +137,6 @@ const sourceLabel = {
                     <div class="flex items-start justify-between gap-3">
                         <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · {{ installment_today.count }} baris</p></div>
                         <div class="flex flex-wrap justify-end gap-2">
-                            <Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${installment_today.date}`">
-                                <AppButton variant="ghost" size="compact">Kirim Tagihan</AppButton>
-                            </Link>
                             <AppButton variant="ghost" size="compact" @click="showInstallments = true">Detail Angsuran</AppButton>
                         </div>
                     </div>
@@ -172,17 +174,22 @@ const sourceLabel = {
 
             <AppModal v-model="showKpi" :title="selectedKpi?.label || 'Detail KPI'" size="lg">
                 <AppTabs v-model="detailTab" :items="detailTabs" inline aria-label="Detail KPI" />
+                <p v-if="selectedKpi?.key === 'due_today' && detailTab === 'tagihan'" class="mt-3 text-sm text-on-surface-variant">Kirim Whatsapp Tagihan berdasarkan tanggal jatuh tempo. Pastikan nomor HP kelompok dapat menerima pesan Whatsapp.</p>
+                <div v-if="selectedKpi?.key === 'due_today' && detailTab === 'tagihan'" class="mt-3 flex flex-wrap items-end gap-3">
+                    <label class="text-sm text-on-surface-variant">Tgl Jatuh Tempo<input class="mt-1 block rounded-md border border-outline-variant px-3 py-2" type="date" :value="tagihan_due_date" /></label>
+                    <Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${tagihan_due_date}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link>
+                </div>
                 <div class="mt-4 overflow-x-auto">
-                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Nomor</th><th class="px-3 py-2">Status</th><th class="px-3 py-2 text-right">Pokok</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.status }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount) }}</td></tr></tbody></table>
+                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No</th><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">Nama Kelompok</th><th class="px-3 py-2 text-right">Alokasi</th><th class="px-3 py-2">Anggota</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ formatDate(row.date || row.due_date) }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation || row.amount || row.principal_amount) }}</td><td class="px-3 py-2">{{ row.borrower || '—' }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
             </AppModal>
 
-            <AppModal v-model="showInstallments" title="Detail Angsuran" size="lg">
-                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Komponen</th><th class="px-3 py-2 text-right">Pokok</th><th class="px-3 py-2 text-right">Jasa</th><th class="px-3 py-2 text-right">Sisa</th></tr></thead><tbody><tr v-for="item in installment_today.components" :key="item.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ item.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(item.due) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ item.component === 'interest' ? formatMoney(item.due) : '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(item.outstanding) }}</td></tr></tbody></table></div>
+            <AppModal v-model="showInstallments" title="Detail Angsuran Hari Ini" size="lg">
+                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="(values, label) in (installment_today.detail?.rows || {})" :key="label" class="border-b border-outline-variant"><td class="px-3 py-2">{{ label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.spp) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.uep) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.pl) }}</td></tr></tbody></table></div>
             </AppModal>
 
-            <AppModal v-model="showGuide" title="Panduan Transaksi" size="lg"><p class="text-sm text-on-surface-variant">Gunakan menu transaksi untuk mencatat jurnal umum, pinjaman, dan angsuran. Pilih jenis transaksi yang sesuai agar laporan tenant tetap akurat.</p></AppModal>
+            <AppModal v-model="showGuide" title="Panduan Transaksi" size="lg"><ol class="grid gap-2 text-sm text-on-surface-variant sm:grid-cols-2"><li v-for="(label, index) in guideLabels" :key="label">{{ index + 1 }}. {{ label }}</li></ol></AppModal>
 
             <AppCard>
                 <template #header>

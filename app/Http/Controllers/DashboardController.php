@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Dashboard\Services\DashboardService;
-use Illuminate\Http\Request;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,6 +34,7 @@ final class DashboardController
             'legacy_cards' => $payload['legacy_cards'],
             'installment_today' => $payload['installment_today'],
             'kpi_details' => $payload['kpi_details'],
+            'tagihan_due_date' => $payload['tagihan_due_date'],
             'income_expense_trend' => $payload['income_expense_trend'],
             'recent_journals' => $payload['recent_journals'],
             'counts' => $payload['counts'],

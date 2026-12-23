@@ -9,3 +9,16 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 - Batas `docs/design.md` §8: maksimal 8 blok dan maksimal 4 KPI.
 - Hasil: sesuai batas; KPI dan angsuran memiliki modal drill-down, sedangkan alert panduan
   memakai strip biasa agar tidak menambah hitungan kartu.
+
+## Keputusan owner fase 2
+
+- Saldo belum tersimpan dan `Tgl Pembayaran` belum ditampilkan karena new belum memiliki
+  mekanisme penyimpanan/sumber data yang setara legacy.
+- Pengiriman WhatsApp menggunakan kapabilitas `messages.send` dan halaman Hub billing;
+  daftar tagihan memakai `WhatsappNotificationService::dueOn`.
+- Legacy memiliki 42 pilihan resolver, sedangkan panduan dashboard dipatok pada 17 label
+  transaksi yang telah diverifikasi.
+- Cetak PDF tagihan tetap gated pada fitur dokumen; total angsuran memakai jurnal posted,
+  bukan jadwal yang belum dibukukan. Grafik pendapatan/beban tetap rolling 12 bulan.
+- Blok new-only seperti Pipeline Pinjaman tidak dipulihkan sebagai kartu baru agar batas
+  kepadatan tetap tujuh blok.

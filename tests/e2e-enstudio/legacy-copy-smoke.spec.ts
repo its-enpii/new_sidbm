@@ -102,9 +102,16 @@ for (const device of [
                 ].join('\n'));
             }
 
-            for (const copy of ['Pemanfaat', 'Proposal Pinjaman', 'Jatuh Tempo', 'Pinjaman Tidak Layak', 'Pendapatan dan Beban', 'Jurnal Terbaru']) {
+            for (const copy of ['Pemanfaat', 'Proposal Pinjaman', 'Jatuh Tempo', 'Pinjaman Tidak Layak', 'Angsuran Hari Ini', 'Pendapatan dan Beban', 'Jurnal Terbaru', 'Pahami Panduan Transaksi SI DBM', '17 jenis transaksi']) {
                 await expect(page.locator('body')).toContainText(copy);
             }
+            await page.getByRole('button', { name: 'Buka Panduan' }).click();
+            for (const label of ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pembelian Secara Tempo']) {
+                await expect(page.locator('body')).toContainText(label);
+            }
+            await page.keyboard.press('Escape');
+            await page.getByRole('button', { name: 'Detail Angsuran' }).click();
+            await expect(page.getByRole('heading', { name: 'Detail Angsuran Hari Ini' })).toBeVisible();
 
             const checks = [
                 ['/accounting/journals', ['Jurnal Umum']],

@@ -112,10 +112,10 @@ Dashboard mendekati dashboard legacy: **ringkas, bukan konsol analitik**.
 **Kontrak props**
 
 `DashboardController` mengirim `unitName`, `as_of`, `legacy_cards`, `installment_today`,
-`kpi_details`, `income_expense_trend`, `recent_journals`, dan `counts`. Detail hanya memuat
-25 baris per tab dan selalu dibatasi `tenant_id`; `due_date` opsional dapat dipilih melalui
-query string. Pipeline lama sengaja tidak dikirim karena modal pipeline bukan keputusan
-owner saat ini.
+`kpi_details`, `tagihan_due_date`, `income_expense_trend`, `recent_journals`, dan `counts`.
+Detail hanya memuat 25 baris per tab dan selalu dibatasi `tenant_id`; `?due_date=YYYY-MM-DD`
+hanya mengubah `tagihan_due_date` dan detail tagihan. Pipeline lama sengaja tidak dikirim
+karena modal pipeline bukan keputusan owner saat ini.
 
 **Keputusan owner yang tertunda:** alert saldo belum ditampilkan karena new belum memiliki
 mekanisme saldo tersimpan; tautan tagihan per grup dan tanggal pembayaran WA belum didukung
