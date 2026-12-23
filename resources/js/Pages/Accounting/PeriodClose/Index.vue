@@ -41,9 +41,9 @@ const forceRewrite = ref(false);
 /** periods | trial_balance | allocate */
 const tab = ref('periods');
 const tabs = [
-    { value: 'periods', label: '1. Periode', short: 'Periode' },
+    { value: 'periods', label: '1. Tutup Buku', short: 'Tutup Buku' },
     { value: 'trial_balance', label: '2. Neraca Saldo', short: 'Neraca Saldo' },
-    { value: 'allocate', label: '3. Bagi Hasil Laba', short: 'Bagi Hasil' },
+    { value: 'allocate', label: '3. Simpan Alokasi Laba', short: 'Simpan Alokasi Laba' },
 ];
 
 watch(
@@ -99,7 +99,7 @@ async function closeYear() {
         await showAlert({ title: 'Perhatian', message: msg });
         return;
     }
-    if (!await confirmAction({ title: 'Tutup Buku Tahun', message: msg, confirmLabel: 'Tutup Buku', variant: 'primary' })) return;
+    if (!await confirmAction({ title: 'Tutup Buku', message: msg, confirmLabel: 'Tutup Buku', variant: 'primary' })) return;
     yearForm.year = props.year;
     yearForm.force = forceRewrite.value;
     yearForm.post('/accounting/period-close/year-close', { preserveScroll: true });
@@ -212,7 +212,7 @@ async function submitAllocation() {
                 <div class="w-40">
                     <SmartSelect
                         id="period-close-year"
-                        label="Tahun buku"
+                        label="Tahun Buku"
                         :model-value="Number(selectedYear)"
                         :options="year_options"
                         @update:model-value="(v) => (selectedYear = String(v))"
@@ -415,7 +415,7 @@ async function submitAllocation() {
                             :disabled="!can_close_year || yearForm.processing || !trial_balance.balanced"
                             @click="closeYear"
                         >
-                            Tutup tahun {{ year }}
+                            Tutup Buku {{ year }}
                         </AppButton>
                     </div>
                     <p v-if="allowClose && !trial_balance.balanced" class="text-xs text-error">
@@ -427,7 +427,7 @@ async function submitAllocation() {
             <!-- TAB 3: allocate -->
             <AppCard v-show="tab === 'allocate'" :padded="false" class="overflow-hidden">
                 <div class="border-b border-outline-variant px-4 py-3">
-                    <h2 class="text-sm font-medium text-primary">Bagi Hasil Laba tahun {{ year }}</h2>
+                    <h2 class="text-sm font-medium text-primary">Simpan Alokasi Laba tahun {{ year }}</h2>
                     <p class="text-xs text-on-surface-variant">
                         Dr {{ allocation.accounts?.earnings?.code || '3.2.02.01' }} → Cr utang laba / laba ditahan.
                         Tanggal biasanya 1 Jan tahun berikutnya (periode harus terbuka).
@@ -622,7 +622,7 @@ async function submitAllocation() {
                                 :loading="allocForm.processing"
                                 :disabled="allocForm.processing || allocTotal <= 0 || allocOver"
                             >
-                                Simpan alokasi
+                                Simpan Alokasi Laba
                             </AppButton>
                         </div>
                     </form>

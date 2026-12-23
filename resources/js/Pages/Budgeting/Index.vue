@@ -120,12 +120,12 @@ function monthMeta(month) {
 </script>
 
 <template>
-    <Head title="E-Budgeting" />
+    <Head title="E - Budgeting" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6 pb-28">
             <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div>
-                    <h1 class="text-2xl font-medium text-primary">E-Budgeting</h1>
+                    <h1 class="text-2xl font-medium text-primary">E - Budgeting</h1>
                     <p class="mt-1 text-on-surface-variant">
                         Rencana anggaran per tahun &amp; bulan. Hanya akun pendapatan/beban yang postable.
                     </p>
@@ -248,7 +248,7 @@ function monthMeta(month) {
                         Salin bulan lalu
                     </AppButton>
                     <AppButton icon="save" :loading="form.processing" @click="submit">
-                        Simpan {{ monthLabels[month] }}
+                        Simpan Rencana Anggaran
                     </AppButton>
                 </div>
             </div>

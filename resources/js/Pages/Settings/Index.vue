@@ -38,9 +38,9 @@ const flash = computed(() => page.props.flash?.success);
 const tabs = [
     { key: 'identity', label: 'Identitas Lembaga', icon: 'badge' },
     { key: 'lending-system', label: 'Sistem Pinjaman', icon: 'tune' },
-    { key: 'logo', label: 'Logo Lembaga', icon: 'image' },
+    { key: 'logo', label: 'Logo', icon: 'image' },
     { key: 'offline', label: 'Akses Offline', icon: 'cloud_off' },
-    { key: 'signatures', label: 'Tanda Tangan', icon: 'draw' },
+    { key: 'signatures', label: 'Tanda Tangan Pelaporan', icon: 'draw' },
 ];
 
 const activeTab = ref(getInitialTab());
@@ -308,12 +308,12 @@ function applySignatureStarter() {
 </script>
 
 <template>
-    <Head title="Pengaturan" />
+    <Head title="Personalisasi SOP" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
                 <h1 class="text-2xl font-medium text-primary sm:text-3xl">Pengaturan</h1>
-                <p class="mt-1 text-on-surface-variant">Konfigurasi lembaga, pinjaman, logo, WhatsApp, dan tanda tangan.</p>
+                <p class="mt-1 text-on-surface-variant">Personalisasi SOP lembaga: identitas, sistem pinjaman, logo, WhatsApp, dan tanda tangan.</p>
             </header>
 
 
