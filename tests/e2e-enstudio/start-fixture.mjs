@@ -28,7 +28,7 @@ const fixtureEnv = {
     TENANT_DB_DRIVER: 'sqlite',
     TENANT_DB_DATABASE: path.join(fixture, 'tenant.sqlite'),
     RAG_DB_CONNECTION: 'sqlite',
-    RAG_DB_DATABASE: path.join(fixture, 'platform.sqlite'),
+    RAG_DB_DATABASE: path.join(fixture, 'rag.sqlite'),
 };
 
 rmSync(path.join(root, 'public/hot'), { force: true });

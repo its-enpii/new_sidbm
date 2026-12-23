@@ -62,11 +62,45 @@ for (const device of [
         test.use({ viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
 
         test('real checkout exposes the verified legacy copy', async ({ page }) => {
-            await page.goto(fixtureUrl('/login'));
+            const responses: string[] = [];
+            const requestFailures: string[] = [];
+            const consoleErrors: string[] = [];
+            page.on('response', (response) => {
+                const request = response.request();
+                const pathname = new URL(response.url()).pathname;
+                if ((request.method() === 'POST' && pathname === '/login') ||
+                    (request.method() === 'GET' && pathname === '/dashboard')) {
+                    void response.text().then((body) => {
+                        responses.push(`${request.method()} ${pathname}: ${response.status()} ${body}`);
+                    }).catch((error) => {
+                        responses.push(`${request.method()} ${pathname}: ${response.status()} body unavailable — ${error}`);
+                    });
+                }
+            });
+            page.on('requestfailed', (request) => {
+                requestFailures.push(`${request.method()} ${request.url()} — ${request.failure()?.errorText ?? 'failed'}`);
+            });
+            page.on('console', (message) => {
+                if (message.type() === 'error') consoleErrors.push(message.text());
+            });
+
+            await page.goto(fixtureUrl('/login'), { waitUntil: 'domcontentloaded' });
             await page.locator('input[autocomplete="username"]').fill('dev');
             await page.locator('input[autocomplete="current-password"]').fill('password');
             await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
-            await expect(page).toHaveURL(fixtureUrl('/dashboard'));
+            try {
+                await page.waitForURL(/\/dashboard/, { timeout: 30000 });
+            } catch (error) {
+                await page.waitForTimeout(100);
+                throw new Error([
+                    `Login did not reach dashboard: ${error}`,
+                    `URL: ${page.url()}`,
+                    `Body: ${await page.locator('body').innerText()}`,
+                    `Responses: ${responses.join('\n') || 'none'}`,
+                    `Failed requests: ${requestFailures.join('\n') || 'none'}`,
+                    `Console errors: ${consoleErrors.join('\n') || 'none'}`,
+                ].join('\n'));
+            }
 
             for (const copy of ['Pemanfaat', 'Proposal Pinjaman', 'Jatuh Tempo', 'Pinjaman Tidak Layak', 'Pendapatan dan Beban', 'Jurnal Terbaru']) {
                 await expect(page.locator('body')).toContainText(copy);
