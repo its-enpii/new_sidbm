@@ -134,7 +134,7 @@ final class JournalEntryController
         } catch (Throwable $e) {
             report($e);
 
-            return back()->withInput()->with('error', 'Jurnal gagal dicatat karena kesalahan tak terduga. Silakan coba lagi atau hubungi administrator.');
+            return back()->withInput()->with('error', 'Transaksi gagal. Silahkan coba lagi. Jika masih belum berhasil segera hubungi TS');
         }
 
         // SAFETY RAIL: input sudah lolos validasi, jurnal+baris wajib tertulis.
@@ -146,7 +146,7 @@ final class JournalEntryController
         }
 
         session()->flash('success', [
-            'message' => 'Jurnal umum berhasil dicatat.',
+            'message' => 'Jurnal umum berhasil disimpan.',
             'entry' => [
                 'id' => $posted->id,
                 'public_id' => $posted->public_id,
@@ -498,7 +498,7 @@ final class JournalEntryController
         }
 
         session()->flash('success', [
-            'message' => 'Jurnal angsuran berhasil dicatat.'.($waMessage ?? ''),
+            'message' => 'Jurnal angsuran berhasil disimpan.'.($waMessage ?? ''),
             'entry' => [
                 'row_id' => $posted->row_id,
                 'id' => $posted->id,

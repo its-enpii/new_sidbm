@@ -46,9 +46,9 @@ final class JournalEntryOptionResolver
 
     public const TYPES = [
         // Umum
-        'aset_masuk' => 'Aset Masuk (Penerimaan)',
-        'aset_keluar' => 'Aset Keluar (Beban / Pengeluaran)',
-        'pemindahan_saldo' => 'Pemindahan Saldo / Mutasi Kas-Bank',
+        'aset_masuk' => 'Aset Masuk',
+        'aset_keluar' => 'Aset Keluar',
+        'pemindahan_saldo' => 'Pemindahan Saldo',
         'investasi_unit_usaha' => 'Investasi Unit Usaha',
 
         // Pembelian Aset & Uang Muka
@@ -91,11 +91,11 @@ final class JournalEntryOptionResolver
         'penyusutan_kendaraan' => 'Beban Penyusutan Kendaraan & Mesin',
         'penyusutan_inventaris' => 'Beban Penyusutan Inventaris & Peralatan',
         'amortisasi_aset_tak_berwujud' => 'Beban Amortisasi Aset Tak Berwujud',
-        'cadangan_kerugian_piutang' => 'Penyisihan Cadangan Kerugian Piutang (CKP)',
+        'cadangan_kerugian_piutang' => 'Penyisihan Piutang (CKP)',
         'pengakuan_utang_laba' => 'Pengakuan Utang Laba Bagian Desa/Masyarakat',
         'taksiran_pph_pajak' => 'Pengakuan Taksiran PPh Pajak',
-        'utang_bonus_prestasi' => 'Pengakuan Utang Bonus Prestasi Kerja',
-        'penghapusan_aset' => 'Penghapusan Aset Tetap (ATI)',
+        'utang_bonus_prestasi' => 'Utang Bonus Prestasi',
+        'penghapusan_aset' => 'Penghapusan ATI',
     ];
 
     /** @var array<string, string> optgroup labels for UI */
