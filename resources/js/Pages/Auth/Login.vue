@@ -52,7 +52,7 @@ const brandLogo = computed(() => {
 
     return null;
 });
-const documentTitle = computed(() => `SIDBM — ${brandName.value}`);
+const documentTitle = computed(() => `Masuk Ke Portal - ${brandName.value}`);
 
 const showPassword = ref(false);
 const form = useForm({ identifier: '', password: '', remember: false, switch_user: false });
