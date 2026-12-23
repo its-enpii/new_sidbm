@@ -276,44 +276,56 @@ final class DashboardService
         ];
     }
 
-    /**
-     * @return array{date:string,count:int,components:list<array<string,mixed>>,total:float,paid_total:float,outstanding_total:float}
-     */
+    /** @return array{date:string,count:int,breakdown:list<array<string,mixed>>,components:list<array<string,mixed>>,total:float,detail:array{columns:list<string>,rows:list<array<string,mixed>>},paid_total:float,outstanding_total:float} */
     private function installmentToday(CarbonImmutable $today): array
     {
-        $rows = DB::connection('tenant')->table('journal_entries as entries')
+        $tenant = DB::connection('tenant');
+        $accountKeys = [];
+        foreach (['spp', 'uep', 'pl'] as $product) {
+            $accountKeys[$product.'_principal'] = 'account.pencairan_'.$product;
+            $accountKeys[$product.'_interest'] = 'account.penerimaan_jasa_'.$product;
+        }
+        $accountIds = $tenant->table('tenant_settings as settings')
+            ->join('accounts', function ($join): void {
+                $join->on('accounts.tenant_id', '=', 'settings.tenant_id')
+                    ->on('accounts.code', '=', 'settings.value');
+            })
+            ->where('settings.tenant_id', $this->tenantId())
+            ->whereIn('settings.key', array_values($accountKeys))
+            ->pluck('accounts.row_id', 'settings.key');
+
+        $accountMap = [];
+        foreach ($accountKeys as $component => $setting) {
+            if (isset($accountIds[$setting])) $accountMap[$component] = (int) $accountIds[$setting];
+        }
+        $rows = $tenant->table('journal_entries as entries')
             ->join('journal_lines as lines', function ($join): void {
                 $join->on('lines.tenant_id', '=', 'entries.tenant_id')
                     ->on('lines.journal_entry_row_id', '=', 'entries.row_id');
             })
-            ->join('accounts as accounts', function ($join): void {
-                $join->on('accounts.tenant_id', '=', 'lines.tenant_id')
-                    ->on('accounts.row_id', '=', 'lines.account_row_id');
-            })
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->whereIn('entries.source_type', ['loan_installment', 'loan_disbursement', 'pencairan'])
-            ->selectRaw("CASE WHEN LOWER(accounts.name) LIKE '%spp%' OR accounts.code LIKE '1.1.03.01%' THEN 'spp' WHEN LOWER(accounts.name) LIKE '%uep%' OR accounts.code LIKE '1.1.03.02%' THEN 'uep' WHEN LOWER(accounts.name) LIKE '%pl%' OR accounts.code LIKE '1.1.03.03%' THEN 'pl' ELSE NULL END AS product_code")
-            ->selectRaw("CASE WHEN entries.source_type IN ('loan_disbursement', 'pencairan') THEN 'pencairan' WHEN accounts.account_type = 'revenue' OR LOWER(accounts.name) LIKE '%jasa%' THEN 'interest' ELSE 'principal' END AS component")
+            ->whereIn('entries.source_type', ['loan_installment', 'loan_disbursement', 'pencairan', 'loan'])
+            ->whereIn('lines.account_row_id', array_values($accountMap))
+            ->select('lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
-            ->groupByRaw("CASE WHEN LOWER(accounts.name) LIKE '%spp%' OR accounts.code LIKE '1.1.03.01%' THEN 'spp' WHEN LOWER(accounts.name) LIKE '%uep%' OR accounts.code LIKE '1.1.03.02%' THEN 'uep' WHEN LOWER(accounts.name) LIKE '%pl%' OR accounts.code LIKE '1.1.03.03%' THEN 'pl' ELSE NULL END")
-            ->groupByRaw("CASE WHEN entries.source_type IN ('loan_disbursement', 'pencairan') THEN 'pencairan' WHEN accounts.account_type = 'revenue' OR LOWER(accounts.name) LIKE '%jasa%' THEN 'interest' ELSE 'principal' END")
-            ->get()->filter(fn ($row): bool => $row->product_code !== null)->keyBy(fn ($row): string => $row->product_code.'_'.$row->component);
+            ->groupBy('lines.account_row_id')->get()->keyBy('account_row_id');
 
         $components = [];
         $total = 0.0;
         $paidTotal = 0.0;
         $rowCount = 0;
+        $detailRows = [];
 
         foreach (['spp' => 'SPP', 'uep' => 'UEP', 'pl' => 'PL'] as $code => $label) {
-            $rowCount += (int) $rows->filter(fn ($row): bool => $row->product_code === $code)->count();
+            $rowCount += (int) $rows->filter(fn ($row): bool => in_array((int) $row->account_row_id, [$accountMap[$code.'_principal'] ?? 0, $accountMap[$code.'_interest'] ?? 0], true))->count();
 
             foreach ([
                 'principal' => ['Pokok', 'principal'],
                 'interest' => ['Jasa', 'interest'],
             ] as $component => [$componentLabel, $journalComponent]) {
-                $due = round((float) ($rows->get($code.'_'.$journalComponent)?->amount ?? 0), 2);
+                $due = round((float) ($rows->get($accountMap[$code.'_'.$journalComponent] ?? 0)?->amount ?? 0), 2);
                 $paid = $due;
 
                 $components[] = [
@@ -336,12 +348,18 @@ final class DashboardService
         $total = round($total, 2);
         $paidTotal = round($paidTotal, 2);
 
+        foreach (['principal' => 'Pokok Angsuran', 'interest' => 'Jasa Angsuran'] as $component => $label) {
+            $detailRows[] = ['key' => 'angsuran_'.$component, 'label' => $label, 'spp' => $components[array_search('spp_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0, 'uep' => $components[array_search('uep_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0, 'pl' => $components[array_search('pl_'.$component, array_column($components, 'key'), true)]['amount'] ?? 0];
+        }
+        $detailRows[] = ['key' => 'total', 'label' => 'Total Angsuran', 'spp' => $detailRows[0]['spp'] + $detailRows[1]['spp'], 'uep' => $detailRows[0]['uep'] + $detailRows[1]['uep'], 'pl' => $detailRows[0]['pl'] + $detailRows[1]['pl']];
+
         return [
             'date' => $today->toDateString(),
             'count' => $rowCount,
+            'breakdown' => $components,
             'components' => $components,
             'total' => $total,
-            'detail' => $this->installmentDetailMatrix($components, $rows),
+            'detail' => ['columns' => ['SPP', 'UEP', 'PL'], 'rows' => $detailRows],
             'paid_total' => $paidTotal,
             'outstanding_total' => round($total - $paidTotal, 2),
         ];
@@ -376,7 +394,13 @@ final class DashboardService
             ->leftJoin('groups as g', function ($join): void {
                 $join->on('g.tenant_id', '=', 'b.tenant_id')->on('g.row_id', '=', 'b.group_row_id');
             })
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name')
+            ->leftJoin('members as m', function ($join): void {
+                $join->on('m.tenant_id', '=', 'b.tenant_id')->on('m.row_id', '=', 'b.member_row_id');
+            })
+            ->leftJoin('people as people', function ($join): void {
+                $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
+            })
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
             ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
 
         $rows = static function ($query): array {
@@ -390,6 +414,10 @@ final class DashboardService
                 'date' => $row->disbursed_at ?: $row->created_at,
                 'borrower' => $row->group_name,
                 'allocation' => (float) $row->principal_amount,
+                'nik' => $row->national_identity_number,
+                'nama_anggota' => $row->full_name,
+                'alamat' => null,
+                'phone' => $row->member_phone ?: $row->group_phone,
             ])->all();
         };
 
@@ -403,8 +431,12 @@ final class DashboardService
                 'borrower' => $row->group_name,
                 'amount' => (float) $row->amount,
                 'due_date' => $row->due_date,
-                'phone' => null,
-                'can_send' => false,
+                'tunggakan_pokok' => (float) ($row->tunggakan_pokok ?? 0),
+                'tunggakan_jasa' => (float) ($row->tunggakan_jasa ?? 0),
+                'tagihan_pokok' => (float) ($row->tagihan_pokok ?? 0),
+                'tagihan_jasa' => (float) ($row->tagihan_jasa ?? 0),
+                'phone' => $row->group_phone ?? null,
+                'can_send' => filled($row->group_phone ?? null),
             ])->all();
         };
 
@@ -420,7 +452,11 @@ final class DashboardService
             })
             ->where('i.tenant_id', $tenantId)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'i.due_date')
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'g.phone as group_phone', 'i.due_date')
+            ->selectRaw('i.principal_due - i.principal_paid AS tagihan_pokok')
+            ->selectRaw('i.interest_due - i.interest_paid AS tagihan_jasa')
+            ->selectRaw('i.penalty_due AS tunggakan_pokok')
+            ->selectRaw('0 AS tunggakan_jasa')
             ->selectRaw('(i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid) AS amount')
             ->distinct()->limit(self::PIPELINE_MODAL_LIMIT);
 
@@ -435,27 +471,35 @@ final class DashboardService
 
         return [
             'pemanfaat' => [
-                'kelompok' => $rows((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])),
-                'pemanfaat' => $rows((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])),
+                'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $rows),
+                'pemanfaat' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $rows),
             ],
             'pinjaman' => [
-                'proposal' => $rows((clone $base)->whereIn('l.status', ['draft'])),
-                'verifikasi' => $rows((clone $base)->whereIn('l.status', ['verified'])),
-                'waiting' => $rows((clone $base)->whereIn('l.status', ['waiting', 'approved'])),
-                'tidak_layak' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
+                'proposal' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['draft']), $rows),
+                'verifikasi' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['verified']), $rows),
+                'waiting' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['waiting', 'approved']), $rows),
+                'tidak_layak' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak']), $rows),
             ],
             'jatuh_tempo' => [
-                'hari_ini' => $dueRows((clone $dueBase)->where('i.due_date', $today->toDateString())),
-                'menunggak' => $dueRows((clone $dueBase)->where('i.due_date', '<', $today->toDateString())),
-                'tagihan' => $tagihanRows,
+                'hari_ini' => $this->dueEnvelope((clone $dueBase)->where('i.due_date', $today->toDateString()), $dueRows),
+                'menunggak' => $this->dueEnvelope((clone $dueBase)->where('i.due_date', '<', $today->toDateString()), $dueRows),
+                'tagihan' => ['total' => count($tagihanRows), 'rows' => $tagihanRows],
             ],
-            'unfeasible' => $rows((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak'])),
-            'pemanfaat_legacy' => $rows((clone $base)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)->where(function ($query) use ($today): void {
-                $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
-            })),
-            'proposal' => $rows((clone $base)->whereIn('l.status', ['draft', 'verified', 'waiting', 'approved'])),
-            'due_today' => $dueRows((clone $dueBase)->where('i.due_date', $today->toDateString())),
         ];
+    }
+
+    private function kpiEnvelope($query, callable $mapper): array
+    {
+        $rows = $mapper($query);
+
+        return ['total' => count($rows), 'rows' => $rows];
+    }
+
+    private function dueEnvelope($query, callable $mapper): array
+    {
+        $rows = $mapper($query);
+
+        return ['total' => count($rows), 'rows' => $rows];
     }
 
     /**

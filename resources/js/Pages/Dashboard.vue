@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import AppBadge from '../Components/AppBadge.vue';
 import AppButton from '../Components/AppButton.vue';
 import AppCard from '../Components/AppCard.vue';
+import AppDatePicker from '../Components/AppDatePicker.vue';
 import AppEmptyState from '../Components/AppEmptyState.vue';
 import AppModal from '../Components/AppModal.vue';
 import AppTabs from '../Components/AppTabs.vue';
@@ -43,11 +44,12 @@ function formatDate(value) {
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const summaryCards = computed(() => props.legacy_cards.slice(0, 4));
+const summaryCards = computed(() => props.legacy_cards.slice(0, 6));
 const selectedKpi = ref(null);
 const showKpi = ref(false);
 const showInstallments = ref(false);
 const showGuide = ref(false);
+const dueDate = ref(props.tagihan_due_date);
 const detailTab = ref('kelompok');
 const detailTabs = computed(() => selectedKpi.value?.key === 'pemanfaat'
     ? [{ key: 'kelompok', label: 'Kelompok' }, { key: 'pemanfaat', label: 'Pemanfaat' }]
@@ -55,10 +57,15 @@ const detailTabs = computed(() => selectedKpi.value?.key === 'pemanfaat'
         ? [{ key: 'proposal', label: 'Proposal' }, { key: 'verifikasi', label: 'Verifikasi' }, { key: 'waiting', label: 'Waiting' }, { key: 'tidak_layak', label: 'Tidak Layak' }]
         : [{ key: 'hari_ini', label: 'Hari Ini' }, { key: 'menunggak', label: 'Menunggak' }, { key: 'tagihan', label: 'Tagihan' }]);
 const selectedRows = computed(() => {
-    if (selectedKpi.value?.key === 'pemanfaat') return props.kpi_details.pemanfaat?.[detailTab.value] || [];
-    if (['proposal', 'unfeasible'].includes(selectedKpi.value?.key)) return props.kpi_details.pinjaman?.[detailTab.value] || [];
-    return props.kpi_details.jatuh_tempo?.[detailTab.value] || [];
+    if (selectedKpi.value?.key === 'pemanfaat') return props.kpi_details.pemanfaat?.[detailTab.value]?.rows || [];
+    if (['proposal', 'unfeasible'].includes(selectedKpi.value?.key)) return props.kpi_details.pinjaman?.[detailTab.value]?.rows || [];
+    return props.kpi_details.jatuh_tempo?.[detailTab.value]?.rows || [];
 });
+function detailCount(key) {
+    if (selectedKpi.value?.key === 'pemanfaat') return props.kpi_details.pemanfaat?.[key]?.total || 0;
+    if (['proposal', 'unfeasible'].includes(selectedKpi.value?.key)) return props.kpi_details.pinjaman?.[key]?.total || 0;
+    return props.kpi_details.jatuh_tempo?.[key]?.total || 0;
+}
 const guideLabels = ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pengajuan Pinjaman', 'Pembayaran Beban', 'Pembelian Tunai', 'Pembelian Secara Tempo', 'Penjualan Tunai', 'Penjualan Secara Tempo', 'Pendapatan Lainnya', 'Beban Lainnya', 'Koreksi Jurnal', 'Pemindahbukuan', 'Setoran Modal', 'Penarikan Modal', 'Penerimaan Piutang', 'Pembayaran Hutang'];
 
 function openKpi(card) {
@@ -172,21 +179,23 @@ const sourceLabel = {
                 </div>
             </AppCard>
 
-            <AppModal v-model="showKpi" :title="selectedKpi?.label || 'Detail KPI'" size="lg">
-                <AppTabs v-model="detailTab" :items="detailTabs" inline aria-label="Detail KPI" />
+            <AppModal v-model="showKpi" :title="selectedKpi?.key === 'pemanfaat' ? 'Pinjaman Aktif' : ['proposal', 'unfeasible'].includes(selectedKpi?.key) ? 'Pinjaman' : 'Jatuh Tempo'" size="lg">
+                <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail KPI" />
                 <p v-if="selectedKpi?.key === 'due_today' && detailTab === 'tagihan'" class="mt-3 text-sm text-on-surface-variant">Kirim Whatsapp Tagihan berdasarkan tanggal jatuh tempo. Pastikan nomor HP kelompok dapat menerima pesan Whatsapp.</p>
                 <div v-if="selectedKpi?.key === 'due_today' && detailTab === 'tagihan'" class="mt-3 flex flex-wrap items-end gap-3">
-                    <label class="text-sm text-on-surface-variant">Tgl Jatuh Tempo<input class="mt-1 block rounded-md border border-outline-variant px-3 py-2" type="date" :value="tagihan_due_date" /></label>
-                    <Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${tagihan_due_date}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link>
+                    <AppDatePicker v-model="dueDate" label="Tgl Jatuh Tempo" />
+                    <Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${dueDate}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link>
                 </div>
                 <div class="mt-4 overflow-x-auto">
                     <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No</th><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">Nama Kelompok</th><th class="px-3 py-2 text-right">Alokasi</th><th class="px-3 py-2">Anggota</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ formatDate(row.date || row.due_date) }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation || row.amount || row.principal_amount) }}</td><td class="px-3 py-2">{{ row.borrower || '—' }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
+                <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
             </AppModal>
 
             <AppModal v-model="showInstallments" title="Detail Angsuran Hari Ini" size="lg">
-                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="(values, label) in (installment_today.detail?.rows || {})" :key="label" class="border-b border-outline-variant"><td class="px-3 py-2">{{ label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.spp) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.uep) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(values.pl) }}</td></tr></tbody></table></div>
+                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="row in (installment_today.detail?.rows || [])" :key="row.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.spp) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.uep) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.pl) }}</td></tr></tbody></table></div>
+                <template #footer><AppButton variant="secondary" @click="showInstallments = false">Tutup</AppButton></template>
             </AppModal>
 
             <AppModal v-model="showGuide" title="Panduan Transaksi" size="lg"><ol class="grid gap-2 text-sm text-on-surface-variant sm:grid-cols-2"><li v-for="(label, index) in guideLabels" :key="label">{{ index + 1 }}. {{ label }}</li></ol></AppModal>

@@ -22,3 +22,14 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   bukan jadwal yang belum dibukukan. Grafik pendapatan/beban tetap rolling 12 bulan.
 - Blok new-only seperti Pipeline Pinjaman tidak dipulihkan sebagai kartu baru agar batas
   kepadatan tetap tujuh blok.
+
+## Keputusan owner fase 2 (konten)
+
+- Pinjaman Aktif memakai envelope `total`/`rows`; baris pemanfaat membawa NIK, nama anggota,
+  alamat (bila tersedia), nomor pinjaman, dan nomor telepon tanpa menggabungkan data tenant lain.
+- Pinjaman memakai empat bucket Proposal, Verifikasi, Waiting, dan Tidak Layak. Jatuh Tempo
+  memakai Hari Ini, Menunggak, dan Tagihan; `due_date` hanya mengubah bucket Tagihan.
+- Detail Angsuran Hari Ini bersumber dari jurnal posted dan akun yang di-resolve dari
+  `tenant_settings` (`account.pencairan_*`/`account.penerimaan_jasa_*`), bukan jadwal simulasi.
+- Tindakan legacy yang belum memiliki endpoint di new tidak dipalsukan: saldo belum tersimpan,
+  cetak PDF, dan pengiriman selain tautan billing WhatsApp tetap menjadi keputusan owner.
