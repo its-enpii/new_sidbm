@@ -38,18 +38,18 @@ function openCsvImport() {
 }
 
 const headerActions = computed(() => can('groups.manage') ? [
-    { key: 'create', label: 'Tambah Kelompok', icon: 'add', variant: 'primary', href: '/master-data/groups/create' },
+    { key: 'create', label: 'Register Kelompok', icon: 'add', variant: 'primary', href: '/master-data/groups/create' },
     { key: 'export', label: 'Export CSV', icon: 'download', onSelect: exportCsv },
     { key: 'import', label: 'Import CSV', icon: 'upload', onSelect: openCsvImport },
 ] : []);
 </script>
 
 <template>
-    <Head title="Kelompok" />
+    <Head title="Daftar Kelompok" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div><h1 class="text-2xl font-medium text-primary">Kelompok</h1><p class="mt-1 text-on-surface-variant">Kelola data, anggota, dan pengurus kelompok.</p></div>
+                <div><h1 class="text-2xl font-medium text-primary">Daftar Kelompok</h1><p class="mt-1 text-on-surface-variant">Kelola data, anggota, dan pengurus kelompok.</p></div>
                 <AppHeaderActions v-if="can('groups.manage')" :items="headerActions" />
             </header>
             <div class="hidden">
@@ -64,7 +64,7 @@ const headerActions = computed(() => can('groups.manage') ? [
             </div>
             <AppCard>
                 <div>
-                    <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Belum ada kelompok" empty-description="Tambahkan kelompok untuk mulai mengelola anggota dan pengurus.">
+                    <SmartDataTable :rows="groups.data" :columns="columns" :pagination="groups" url="/master-data/groups" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari kelompok" search-placeholder="Kode, nama, atau desa" empty-title="Data tidak ditemukan" empty-description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini.">
                         <template #cell-name="{ row }">
                             <span class="font-medium text-primary">{{ row.name }}</span>
                             <span class="block text-xs text-on-surface-variant">{{ row.code || 'Tanpa kode' }}</span>

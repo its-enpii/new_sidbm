@@ -51,7 +51,7 @@ function onIdentityPhotoChange(event) {
 async function confirmDeleteIdentityPhoto() {
     if (!await confirmAction({
         title: 'Hapus Foto KTP',
-        message: 'Apakah Anda yakin ingin menghapus foto KTP anggota ini?',
+        message: 'Apakah Anda yakin ingin menghapus foto KTP penduduk ini?',
         confirmText: 'Ya, Hapus Foto',
         variant: 'danger',
     })) return;
@@ -63,9 +63,9 @@ async function confirmDeleteIdentityPhoto() {
 
 async function confirmDelete() {
     if (!await confirmAction({
-        title: 'Hapus Anggota',
-        message: `Apakah Anda yakin ingin menghapus anggota "${props.member.name}"? Penghapusan hanya berhasil jika anggota tidak terdaftar di kelompok dan tidak memiliki riwayat pinjaman.`,
-        confirmText: 'Ya, Hapus Anggota',
+        title: 'Hapus Penduduk',
+        message: `Apakah Anda yakin ingin menghapus penduduk "${props.member.name}"? Penghapusan hanya berhasil jika penduduk tidak terdaftar di kelompok dan tidak memiliki riwayat pinjaman.`,
+        confirmText: 'Ya, Hapus Penduduk',
         variant: 'danger',
     })) return;
 
@@ -88,13 +88,13 @@ const genderLabels = { male: 'Laki-laki', female: 'Perempuan', L: 'Laki-laki', P
 </script>
 
 <template>
-    <Head :title="`Anggota · ${member.name || member.member_number}`" />
+    <Head :title="`Penduduk · ${member.name || member.member_number}`" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <Link href="/master-data/members" class="text-sm font-medium text-primary hover:underline">
-                        ← Daftar anggota
+                        ← Daftar penduduk
                     </Link>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <h1 class="text-2xl font-medium text-primary">{{ member.name || '—' }}</h1>
@@ -118,7 +118,7 @@ const genderLabels = { male: 'Laki-laki', female: 'Perempuan', L: 'Laki-laki', P
                         size="compact"
                         @click="confirmDelete"
                     >
-                        Hapus Anggota
+                        Hapus Penduduk
                     </AppButton>
                 </div>
             </header>
@@ -215,7 +215,7 @@ const genderLabels = { male: 'Laki-laki', female: 'Perempuan', L: 'Laki-laki', P
                             <img
                                 v-if="identityPhotoPreview"
                                 :src="identityPhotoPreview"
-                                alt="Foto KTP anggota"
+                                alt="Foto KTP penduduk"
                                 class="size-full object-contain"
                             />
                             <AppIcon v-else name="badge" class="text-3xl text-on-surface-variant" />

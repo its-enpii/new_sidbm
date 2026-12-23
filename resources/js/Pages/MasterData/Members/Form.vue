@@ -93,7 +93,7 @@ watch(() => form.nik, async (nik) => {
             signal: controller.signal,
         });
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message || 'Data anggota gagal diperiksa.');
+        if (!response.ok) throw new Error(payload.message || 'Data penduduk gagal diperiksa.');
         lastLookedUpNik.value = nik;
         if (payload.data) {
             resolvedMemberId.value = payload.data.row_id;
@@ -124,26 +124,26 @@ function submit() {
 </script>
 
 <template>
-    <Head :title="editing ? 'Edit Anggota' : 'Tambah Anggota'" />
+    <Head :title="editing ? 'Edit Penduduk' : 'Register Penduduk'" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl">
             <header class="mb-6">
-                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar anggota</button>
-                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Anggota' : 'Tambah Anggota' }}</h1>
-                <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan data pendukung anggota.' : 'Lengkapi identitas dan data pendukung anggota.' }}</p>
+                <button type="button" @click="router.back()" class="text-sm font-medium text-primary">← Kembali ke daftar penduduk</button>
+                <h1 class="mt-3 text-2xl font-medium text-primary">{{ editing ? 'Edit Penduduk' : 'Register Penduduk' }}</h1>
+                <p class="mt-1 text-on-surface-variant">{{ editing ? 'Perbarui identitas dan data pendukung penduduk.' : 'Lengkapi identitas dan data pendukung penduduk.' }}</p>
             </header>
 
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <div v-if="memberFound" role="status" class="flex items-center gap-3 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm font-medium text-primary">
                         <span class="material-symbols-outlined text-secondary" aria-hidden="true">person_check</span>
-                        NIK sudah terdaftar. Data anggota telah dimuat dan akan diperbarui saat disimpan.
+                        NIK sudah terdaftar. Data penduduk telah dimuat dan akan diperbarui saat disimpan.
                     </div>
 
                     <section>
-                        <h2 class="font-medium text-primary">Identitas Anggota</h2>
+                        <h2 class="font-medium text-primary">Identitas Penduduk</h2>
                         <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                            <AppInput v-model="form.nik" label="NIK" icon="badge" inputmode="numeric" maxlength="16" required :hint="lookupLoading ? 'Memeriksa data anggota…' : null" :error="form.errors.nik || lookupError" />
+                            <AppInput v-model="form.nik" label="NIK" icon="badge" inputmode="numeric" maxlength="16" required :hint="lookupLoading ? 'Memeriksa data penduduk…' : null" :error="form.errors.nik || lookupError" />
                             <AppInput v-model="form.name" label="Nama Lengkap" icon="person" required :error="form.errors.name" />
                             <AppRadioGroup v-model="form.gender" label="Jenis Kelamin" :options="genderOptions" required :error="form.errors.gender" />
                             <AppInput v-model="form.family_card_number" label="Nomor KK" icon="badge" inputmode="numeric" maxlength="16" :error="form.errors.family_card_number" />

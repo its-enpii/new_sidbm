@@ -20,7 +20,7 @@ defineProps({
 
 const columns = [
     { key: 'nik', label: 'NIK', sortable: true },
-    { key: 'name', label: 'Nama Anggota', sortable: true },
+    { key: 'name', label: 'Nama Lengkap', sortable: true },
     { key: 'village', label: 'Desa & Kontak' },
     { key: 'registered_at', label: 'Terdaftar & Status', sortable: true },
 ];
@@ -40,20 +40,20 @@ function openCsvImport() {
 }
 
 const headerActions = computed(() => can('members.manage') ? [
-    { key: 'create', label: 'Tambah Anggota', icon: 'add', variant: 'primary', href: '/master-data/members/create' },
+    { key: 'create', label: 'Register Penduduk', icon: 'add', variant: 'primary', href: '/master-data/members/create' },
     { key: 'export', label: 'Export CSV', icon: 'download', onSelect: exportCsv },
     { key: 'import', label: 'Import CSV', icon: 'upload', onSelect: openCsvImport },
 ] : []);
 </script>
 
 <template>
-    <Head title="Anggota" />
+    <Head title="Daftar Penduduk" />
     <AuthenticatedLayout>
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 class="text-2xl font-medium text-primary">Anggota</h1>
-                    <p class="mt-1 text-on-surface-variant">Kelola data anggota tenant.</p>
+                    <h1 class="text-2xl font-medium text-primary">Daftar Penduduk</h1>
+                    <p class="mt-1 text-on-surface-variant">Kelola data penduduk tenant.</p>
                 </div>
                 <AppHeaderActions v-if="can('members.manage')" :items="headerActions" />
             </header>
@@ -63,11 +63,11 @@ const headerActions = computed(() => can('members.manage') ? [
                     export-url="/master-data/members/export"
                     import-url="/master-data/members/import"
                     :columns="csvColumns"
-                    title="Impor Anggota"
+                    title="Impor Penduduk"
                     hint="Kolom minimal. jenis_kelamin: L/P. desa = nama desa aktif. NIK duplikat dilewati."
                 />
             </div>
-            <AppCard><div><SmartDataTable :rows="members.data" :columns="columns" :pagination="members" url="/master-data/members" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari anggota" search-placeholder="NIK, nama, atau nomor HP" empty-title="Belum ada anggota" empty-description="Tambahkan anggota untuk mulai mengelola data anggota."><template #cell-name="{ row }">
+            <AppCard><div><SmartDataTable :rows="members.data" :columns="columns" :pagination="members" url="/master-data/members" :search="search" :per-page="perPage" :sort="sort" :direction="direction" :row-href="rowHref" search-label="Cari penduduk" search-placeholder="NIK, nama, atau nomor HP" empty-title="Data tidak ditemukan" empty-description="Sepertinya belum ada data yang tersedia untuk ditampilkan saat ini."><template #cell-name="{ row }">
                             <span class="font-medium text-primary">{{ row.name }}</span>
                         </template>
                         <template #cell-village="{ row }">
