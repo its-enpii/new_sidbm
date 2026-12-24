@@ -32,6 +32,10 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   audit status membutuhkan endpoint baru.
 - **Pipeline Pinjaman dan Jurnal Terbaru:** tetap new-only dan tidak menggantikan empat KPI
   legacy atau menambah blok di atas batas desain.
+- **Keputusan owner yang masih terbuka:** saldo tersimpan, cetak PDF, tanggal pembayaran manual,
+  dan pengiriman pesan langsung belum memiliki sumber data atau endpoint tenant-scoped yang
+  disetujui. Dashboard tidak mengarang aksi tersebut; owner perlu memilih kontrak snapshot,
+  dokumen, pembayaran, serta retry/audit pesan sebelum parity penuh dapat diklaim.
 
 ## Evidence matrix
 

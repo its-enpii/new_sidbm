@@ -167,27 +167,27 @@ try {
             'joined_at' => now()->toDateString(), 'status' => 'active',
         ]);
         foreach ([
-        ['number' => 'E2E-ACTIVE-001', 'status' => 'active', 'amount' => 1500000, 'disbursed_at' => now()->subMonth()],
-        ['number' => 'E2E-PROPOSAL-001', 'status' => 'draft', 'amount' => 900000, 'disbursed_at' => null],
-        ['number' => 'E2E-UNFEASIBLE-001', 'status' => 'unfeasible', 'amount' => 700000, 'disbursed_at' => null],
-        ['number' => 'E2E-VERIFIED-001', 'status' => 'verified', 'amount' => 800000, 'disbursed_at' => null],
-        ['number' => 'E2E-WAITING-001', 'status' => 'waiting', 'amount' => 600000, 'disbursed_at' => null],
+            ['number' => 'E2E-ACTIVE-001', 'status' => 'active', 'amount' => 1500000, 'disbursed_at' => now()->subMonth()],
+            ['number' => 'E2E-PROPOSAL-001', 'status' => 'draft', 'amount' => 900000, 'disbursed_at' => null],
+            ['number' => 'E2E-UNFEASIBLE-001', 'status' => 'unfeasible', 'amount' => 700000, 'disbursed_at' => null],
+            ['number' => 'E2E-VERIFIED-001', 'status' => 'verified', 'amount' => 800000, 'disbursed_at' => null],
+            ['number' => 'E2E-WAITING-001', 'status' => 'waiting', 'amount' => 600000, 'disbursed_at' => null],
         ] as $index => $seed) {
             if (Loan::query()->where('loan_number', $seed['number'])->exists()) {
                 continue;
             }
             $loan = Loan::query()->create([
-            'legacy_source' => 'enstudio_fixture',
-            'loan_product_row_id' => $spp,
-            'sequence_number' => $index + 1,
-            'loan_number' => $seed['number'],
-            'proposed_at' => now()->subDays($index + 2)->toDateString(),
-            'disbursed_at' => $seed['disbursed_at'],
-            'principal_amount' => $seed['amount'],
-            'interest_rate' => 1.5,
-            'term_months' => 10,
-            'installment_method' => 'flat',
-            'status' => $seed['status'],
+                'legacy_source' => 'enstudio_fixture',
+                'loan_product_row_id' => $spp,
+                'sequence_number' => $index + 1,
+                'loan_number' => $seed['number'],
+                'proposed_at' => now()->subDays($index + 2)->toDateString(),
+                'disbursed_at' => $seed['disbursed_at'],
+                'principal_amount' => $seed['amount'],
+                'interest_rate' => 1.5,
+                'term_months' => 10,
+                'installment_method' => 'flat',
+                'status' => $seed['status'],
             ]);
 
             if ($seed['number'] !== 'E2E-ACTIVE-001') {

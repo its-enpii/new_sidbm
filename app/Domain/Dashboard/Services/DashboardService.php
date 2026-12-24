@@ -357,7 +357,7 @@ final class DashboardService
             ] as $component => [$componentLabel, $journalComponent]) {
                 $accountId = $accountMap[$code.'_'.$journalComponent] ?? 0;
                 $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && ($row->source_type === 'loan_installment' || $row->transaction_type === 'angsuran'))->sum('amount')), 2);
-                $pencairan = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && $row->source_type === 'loan' && $row->transaction_type === 'pencairan')->sum('amount')), 2);
+                $pencairan = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && $row->source_type === 'loan' && $row->transaction_type !== 'angsuran')->sum('amount')), 2);
                 $detailRows['Angsuran'][$code] += $angsuran;
                 $detailRows['Pencairan'][$code] += $pencairan;
 

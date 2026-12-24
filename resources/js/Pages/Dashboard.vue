@@ -115,9 +115,9 @@ const sourceLabel = {
                 </Link>
             </section>
 
-            <div class="flex flex-col justify-between gap-3 rounded-xl border border-primary/20 bg-primary-container/40 px-4 py-3 text-sm text-on-surface sm:flex-row sm:items-center">
-                <p>Pahami Panduan Transaksi SI DBM untuk meminimalisir kesalahan input jurnal. Klik disini untuk melihat panduan lengkap 17 jenis transaksi.</p>
-                <AppButton variant="secondary" size="compact" @click="showGuide = true">Buka Panduan</AppButton>
+            <div class="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-primary/20 bg-primary-container/40 px-4 py-3 text-sm text-on-surface sm:flex-row sm:items-center">
+                <p class="min-w-0">Pahami Panduan Transaksi SI DBM untuk meminimalisir kesalahan input jurnal. Klik disini untuk melihat panduan lengkap 17 jenis transaksi.</p>
+                <AppButton class="shrink-0" variant="secondary" size="compact" @click="showGuide = true">Buka Panduan</AppButton>
             </div>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="KPI utama">
@@ -216,7 +216,7 @@ const sourceLabel = {
             </AppModal>
 
             <AppModal v-model="showInstallments" title="Detail Angsuran Hari Ini" size="lg">
-                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="row in (installment_today.detail?.rows || [])" :key="row.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.spp ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.uep ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.pl ?? 0) }}</td></tr></tbody></table></div>
+                <div class="min-w-0 overflow-x-auto"><table class="w-full min-w-[30rem] text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="row in (installment_today.detail?.rows || [])" :key="row.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.spp ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.uep ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.pl ?? 0) }}</td></tr></tbody></table></div>
                 <template #footer><AppButton variant="secondary" @click="showInstallments = false">Tutup</AppButton></template>
             </AppModal>
 

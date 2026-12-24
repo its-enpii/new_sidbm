@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Dashboard;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Models\JournalLine;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
@@ -122,6 +125,23 @@ final class DashboardTest extends TestCase
             ->where('kpi_details.jatuh_tempo.tagihan.rows', []));
     }
 
+    public function test_dashboard_installment_breakdown_classifies_all_non_installment_loan_journals_as_disbursement(): void
+    {
+        $user = $this->createTenantMember();
+        $receivable = Account::query()->where('code', '1.1.03.01')->firstOrFail();
+
+        $this->seedJournal('E2E-ANGSURAN-001', 'loan_installment', 'angsuran', $receivable->row_id, 100_000, 0);
+        $this->seedJournal('E2E-PENCAIRAN-001', 'loan', 'pencairan', $receivable->row_id, 0, 500_000);
+        $this->seedJournal('E2E-LOAN-OTHER-001', 'loan', 'reversal', $receivable->row_id, 0, 250_000);
+        $this->seedJournal('E2E-LOAN-ANGSURAN-001', 'loan', 'angsuran', $receivable->row_id, 0, 999_999);
+
+        $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
+            ->where('installment_today.detail.rows.0.spp', 100000)
+            ->where('installment_today.detail.rows.1.spp', 750000)
+            ->where('installment_today.detail.rows.2.spp', 850000)
+            ->where('installment_today.total', 100000));
+    }
+
     public function test_authenticated_user_without_membership_is_forbidden(): void
     {
         $this->createTenantMember();
@@ -199,5 +219,28 @@ final class DashboardTest extends TestCase
         config(['tenancy.local_tenant' => 'local']);
 
         return $user;
+    }
+
+    private function seedJournal(string $number, string $sourceType, string $transactionType, int $accountRowId, float $debit, float $credit): void
+    {
+        $entry = JournalEntry::query()->create([
+            'journal_number' => $number,
+            'transaction_date' => now()->toDateString(),
+            'sequence_number' => JournalEntry::query()->count() + 1,
+            'source_type' => $sourceType,
+            'transaction_type' => $transactionType,
+            'description' => 'Dashboard regression fixture',
+            'status' => 'posted',
+            'posted_at' => now(),
+        ]);
+
+        JournalLine::query()->create([
+            'journal_entry_row_id' => $entry->row_id,
+            'line_number' => 1,
+            'account_row_id' => $accountRowId,
+            'debit' => $debit,
+            'credit' => $credit,
+            'description' => 'Dashboard regression fixture',
+        ]);
     }
 }
