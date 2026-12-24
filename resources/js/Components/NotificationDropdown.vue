@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
     <div ref="dropdownRef" class="relative" @click.stop>
         <button
             type="button"
-            class="relative grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-all duration-150 hover:bg-surface-container hover:text-primary active:scale-90 focus:outline-none cursor-pointer"
+            class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-all duration-150 hover:bg-surface-container hover:text-primary active:scale-90 focus:outline-none cursor-pointer"
             aria-label="Notifikasi"
             :aria-expanded="open"
             @click="toggleDropdown"

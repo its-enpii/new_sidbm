@@ -215,7 +215,7 @@ try {
         $accounts = DB::connection('tenant')->table('accounts')->whereIn('code', ['1.1.01.01', '1.1.03.01', '4.1.01.01'])->pluck('row_id', 'code');
         foreach ([
             ['source_type' => 'loan_installment', 'transaction_type' => 'angsuran', 'lines' => [['account' => '1.1.01.01', 'debit' => 110000, 'credit' => 0], ['account' => '1.1.03.01', 'debit' => 0, 'credit' => 100000], ['account' => '4.1.01.01', 'debit' => 0, 'credit' => 10000]]],
-            ['source_type' => 'loan', 'transaction_type' => 'pencairan', 'lines' => [['account' => '1.1.03.01', 'debit' => 1500000, 'credit' => 0], ['account' => '1.1.01.01', 'debit' => 0, 'credit' => 1500000]]],
+            ['source_type' => 'loan', 'transaction_type' => 'pencairan', 'lines' => [['account' => '1.1.03.01', 'debit' => 0, 'credit' => 1500000], ['account' => '1.1.01.01', 'debit' => 1500000, 'credit' => 0]]],
         ] as $index => $journal) {
             $entry = JournalEntry::query()->create([
                 'journal_number' => 'E2E-JRN-'.($index + 1), 'transaction_date' => now()->toDateString(),

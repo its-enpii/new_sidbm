@@ -12,6 +12,7 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
@@ -130,7 +131,7 @@ final class DashboardTest extends TestCase
         $user = $this->createTenantMember();
         $receivable = Account::query()->where('code', '1.1.03.01')->firstOrFail();
 
-        $this->seedJournal('E2E-ANGSURAN-001', 'loan_installment', 'angsuran', $receivable->row_id, 100_000, 0);
+        $this->seedJournal('E2E-ANGSURAN-001', 'loan_installment', 'angsuran', $receivable->row_id, 0, 100_000);
         $this->seedJournal('E2E-PENCAIRAN-001', 'loan', 'pencairan', $receivable->row_id, 0, 500_000);
         $this->seedJournal('E2E-LOAN-OTHER-001', 'loan', 'reversal', $receivable->row_id, 0, 250_000);
         $this->seedJournal('E2E-LOAN-ANGSURAN-001', 'loan', 'angsuran', $receivable->row_id, 0, 999_999);
@@ -217,6 +218,7 @@ final class DashboardTest extends TestCase
         Artisan::call('tenancy:sync-registry', ['--shard' => 'local']);
 
         config(['tenancy.local_tenant' => 'local']);
+        app(TenantContext::class)->initialize($tenant, $tenant->placement()->with('shard')->firstOrFail(), $shard);
 
         return $user;
     }

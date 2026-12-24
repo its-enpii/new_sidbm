@@ -536,7 +536,7 @@ function logout() {
                 />
                 <Link
                     href="/changelog"
-                    class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                    class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
                     :class="currentPath === '/changelog' && 'bg-surface-container text-primary'"
                     title="Catatan Rilis & Changelog"
                     aria-label="Catatan Rilis & Changelog"
@@ -546,7 +546,7 @@ function logout() {
                 <Link
                     v-if="can('billing.view')"
                     href="/billing/invoices"
-                    class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                    class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
                     :class="currentPath === '/billing/invoices' || currentPath.startsWith('/billing/invoices/') ? 'bg-surface-container text-primary' : ''"
                     title="Daftar Invoice"
                     aria-label="Daftar Invoice"
@@ -554,7 +554,7 @@ function logout() {
                     <AppIcon name="receipt_long" class="text-2xl leading-none" />
                 </Link>
                 <NotificationDropdown />
-                <Link href="/profile" class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary" aria-label="Profil"><AppIcon name="account_circle" class="text-2xl leading-none" /></Link>
+                <Link href="/profile" class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary" aria-label="Profil"><AppIcon name="account_circle" class="text-2xl leading-none" /></Link>
             </div>
         </header>
         <main class="p-4 sm:p-5 lg:ml-64 lg:p-6 xl:p-8">
