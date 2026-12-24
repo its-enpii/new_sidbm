@@ -8,11 +8,11 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantPlacement;
 use App\Domain\Lending\Models\Loan;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
+use App\Tenancy\Services\TenantWorkbench;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 $root = dirname(__DIR__, 2);
 $fixture = $root.'/storage/framework/testing/enstudio-fixture';
@@ -136,14 +136,15 @@ try {
         '--tenant' => 'local',
     ]);
 
-    app(TenantLoanProductProvisioner::class)->ensureDefaults();
-    $spp = (int) DB::connection('tenant')->table('loan_products')->where('code', 'spp')->value('row_id');
-    foreach ([
+    app(TenantWorkbench::class)->run($tenantModel, static function (): void {
+        app(TenantLoanProductProvisioner::class)->ensureDefaults();
+        $spp = (int) DB::connection('tenant')->table('loan_products')->where('code', 'spp')->value('row_id');
+        foreach ([
         ['number' => 'E2E-ACTIVE-001', 'status' => 'active', 'amount' => 1500000, 'disbursed_at' => now()->subMonth()],
         ['number' => 'E2E-PROPOSAL-001', 'status' => 'draft', 'amount' => 900000, 'disbursed_at' => null],
         ['number' => 'E2E-UNFEASIBLE-001', 'status' => 'unfeasible', 'amount' => 700000, 'disbursed_at' => null],
-    ] as $index => $seed) {
-        Loan::query()->create([
+        ] as $index => $seed) {
+            Loan::query()->create([
             'legacy_source' => 'enstudio_fixture',
             'loan_product_row_id' => $spp,
             'sequence_number' => $index + 1,
@@ -155,8 +156,9 @@ try {
             'term_months' => 10,
             'installment_method' => 'flat',
             'status' => $seed['status'],
-        ]);
-    }
+            ]);
+        }
+    });
 
     fwrite(STDOUT, "EnStudio fixture ready\n");
 } catch (Throwable $exception) {

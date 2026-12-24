@@ -59,3 +59,12 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 | Tagihan per jatuh tempo | Preview date, grouped loan rows, WhatsApp billing link | `WhatsappNotificationService::dueOn`; direct per-row sending remains owner-gated |
 | Saldo tersimpan, PDF, tanggal pembayaran | Not shown | No approved tenant-scoped source or document/payment endpoint in new |
 | Pipeline and Jurnal Terbaru | Retained as new-only blocks | Does not replace legacy KPI coverage; density remains seven blocks |
+
+## Implementasi parity yang diverifikasi
+
+- Semua KPI aktif, jatuh tempo, dan envelope Pemanfaat mengecualikan pencairan kosong atau
+  pencairan setelah tanggal hari ini.
+- Hitungan envelope dilakukan setelah query ter-group atau ter-distinct dimaterialisasi agar
+  jumlah modal tidak berubah menjadi hitungan baris join.
+- Baris Kelompok memakai `groups.address`, `group_row_id`, dan `loan_count`; modal tetap satu
+  footer bersama sehingga tombol `Tutup` hanya muncul sekali per dialog.

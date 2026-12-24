@@ -93,7 +93,7 @@ final class DashboardService
         $profile = OrganizationProfile::query()->first(['short_name', 'legal_name']);
 
         $cashBalance = $this->cashBalance();
-        $activeOutstanding = $this->activeOutstanding();
+        $activeOutstanding = $this->activeOutstanding($today);
         $overdue = $this->overdueSummary($today);
         $memberCount = (int) Member::query()->where('status', 'active')->count();
         $groupCount = (int) Group::query()->where('status', 'active')->count();
@@ -241,6 +241,8 @@ final class DashboardService
             ->where('i.due_date', '<', $today->toDateString())
             ->whereIn('i.status', ['pending', 'partial'])
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereNotNull('l.disbursed_at')
+            ->where('l.disbursed_at', '<=', $today->toDateString())
             ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
             ->distinct()->count('l.row_id');
 
@@ -332,11 +334,7 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->where(function ($query): void {
-                $query->where('entries.source_type', 'loan_installment')
-                    ->orWhere('entries.source_type', 'loan')
-                    ->orWhere('entries.transaction_type', 'angsuran');
-            })
+            ->whereIn('entries.source_type', ['loan_installment', 'loan'])
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
             ->select('entries.source_type', 'entries.transaction_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
@@ -354,7 +352,7 @@ final class DashboardService
                 'interest' => ['Jasa', 'interest'],
             ] as $component => [$componentLabel, $journalComponent]) {
                 $accountId = $accountMap[$code.'_'.$journalComponent] ?? 0;
-                $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && ($row->source_type === 'loan_installment' || $row->transaction_type === 'angsuran'))->sum('amount')), 2);
+                $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && $row->source_type === 'loan_installment')->sum('amount')), 2);
                 $pencairan = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
                 $detailRows['Angsuran'][$code] += $angsuran;
                 $detailRows['Pencairan'][$code] += $pencairan;
@@ -405,7 +403,7 @@ final class DashboardService
             ->leftJoin('people as people', function ($join): void {
                 $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
             })
-            ->select('l.row_id', 'b.group_row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
+            ->select('l.row_id', 'b.group_row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.address as group_address', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
             ->distinct();
 
         $rows = static function ($query): array {
@@ -432,9 +430,10 @@ final class DashboardService
                 return [
                     'row_id' => (int) ($row->group_row_id ?: $row->row_id),
                     'group_name' => $row->group_name,
-                    'alamat' => null,
+                    'alamat' => $row->group_address,
                     'loan_number' => $row->loan_number,
                     'allocation' => (float) $items->sum('principal_amount'),
+                    'loan_count' => $items->count(),
                     'status' => $row->status,
                 ];
             })->values()->all();
@@ -547,8 +546,8 @@ final class DashboardService
 
         return [
             'pemanfaat' => [
-                'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $groupRows),
-                'pemanfaat' => $this->kpiEnvelope((clone $memberBase)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $memberRows),
+                'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString()), $groupRows),
+                'pemanfaat' => $this->kpiEnvelope((clone $memberBase)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending'])->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString()), $memberRows),
             ],
             'pinjaman' => [
                 'proposal' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['draft']), $rows),
@@ -566,7 +565,7 @@ final class DashboardService
 
     private function kpiEnvelope($query, callable $mapper): array
     {
-        $total = (clone $query)->count();
+        $total = (clone $query)->get()->count();
         $rows = $mapper((clone $query)->limit(self::PIPELINE_MODAL_LIMIT));
 
         return ['total' => $total, 'rows' => $rows];
@@ -574,7 +573,7 @@ final class DashboardService
 
     private function dueEnvelope($query, callable $mapper): array
     {
-        $total = (clone $query)->count();
+        $total = (clone $query)->get()->count();
         $rows = $mapper((clone $query)->limit(self::PIPELINE_MODAL_LIMIT));
 
         return ['total' => $total, 'rows' => $rows];
@@ -685,10 +684,12 @@ final class DashboardService
     /**
      * @return array{count:int,amount:float}
      */
-    private function activeOutstanding(): array
+    private function activeOutstanding(CarbonImmutable $today): array
     {
         $activeCount = (int) Loan::query()
             ->whereIn('status', self::ACTIVE_LOAN_STATUSES)
+            ->whereNotNull('disbursed_at')
+            ->where('disbursed_at', '<=', $today->toDateString())
             ->count();
 
         $row = DB::connection('tenant')
