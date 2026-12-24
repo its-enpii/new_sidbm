@@ -122,8 +122,29 @@ for (const device of [
                 await expect(page.locator('[role="dialog"]:visible footer').getByRole('button', { name: 'Tutup', exact: true })).toBeVisible();
                 await page.keyboard.press('Escape');
             }
-            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-            expect(overflow).toBe(0);
+            const diagnostic = await page.evaluate(() => {
+                const clientWidth = document.documentElement.clientWidth;
+                const overflow = document.documentElement.scrollWidth - clientWidth;
+                const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
+                    .map((element) => {
+                        const rect = element.getBoundingClientRect();
+
+                        return {
+                            tag: element.tagName.toLowerCase(),
+                            cls: element.getAttribute('class') ?? '',
+                            left: rect.left,
+                            right: rect.right,
+                            width: rect.width,
+                            position: getComputedStyle(element).position,
+                        };
+                    })
+                    .filter(({ right }) => right > clientWidth + 1)
+                    .sort((first, second) => second.right - first.right)
+                    .slice(0, 10);
+
+                return { overflow, offenders };
+            });
+            expect(diagnostic).toEqual({ overflow: 0, offenders: [] });
 
             const checks = [
                 ['/accounting/journals', ['Jurnal Umum']],
