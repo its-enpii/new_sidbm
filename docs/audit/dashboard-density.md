@@ -50,6 +50,18 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 - **Pipeline Pinjaman dan Jurnal Terbaru:** keduanya tetap new-only dan tidak menggantikan empat
   KPI legacy; pipeline sebagai kartu tambahan tetap ditolak agar batas tujuh blok terjaga.
 
+### Keputusan owner yang masih diperlukan
+
+- **Saldo belum tersimpan:** belum ada endpoint tenant-scoped yang menjadi sumber saldo tersimpan;
+  jangan menampilkan angka perkiraan dari jurnal dashboard.
+- **Cetak PDF dan tanggal pembayaran:** belum ada kontrak UI/API baru untuk menampilkan atau
+  mengubah kedua data tersebut; tetap di modul pinjaman sampai owner menetapkan sumber resmi.
+- **Kirim pesan per baris:** dashboard hanya menyediakan Preview dan tautan Hub WhatsApp dengan
+  tanggal jatuh tempo. Retry, audit status, serta pengiriman langsung per pemanfaat membutuhkan
+  keputusan dan endpoint baru.
+- **Pipeline/Jurnal Terbaru:** dipertahankan sebagai blok new-only dan tidak boleh menggantikan
+  empat KPI legacy atau menambah jumlah blok di atas batas desain.
+
 ## Evidence matrix
 
 | Legacy content | New dashboard | Evidence / decision |

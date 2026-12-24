@@ -6,7 +6,18 @@ use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\License;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantPlacement;
+use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Models\JournalLine;
 use App\Domain\Lending\Models\Loan;
+use App\Domain\Lending\Models\LoanInstallment;
+use App\Domain\Lending\Models\LoanBeneficiary;
+use App\Domain\Lending\Models\LoanBorrower;
+use App\Domain\Membership\Models\Group;
+use App\Domain\Membership\Models\GroupMember;
+use App\Domain\Membership\Models\Member;
+use App\Domain\Membership\Models\MemberAddress;
+use App\Domain\Membership\Models\Person;
+use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
 use App\Tenancy\Services\TenantWorkbench;
 use Illuminate\Contracts\Console\Kernel;
@@ -138,16 +149,34 @@ try {
 
     app(TenantWorkbench::class)->run($tenantModel, static function (): void {
         app(TenantLoanProductProvisioner::class)->ensureDefaults();
+        app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
         $spp = (int) DB::connection('tenant')->table('loan_products')->where('code', 'spp')->value('row_id');
+        $person = Person::query()->firstOrCreate(['national_identity_number' => '3273010101010001'], [
+            'full_name' => 'Anggota EnStudio', 'phone' => '081234567890',
+        ]);
+        $member = Member::query()->firstOrCreate(['member_number' => 'E2E-MEMBER-001'], [
+            'person_row_id' => $person->row_id, 'registered_at' => now()->toDateString(), 'status' => 'active',
+        ]);
+        MemberAddress::query()->firstOrCreate(['member_row_id' => $member->row_id, 'type' => 'home'], [
+            'address' => 'Jl. EnStudio No. 1', 'is_primary' => true,
+        ]);
+        $group = Group::query()->firstOrCreate(['code' => 'E2E-GROUP-001'], [
+            'name' => 'Kelompok EnStudio', 'address' => 'Jl. EnStudio No. 1', 'phone' => '081234567890', 'status' => 'active',
+        ]);
+        GroupMember::query()->firstOrCreate(['group_row_id' => $group->row_id, 'member_row_id' => $member->row_id], [
+            'joined_at' => now()->toDateString(), 'status' => 'active',
+        ]);
         foreach ([
         ['number' => 'E2E-ACTIVE-001', 'status' => 'active', 'amount' => 1500000, 'disbursed_at' => now()->subMonth()],
         ['number' => 'E2E-PROPOSAL-001', 'status' => 'draft', 'amount' => 900000, 'disbursed_at' => null],
         ['number' => 'E2E-UNFEASIBLE-001', 'status' => 'unfeasible', 'amount' => 700000, 'disbursed_at' => null],
+        ['number' => 'E2E-VERIFIED-001', 'status' => 'verified', 'amount' => 800000, 'disbursed_at' => null],
+        ['number' => 'E2E-WAITING-001', 'status' => 'waiting', 'amount' => 600000, 'disbursed_at' => null],
         ] as $index => $seed) {
             if (Loan::query()->where('loan_number', $seed['number'])->exists()) {
                 continue;
             }
-            Loan::query()->create([
+            $loan = Loan::query()->create([
             'legacy_source' => 'enstudio_fixture',
             'loan_product_row_id' => $spp,
             'sequence_number' => $index + 1,
@@ -159,6 +188,44 @@ try {
             'term_months' => 10,
             'installment_method' => 'flat',
             'status' => $seed['status'],
+            ]);
+
+            if ($seed['number'] !== 'E2E-ACTIVE-001') {
+                continue;
+            }
+
+            LoanBorrower::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'group_row_id' => $group->row_id,
+            ]);
+            LoanBeneficiary::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'member_row_id' => $member->row_id,
+                'allocated_amount' => $seed['amount'],
+            ]);
+            foreach ([
+                ['loan_row_id' => $loan->row_id, 'installment_number' => 1, 'due_date' => now()->toDateString(), 'principal_due' => 100000, 'interest_due' => 10000, 'status' => 'pending'],
+                ['loan_row_id' => $loan->row_id, 'installment_number' => 2, 'due_date' => now()->subDays(10)->toDateString(), 'principal_due' => 90000, 'interest_due' => 9000, 'status' => 'pending'],
+                ['loan_row_id' => $loan->row_id, 'installment_number' => 3, 'due_date' => now()->subDays(20)->toDateString(), 'principal_due' => 80000, 'interest_due' => 8000, 'principal_paid' => 80000, 'interest_paid' => 8000, 'status' => 'paid', 'paid_at' => now()->subDays(18)],
+            ] as $installment) {
+                LoanInstallment::query()->create($installment);
+            }
+        }
+
+        $accounts = DB::connection('tenant')->table('accounts')->whereIn('code', ['1.1.03.01', '4.1.01.01'])->pluck('row_id', 'code');
+        foreach ([['source_type' => 'loan_installment', 'transaction_type' => 'angsuran', 'amount' => 110000], ['source_type' => 'loan', 'transaction_type' => 'pencairan', 'amount' => 1500000]] as $index => $journal) {
+            $entry = JournalEntry::query()->create([
+                'journal_number' => 'E2E-JRN-'.($index + 1), 'transaction_date' => now()->toDateString(),
+                'sequence_number' => $index + 1, 'source_type' => $journal['source_type'], 'transaction_type' => $journal['transaction_type'],
+                'description' => 'EnStudio dashboard fixture', 'status' => 'posted', 'posted_at' => now(),
+            ]);
+            JournalLine::query()->create([
+                'journal_entry_row_id' => $entry->row_id, 'line_number' => 1, 'account_row_id' => $accounts['1.1.03.01'],
+                'credit' => $journal['amount'], 'debit' => 0, 'description' => 'EnStudio fixture',
+            ]);
+            JournalLine::query()->create([
+                'journal_entry_row_id' => $entry->row_id, 'line_number' => 2, 'account_row_id' => $accounts['4.1.01.01'],
+                'credit' => 0, 'debit' => $journal['amount'], 'description' => 'EnStudio fixture',
             ]);
         }
     });

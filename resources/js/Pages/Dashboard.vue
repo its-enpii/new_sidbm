@@ -201,7 +201,6 @@ const sourceLabel = {
                     <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Kelompok/Anggota</th><th class="px-3 py-2">Anggota</th><th class="px-3 py-2 text-right">Total</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ formatDate(row.date) }}</td><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.nama_anggota || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount || row.amount) }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
-                <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
                 </template>
 
                 <template v-else-if="selectedKpi?.key === 'due_today'">

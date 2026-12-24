@@ -65,8 +65,8 @@ final class DashboardTest extends TestCase
                 ->where('installment_today.detail.rows.0.label', 'Angsuran')
                 ->where('installment_today.detail.rows.1.label', 'Pencairan')
                 ->where('installment_today.detail.rows.2.label', 'Total')
-                ->where('installment_today.breakdown.0.value', 0)
-                ->where('installment_today.breakdown.1.value', 0)
+                ->where('installment_today.breakdown.0.amount', 0)
+                ->where('installment_today.breakdown.1.amount', 0)
                 ->where('installment_today.detail.rows.2.spp', 0)
                 ->where('installment_today.detail.rows.2.uep', 0)
                 ->where('installment_today.detail.rows.2.pl', 0)
@@ -108,7 +108,7 @@ final class DashboardTest extends TestCase
             ->where('installment_today.detail.rows.2.spp', 0)
             ->where('installment_today.detail.rows.2.uep', 0)
             ->where('installment_today.detail.rows.2.pl', 0)
-            ->where('installment_today.breakdown', fn ($breakdown): bool => collect($breakdown)->every(fn ($row): bool => array_key_exists('value', $row)))
+            ->where('installment_today.breakdown', fn ($breakdown): bool => collect($breakdown)->every(fn ($row): bool => array_key_exists('amount', $row) && ! array_key_exists('value', $row)))
         );
     }
 
