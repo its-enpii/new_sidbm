@@ -144,6 +144,9 @@ try {
         ['number' => 'E2E-PROPOSAL-001', 'status' => 'draft', 'amount' => 900000, 'disbursed_at' => null],
         ['number' => 'E2E-UNFEASIBLE-001', 'status' => 'unfeasible', 'amount' => 700000, 'disbursed_at' => null],
         ] as $index => $seed) {
+            if (Loan::query()->where('loan_number', $seed['number'])->exists()) {
+                continue;
+            }
             Loan::query()->create([
             'legacy_source' => 'enstudio_fixture',
             'loan_product_row_id' => $spp,

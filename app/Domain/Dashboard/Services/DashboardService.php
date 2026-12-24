@@ -229,7 +229,7 @@ final class DashboardService
             ->where(function ($query) use ($today): void {
                 $query->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString());
             })
-            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
+            ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
             ->distinct()->count('l.row_id');
 
         $overdue = (int) DB::connection('tenant')
@@ -243,7 +243,7 @@ final class DashboardService
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->whereNotNull('l.disbursed_at')
             ->where('l.disbursed_at', '<=', $today->toDateString())
-            ->whereRaw('(i.principal_due - i.principal_paid) + (i.interest_due - i.interest_paid) > 0')
+            ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
             ->distinct()->count('l.row_id');
 
         $proposed = (int) ($statusCounts->get('draft') ?? 0);
@@ -334,7 +334,10 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->whereIn('entries.source_type', ['loan_installment', 'loan'])
+            ->where(function ($query): void {
+                $query->whereIn('entries.source_type', ['loan_installment', 'loan'])
+                    ->orWhere('entries.transaction_type', 'angsuran');
+            })
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
             ->select('entries.source_type', 'entries.transaction_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
@@ -352,8 +355,8 @@ final class DashboardService
                 'interest' => ['Jasa', 'interest'],
             ] as $component => [$componentLabel, $journalComponent]) {
                 $accountId = $accountMap[$code.'_'.$journalComponent] ?? 0;
-                $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && $row->source_type === 'loan_installment')->sum('amount')), 2);
-                $pencairan = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
+                $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && ($row->source_type === 'loan_installment' || $row->transaction_type === 'angsuran'))->sum('amount')), 2);
+                $pencairan = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && $row->source_type === 'loan' && $row->transaction_type !== 'angsuran')->sum('amount')), 2);
                 $detailRows['Angsuran'][$code] += $angsuran;
                 $detailRows['Pencairan'][$code] += $pencairan;
 
@@ -364,6 +367,7 @@ final class DashboardService
                     'component' => $component === 'principal' ? 'pokok' : 'jasa',
                     'label' => "{$label} {$componentLabel}",
                     'amount' => $angsuran,
+                    'value' => $angsuran,
                 ];
             }
         }
@@ -470,7 +474,8 @@ final class DashboardService
             ->where(function ($query): void {
                 $query->whereNotNull('b.member_row_id')->orWhereNotNull('lb.member_row_id');
             })
-            ->select('l.row_id', 'COALESCE(b.member_row_id, lb.member_row_id) as member_row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'g.name as group_name', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone', 'addresses.address')
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'g.name as group_name', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone', 'addresses.address')
+            ->selectRaw('COALESCE(b.member_row_id, lb.member_row_id) as member_row_id')
             ->distinct();
 
         $memberRows = static function ($query): array {
@@ -521,14 +526,14 @@ final class DashboardService
             })
             ->where('i.tenant_id', $tenantId)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString())
-            ->whereRaw('(i.principal_due + i.interest_due) > (i.principal_paid + i.interest_paid)')
+            ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
             ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'g.phone as group_phone')
             ->selectRaw('MIN(i.due_date) AS due_date')
             ->selectRaw('SUM(i.principal_due - i.principal_paid) AS tagihan_pokok')
             ->selectRaw('SUM(i.interest_due - i.interest_paid) AS tagihan_jasa')
             ->selectRaw('SUM(i.principal_due - i.principal_paid) AS tunggakan_pokok')
             ->selectRaw('SUM(i.interest_due - i.interest_paid) AS tunggakan_jasa')
-            ->selectRaw('SUM((i.principal_due + i.interest_due) - (i.principal_paid + i.interest_paid)) AS amount')
+            ->selectRaw('SUM((i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid)) AS amount')
             ->groupBy('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name', 'g.phone');
 
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);

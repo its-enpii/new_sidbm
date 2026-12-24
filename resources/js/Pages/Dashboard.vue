@@ -149,7 +149,7 @@ const sourceLabel = {
             <AppCard>
                 <template #header>
                     <div class="flex items-start justify-between gap-3">
-                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }}</p></div>
+                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · SPP, UEP, dan PL</p></div>
                         <div class="flex flex-wrap justify-end gap-2">
                             <AppButton variant="ghost" size="compact" @click="showInstallments = true">Detail Angsuran</AppButton>
                         </div>
@@ -217,7 +217,7 @@ const sourceLabel = {
             </AppModal>
 
             <AppModal v-model="showInstallments" title="Detail Angsuran Hari Ini" size="lg">
-                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="row in (installment_today.detail?.rows || [])" :key="row.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.spp ?? row.spp_pokok ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.uep ?? row.uep_pokok ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.pl ?? row.pl_pokok ?? 0) }}</td></tr></tbody></table></div>
+                <div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Jenis</th><th class="px-3 py-2 text-right">SPP</th><th class="px-3 py-2 text-right">UEP</th><th class="px-3 py-2 text-right">PL</th></tr></thead><tbody><tr v-for="row in (installment_today.detail?.rows || [])" :key="row.key" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.label }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.spp ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.uep ?? 0) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.pl ?? 0) }}</td></tr></tbody></table></div>
                 <template #footer><AppButton variant="secondary" @click="showInstallments = false">Tutup</AppButton></template>
             </AppModal>
 

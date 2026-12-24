@@ -68,3 +68,10 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   jumlah modal tidak berubah menjadi hitungan baris join.
 - Baris Kelompok memakai `groups.address`, `group_row_id`, dan `loan_count`; modal tetap satu
   footer bersama sehingga tombol `Tutup` hanya muncul sekali per dialog.
+
+## Regression evidence
+
+- `tests/Feature/Dashboard/DashboardTest.php` is the contract for posted angsuran and
+  pencairan journals, penalty-only overdue installments, legacy breakdown keys, detail totals,
+  due-date preview scoping, and tenant isolation. The EnStudio fixture supplies real
+  group/member/borrower/installment data for populated browser checks.
