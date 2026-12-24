@@ -112,6 +112,16 @@ final class DashboardTest extends TestCase
         );
     }
 
+    public function test_dashboard_due_date_preview_is_returned_for_the_current_tenant(): void
+    {
+        $user = $this->createTenantMember();
+
+        $this->actingAs($user)->get('/dashboard?due_date=2026-01-15')->assertInertia(fn ($page) => $page
+            ->where('tagihan_due_date', '2026-01-15')
+            ->where('kpi_details.jatuh_tempo.tagihan.total', 0)
+            ->where('kpi_details.jatuh_tempo.tagihan.rows', []));
+    }
+
     public function test_authenticated_user_without_membership_is_forbidden(): void
     {
         $this->createTenantMember();

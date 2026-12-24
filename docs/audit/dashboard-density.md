@@ -12,19 +12,6 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 
 ## Keputusan owner fase 2
 
-- Saldo belum tersimpan dan `Tgl Pembayaran` belum ditampilkan karena new belum memiliki
-  mekanisme penyimpanan/sumber data yang setara legacy.
-- Pengiriman WhatsApp menggunakan kapabilitas `messages.send` dan halaman Hub billing;
-  daftar tagihan memakai `WhatsappNotificationService::dueOn`.
-- Legacy memiliki 42 pilihan resolver, sedangkan panduan dashboard dipatok pada 17 label
-  transaksi yang telah diverifikasi.
-- Cetak PDF tagihan tetap gated pada fitur dokumen; total angsuran memakai jurnal posted,
-  bukan jadwal yang belum dibukukan. Grafik pendapatan/beban tetap rolling 12 bulan.
-- Blok new-only seperti Pipeline Pinjaman tidak dipulihkan sebagai kartu baru agar batas
-  kepadatan tetap tujuh blok.
-
-## Keputusan owner fase 2 (konten)
-
 - Dashboard legacy parity keeps `Angsuran` and `Pencairan` as separate rows; the `Total` row
   is the per-product sum of both rows while the headline total remains posted `Angsuran`.
 
@@ -37,30 +24,14 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 - Tindakan legacy yang belum memiliki endpoint di new tidak dipalsukan: saldo belum tersimpan,
   cetak PDF, dan pengiriman selain tautan billing WhatsApp tetap menjadi keputusan owner.
 
-## Keputusan owner yang masih diperlukan
-
-- **Saldo belum tersimpan:** belum ada sumber saldo tersimpan yang tenant-scoped di new; owner
-  perlu memilih apakah memakai snapshot kas harian atau tetap hanya menampilkan saldo jurnal.
-- **Cetak PDF tagihan:** belum ada endpoint dokumen yang disetujui untuk envelope tagihan per
-  kelompok; jangan menambahkan tombol yang hanya mengunduh HTML.
-- **Tanggal pembayaran:** belum ada field/API pembayaran manual yang menjadi sumber kebenaran
-  legacy; implementasi membutuhkan keputusan apakah mengambil posted journal atau input baru.
-- **Pesan per baris:** dashboard hanya menautkan ke Hub billing untuk pengiriman WhatsApp.
-  Pengiriman langsung per baris, retry, dan audit status membutuhkan kontrak owner baru.
-- **Pipeline Pinjaman dan Jurnal Terbaru:** keduanya tetap new-only dan tidak menggantikan empat
-  KPI legacy; pipeline sebagai kartu tambahan tetap ditolak agar batas tujuh blok terjaga.
-
-### Keputusan owner yang masih diperlukan
-
-- **Saldo belum tersimpan:** belum ada endpoint tenant-scoped yang menjadi sumber saldo tersimpan;
-  jangan menampilkan angka perkiraan dari jurnal dashboard.
-- **Cetak PDF dan tanggal pembayaran:** belum ada kontrak UI/API baru untuk menampilkan atau
-  mengubah kedua data tersebut; tetap di modul pinjaman sampai owner menetapkan sumber resmi.
-- **Kirim pesan per baris:** dashboard hanya menyediakan Preview dan tautan Hub WhatsApp dengan
-  tanggal jatuh tempo. Retry, audit status, serta pengiriman langsung per pemanfaat membutuhkan
-  keputusan dan endpoint baru.
-- **Pipeline/Jurnal Terbaru:** dipertahankan sebagai blok new-only dan tidak boleh menggantikan
-  empat KPI legacy atau menambah jumlah blok di atas batas desain.
+- **Saldo belum tersimpan:** belum ada sumber saldo tersimpan tenant-scoped; owner memilih
+  snapshot kas harian atau tetap memakai saldo jurnal.
+- **Cetak PDF dan tanggal pembayaran:** belum ada endpoint dokumen atau sumber pembayaran manual
+  yang disetujui; tetap di modul pinjaman sampai owner menetapkan kontraknya.
+- **Pesan per baris:** dashboard hanya menautkan ke Hub billing; pengiriman langsung, retry, dan
+  audit status membutuhkan endpoint baru.
+- **Pipeline Pinjaman dan Jurnal Terbaru:** tetap new-only dan tidak menggantikan empat KPI
+  legacy atau menambah blok di atas batas desain.
 
 ## Evidence matrix
 

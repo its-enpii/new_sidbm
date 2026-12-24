@@ -100,9 +100,9 @@ const sourceLabel = {
 <template>
     <Head title="Dashboard" />
     <AuthenticatedLayout :unit-name="unitName">
-        <div class="mx-auto max-w-7xl space-y-6">
-            <section class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                <div>
+        <div class="mx-auto min-w-0 max-w-7xl space-y-6">
+            <section class="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div class="min-w-0">
                     <h1 class="text-2xl font-medium text-primary">
                         {{ unitName || 'Dashboard' }}
                     </h1>
@@ -148,9 +148,9 @@ const sourceLabel = {
 
             <AppCard>
                 <template #header>
-                    <div class="flex items-start justify-between gap-3">
-                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · SPP, UEP, dan PL</p></div>
-                        <div class="flex flex-wrap justify-end gap-2">
+                    <div class="flex min-w-0 items-start justify-between gap-3">
+                        <div class="min-w-0"><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · SPP, UEP, dan PL</p></div>
+                        <div class="flex shrink-0 flex-wrap justify-end gap-2">
                             <AppButton variant="ghost" size="compact" @click="showInstallments = true">Detail Angsuran</AppButton>
                         </div>
                     </div>
@@ -163,8 +163,8 @@ const sourceLabel = {
 
             <AppCard>
                 <template #header>
-                    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                        <div>
+                    <div class="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                        <div class="min-w-0">
                             <h2 class="text-base font-medium text-primary">Pendapatan dan Beban</h2>
                             <p class="text-sm text-on-surface-variant">Tren 12 bulan terakhir</p>
                         </div>

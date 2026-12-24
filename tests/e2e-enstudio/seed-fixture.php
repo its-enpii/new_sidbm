@@ -212,21 +212,22 @@ try {
             }
         }
 
-        $accounts = DB::connection('tenant')->table('accounts')->whereIn('code', ['1.1.03.01', '4.1.01.01'])->pluck('row_id', 'code');
-        foreach ([['source_type' => 'loan_installment', 'transaction_type' => 'angsuran', 'amount' => 110000], ['source_type' => 'loan', 'transaction_type' => 'pencairan', 'amount' => 1500000]] as $index => $journal) {
+        $accounts = DB::connection('tenant')->table('accounts')->whereIn('code', ['1.1.01.01', '1.1.03.01', '4.1.01.01'])->pluck('row_id', 'code');
+        foreach ([
+            ['source_type' => 'loan_installment', 'transaction_type' => 'angsuran', 'lines' => [['account' => '1.1.01.01', 'debit' => 110000, 'credit' => 0], ['account' => '1.1.03.01', 'debit' => 0, 'credit' => 100000], ['account' => '4.1.01.01', 'debit' => 0, 'credit' => 10000]]],
+            ['source_type' => 'loan', 'transaction_type' => 'pencairan', 'lines' => [['account' => '1.1.03.01', 'debit' => 1500000, 'credit' => 0], ['account' => '1.1.01.01', 'debit' => 0, 'credit' => 1500000]]],
+        ] as $index => $journal) {
             $entry = JournalEntry::query()->create([
                 'journal_number' => 'E2E-JRN-'.($index + 1), 'transaction_date' => now()->toDateString(),
                 'sequence_number' => $index + 1, 'source_type' => $journal['source_type'], 'transaction_type' => $journal['transaction_type'],
                 'description' => 'EnStudio dashboard fixture', 'status' => 'posted', 'posted_at' => now(),
             ]);
-            JournalLine::query()->create([
-                'journal_entry_row_id' => $entry->row_id, 'line_number' => 1, 'account_row_id' => $accounts['1.1.03.01'],
-                'credit' => $journal['amount'], 'debit' => 0, 'description' => 'EnStudio fixture',
-            ]);
-            JournalLine::query()->create([
-                'journal_entry_row_id' => $entry->row_id, 'line_number' => 2, 'account_row_id' => $accounts['4.1.01.01'],
-                'credit' => 0, 'debit' => $journal['amount'], 'description' => 'EnStudio fixture',
-            ]);
+            foreach ($journal['lines'] as $lineNumber => $line) {
+                JournalLine::query()->create([
+                    'journal_entry_row_id' => $entry->row_id, 'line_number' => $lineNumber + 1, 'account_row_id' => $accounts[$line['account']],
+                    'credit' => $line['credit'], 'debit' => $line['debit'], 'description' => 'EnStudio fixture',
+                ]);
+            }
         }
     });
 
