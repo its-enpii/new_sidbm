@@ -332,11 +332,15 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->where('entries.source_type', 'loan_installment')
+            ->where(function ($query): void {
+                $query->where('entries.source_type', 'loan_installment')
+                    ->orWhere('entries.source_type', 'loan')
+                    ->orWhere('entries.transaction_type', 'angsuran');
+            })
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
-            ->select('entries.source_type', 'lines.account_row_id')
+            ->select('entries.source_type', 'entries.transaction_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
-            ->groupBy('entries.source_type', 'lines.account_row_id')->get();
+            ->groupBy('entries.source_type', 'entries.transaction_type', 'lines.account_row_id')->get();
 
         $components = [];
         $detailRows = [
@@ -350,7 +354,7 @@ final class DashboardService
                 'interest' => ['Jasa', 'interest'],
             ] as $component => [$componentLabel, $journalComponent]) {
                 $accountId = $accountMap[$code.'_'.$journalComponent] ?? 0;
-                $angsuran = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan_installment' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
+                $angsuran = round((float) ($rows->filter(fn ($row): bool => (int) $row->account_row_id === $accountId && ($row->source_type === 'loan_installment' || $row->transaction_type === 'angsuran'))->sum('amount')), 2);
                 $pencairan = round((float) ($rows->first(fn ($row): bool => $row->source_type === 'loan' && (int) $row->account_row_id === $accountId)?->amount ?? 0), 2);
                 $detailRows['Angsuran'][$code] += $angsuran;
                 $detailRows['Pencairan'][$code] += $pencairan;
@@ -359,7 +363,7 @@ final class DashboardService
                     'key' => "{$code}_".($component === 'principal' ? 'pokok' : 'jasa'),
                     'product_code' => $code,
                     'product_label' => $label,
-                    'component' => $component,
+                    'component' => $component === 'principal' ? 'pokok' : 'jasa',
                     'label' => "{$label} {$componentLabel}",
                     'amount' => $angsuran,
                 ];
@@ -367,7 +371,7 @@ final class DashboardService
         }
 
         $total = array_sum($detailRows['Angsuran']);
-        $detailRows['Total'] = array_map(static fn (string $code): float => round($detailRows['Angsuran'][$code], 2), ['spp', 'uep', 'pl']);
+        $detailRows['Total'] = array_map(static fn (string $code): float => round($detailRows['Angsuran'][$code] + $detailRows['Pencairan'][$code], 2), ['spp', 'uep', 'pl']);
 
         return [
             'date' => $today->toDateString(),
@@ -401,7 +405,7 @@ final class DashboardService
             ->leftJoin('people as people', function ($join): void {
                 $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
             })
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
+            ->select('l.row_id', 'b.group_row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'p.code as product_code', 'g.name as group_name', 'g.phone as group_phone', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
             ->distinct();
 
         $rows = static function ($query): array {
@@ -420,6 +424,20 @@ final class DashboardService
                 'alamat' => null,
                 'phone' => $row->member_phone ?: $row->group_phone,
             ])->all();
+        };
+
+        $groupRows = static function ($query): array {
+            return collect($query->get())->groupBy(static fn ($row): string => (string) ($row->group_row_id ?: $row->row_id))->map(static function ($items): array {
+                $row = $items->first();
+                return [
+                    'row_id' => (int) ($row->group_row_id ?: $row->row_id),
+                    'group_name' => $row->group_name,
+                    'alamat' => null,
+                    'loan_number' => $row->loan_number,
+                    'allocation' => (float) $items->sum('principal_amount'),
+                    'status' => $row->status,
+                ];
+            })->values()->all();
         };
 
         $memberBase = DB::connection('tenant')->table('loans as l')
@@ -453,12 +471,12 @@ final class DashboardService
             ->where(function ($query): void {
                 $query->whereNotNull('b.member_row_id')->orWhereNotNull('lb.member_row_id');
             })
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'g.name as group_name', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone', 'addresses.address')
+            ->select('l.row_id', 'COALESCE(b.member_row_id, lb.member_row_id) as member_row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'g.name as group_name', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone', 'addresses.address')
             ->distinct();
 
         $memberRows = static function ($query): array {
             return $query->get()->map(static fn ($row): array => [
-                'row_id' => (int) $row->row_id,
+                'row_id' => (int) ($row->member_row_id ?: $row->row_id),
                 'loan_number' => $row->loan_number,
                 'status' => $row->status,
                 'principal_amount' => (float) $row->principal_amount,
@@ -515,10 +533,10 @@ final class DashboardService
             ->groupBy('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name', 'g.phone');
 
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
-        $tagihanRows = collect($tagihan)->groupBy('loan_number')->map(static function ($items): array {
+        $tagihanRows = collect($tagihan)->groupBy(static fn (array $item): string => (string) ($item['loan_row_id'] ?? $item['loan_number']))->map(static function ($items): array {
             $first = $items->first();
             return [
-                'row_id' => (int) $first['installment_row_id'], 'loan_number' => $first['loan_number'],
+                'row_id' => (int) ($first['loan_row_id'] ?? $first['installment_row_id']), 'loan_number' => $first['loan_number'],
                 'status' => 'tagihan', 'principal_amount' => (float) $items->sum('principal'),
                 'group_name' => $first['borrower'], 'borrower' => $first['borrower'],
                 'amount' => (float) $items->sum('amount'), 'due_date' => $first['due_date'],
@@ -529,7 +547,7 @@ final class DashboardService
 
         return [
             'pemanfaat' => [
-                'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $rows),
+                'kelompok' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $groupRows),
                 'pemanfaat' => $this->kpiEnvelope((clone $memberBase)->whereIn('l.status', ['active', 'disbursed', 'write_off_pending']), $memberRows),
             ],
             'pinjaman' => [
@@ -681,6 +699,8 @@ final class DashboardService
             })
             ->where('l.tenant_id', $this->tenantId())
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereNotNull('l.disbursed_at')
+            ->where('l.disbursed_at', '<=', $today->toDateString())
             ->selectRaw('COALESCE(SUM(i.principal_due - i.principal_paid), 0) AS installment_outstanding')
             ->selectRaw('COALESCE(SUM(CASE WHEN i.row_id IS NULL THEN l.principal_amount ELSE 0 END), 0) AS no_installment_outstanding')
             ->first();
@@ -706,6 +726,8 @@ final class DashboardService
             })
             ->where('i.tenant_id', $this->tenantId())
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
+            ->whereNotNull('l.disbursed_at')
+            ->where('l.disbursed_at', '<=', $today->toDateString())
             ->where('i.due_date', '<', $today->toDateString())
             ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
             ->selectRaw('COUNT(*) AS cnt')

@@ -123,7 +123,7 @@ API; panduan transaksi new memiliki lebih banyak opsi daripada 17 label legacy.
 
 Dashboard phase 2 keeps the seven-block density limit while restoring legacy content: four KPI
 cards, six SPP/UEP/PL pokok-jasa breakdown items, a separate Pencairan row in the installment
-detail modal, and named Pinjaman Aktif, Pinjaman, and Jatuh Tempo drill-downs. Preview and
+detail modal, a Total row that includes both Angsuran and Pencairan by product, and named Pinjaman Aktif, Pinjaman, and Jatuh Tempo drill-downs. Preview and
 Kirim Pesan are available for the existing billing capability; saldo tersimpan, PDF cetak, and
 non-billing message actions remain owner decisions until their new endpoints exist.
 

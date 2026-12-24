@@ -25,8 +25,8 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 
 ## Keputusan owner fase 2 (konten)
 
-- Dashboard legacy parity now treats `Angsuran` as the only `Total Angsuran`; `Pencairan`
-  remains visible as a separate detail row and never inflates that total.
+- Dashboard legacy parity keeps `Angsuran` and `Pencairan` as separate rows; the `Total` row
+  is the per-product sum of both rows while the headline total remains posted `Angsuran`.
 
 - Pinjaman Aktif memakai envelope `total`/`rows`; baris pemanfaat membawa NIK, nama anggota,
   alamat (bila tersedia), nomor pinjaman, dan nomor telepon tanpa menggabungkan data tenant lain.
@@ -49,3 +49,13 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   Pengiriman langsung per baris, retry, dan audit status membutuhkan kontrak owner baru.
 - **Pipeline Pinjaman dan Jurnal Terbaru:** keduanya tetap new-only dan tidak menggantikan empat
   KPI legacy; pipeline sebagai kartu tambahan tetap ditolak agar batas tujuh blok terjaga.
+
+## Evidence matrix
+
+| Legacy content | New dashboard | Evidence / decision |
+| --- | --- | --- |
+| Pemanfaat, proposal, jatuh tempo, tidak layak | Four tenant-scoped KPI cards and named drill-downs | `DashboardService::kpiDetails()` envelopes and `DashboardTest` contract assertions |
+| SPP/UEP/PL pokok dan jasa | Six breakdown keys plus Angsuran/Pencairan/Total rows | `installmentToday()` resolves active tenant accounts and posted journal entries |
+| Tagihan per jatuh tempo | Preview date, grouped loan rows, WhatsApp billing link | `WhatsappNotificationService::dueOn`; direct per-row sending remains owner-gated |
+| Saldo tersimpan, PDF, tanggal pembayaran | Not shown | No approved tenant-scoped source or document/payment endpoint in new |
+| Pipeline and Jurnal Terbaru | Retained as new-only blocks | Does not replace legacy KPI coverage; density remains seven blocks |

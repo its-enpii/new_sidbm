@@ -97,9 +97,12 @@ final class DashboardTest extends TestCase
                 'spp_pokok', 'spp_jasa', 'uep_pokok', 'uep_jasa', 'pl_pokok', 'pl_jasa',
             ])
             ->where('installment_today.detail.rows', fn ($rows): bool => collect($rows)->pluck('label')->all() === ['Angsuran', 'Pencairan', 'Total'])
-            ->where('kpi_details.pemanfaat.kelompok.rows', fn ($rows): bool => is_array($rows))
-            ->where('kpi_details.pemanfaat.pemanfaat.rows', fn ($rows): bool => is_array($rows))
-            ->where('kpi_details.jatuh_tempo.tagihan.rows', fn ($rows): bool => is_array($rows))
+            ->has('kpi_details.pemanfaat.kelompok.rows')
+            ->has('kpi_details.pemanfaat.pemanfaat.rows')
+            ->has('kpi_details.jatuh_tempo.tagihan.rows')
+            ->where('installment_today.detail.rows.2.spp', 0)
+            ->where('installment_today.detail.rows.2.uep', 0)
+            ->where('installment_today.detail.rows.2.pl', 0)
         );
     }
 

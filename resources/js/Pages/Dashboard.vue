@@ -56,6 +56,9 @@ const detailTabs = computed(() => selectedKpi.value?.key === 'pemanfaat'
     : ['proposal', 'unfeasible'].includes(selectedKpi.value?.key)
         ? [{ key: 'proposal', label: 'Proposal' }, { key: 'verifikasi', label: 'Verifikasi' }, { key: 'waiting', label: 'Waiting' }, { key: 'tidak_layak', label: 'Tidak Layak' }]
         : [{ key: 'hari_ini', label: 'Hari Ini' }, { key: 'menunggak', label: 'Menunggak' }, { key: 'tagihan', label: 'Tagihan' }]);
+const kpiModalTitle = computed(() => selectedKpi.value?.key === 'pemanfaat'
+    ? 'Pinjaman Aktif'
+    : ['proposal', 'unfeasible'].includes(selectedKpi.value?.key) ? 'Pinjaman' : 'Jatuh Tempo');
 const selectedRows = computed(() => {
     if (selectedKpi.value?.key === 'pemanfaat') return props.kpi_details.pemanfaat?.[detailTab.value]?.rows || [];
     if (['proposal', 'unfeasible'].includes(selectedKpi.value?.key)) return props.kpi_details.pinjaman?.[detailTab.value]?.rows || [];
@@ -183,25 +186,26 @@ const sourceLabel = {
                 </div>
             </AppCard>
 
-            <AppModal v-if="selectedKpi?.key === 'pemanfaat'" v-model="showKpi" title="Pinjaman Aktif" size="lg">
+            <AppModal v-model="showKpi" :title="kpiModalTitle" size="lg">
+                <template v-if="selectedKpi?.key === 'pemanfaat'">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail Pinjaman Aktif" />
                 <div class="mt-4 overflow-x-auto">
                     <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><template v-if="detailTab === 'kelompok'"><th class="px-3 py-2">Kelompok</th><th class="px-3 py-2">Alamat</th><th class="px-3 py-2">Pinjaman</th><th class="px-3 py-2 text-right">Alokasi</th></template><template v-else><th class="px-3 py-2">NIK</th><th class="px-3 py-2">Nama Anggota</th><th class="px-3 py-2">Alamat</th><th class="px-3 py-2">Kelompok</th><th class="px-3 py-2 text-right">Alokasi</th></template></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><template v-if="detailTab === 'kelompok'"><td class="px-3 py-2">{{ row.group_name || '—' }}</td><td class="px-3 py-2">{{ row.alamat || '—' }}</td><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation) }}</td></template><template v-else><td class="px-3 py-2">{{ row.nik || '—' }}</td><td class="px-3 py-2">{{ row.nama_anggota || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.alamat || '—' }}</td><td class="px-3 py-2">{{ row.group_name || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation) }}</td></template></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
-            </AppModal>
+                </template>
 
-            <AppModal v-if="['proposal', 'unfeasible'].includes(selectedKpi?.key)" v-model="showKpi" title="Pinjaman" size="lg">
+                <template v-else-if="['proposal', 'unfeasible'].includes(selectedKpi?.key)">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail KPI" />
                 <div class="mt-4 overflow-x-auto">
                     <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Kelompok/Anggota</th><th class="px-3 py-2">Anggota</th><th class="px-3 py-2 text-right">Total</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ formatDate(row.date) }}</td><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.nama_anggota || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount || row.amount) }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
-            </AppModal>
+                </template>
 
-            <AppModal v-if="selectedKpi?.key === 'due_today'" v-model="showKpi" title="Jatuh Tempo" size="lg">
+                <template v-else-if="selectedKpi?.key === 'due_today'">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail Jatuh Tempo" />
                 <p v-if="detailTab === 'tagihan'" class="mt-3 text-sm text-on-surface-variant">Kirim Whatsapp Tagihan berdasarkan tanggal jatuh tempo. Pastikan nomor HP kelompok dapat menerima pesan Whatsapp.</p>
                 <div v-if="detailTab === 'tagihan'" class="mt-3 flex flex-wrap items-end gap-3"><AppDatePicker v-model="dueDate" label="Tgl Jatuh Tempo" /><AppButton variant="secondary" size="compact" @click="previewTagihan">Preview</AppButton><Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${dueDate}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link></div>
@@ -210,6 +214,7 @@ const sourceLabel = {
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
+                </template>
             </AppModal>
 
             <AppModal v-model="showInstallments" title="Detail Angsuran Hari Ini" size="lg">
