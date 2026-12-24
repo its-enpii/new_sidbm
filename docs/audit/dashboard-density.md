@@ -36,3 +36,16 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   `tenant_settings` (`account.pencairan_*`/`account.penerimaan_jasa_*`), bukan jadwal simulasi.
 - Tindakan legacy yang belum memiliki endpoint di new tidak dipalsukan: saldo belum tersimpan,
   cetak PDF, dan pengiriman selain tautan billing WhatsApp tetap menjadi keputusan owner.
+
+## Keputusan owner yang masih diperlukan
+
+- **Saldo belum tersimpan:** belum ada sumber saldo tersimpan yang tenant-scoped di new; owner
+  perlu memilih apakah memakai snapshot kas harian atau tetap hanya menampilkan saldo jurnal.
+- **Cetak PDF tagihan:** belum ada endpoint dokumen yang disetujui untuk envelope tagihan per
+  kelompok; jangan menambahkan tombol yang hanya mengunduh HTML.
+- **Tanggal pembayaran:** belum ada field/API pembayaran manual yang menjadi sumber kebenaran
+  legacy; implementasi membutuhkan keputusan apakah mengambil posted journal atau input baru.
+- **Pesan per baris:** dashboard hanya menautkan ke Hub billing untuk pengiriman WhatsApp.
+  Pengiriman langsung per baris, retry, dan audit status membutuhkan kontrak owner baru.
+- **Pipeline Pinjaman dan Jurnal Terbaru:** keduanya tetap new-only dan tidak menggantikan empat
+  KPI legacy; pipeline sebagai kartu tambahan tetap ditolak agar batas tujuh blok terjaga.

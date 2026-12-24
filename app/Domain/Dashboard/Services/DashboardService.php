@@ -332,10 +332,7 @@ final class DashboardService
             ->where('entries.tenant_id', $this->tenantId())
             ->where('entries.status', 'posted')
             ->whereDate('entries.transaction_date', $today->toDateString())
-            ->where(function ($query): void {
-                $query->where('entries.transaction_type', 'angsuran')
-                    ->orWhere('entries.source_type', 'loan');
-            })
+            ->where('entries.source_type', 'loan_installment')
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
             ->select('entries.source_type', 'lines.account_row_id')
             ->selectRaw('COALESCE(SUM(lines.credit - lines.debit), 0) AS amount')
@@ -359,14 +356,11 @@ final class DashboardService
                 $detailRows['Pencairan'][$code] += $pencairan;
 
                 $components[] = [
-                    'key' => "{$code}_{$component}",
+                    'key' => "{$code}_".($component === 'principal' ? 'pokok' : 'jasa'),
                     'product_code' => $code,
                     'product_label' => $label,
                     'component' => $component,
                     'label' => "{$label} {$componentLabel}",
-                    'due' => $angsuran,
-                    'paid' => $angsuran,
-                    'outstanding' => 0.0,
                     'amount' => $angsuran,
                 ];
             }
@@ -435,6 +429,14 @@ final class DashboardService
             ->leftJoin('loan_beneficiaries as lb', function ($join): void {
                 $join->on('lb.tenant_id', '=', 'l.tenant_id')->on('lb.loan_row_id', '=', 'l.row_id');
             })
+            ->leftJoin('loan_borrowers as group_borrower', function ($join): void {
+                $join->on('group_borrower.tenant_id', '=', 'l.tenant_id')
+                    ->on('group_borrower.loan_row_id', '=', 'l.row_id');
+            })
+            ->leftJoin('groups as g', function ($join): void {
+                $join->on('g.tenant_id', '=', 'group_borrower.tenant_id')
+                    ->on('g.row_id', '=', 'group_borrower.group_row_id');
+            })
             ->leftJoin('members as m', function ($join): void {
                 $join->on('m.tenant_id', '=', 'l.tenant_id')
                     ->whereRaw('m.row_id = COALESCE(b.member_row_id, lb.member_row_id)');
@@ -442,11 +444,16 @@ final class DashboardService
             ->leftJoin('people as people', function ($join): void {
                 $join->on('people.tenant_id', '=', 'm.tenant_id')->on('people.row_id', '=', 'm.person_row_id');
             })
+            ->leftJoin('member_addresses as addresses', function ($join): void {
+                $join->on('addresses.tenant_id', '=', 'm.tenant_id')
+                    ->on('addresses.member_row_id', '=', 'm.row_id')
+                    ->where('addresses.is_primary', true);
+            })
             ->where('l.tenant_id', $tenantId)
             ->where(function ($query): void {
                 $query->whereNotNull('b.member_row_id')->orWhereNotNull('lb.member_row_id');
             })
-            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone')
+            ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'l.disbursed_at', 'l.created_at', 'g.name as group_name', 'people.national_identity_number', 'people.full_name', 'people.phone as member_phone', 'addresses.address')
             ->distinct();
 
         $memberRows = static function ($query): array {
@@ -459,6 +466,8 @@ final class DashboardService
                 'borrower' => $row->full_name,
                 'nama_anggota' => $row->full_name,
                 'nik' => $row->national_identity_number,
+                'alamat' => $row->address,
+                'group_name' => $row->group_name,
                 'allocation' => (float) $row->principal_amount,
                 'phone' => $row->member_phone,
             ])->all();
@@ -495,24 +504,28 @@ final class DashboardService
             })
             ->where('i.tenant_id', $tenantId)->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->whereNotNull('l.disbursed_at')->where('l.disbursed_at', '<=', $today->toDateString())
-            ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
+            ->whereRaw('(i.principal_due + i.interest_due) > (i.principal_paid + i.interest_paid)')
             ->select('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name as group_name', 'g.phone as group_phone')
             ->selectRaw('MIN(i.due_date) AS due_date')
             ->selectRaw('SUM(i.principal_due - i.principal_paid) AS tagihan_pokok')
             ->selectRaw('SUM(i.interest_due - i.interest_paid) AS tagihan_jasa')
-            ->selectRaw('SUM(i.penalty_due - i.penalty_paid) AS tunggakan_pokok')
-            ->selectRaw('0 AS tunggakan_jasa')
-            ->selectRaw('SUM((i.principal_due + i.interest_due + i.penalty_due) - (i.principal_paid + i.interest_paid + i.penalty_paid)) AS amount')
+            ->selectRaw('SUM(i.principal_due - i.principal_paid) AS tunggakan_pokok')
+            ->selectRaw('SUM(i.interest_due - i.interest_paid) AS tunggakan_jasa')
+            ->selectRaw('SUM((i.principal_due + i.interest_due) - (i.principal_paid + i.interest_paid)) AS amount')
             ->groupBy('l.row_id', 'l.loan_number', 'l.status', 'l.principal_amount', 'g.name', 'g.phone');
 
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
-        $tagihanRows = array_map(static fn (array $row): array => [
-            'row_id' => (int) $row['installment_row_id'], 'loan_number' => $row['loan_number'],
-            'status' => 'tagihan', 'principal_amount' => (float) $row['principal'],
-            'group_name' => $row['borrower'], 'borrower' => $row['borrower'],
-            'amount' => (float) $row['amount'], 'due_date' => $row['due_date'],
-            'phone' => $row['phone'], 'can_send' => (bool) $row['can_send'],
-        ], array_slice($tagihan, 0, self::PIPELINE_MODAL_LIMIT));
+        $tagihanRows = collect($tagihan)->groupBy('loan_number')->map(static function ($items): array {
+            $first = $items->first();
+            return [
+                'row_id' => (int) $first['installment_row_id'], 'loan_number' => $first['loan_number'],
+                'status' => 'tagihan', 'principal_amount' => (float) $items->sum('principal'),
+                'group_name' => $first['borrower'], 'borrower' => $first['borrower'],
+                'amount' => (float) $items->sum('amount'), 'due_date' => $first['due_date'],
+                'tagihan_pokok' => (float) $items->sum('principal'), 'tagihan_jasa' => (float) $items->sum('interest'),
+                'phone' => $first['phone'], 'can_send' => (bool) $first['can_send'],
+            ];
+        })->take(self::PIPELINE_MODAL_LIMIT)->values()->all();
 
         return [
             'pemanfaat' => [

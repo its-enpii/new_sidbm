@@ -119,7 +119,7 @@ for (const device of [
             for (const [key, heading] of [['pemanfaat', 'Pinjaman Aktif'], ['proposal', 'Pinjaman'], ['due_today', 'Jatuh Tempo']] as const) {
                 await page.locator(`[data-kpi="${key}"]`).click();
                 await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-                await expect(page.getByRole('button', { name: 'Tutup' })).toBeVisible();
+                await expect(page.locator('[role="dialog"]:visible').getByRole('button', { name: 'Tutup', exact: true })).toBeVisible();
                 await page.keyboard.press('Escape');
             }
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

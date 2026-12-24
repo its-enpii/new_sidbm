@@ -58,6 +58,8 @@ final class DashboardTest extends TestCase
                 ->where('legacy_cards.2.meta.1.format', 'text')
                 ->where('legacy_cards.2.meta.1.tone', 'warning-soft')
                 ->has('installment_today.breakdown', 6)
+                ->where('installment_today.breakdown.0.key', 'spp_pokok')
+                ->where('installment_today.breakdown.1.key', 'spp_jasa')
                 ->has('installment_today.detail.rows', 3)
                 ->where('installment_today.total', 0)
                 ->where('installment_today.detail.rows.0.label', 'Angsuran')
@@ -83,6 +85,22 @@ final class DashboardTest extends TestCase
                 ->missing('pipeline_modal_key')
                 ->missing('cards')
                 ->missing('upcoming_due'));
+    }
+
+    public function test_dashboard_contract_keeps_legacy_detail_envelopes_tenant_scoped(): void
+    {
+        $user = $this->createTenantMember();
+
+        $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
+            ->where('legacy_cards', fn ($cards): bool => count($cards) === 4)
+            ->where('installment_today.breakdown', fn ($breakdown): bool => collect($breakdown)->pluck('key')->all() === [
+                'spp_pokok', 'spp_jasa', 'uep_pokok', 'uep_jasa', 'pl_pokok', 'pl_jasa',
+            ])
+            ->where('installment_today.detail.rows', fn ($rows): bool => collect($rows)->pluck('label')->all() === ['Angsuran', 'Pencairan', 'Total'])
+            ->where('kpi_details.pemanfaat.kelompok.rows', fn ($rows): bool => is_array($rows))
+            ->where('kpi_details.pemanfaat.pemanfaat.rows', fn ($rows): bool => is_array($rows))
+            ->where('kpi_details.jatuh_tempo.tagihan.rows', fn ($rows): bool => is_array($rows))
+        );
     }
 
     public function test_authenticated_user_without_membership_is_forbidden(): void

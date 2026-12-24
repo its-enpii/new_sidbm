@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AppBadge from '../Components/AppBadge.vue';
 import AppButton from '../Components/AppButton.vue';
@@ -74,6 +74,10 @@ function openKpi(card) {
     showKpi.value = true;
 }
 
+function previewTagihan() {
+    router.get('/dashboard', { due_date: dueDate.value }, { preserveState: true, preserveScroll: true, replace: true });
+}
+
 const chartTrend = computed(() => props.income_expense_trend.map((row) => ({
     key: row.key,
     label: row.label,
@@ -142,7 +146,7 @@ const sourceLabel = {
             <AppCard>
                 <template #header>
                     <div class="flex items-start justify-between gap-3">
-                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }} · {{ installment_today.breakdown?.length || 0 }} komponen</p></div>
+                        <div><h2 class="text-base font-medium text-primary">Angsuran Hari Ini</h2><p class="text-sm text-on-surface-variant">{{ formatDate(installment_today.date) }}</p></div>
                         <div class="flex flex-wrap justify-end gap-2">
                             <AppButton variant="ghost" size="compact" @click="showInstallments = true">Detail Angsuran</AppButton>
                         </div>
@@ -182,7 +186,7 @@ const sourceLabel = {
             <AppModal v-if="selectedKpi?.key === 'pemanfaat'" v-model="showKpi" title="Pinjaman Aktif" size="lg">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail Pinjaman Aktif" />
                 <div class="mt-4 overflow-x-auto">
-                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2">Kelompok</th><th class="px-3 py-2">NIK</th><th class="px-3 py-2">Telepon</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.full_name || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.group_name || '—' }}</td><td class="px-3 py-2">{{ row.national_identity_number || '—' }}</td><td class="px-3 py-2">{{ row.phone || row.member_phone || '—' }}</td></tr></tbody></table>
+                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><template v-if="detailTab === 'kelompok'"><th class="px-3 py-2">Kelompok</th><th class="px-3 py-2">Alamat</th><th class="px-3 py-2">Pinjaman</th><th class="px-3 py-2 text-right">Alokasi</th></template><template v-else><th class="px-3 py-2">NIK</th><th class="px-3 py-2">Nama Anggota</th><th class="px-3 py-2">Alamat</th><th class="px-3 py-2">Kelompok</th><th class="px-3 py-2 text-right">Alokasi</th></template></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><template v-if="detailTab === 'kelompok'"><td class="px-3 py-2">{{ row.group_name || '—' }}</td><td class="px-3 py-2">{{ row.alamat || '—' }}</td><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation) }}</td></template><template v-else><td class="px-3 py-2">{{ row.nik || '—' }}</td><td class="px-3 py-2">{{ row.nama_anggota || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.alamat || '—' }}</td><td class="px-3 py-2">{{ row.group_name || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.allocation) }}</td></template></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
@@ -191,7 +195,7 @@ const sourceLabel = {
             <AppModal v-if="['proposal', 'unfeasible'].includes(selectedKpi?.key)" v-model="showKpi" title="Pinjaman" size="lg">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail KPI" />
                 <div class="mt-4 overflow-x-auto">
-                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Pemohon</th><th class="px-3 py-2 text-right">Pokok</th><th class="px-3 py-2">Tanggal</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2"><AppBadge tone="neutral">{{ row.status || '—' }}</AppBadge></td><td class="px-3 py-2">{{ row.borrower || row.full_name || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount || row.amount) }}</td><td class="px-3 py-2">{{ formatDate(row.date || row.due_date) }}</td></tr></tbody></table>
+                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Kelompok/Anggota</th><th class="px-3 py-2">Anggota</th><th class="px-3 py-2 text-right">Total</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ formatDate(row.date) }}</td><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2">{{ row.nama_anggota || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.principal_amount || row.amount) }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
@@ -200,9 +204,9 @@ const sourceLabel = {
             <AppModal v-if="selectedKpi?.key === 'due_today'" v-model="showKpi" title="Jatuh Tempo" size="lg">
                 <AppTabs v-model="detailTab" :items="detailTabs.map((item) => ({ ...item, badge: detailCount(item.key) }))" inline aria-label="Detail Jatuh Tempo" />
                 <p v-if="detailTab === 'tagihan'" class="mt-3 text-sm text-on-surface-variant">Kirim Whatsapp Tagihan berdasarkan tanggal jatuh tempo. Pastikan nomor HP kelompok dapat menerima pesan Whatsapp.</p>
-                <div v-if="detailTab === 'tagihan'" class="mt-3 flex flex-wrap items-end gap-3"><AppDatePicker v-model="dueDate" label="Tgl Jatuh Tempo" /><AppButton variant="secondary" size="compact">Preview</AppButton><Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${dueDate}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link></div>
+                <div v-if="detailTab === 'tagihan'" class="mt-3 flex flex-wrap items-end gap-3"><AppDatePicker v-model="dueDate" label="Tgl Jatuh Tempo" /><AppButton variant="secondary" size="compact" @click="previewTagihan">Preview</AppButton><Link v-if="can('messages.send')" :href="`/settings/whatsapp?tab=billing&due_date=${dueDate}`"><AppButton variant="secondary" size="compact">Kirim Pesan</AppButton></Link></div>
                 <div class="mt-4 overflow-x-auto">
-                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2 text-right">Tagihan</th><th class="px-3 py-2">Status</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ formatDate(row.date || row.due_date) }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.amount || row.principal_amount) }}</td><td class="px-3 py-2"><AppBadge tone="neutral">{{ row.status || '—' }}</AppBadge></td></tr></tbody></table>
+                    <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="px-3 py-2">No Pinjaman</th><th class="px-3 py-2">Jatuh Tempo</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2 text-right">{{ detailTab === 'tagihan' ? 'Tagihan Pokok' : 'Tunggakan Pokok' }}</th><th class="px-3 py-2 text-right">{{ detailTab === 'tagihan' ? 'Tagihan Jasa' : 'Tunggakan Jasa' }}</th><th class="px-3 py-2 text-right">Total</th><th class="px-3 py-2">Telepon</th></tr></thead><tbody><tr v-for="row in selectedRows" :key="row.row_id" class="border-b border-outline-variant"><td class="px-3 py-2">{{ row.loan_number || `#${row.row_id}` }}</td><td class="px-3 py-2">{{ formatDate(row.due_date) }}</td><td class="px-3 py-2">{{ row.group_name || row.borrower || '—' }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(detailTab === 'tagihan' ? row.tagihan_pokok : row.tunggakan_pokok) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(detailTab === 'tagihan' ? row.tagihan_jasa : row.tunggakan_jasa) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ formatMoney(row.amount) }}</td><td class="px-3 py-2">{{ row.phone || '—' }}</td></tr></tbody></table>
                     <AppEmptyState v-if="!selectedRows.length" icon="inbox" title="Data tidak ditemukan" description="Belum ada data untuk tenant ini." />
                 </div>
                 <template #footer><AppButton variant="secondary" @click="showKpi = false">Tutup</AppButton></template>
