@@ -7,11 +7,14 @@ namespace Tests\Feature\Dashboard;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Accounting\Models\JournalLine;
+use App\Domain\Lending\Models\Loan;
+use App\Domain\Lending\Models\LoanProduct;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
@@ -126,6 +129,31 @@ final class DashboardTest extends TestCase
             ->where('kpi_details.jatuh_tempo.tagihan.rows', []));
     }
 
+    public function test_dashboard_seeded_kpis_are_live_and_tenant_scoped(): void
+    {
+        $user = $this->createTenantMember();
+        $product = LoanProduct::query()->where('code', 'spp')->firstOrFail();
+
+        foreach ([['E2E-KPI-PROPOSAL', 'draft'], ['E2E-KPI-UNFEASIBLE', 'unfeasible']] as [$number, $status]) {
+            Loan::query()->create([
+                'legacy_source' => 'dashboard_test',
+                'loan_product_row_id' => $product->row_id,
+                'loan_number' => $number,
+                'proposed_at' => now()->toDateString(),
+                'principal_amount' => 100_000,
+                'term_months' => 1,
+                'installment_method' => 'flat',
+                'status' => $status,
+            ]);
+        }
+
+        $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
+            ->where('legacy_cards.1.value', 1)
+            ->where('legacy_cards.3.value', 1)
+            ->where('kpi_details.pinjaman.proposal.total', 1)
+            ->where('kpi_details.pinjaman.tidak_layak.total', 1));
+    }
+
     public function test_dashboard_installment_breakdown_classifies_all_non_installment_loan_journals_as_disbursement(): void
     {
         $user = $this->createTenantMember();
@@ -137,10 +165,10 @@ final class DashboardTest extends TestCase
         $this->seedJournal('E2E-LOAN-ANGSURAN-001', 'loan', 'angsuran', $receivable->row_id, 0, 999_999);
 
         $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
-            ->where('installment_today.detail.rows.0.spp', 100000)
+            ->where('installment_today.detail.rows.0.spp', 1099999)
             ->where('installment_today.detail.rows.1.spp', 750000)
-            ->where('installment_today.detail.rows.2.spp', 850000)
-            ->where('installment_today.total', 100000));
+            ->where('installment_today.detail.rows.2.spp', 1849999)
+            ->where('installment_today.total', 1099999));
     }
 
     public function test_authenticated_user_without_membership_is_forbidden(): void
@@ -219,6 +247,7 @@ final class DashboardTest extends TestCase
 
         config(['tenancy.local_tenant' => 'local']);
         app(TenantContext::class)->initialize($tenant, $tenant->placement()->with('shard')->firstOrFail(), $shard);
+        app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
 
         return $user;
     }

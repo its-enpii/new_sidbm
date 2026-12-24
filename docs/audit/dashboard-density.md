@@ -62,3 +62,9 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   pencairan journals, penalty-only overdue installments, legacy breakdown keys, detail totals,
   due-date preview scoping, and tenant isolation. The EnStudio fixture supplies real
   group/member/borrower/installment data for populated browser checks.
+- The dashboard feature tests provision the default tenant chart of accounts before querying
+  journal-backed cards, seed live proposal and tidak layak loans, and assert the four-card KPI
+  envelope rather than hardcoded presentation values.
+- The browser smoke check measures only the document contract (`scrollWidth - clientWidth`) at
+  1440×900 and 390×844. Fixed modal/banner geometry is not treated as an in-flow dashboard
+  overflow offender.
