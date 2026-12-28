@@ -430,7 +430,7 @@ final class DashboardService
                 'allocation' => (float) $row->principal_amount,
                 'nik' => $row->national_identity_number,
                 'nama_anggota' => $row->full_name,
-                'alamat' => null,
+                'alamat' => $row->group_address,
                 'phone' => $row->member_phone ?: $row->group_phone,
             ])->all();
         };

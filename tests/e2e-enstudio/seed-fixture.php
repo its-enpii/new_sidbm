@@ -151,8 +151,8 @@ try {
         app(TenantLoanProductProvisioner::class)->ensureDefaults();
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
         $spp = (int) DB::connection('tenant')->table('loan_products')->where('code', 'spp')->value('row_id');
-        $person = Person::query()->firstOrCreate(['national_identity_number' => '3273010101010001'], [
-            'full_name' => 'Anggota EnStudio', 'phone' => '081234567890',
+        $person = Person::query()->firstOrCreate(['national_identity_number' => '3273010101010099'], [
+            'full_name' => 'Anggota Dashboard', 'phone' => '081234567890',
         ]);
         $member = Member::query()->firstOrCreate(['member_number' => 'E2E-MEMBER-001'], [
             'person_row_id' => $person->row_id, 'registered_at' => now()->toDateString(), 'status' => 'active',
@@ -210,6 +210,41 @@ try {
             ] as $installment) {
                 LoanInstallment::query()->create($installment);
             }
+        }
+
+        foreach ([
+            ['number' => 'E2E-DUE-A', 'principal' => 90000, 'interest' => 16000, 'penalty' => 0, 'due_date' => now()->subDays(10)],
+            ['number' => 'E2E-DUE-B', 'principal' => 1000, 'interest' => 100, 'penalty' => 0, 'due_date' => now()],
+            ['number' => 'E2E-PREVIEW-C', 'principal' => 30000, 'interest' => 3000, 'penalty' => 500, 'due_date' => now()->addDay()],
+        ] as $index => $seed) {
+            if (Loan::query()->where('loan_number', $seed['number'])->exists()) {
+                continue;
+            }
+
+            $loan = Loan::query()->create([
+                'legacy_source' => 'enstudio_fixture',
+                'loan_product_row_id' => $spp,
+                'sequence_number' => 20 + $index,
+                'loan_number' => $seed['number'],
+                'proposed_at' => now()->subDays(12)->toDateString(),
+                'disbursed_at' => now()->subMonth(),
+                'principal_amount' => $seed['principal'],
+                'interest_rate' => 1.5,
+                'term_months' => 1,
+                'installment_method' => 'flat',
+                'status' => 'active',
+            ]);
+
+            LoanBorrower::query()->create(['loan_row_id' => $loan->row_id, 'group_row_id' => $group->row_id]);
+            LoanInstallment::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'installment_number' => 1,
+                'due_date' => $seed['due_date']->toDateString(),
+                'principal_due' => $seed['principal'],
+                'interest_due' => $seed['interest'],
+                'penalty_due' => $seed['penalty'],
+                'status' => 'pending',
+            ]);
         }
 
         $accounts = DB::connection('tenant')->table('accounts')->whereIn('code', ['1.1.01.01', '1.1.03.01', '4.1.01.01'])->pluck('row_id', 'code');

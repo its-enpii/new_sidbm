@@ -100,7 +100,7 @@ const sourceLabel = {
 <template>
     <Head title="Dashboard" />
     <AuthenticatedLayout :unit-name="unitName">
-        <div class="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-1 sm:px-0">
+        <div class="mx-auto min-w-0 max-w-7xl space-y-6">
             <section class="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-medium text-primary">

@@ -68,3 +68,8 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 - The browser smoke check measures only the document contract (`scrollWidth - clientWidth`) at
   1440×900 and 390×844. Fixed modal/banner geometry is not treated as an in-flow dashboard
   overflow offender.
+- Focused verification is prepared for `php vendor/bin/pint --test --format=json`, the dashboard
+  regression test, `php tests/e2e-enstudio/seed-fixture.php` (`EnStudio fixture ready`), the Vite
+  production build, and the EnStudio Playwright smoke suite. The dashboard root keeps
+  `min-w-0` without mobile padding; `AppCard` constrains its section and header so card content
+  cannot widen the document at 390px.
