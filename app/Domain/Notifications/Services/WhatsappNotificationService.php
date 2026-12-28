@@ -73,7 +73,7 @@ final class WhatsappNotificationService
             })
             ->where('i.tenant_id', $tenantId)
             ->whereIn('l.status', ['active', 'disbursed'])
-            ->where('i.due_date', $date)
+            ->whereDate('i.due_date', $date)
             ->whereRaw('(i.principal_due + i.interest_due + i.penalty_due) > (i.principal_paid + i.interest_paid + i.penalty_paid)')
             ->orderBy('g.name')
             ->orderBy('l.loan_number')
@@ -129,7 +129,7 @@ final class WhatsappNotificationService
                 'installment_number' => (int) $row->installment_number,
                 'loan_number' => $row->loan_number,
                 'borrower' => (string) ($row->group_name ?: $row->member_name ?: '—'),
-                'due_date' => (string) $row->due_date,
+                'due_date' => $date,
                 'amount' => $amount,
                 'principal' => round($principal, 2),
                 'interest' => round($interest, 2),

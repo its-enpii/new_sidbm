@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use App\Models\Platform\DatabaseShard;
-use App\Models\Platform\License;
-use App\Models\Platform\Tenant;
-use App\Models\Platform\TenantPlacement;
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Accounting\Models\JournalLine;
 use App\Domain\Lending\Models\Loan;
-use App\Domain\Lending\Models\LoanInstallment;
 use App\Domain\Lending\Models\LoanBeneficiary;
 use App\Domain\Lending\Models\LoanBorrower;
+use App\Domain\Lending\Models\LoanInstallment;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupMember;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\MemberAddress;
 use App\Domain\Membership\Models\Person;
+use App\Models\Platform\DatabaseShard;
+use App\Models\Platform\License;
+use App\Models\Platform\Tenant;
+use App\Models\Platform\TenantPlacement;
 use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
 use App\Tenancy\Services\TenantWorkbench;

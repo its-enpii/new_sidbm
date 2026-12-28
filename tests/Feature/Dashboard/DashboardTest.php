@@ -8,14 +8,14 @@ use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
 use App\Domain\Accounting\Models\JournalLine;
 use App\Domain\Lending\Models\Loan;
-use App\Domain\Lending\Models\LoanBorrower;
 use App\Domain\Lending\Models\LoanBeneficiary;
+use App\Domain\Lending\Models\LoanBorrower;
 use App\Domain\Lending\Models\LoanInstallment;
 use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupMember;
-use App\Domain\Membership\Models\MemberAddress;
 use App\Domain\Membership\Models\Member;
+use App\Domain\Membership\Models\MemberAddress;
 use App\Domain\Membership\Models\Person;
 use App\Models\Platform\DatabaseShard;
 use App\Models\Platform\Tenant;
@@ -24,6 +24,7 @@ use App\Models\Platform\TenantPlacement;
 use App\Models\User;
 use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
+use App\Tenancy\Services\TenantWorkbench;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
@@ -225,6 +226,73 @@ final class DashboardTest extends TestCase
             ->where('kpi_details.pinjaman.tidak_layak.total', 1));
     }
 
+    public function test_dashboard_excludes_other_tenant_loans_and_journals_on_the_same_shard(): void
+    {
+        $user = $this->createTenantMember();
+        $this->seedDashboardLoan('E2E-OWN-PROPOSAL', 'draft');
+        $other = Tenant::query()->create([
+            'public_id' => (string) Str::ulid(),
+            'code' => 'other',
+            'name' => 'Other Tenant',
+            'status' => 'active',
+            'timezone' => 'Asia/Jakarta',
+            'metadata' => ['domains' => ['other.localhost']],
+        ]);
+        $this->issueActiveLicenseFor($other);
+        TenantPlacement::query()->create([
+            'tenant_id' => $other->row_id,
+            'shard_id' => DatabaseShard::query()->where('code', 'local')->firstOrFail()->row_id,
+            'status' => 'active',
+            'placed_at' => now(),
+        ]);
+        $this->assertSame(0, Artisan::call('tenancy:sync-registry', ['--shard' => 'local', '--tenant' => 'other']));
+
+        app(TenantWorkbench::class)->run($other, function (): void {
+            app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
+            app(TenantLoanProductProvisioner::class)->ensureDefaults();
+            $group = Group::query()->create([
+                'code' => 'E2E-OTHER-GROUP',
+                'name' => 'Kelompok Lain',
+                'phone' => '081299999999',
+                'status' => 'active',
+            ]);
+            $this->seedDashboardLoan('E2E-OTHER-PROPOSAL', 'draft');
+            $this->seedDashboardLoan('E2E-OTHER-UNFEASIBLE', 'unfeasible');
+            $loan = $this->seedDashboardLoan('E2E-OTHER-ACTIVE', 'active');
+            LoanBorrower::query()->create(['loan_row_id' => $loan->row_id, 'group_row_id' => $group->row_id]);
+            LoanInstallment::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'installment_number' => 1,
+                'due_date' => now()->toDateString(),
+                'principal_due' => 100_000,
+                'interest_due' => 10_000,
+                'status' => 'pending',
+            ]);
+            $account = Account::query()->where('code', '1.1.03.01')->firstOrFail();
+            $this->seedJournal('E2E-OTHER-JOURNAL', 'loan_installment', 'angsuran', $account->row_id, 0, 500_000);
+        });
+
+        $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
+            ->where('legacy_cards.0.value', 0)
+            ->where('legacy_cards.1.value', 1)
+            ->where('legacy_cards.2.value', 0)
+            ->where('legacy_cards.2.meta.0.value', 0)
+            ->where('legacy_cards.3.value', 0)
+            ->where('kpi_details.pemanfaat.kelompok.total', 0)
+            ->where('kpi_details.pemanfaat.pemanfaat.total', 0)
+            ->where('kpi_details.pinjaman.proposal.total', 1)
+            ->where('kpi_details.pinjaman.proposal.rows.0.loan_number', 'E2E-OWN-PROPOSAL')
+            ->where('kpi_details.pinjaman.tidak_layak.total', 0)
+            ->where('kpi_details.jatuh_tempo.hari_ini.total', 0)
+            ->where('kpi_details.jatuh_tempo.menunggak.total', 0)
+            ->where('kpi_details.jatuh_tempo.tagihan.total', 0)
+            ->where('installment_today.total', 0)
+            ->where('installment_today.detail.rows.0.spp', 0)
+            ->where('installment_today.detail.rows.0.uep', 0)
+            ->where('installment_today.detail.rows.0.pl', 0)
+            ->where('recent_journals', []));
+    }
+
     public function test_dashboard_returns_member_identity_and_penalty_inclusive_due_buckets(): void
     {
         $user = $this->createTenantMember();
@@ -375,6 +443,21 @@ final class DashboardTest extends TestCase
         ]);
 
         $this->actingAs($stranger)->get('/dashboard')->assertForbidden();
+    }
+
+    private function seedDashboardLoan(string $number, string $status): Loan
+    {
+        return Loan::query()->create([
+            'legacy_source' => 'dashboard_test',
+            'loan_product_row_id' => LoanProduct::query()->where('code', 'spp')->firstOrFail()->row_id,
+            'loan_number' => $number,
+            'proposed_at' => now()->subMonth()->toDateString(),
+            'disbursed_at' => $status === 'active' ? now()->subMonth() : null,
+            'principal_amount' => 100_000,
+            'term_months' => 1,
+            'installment_method' => 'flat',
+            'status' => $status,
+        ]);
     }
 
     private function createTenantMember(): User

@@ -223,7 +223,7 @@ final class DashboardService
                 $join->on('l.tenant_id', '=', 'i.tenant_id')->on('l.row_id', '=', 'i.loan_row_id');
             })
             ->where('i.tenant_id', $tenantId)
-            ->where('i.due_date', $today->toDateString())
+            ->whereDate('i.due_date', $today->toDateString())
             ->whereIn('i.status', ['pending', 'partial'])
             ->whereIn('l.status', self::ACTIVE_LOAN_STATUSES)
             ->where(function ($query) use ($today): void {
@@ -438,6 +438,7 @@ final class DashboardService
         $groupRows = static function ($query): array {
             return collect($query->get())->groupBy(static fn ($row): string => (string) ($row->group_row_id ?: $row->row_id))->map(static function ($items): array {
                 $row = $items->first();
+
                 return [
                     'row_id' => (int) ($row->group_row_id ?: $row->row_id),
                     'group_name' => $row->group_name,
@@ -511,7 +512,7 @@ final class DashboardService
                 'group_name' => $row->group_name,
                 'borrower' => $row->group_name,
                 'amount' => (float) $row->amount,
-                'due_date' => $row->due_date,
+                'due_date' => CarbonImmutable::parse($row->due_date)->toDateString(),
                 'tunggakan_pokok' => (float) ($row->tunggakan_pokok ?? 0),
                 'tunggakan_jasa' => (float) ($row->tunggakan_jasa ?? 0),
                 'tagihan_pokok' => (float) ($row->tagihan_pokok ?? 0),
@@ -546,6 +547,7 @@ final class DashboardService
         $tagihan = app(WhatsappNotificationService::class)->dueOn($tagihanDueDate);
         $tagihanRows = collect($tagihan)->groupBy(static fn (array $item): string => (string) ($item['loan_row_id'] ?? $item['loan_number']))->map(static function ($items): array {
             $first = $items->first();
+
             return [
                 'row_id' => (int) ($first['loan_row_id'] ?? $first['installment_row_id']), 'loan_number' => $first['loan_number'],
                 'status' => 'tagihan', 'principal_amount' => (float) $items->sum('principal'),
@@ -570,7 +572,7 @@ final class DashboardService
                 'tidak_layak' => $this->kpiEnvelope((clone $base)->whereIn('l.status', ['unfeasible', 'tidak_layak']), $rows),
             ],
             'jatuh_tempo' => [
-                'hari_ini' => $this->dueEnvelope((clone $dueBase)->where('i.due_date', $today->toDateString()), $dueRows),
+                'hari_ini' => $this->dueEnvelope((clone $dueBase)->whereDate('i.due_date', $today->toDateString()), $dueRows),
                 'menunggak' => $this->dueEnvelope((clone $dueBase)->where('i.due_date', '<', $today->toDateString()), $dueRows),
                 'tagihan' => ['total' => $tagihanTotal, 'rows' => $tagihanRows],
             ],

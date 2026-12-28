@@ -521,7 +521,7 @@ function logout() {
                 <kbd class="hidden rounded-md border border-outline-variant bg-surface px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant sm:inline">Ctrl K</kbd>
             </button>
             <p v-if="props.unitName" class="ml-6 hidden items-center gap-2 text-sm font-medium text-primary xl:flex"><AppIcon name="location_on" class="text-secondary" />{{ props.unitName }}</p>
-            <div class="ml-auto flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-1 whitespace-nowrap pl-3">
+            <div class="ml-auto flex shrink-0 flex-nowrap items-center justify-end gap-1 whitespace-nowrap pl-3">
                 <AppIconButton
                     name="palette"
                     tone="neutral"
@@ -536,7 +536,7 @@ function logout() {
                 />
                 <Link
                     href="/changelog"
-                    class="hidden size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary sm:grid"
+                    class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
                     :class="currentPath === '/changelog' && 'bg-surface-container text-primary'"
                     title="Catatan Rilis & Changelog"
                     aria-label="Catatan Rilis & Changelog"
@@ -546,7 +546,7 @@ function logout() {
                 <Link
                     v-if="can('billing.view')"
                     href="/billing/invoices"
-                    class="hidden size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary sm:grid"
+                    class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
                     :class="currentPath === '/billing/invoices' || currentPath.startsWith('/billing/invoices/') ? 'bg-surface-container text-primary' : ''"
                     title="Daftar Invoice"
                     aria-label="Daftar Invoice"
@@ -554,7 +554,7 @@ function logout() {
                     <AppIcon name="receipt_long" class="text-2xl leading-none" />
                 </Link>
                 <NotificationDropdown />
-                <Link href="/profile" class="hidden size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary sm:grid" aria-label="Profil"><AppIcon name="account_circle" class="text-2xl leading-none" /></Link>
+                <Link href="/profile" class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary" aria-label="Profil"><AppIcon name="account_circle" class="text-2xl leading-none" /></Link>
             </div>
         </header>
         <main class="p-4 sm:p-5 lg:ml-64 lg:p-6 xl:p-8">

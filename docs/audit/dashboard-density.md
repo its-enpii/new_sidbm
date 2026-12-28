@@ -30,8 +30,8 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   yang disetujui; tetap di modul pinjaman sampai owner menetapkan kontraknya.
 - **Pesan per baris:** dashboard hanya menautkan ke Hub billing; pengiriman langsung, retry, dan
   audit status membutuhkan endpoint baru.
-- **Pipeline Pinjaman dan Jurnal Terbaru:** tetap new-only dan tidak menggantikan empat KPI
-  legacy atau menambah blok di atas batas desain.
+- **Pipeline Pinjaman dan Jurnal Terbaru:** data `pipeline` tetap dikirim oleh servis, tetapi
+  tidak ditampilkan sebagai blok terpisah. Jurnal Terbaru tetap tampil sebagai blok ketujuh.
 - **Keputusan owner yang masih terbuka:** saldo tersimpan, cetak PDF, tanggal pembayaran manual,
   dan pengiriman pesan langsung belum memiliki sumber data atau endpoint tenant-scoped yang
   disetujui. Dashboard tidak mengarang aksi tersebut; owner perlu memilih kontrak snapshot,
@@ -45,7 +45,7 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 | SPP/UEP/PL pokok dan jasa | Six breakdown keys plus Angsuran/Pencairan/Total rows | `installmentToday()` resolves active tenant accounts and posted journal entries |
 | Tagihan per jatuh tempo | Preview date, grouped loan rows, WhatsApp billing link | `WhatsappNotificationService::dueOn`; direct per-row sending remains owner-gated |
 | Saldo tersimpan, PDF, tanggal pembayaran | Not shown | No approved tenant-scoped source or document/payment endpoint in new |
-| Pipeline and Jurnal Terbaru | Retained as new-only blocks | Does not replace legacy KPI coverage; density remains seven blocks |
+| Pipeline and Jurnal Terbaru | Pipeline data only; recent journals visible | Seven blocks including four legacy KPIs |
 
 ## Implementasi parity yang diverifikasi
 
@@ -65,12 +65,12 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
 - The dashboard feature tests provision the default tenant chart of accounts before querying
   journal-backed cards, seed live proposal and tidak layak loans, and assert the four-card KPI
   envelope rather than hardcoded presentation values.
-- The browser smoke check measures only the document contract (`scrollWidth - clientWidth`) at
-  1440×900 and 390×844. The prior 43px mobile overflow was not prevented by `AppCard`; the
-  dashboard root now constrains itself to the available width. Fixed modal/banner geometry is
-  not treated as an in-flow dashboard overflow offender.
-- Focused verification is prepared for `php vendor/bin/pint --test --format=json`, the dashboard
-  regression test, `php tests/e2e-enstudio/seed-fixture.php` (`EnStudio fixture ready`), the Vite
-  production build, and the EnStudio Playwright smoke suite. The dashboard root keeps
-  `min-w-0` with explicit `w-full max-w-full`; the 390px result must be confirmed by the browser
-  probe rather than attributed to `AppCard` by assumption.
+- QA baseline: `scrollWidth - clientWidth` was 43px at 390×844 and 0 at 1440×900.
+  Hiding navigation links and changing the dashboard width did not resolve it. Both changes
+  were reverted. `TrendBarChart` now applies `sr-only` to a wrapper rather than the table
+  itself, to contain its intrinsic column widths. This is a candidate fix, not a measured cause.
+- PHP syntax checks passed for both services, the dashboard test and the fixture. Missing
+  `vendor` blocked Pint, feature tests and fixture execution; missing `node_modules` blocked
+  Vite. No new browser measurements or screenshots are available. Verify both viewports
+  immediately after Escape and after the dialog transition, excluding fixed and locally
+  clipped descendants from the offender list but not from the document-width assertion.

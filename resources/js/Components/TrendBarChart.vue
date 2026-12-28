@@ -262,24 +262,26 @@ function tooltipStyle(h) {
             </div>
         </div>
 
-        <table class="sr-only">
-            <caption>{{ caption }}</caption>
-            <thead>
-                <tr>
-                    <th>Bulan</th>
-                    <th>{{ seriesLabels[0] || 'Cair' }}</th>
-                    <th>{{ seriesLabels[1] || 'Terima' }}</th>
-                    <th v-if="hasProfit">{{ seriesLabels[2] || 'Laba' }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="row in data" :key="`t-${row.key}`">
-                    <td>{{ row.label }}</td>
-                    <td>{{ formatMoney(row.disbursed) }}</td>
-                    <td>{{ formatMoney(row.collected) }}</td>
-                    <td v-if="hasProfit">{{ formatMoney(row.profit) }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="sr-only">
+            <table>
+                <caption>{{ caption }}</caption>
+                <thead>
+                    <tr>
+                        <th>Bulan</th>
+                        <th>{{ seriesLabels[0] || 'Cair' }}</th>
+                        <th>{{ seriesLabels[1] || 'Terima' }}</th>
+                        <th v-if="hasProfit">{{ seriesLabels[2] || 'Laba' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="row in data" :key="`t-${row.key}`">
+                        <td>{{ row.label }}</td>
+                        <td>{{ formatMoney(row.disbursed) }}</td>
+                        <td>{{ formatMoney(row.collected) }}</td>
+                        <td v-if="hasProfit">{{ formatMoney(row.profit) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
