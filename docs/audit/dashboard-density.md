@@ -66,10 +66,11 @@ Pengukuran sumber `resources/js/Pages/Dashboard.vue` pada lane catv2pack2:
   journal-backed cards, seed live proposal and tidak layak loans, and assert the four-card KPI
   envelope rather than hardcoded presentation values.
 - The browser smoke check measures only the document contract (`scrollWidth - clientWidth`) at
-  1440×900 and 390×844. Fixed modal/banner geometry is not treated as an in-flow dashboard
-  overflow offender.
+  1440×900 and 390×844. The prior 43px mobile overflow was not prevented by `AppCard`; the
+  dashboard root now constrains itself to the available width. Fixed modal/banner geometry is
+  not treated as an in-flow dashboard overflow offender.
 - Focused verification is prepared for `php vendor/bin/pint --test --format=json`, the dashboard
   regression test, `php tests/e2e-enstudio/seed-fixture.php` (`EnStudio fixture ready`), the Vite
   production build, and the EnStudio Playwright smoke suite. The dashboard root keeps
-  `min-w-0` without mobile padding; `AppCard` constrains its section and header so card content
-  cannot widen the document at 390px.
+  `min-w-0` with explicit `w-full max-w-full`; the 390px result must be confirmed by the browser
+  probe rather than attributed to `AppCard` by assumption.

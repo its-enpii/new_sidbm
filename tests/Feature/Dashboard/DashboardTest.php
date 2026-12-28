@@ -14,6 +14,7 @@ use App\Domain\Lending\Models\LoanInstallment;
 use App\Domain\Lending\Models\LoanProduct;
 use App\Domain\Membership\Models\Group;
 use App\Domain\Membership\Models\GroupMember;
+use App\Domain\Membership\Models\MemberAddress;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\Person;
 use App\Models\Platform\DatabaseShard;
@@ -140,17 +141,63 @@ final class DashboardTest extends TestCase
     public function test_dashboard_due_date_preview_changes_only_the_tagihan_bucket(): void
     {
         $user = $this->createTenantMember();
+        $product = LoanProduct::query()->where('code', 'spp')->firstOrFail();
+        $group = Group::query()->create([
+            'code' => 'E2E-PREVIEW-GROUP',
+            'name' => 'Kelompok Preview',
+            'phone' => '081200000007',
+            'status' => 'active',
+        ]);
+
+        foreach ([
+            ['number' => 'E2E-PREVIEW-PAST', 'due_date' => now()->subDays(3), 'principal' => 10_000, 'interest' => 1_000, 'penalty' => 0],
+            ['number' => 'E2E-PREVIEW-C', 'due_date' => now()->addDays(5), 'principal' => 30_000, 'interest' => 3_000, 'penalty' => 500],
+        ] as $index => $seed) {
+            $loan = Loan::query()->create([
+                'legacy_source' => 'dashboard_test',
+                'loan_product_row_id' => $product->row_id,
+                'loan_number' => $seed['number'],
+                'proposed_at' => now()->subWeek()->toDateString(),
+                'disbursed_at' => now()->subDays(5),
+                'principal_amount' => $seed['principal'],
+                'term_months' => 1,
+                'installment_method' => 'flat',
+                'status' => 'active',
+            ]);
+            LoanBorrower::query()->create(['loan_row_id' => $loan->row_id, 'group_row_id' => $group->row_id]);
+            LoanInstallment::query()->create([
+                'loan_row_id' => $loan->row_id,
+                'installment_number' => $index + 1,
+                'due_date' => $seed['due_date']->toDateString(),
+                'principal_due' => $seed['principal'],
+                'interest_due' => $seed['interest'],
+                'penalty_due' => $seed['penalty'],
+                'status' => 'pending',
+            ]);
+        }
+        $future = now()->addDays(5)->toDateString();
 
         $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($page) => $page
+            ->where('tagihan_due_date', now()->toDateString())
+            ->where('legacy_cards.2.value', 0)
+            ->where('legacy_cards.2.meta.0.value', 1)
             ->where('kpi_details.jatuh_tempo.hari_ini.total', 0)
-            ->where('kpi_details.jatuh_tempo.menunggak.total', 0)
-            ->where('legacy_cards.2.value', 0));
+            ->where('kpi_details.jatuh_tempo.menunggak.total', 1)
+            ->where('kpi_details.jatuh_tempo.menunggak.rows.0.loan_number', 'E2E-PREVIEW-PAST')
+            ->where('kpi_details.jatuh_tempo.menunggak.rows.0.tunggakan_pokok', 10_000)
+            ->where('kpi_details.jatuh_tempo.menunggak.rows.0.tunggakan_jasa', 1_000));
 
-        $this->actingAs($user)->get('/dashboard?due_date=2026-01-15')->assertInertia(fn ($page) => $page
-            ->where('tagihan_due_date', '2026-01-15')
+        $this->actingAs($user)->get('/dashboard?due_date='.$future)->assertInertia(fn ($page) => $page
+            ->where('tagihan_due_date', $future)
             ->where('kpi_details.jatuh_tempo.hari_ini.total', 0)
-            ->where('kpi_details.jatuh_tempo.menunggak.total', 0)
-            ->where('legacy_cards.2.value', 0));
+            ->where('kpi_details.jatuh_tempo.menunggak.total', 1)
+            ->where('kpi_details.jatuh_tempo.tagihan.total', 1)
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.loan_number', 'E2E-PREVIEW-C')
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.group_name', 'Kelompok Preview')
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.due_date', $future)
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.tagihan_pokok', 30_000)
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.tagihan_jasa', 3_500)
+            ->where('kpi_details.jatuh_tempo.tagihan.rows.0.amount', 33_500));
     }
 
     public function test_dashboard_seeded_kpis_are_live_and_tenant_scoped(): void
@@ -193,7 +240,19 @@ final class DashboardTest extends TestCase
             'registered_at' => now()->toDateString(),
             'status' => 'active',
         ]);
-        $group = Group::query()->create(['code' => 'E2E-DASH-GROUP', 'name' => 'Kelompok Dashboard', 'status' => 'active']);
+        MemberAddress::query()->create([
+            'member_row_id' => $member->row_id,
+            'type' => 'home',
+            'address' => 'Jl. Anggota No. 5',
+            'is_primary' => true,
+        ]);
+        $group = Group::query()->create([
+            'code' => 'E2E-DASH-GROUP',
+            'name' => 'Kelompok Dashboard',
+            'address' => 'Jl. Kelompok No. 7',
+            'phone' => '081200000007',
+            'status' => 'active',
+        ]);
         GroupMember::query()->create(['group_row_id' => $group->row_id, 'member_row_id' => $member->row_id, 'joined_at' => now()->toDateString(), 'status' => 'active']);
         $loan = Loan::query()->create([
             'legacy_source' => 'dashboard_test',
@@ -211,10 +270,54 @@ final class DashboardTest extends TestCase
         LoanInstallment::query()->create([
             'loan_row_id' => $loan->row_id,
             'installment_number' => 1,
+            'due_date' => now()->toDateString(),
+            'principal_due' => 100000,
+            'interest_due' => 10000,
+            'penalty_due' => 0,
+            'status' => 'pending',
+        ]);
+
+        LoanInstallment::query()->create([
+            'loan_row_id' => $loan->row_id,
+            'installment_number' => 2,
+            'due_date' => now()->subDays(5)->toDateString(),
+            'principal_due' => 50000,
+            'interest_due' => 5000,
+            'penalty_due' => 2000,
+            'principal_paid' => 50000,
+            'interest_paid' => 5000,
+            'penalty_paid' => 0,
+            'status' => 'partial',
+        ]);
+        LoanInstallment::query()->create([
+            'loan_row_id' => $loan->row_id,
+            'installment_number' => 3,
             'due_date' => now()->subDays(10)->toDateString(),
             'principal_due' => 90000,
-            'interest_due' => 0,
-            'penalty_due' => 16000,
+            'interest_due' => 9000,
+            'penalty_due' => 5000,
+            'status' => 'pending',
+        ]);
+
+        $loanB = Loan::query()->create([
+            'legacy_source' => 'dashboard_test',
+            'loan_product_row_id' => $product->row_id,
+            'loan_number' => 'E2E-DUE-B',
+            'proposed_at' => now()->subWeek()->toDateString(),
+            'disbursed_at' => now()->subDays(3),
+            'principal_amount' => 1000,
+            'term_months' => 1,
+            'installment_method' => 'flat',
+            'status' => 'active',
+        ]);
+        LoanBorrower::query()->create(['loan_row_id' => $loanB->row_id, 'group_row_id' => $group->row_id]);
+        LoanInstallment::query()->create([
+            'loan_row_id' => $loanB->row_id,
+            'installment_number' => 1,
+            'due_date' => now()->subDays(3)->toDateString(),
+            'principal_due' => 1000,
+            'interest_due' => 100,
+            'penalty_due' => 0,
             'status' => 'pending',
         ]);
 
@@ -222,11 +325,23 @@ final class DashboardTest extends TestCase
 
         $response->assertInertia(fn ($page) => $page
             ->where('kpi_details.pemanfaat.kelompok.rows.0.group_name', 'Kelompok Dashboard')
+            ->where('kpi_details.pemanfaat.kelompok.rows.0.alamat', 'Jl. Kelompok No. 7')
+            ->where('kpi_details.pemanfaat.kelompok.rows.0.loan_count', 2)
+            ->where('kpi_details.pemanfaat.kelompok.rows.0.allocation', 91000)
             ->where('kpi_details.pemanfaat.pemanfaat.rows.0.nik', '3273010101010099')
             ->where('kpi_details.pemanfaat.pemanfaat.rows.0.nama_anggota', 'Anggota Dashboard')
+            ->where('kpi_details.pemanfaat.pemanfaat.rows.0.alamat', 'Jl. Anggota No. 5')
+            ->where('kpi_details.pemanfaat.pemanfaat.rows.0.phone', '081234567890')
+            ->where('kpi_details.pemanfaat.pemanfaat.rows.0.allocation', 90000)
+            ->where('kpi_details.jatuh_tempo.hari_ini.total', 1)
+            ->where('kpi_details.jatuh_tempo.hari_ini.rows.0.loan_number', 'E2E-DUE-A')
+            ->where('kpi_details.jatuh_tempo.hari_ini.rows.0.due_date', now()->toDateString())
+            ->where('kpi_details.jatuh_tempo.hari_ini.rows.0.amount', 110000)
+            ->where('kpi_details.jatuh_tempo.menunggak.total', 2)
+            ->where('kpi_details.jatuh_tempo.menunggak.rows.0.tunggakan_pokok', 90000)
+            ->where('kpi_details.jatuh_tempo.menunggak.rows.0.tunggakan_jasa', 16000)
             ->where('kpi_details.jatuh_tempo.menunggak.rows.0.amount', 106000)
-            ->where('kpi_details.jatuh_tempo.menunggak.total', 1)
-            ->where('legacy_cards.2.meta.0.value', 1));
+            ->where('legacy_cards.2.meta.0.value', 2));
     }
 
     public function test_dashboard_installment_breakdown_classifies_all_non_installment_loan_journals_as_disbursement(): void

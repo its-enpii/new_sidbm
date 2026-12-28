@@ -158,10 +158,10 @@ try {
             'person_row_id' => $person->row_id, 'registered_at' => now()->toDateString(), 'status' => 'active',
         ]);
         MemberAddress::query()->firstOrCreate(['member_row_id' => $member->row_id, 'type' => 'home'], [
-            'address' => 'Jl. EnStudio No. 1', 'is_primary' => true,
+            'address' => 'Jl. Anggota No. 5', 'is_primary' => true,
         ]);
         $group = Group::query()->firstOrCreate(['code' => 'E2E-GROUP-001'], [
-            'name' => 'Kelompok EnStudio', 'address' => 'Jl. EnStudio No. 1', 'phone' => '081234567890', 'status' => 'active',
+            'name' => 'Kelompok Dashboard', 'address' => 'Jl. Kelompok No. 7', 'phone' => '081200000007', 'status' => 'active',
         ]);
         GroupMember::query()->firstOrCreate(['group_row_id' => $group->row_id, 'member_row_id' => $member->row_id], [
             'joined_at' => now()->toDateString(), 'status' => 'active',
@@ -215,7 +215,8 @@ try {
         foreach ([
             ['number' => 'E2E-DUE-A', 'principal' => 90000, 'interest' => 16000, 'penalty' => 0, 'due_date' => now()->subDays(10)],
             ['number' => 'E2E-DUE-B', 'principal' => 1000, 'interest' => 100, 'penalty' => 0, 'due_date' => now()],
-            ['number' => 'E2E-PREVIEW-C', 'principal' => 30000, 'interest' => 3000, 'penalty' => 500, 'due_date' => now()->addDay()],
+            ['number' => 'E2E-PREVIEW-PAST', 'principal' => 10000, 'interest' => 1000, 'penalty' => 0, 'due_date' => now()->subDays(3)],
+            ['number' => 'E2E-PREVIEW-C', 'principal' => 30000, 'interest' => 3000, 'penalty' => 500, 'due_date' => now()->addDays(5)],
         ] as $index => $seed) {
             if (Loan::query()->where('loan_number', $seed['number'])->exists()) {
                 continue;

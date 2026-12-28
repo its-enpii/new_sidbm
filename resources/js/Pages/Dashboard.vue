@@ -100,7 +100,7 @@ const sourceLabel = {
 <template>
     <Head title="Dashboard" />
     <AuthenticatedLayout :unit-name="unitName">
-        <div class="mx-auto min-w-0 max-w-7xl space-y-6">
+        <div class="mx-auto w-full min-w-0 max-w-full space-y-6">
             <section class="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-medium text-primary">
@@ -120,7 +120,7 @@ const sourceLabel = {
                 <AppButton class="shrink-0" variant="secondary" size="compact" @click="showGuide = true">Buka Panduan</AppButton>
             </div>
 
-            <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="KPI utama">
+            <section class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="KPI utama">
                 <AppCard v-for="card in summaryCards" :key="card.key" bordered role="button" tabindex="0" :data-kpi="card.key" @click="openKpi(card)" @keydown.enter="openKpi(card)" @keydown.space.prevent="openKpi(card)">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-sm font-medium text-on-surface-variant">{{ card.label }}</p>
