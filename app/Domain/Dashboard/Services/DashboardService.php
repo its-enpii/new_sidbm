@@ -337,7 +337,10 @@ final class DashboardService
             ->where(function ($query): void {
                 $query->where('entries.source_type', 'loan_installment')
                     ->orWhere('entries.transaction_type', 'angsuran')
-                    ->orWhere('entries.source_type', 'loan');
+                    ->orWhere(function ($query): void {
+                        $query->where('entries.source_type', 'loan')
+                            ->where('entries.transaction_type', '!=', 'angsuran');
+                    });
             })
             ->whereIn('lines.account_row_id', $accountIds ?: [0])
             ->select('entries.source_type', 'entries.transaction_type', 'lines.account_row_id')

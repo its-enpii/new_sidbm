@@ -15,6 +15,7 @@ use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
 use App\Tenancy\Services\DefaultChartOfAccountsProvisioner;
+use App\Tenancy\Services\TenantLoanProductProvisioner;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
@@ -248,6 +249,7 @@ final class DashboardTest extends TestCase
         config(['tenancy.local_tenant' => 'local']);
         app(TenantContext::class)->initialize($tenant, $tenant->placement()->with('shard')->firstOrFail(), $shard);
         app(DefaultChartOfAccountsProvisioner::class)->ensureDefaults();
+        app(TenantLoanProductProvisioner::class)->ensureDefaults();
 
         return $user;
     }
