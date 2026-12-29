@@ -433,7 +433,7 @@ function printSelectedDocuments() {
             <AppModal v-model="reverseOpen" title="Reversal">
                 <form class="space-y-4" @submit.prevent="submitReverse">
                     <p class="text-sm text-on-surface-variant">
-                        Setelah menekan tombol Reversal dibawah, maka aplikasi akan membuat transaksi minus (-) senilai Rp. -{{ formatMoney(reverseTarget?.amount) }}
+                        Setelah menekan tombol Reversal di bawah, aplikasi akan membuat transaksi minus (-) senilai Rp -{{ formatMoney(reverseTarget?.amount) }}.
                     </p>
                     <p v-if="reverseTarget" class="rounded-lg bg-surface-container-low px-3 py-2 text-sm">
                         {{ reverseTarget.description || '—' }}

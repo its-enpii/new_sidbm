@@ -301,7 +301,7 @@ const sections = [
                 label: 'Periodik',
                 icon: 'event_note',
                 children: [
-                    { label: 'E - Budgeting', href: '/budgeting' },
+                    { label: 'E-Budgeting', href: '/budgeting' },
                     { label: 'Tutup Buku', href: '/accounting/period-close' },
                     { label: 'Hitung Pajak', href: '/accounting/tax-estimate' },
                 ],
@@ -313,7 +313,7 @@ const sections = [
                 children: [
                     { label: 'Ringkasan Laporan', href: '/accounting/reports', exact: true },
                     { label: 'Custom CALK', href: '/accounting/reports/calk' },
-                    { label: 'Laba / Rugi Bumdesma Lkd', href: '/accounting/reports/income-statement' },
+                    { label: 'Laba / Rugi BUMDesma LKD', href: '/accounting/reports/income-statement' },
                 ],
             },
         ],
@@ -337,7 +337,7 @@ const sections = [
         items: [
             { label: 'Pengaturan', icon: 'settings', href: '/settings' },
             { label: 'WhatsApp Gateway', icon: 'chat', href: '/settings/whatsapp' },
-            { label: 'Chart Of Account (CoA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
+            { label: 'Chart of Account (CoA)', icon: 'account_tree', href: '/accounting/chart-of-accounts' },
         ],
     },
 ];
@@ -503,7 +503,7 @@ function logout() {
                 <div class="flex items-center gap-3 rounded-xl bg-primary-container/50 p-3">
                     <Link href="/profile" class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-fixed text-sm font-medium text-primary transition hover:opacity-85" aria-label="Buka Profil"><img v-if="user?.photo_url && !avatarError" :src="user.photo_url" :alt="user?.name || 'User'" class="size-full object-cover" @error="avatarError = true" /><span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'U' }}</span></Link>
                     <Link href="/profile" class="min-w-0 flex-1 group" aria-label="Buka Profil"><p class="truncate font-medium text-on-primary group-hover:underline">{{ user?.name || 'Pengguna' }}</p><p class="truncate text-xs text-primary-fixed-dim">{{ props.unitName || 'Unit belum dipilih' }}</p></Link>
-                    <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Logout" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="askLogout" />
+                    <AppIconButton name="logout" tone="neutral" size="sm" rounded="lg" aria-label="Keluar" class="text-primary-fixed-dim hover:bg-on-primary/10 hover:text-on-primary" @click="askLogout" />
                 </div>
             </div>
         </aside>
@@ -602,11 +602,11 @@ function logout() {
 
         <AppModal v-model="logoutOpen" title="Peringatan" size="sm">
             <p class="text-sm text-on-surface-variant">
-                Dengan klik tombol <span class="font-medium text-primary">logout</span> maka anda tidak bisa membuka halaman ini lagi sebelum melakukan login ulang, Logout?
+                Dengan klik tombol <span class="font-medium text-primary">Keluar</span>, Anda tidak dapat membuka halaman ini lagi sebelum login ulang. Lanjutkan keluar?
             </p>
             <template #footer>
                 <AppButton variant="secondary" :disabled="logoutForm.processing" @click="logoutOpen = false">Batal</AppButton>
-                <AppButton variant="danger" icon="logout" :loading="logoutForm.processing" @click="logout">Logout</AppButton>
+                <AppButton variant="danger" icon="logout" :loading="logoutForm.processing" @click="logout">Keluar</AppButton>
             </template>
         </AppModal>
 

@@ -330,7 +330,7 @@ function balanceAllocationRemainder(field) {
         <div class="mx-auto max-w-7xl space-y-6">
             <header>
                 <h1 class="text-2xl font-medium text-primary sm:text-3xl">Jurnal Angsuran</h1>
-                <p class="mt-1 text-on-surface-variant">Catat pembayaran cicilan pinjaman dari peminjam atau kelompok secara praktis.</p>
+                <p class="mt-1 text-on-surface-variant">Catat pembayaran angsuran pinjaman dari peminjam atau kelompok.</p>
             </header>
 
             <AppCard v-if="flashEntry" ref="successCardRef">

@@ -133,10 +133,10 @@ final class LoginBrandingTest extends TestCase
             'Jurnal Umum' => '/accounting/journals',
             'Input Jurnal Umum' => '/accounting/journal-entries/create',
             'Jurnal Angsuran' => '/accounting/journal-entries/installment',
-            'E - Budgeting' => '/budgeting',
+            'E-Budgeting' => '/budgeting',
             'Custom CALK' => '/accounting/reports/calk',
-            'Laba / Rugi Bumdesma Lkd' => '/accounting/reports/income-statement',
-            'Chart Of Account (CoA)' => '/accounting/chart-of-accounts',
+            'Laba / Rugi BUMDesma LKD' => '/accounting/reports/income-statement',
+            'Chart of Account (CoA)' => '/accounting/chart-of-accounts',
         ];
 
         foreach ($navigation as $label => $href) {
@@ -155,8 +155,9 @@ final class LoginBrandingTest extends TestCase
             'title="Daftar Invoice"',
             'aria-label="Daftar Invoice"',
             'v-model="logoutOpen" title="Peringatan"',
-            'Dengan klik tombol <span class="font-medium text-primary">logout</span> maka anda tidak bisa membuka halaman ini lagi sebelum melakukan login ulang, Logout?',
-            '@click="logout">Logout</AppButton>',
+            'aria-label="Keluar"',
+            'Dengan klik tombol <span class="font-medium text-primary">Keluar</span>, Anda tidak dapat membuka halaman ini lagi sebelum login ulang. Lanjutkan keluar?',
+            '@click="logout">Keluar</AppButton>',
             '@click="logoutOpen = false">Batal</AppButton>',
         ] as $copy) {
             $this->assertStringContainsString($copy, $source);

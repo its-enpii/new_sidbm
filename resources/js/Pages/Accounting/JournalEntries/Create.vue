@@ -318,13 +318,13 @@ function openHistoryModal() {
             <AppCard>
                 <form class="space-y-5" @submit.prevent="submit">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <AppDatePicker v-model="form.transaction_date" label="Tgl Transaksi" required :error="form.errors.transaction_date" />
-                        <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" placeholder="-- Pilih Jenis Transaksi --" required :error="form.errors.transaction_type" />
+                        <AppDatePicker v-model="form.transaction_date" label="Tanggal Transaksi" required :error="form.errors.transaction_date" />
+                        <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" label="Jenis Transaksi" placeholder="Pilih jenis transaksi" required :error="form.errors.transaction_type" />
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <SmartSelect v-model="form.sumber_dana_row_id" :options="sumberDanaOptions" :label="sumberDanaLabel + ' (Asal Dana / Kredit)'" :placeholder="'-- ' + sumberDanaLabel + ' --'" :disabled="!currentType" required :error="form.errors.sumber_dana_row_id" />
-                        <SmartSelect v-model="form.disimpan_ke_row_id" :options="disimpanKeOptions" :label="disimpanKeLabel + ' (Tujuan Dana / Debit)'" :placeholder="'-- ' + disimpanKeLabel + ' --'" :disabled="!currentType" required :error="form.errors.disimpan_ke_row_id" />
+                        <SmartSelect v-model="form.sumber_dana_row_id" :options="sumberDanaOptions" :label="sumberDanaLabel + ' (Asal Dana / Kredit)'" :placeholder="'Pilih ' + sumberDanaLabel.toLowerCase()" :disabled="!currentType" required :error="form.errors.sumber_dana_row_id" />
+                        <SmartSelect v-model="form.disimpan_ke_row_id" :options="disimpanKeOptions" :label="disimpanKeLabel + ' (Tujuan Dana / Debit)'" :placeholder="'Pilih ' + disimpanKeLabel.toLowerCase()" :disabled="!currentType" required :error="form.errors.disimpan_ke_row_id" />
                     </div>
 
                     <p v-if="form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id" class="text-sm text-error">{{ form.errors.sumber_dana_row_id || form.errors.disimpan_ke_row_id }}</p>
@@ -342,7 +342,7 @@ function openHistoryModal() {
                         <div class="grid gap-4 sm:grid-cols-3">
                             <AppInput v-model="form.reference" label="Pihak Terkait / Rekanan" :error="form.errors.reference" placeholder="No referensi / vendor" />
                             <AppInput v-model="form.asset_name" label="Nama Barang" required :error="form.errors.asset_name" placeholder="Contoh: Laptop" />
-                            <AppInput v-model="form.asset_quantity" label="Jml. Unit" type="number" min="1" required :error="form.errors.asset_quantity" placeholder="1" />
+                            <AppInput v-model="form.asset_quantity" label="Jumlah Unit" type="number" min="1" required :error="form.errors.asset_quantity" placeholder="1" />
                         </div>
                         <div class="grid gap-4 sm:grid-cols-3">
                             <AppCurrencyInput v-model="form.asset_unit_cost" label="Harga Satuan" icon="payments" :min="1" required :error="form.errors.asset_unit_cost" placeholder="0" />
@@ -362,7 +362,7 @@ function openHistoryModal() {
 
                     <template v-else>
                         <AppInput v-model="form.reference" label="Pihak Terkait / Rekanan (opsional)" :error="form.errors.reference" placeholder="No referensi / catatan tambahan" />
-                        <AppCurrencyInput v-model="form.amount" label="Nominal Rp." icon="payments" :min="1" required :error="form.errors.amount" placeholder="0" />
+                        <AppCurrencyInput v-model="form.amount" label="Nominal" icon="payments" :min="1" required :error="form.errors.amount" placeholder="0" />
                     </template>
 
                     <div class="flex justify-end gap-3 border-t border-outline-variant pt-4">

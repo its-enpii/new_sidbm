@@ -61,7 +61,7 @@ for (const device of [
     test.describe(device.name, () => {
         test.use({ viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
 
-        test('real checkout exposes the verified legacy copy', async ({ page }) => {
+        test('real checkout preserves SI DBM terms with adapted wording', async ({ page }) => {
             const responses: string[] = [];
             const requestFailures: string[] = [];
             const consoleErrors: string[] = [];
@@ -102,11 +102,12 @@ for (const device of [
                 ].join('\n'));
             }
 
-            for (const copy of ['Pemanfaat', 'Proposal Pinjaman', 'Jatuh Tempo', 'Pinjaman Tidak Layak', 'Angsuran Hari Ini', 'Pendapatan dan Beban', 'Jurnal Terbaru', 'Pahami Panduan Transaksi SI DBM', '17 jenis transaksi']) {
+            for (const copy of ['Pemanfaat', 'Proposal Pinjaman', 'Jatuh Tempo', 'Pinjaman Tidak Layak', 'Angsuran Hari Ini', 'Pendapatan dan Beban', 'Jurnal Terbaru', 'Panduan Transaksi SI DBM membantu meminimalkan', 'Klik di sini untuk melihat 17 jenis transaksi']) {
                 await expect(page.locator('body')).toContainText(copy);
             }
+            await expect(page.locator('body')).not.toContainText(/meminimalisir|Klik disini|! tagihan|Status T\b/);
             await page.getByRole('button', { name: 'Buka Panduan' }).click();
-            for (const label of ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pembelian Secara Tempo']) {
+            for (const label of ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pembelian Secara Tempo', 'Pembayaran Utang']) {
                 await expect(page.locator('body')).toContainText(label);
             }
             await page.keyboard.press('Escape');
@@ -119,6 +120,13 @@ for (const device of [
             for (const [key, heading] of [['pemanfaat', 'Pinjaman Aktif'], ['proposal', 'Pinjaman'], ['due_today', 'Jatuh Tempo']] as const) {
                 await page.locator(`[data-kpi="${key}"]`).click();
                 await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+                if (key === 'due_today') {
+                    const dialog = page.getByRole('dialog');
+                    await dialog.getByRole('tab', { name: /Tagihan/ }).click();
+                    await expect(dialog).toContainText('Kirim tagihan WhatsApp');
+                    await expect(dialog).toContainText('Tanggal Jatuh Tempo');
+                    await expect(dialog).toContainText('Nomor Pinjaman');
+                }
                 await expect(page.locator('[role="dialog"]:visible footer').getByRole('button', { name: 'Tutup', exact: true })).toBeVisible();
                 await page.keyboard.press('Escape');
             }

@@ -10,8 +10,17 @@ final class LegacyCopyParityTest extends TestCase
 {
     private const ROOT = __DIR__.'/../../..';
 
-    public function test_legacy_copy_is_present_in_core_ui_pages(): void
+    public function test_core_ui_preserves_domain_terms_with_adapted_wording(): void
     {
+        $journalFields = [
+            'Tanggal Transaksi',
+            'Pilih jenis transaksi',
+            "'Pilih ' + sumberDanaLabel.toLowerCase()",
+            "'Pilih ' + disimpanKeLabel.toLowerCase()",
+            'label="Nominal"',
+            'Jumlah Unit',
+        ];
+
         $expected = [
             'resources/js/Layouts/AuthenticatedLayout.vue' => [
                 'Register Penduduk',
@@ -22,19 +31,19 @@ final class LegacyCopyParityTest extends TestCase
                 'Tahapan Perguliran',
                 'Input Jurnal Umum',
                 'Jurnal Angsuran',
-                'E - Budgeting',
-                'Chart Of Account (CoA)',
+                'E-Budgeting',
+                'Chart of Account (CoA)',
                 'Daftar Invoice',
                 'SI DBM',
             ],
             'resources/js/Pages/Accounting/JournalEntries/Create.vue' => [
-                'Tgl Transaksi',
-                '-- Pilih Jenis Transaksi --',
-                'Nominal Rp.',
+                ...$journalFields,
                 'Simpan Transaksi',
             ],
+            'resources/js/Pages/Accounting/JournalEntries/Edit.vue' => $journalFields,
             'resources/js/Pages/Accounting/JournalEntries/Installment.vue' => [
                 'Jurnal Angsuran',
+                'Catat pembayaran angsuran pinjaman',
                 'Tanggal Transaksi',
                 'Total Bayar',
                 'Tujuan',
@@ -44,7 +53,8 @@ final class LegacyCopyParityTest extends TestCase
             'resources/js/Pages/Accounting/Journals/Index.vue' => [
                 'Jurnal Umum',
                 'Cetak Bukti Transaksi',
-                'Reversal',
+                'Reversal di bawah',
+                'senilai Rp -',
                 'Data tidak ditemukan',
             ],
             'resources/js/Pages/Accounting/PeriodClose/Index.vue' => [
@@ -53,7 +63,7 @@ final class LegacyCopyParityTest extends TestCase
                 'Tahun Buku',
             ],
             'resources/js/Pages/Budgeting/Index.vue' => [
-                'E - Budgeting',
+                'E-Budgeting',
                 'Simpan Rencana Anggaran',
             ],
             'resources/js/Pages/Accounting/Reports/Index.vue' => [
@@ -70,7 +80,7 @@ final class LegacyCopyParityTest extends TestCase
                 'Hapus Proposal',
             ],
             'resources/js/Pages/Lending/Loans/Show.vue' => [
-                'Kembalikan Ke Proposal?',
+                'Kembalikan ke Proposal?',
             ],
             'resources/js/Pages/MasterData/Members/Index.vue' => [
                 'Register Penduduk',
@@ -102,8 +112,17 @@ final class LegacyCopyParityTest extends TestCase
 
     public function test_legacy_paraphrases_are_not_used_in_mapped_ui_pages(): void
     {
+        $oldFields = ['Tgl Transaksi', '-- Pilih', "'-- ' +", 'Nominal Rp.', 'Jml. Unit'];
         $removedParaphrases = [
+            'resources/js/Pages/Accounting/JournalEntries/Create.vue' => $oldFields,
+            'resources/js/Pages/Accounting/JournalEntries/Edit.vue' => $oldFields,
+            'resources/js/Pages/Budgeting/Index.vue' => ['E - Budgeting'],
+            'resources/js/Pages/Lending/Loans/Show.vue' => ['Kembalikan Ke Proposal'],
+            'resources/js/Pages/Dashboard.vue' => [
+                'disini', 'meminimalisir', 'Whatsapp', 'Tgl Jatuh Tempo', 'No Pinjaman', 'Pembayaran Hutang',
+            ],
             'resources/js/Layouts/AuthenticatedLayout.vue' => [
+                'E - Budgeting', 'Chart Of Account', 'Bumdesma Lkd', 'Logout?', 'aria-label="Logout"',
                 'Tambah Anggota',
                 'Daftar Anggota',
                 'Catat Jurnal Angsuran',
@@ -116,6 +135,7 @@ final class LegacyCopyParityTest extends TestCase
                 'Rincian Per Anggota',
             ],
             'resources/js/Pages/Accounting/Journals/Index.vue' => [
+                'Reversal dibawah',
                 'Daftar Jurnal',
             ],
             'resources/js/Pages/Accounting/PeriodClose/Index.vue' => [

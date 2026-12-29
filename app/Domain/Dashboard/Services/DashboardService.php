@@ -262,7 +262,7 @@ final class DashboardService
                 'unit' => 'Kelompok',
                 'tone' => null,
                 'meta' => [
-                    ['label' => 'pemanfaat Aktif', 'value' => $directMemberCount, 'format' => 'number', 'tone' => null],
+                    ['label' => 'pemanfaat aktif', 'value' => $directMemberCount, 'format' => 'number', 'tone' => null],
                 ],
             ],
             [
@@ -289,7 +289,7 @@ final class DashboardService
                 'tone' => null,
                 'meta' => [
                     ['label' => 'menunggak', 'value' => $overdue, 'format' => 'number', 'tone' => $overdue > 0 ? 'error-soft' : null],
-                    ['label' => '! tagihan', 'value' => null, 'format' => 'text', 'tone' => 'warning-soft'],
+                    ['label' => 'Tagihan', 'value' => null, 'format' => 'text', 'tone' => 'warning-soft'],
                 ],
             ],
             [
@@ -301,8 +301,8 @@ final class DashboardService
                 'unit' => 'Kelompok',
                 'tone' => 'error',
                 'meta' => [
-                    ['label' => 'tidak layak didanai', 'value' => null, 'format' => 'text', 'tone' => 'error'],
-                    ['label' => 'Status T', 'value' => null, 'format' => 'text', 'tone' => 'error-soft'],
+                    ['label' => 'Tidak layak didanai', 'value' => null, 'format' => 'text', 'tone' => 'error'],
+                    ['label' => 'Tidak layak (T)', 'value' => null, 'format' => 'text', 'tone' => 'error-soft'],
                 ],
             ],
         ];
