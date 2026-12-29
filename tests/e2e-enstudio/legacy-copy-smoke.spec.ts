@@ -106,6 +106,11 @@ for (const device of [
                 await expect(page.locator('body')).toContainText(copy);
             }
             await expect(page.locator('body')).not.toContainText(/meminimalisir|Klik disini|! tagihan|Status T\b/);
+            await expect(page.locator('[data-kpi="proposal"]')).toContainText(/1\s+waiting/);
+            await expect(page.locator('[data-kpi="proposal"]')).toContainText(/1\s+tidak layak/);
+            await expect(page.locator('[data-kpi="due_today"]')).toContainText(/3\s+menunggak/);
+            await expect(page.locator('[data-kpi="proposal"]')).not.toContainText(/1waiting|1tidak layak/);
+            await expect(page.locator('[data-kpi="due_today"]')).not.toContainText(/3menunggak/);
             await page.getByRole('button', { name: 'Buka Panduan' }).click();
             for (const label of ['Tarik & Setor Bank', 'Penerimaan Angsuran', 'Pencairan Pinjaman', 'Pembelian Secara Tempo', 'Pembayaran Utang']) {
                 await expect(page.locator('body')).toContainText(label);

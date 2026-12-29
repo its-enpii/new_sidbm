@@ -135,7 +135,7 @@ const sourceLabel = {
                     <div v-if="card.meta.length" class="mt-3 flex min-h-6 flex-wrap items-center gap-2">
                         <template v-for="meta in card.meta" :key="meta.label">
                             <AppBadge v-if="meta.tone" :tone="meta.tone">
-                                <template v-if="meta.value !== null">{{ formatValue(meta) }} </template>{{ meta.label }}
+                                {{ meta.value !== null ? formatValue(meta) + ' ' + meta.label : meta.label }}
                             </AppBadge>
                             <p v-else class="text-sm text-on-surface-variant">
                                 <span class="font-medium tabular-nums text-on-surface">{{ formatValue(meta) }}</span>
