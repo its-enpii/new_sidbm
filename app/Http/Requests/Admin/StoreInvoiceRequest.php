@@ -19,7 +19,7 @@ use Illuminate\Validation\Validator;
  * Invoice = tagihan umum. `items[]` adalah sumber kebenaran; `amount` hanya
  * fallback legacy (dinormalisasi menjadi satu item `other`).
  */
-final class StoreInvoiceRequest extends FormRequest
+class StoreInvoiceRequest extends FormRequest
 {
     public function authorize(): bool
     {

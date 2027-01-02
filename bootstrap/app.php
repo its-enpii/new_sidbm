@@ -15,6 +15,7 @@ use App\Http\Middleware\ResolveAssistantActor;
 use App\Http\Middleware\ResolvePublicSite;
 use App\Http\Middleware\ServeBotFriendlyHtml;
 use App\Http\Middleware\StartDesktopSession;
+use App\Http\Middleware\VerifyControlApiToken;
 use App\Http\Middleware\VerifyDesktopApiToken;
 use App\Http\Middleware\VerifyHoldingApiToken;
 use App\Http\Middleware\VerifyOrchestratorSignature;
@@ -96,6 +97,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'assistant.signature' => VerifyOrchestratorSignature::class,
             'assistant.actor' => ResolveAssistantActor::class,
             'holding.auth' => VerifyHoldingApiToken::class,
+            'control.auth' => VerifyControlApiToken::class,
             'desktop.auth' => VerifyDesktopApiToken::class,
             'desktop.session' => StartDesktopSession::class,
             'offline.guard' => BlockOfflineMutations::class,

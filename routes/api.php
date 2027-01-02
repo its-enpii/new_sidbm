@@ -81,6 +81,22 @@ $registerHoldingRoutes = function (string $prefix): void {
 $registerHoldingRoutes('v1/holding');
 $registerHoldingRoutes('holding');
 
+/*
+|--------------------------------------------------------------------------
+| Control Plane API
+|--------------------------------------------------------------------------
+|
+| Server-to-server endpoints for the external admin control application.
+| Mounted behind the dedicated control.auth service-token middleware only.
+|
+*/
+Route::prefix('control/v1')
+    ->middleware(['control.auth'])
+    ->name('api.control.v1.')
+    ->group(function (): void {
+        require base_path('routes/control.php');
+    });
+
 Route::middleware(['orchestrator.signature'])
     ->post('/v1/identity/sync', IdentitySyncController::class)
     ->name('api.identity.sync');

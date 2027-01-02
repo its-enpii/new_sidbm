@@ -17,6 +17,11 @@ return [
         'api_key' => env('HOLDING_API_KEY', env('HOLDING_API_TOKEN', env('HOLDING_SECRET', ''))),
         'enabled' => (bool) env('HOLDING_API_ENABLED', true),
     ],
+    'control' => [
+        'api_key' => env('CONTROL_API_KEY', ''),
+        'read_key' => env('CONTROL_API_READ_KEY', ''),
+        'enabled' => (bool) env('CONTROL_API_ENABLED', true),
+    ],
     'holding_sso' => [
         'secret' => env('HOLDING_SSO_SECRET', ''),
     ],

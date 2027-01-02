@@ -20,6 +20,7 @@ Dokumentasi teknis arsitektur, skema basis data, keamanan hak akses, billing, in
 
 - [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) – Gambaran umum proyek, arsitektur multi-tenant sharding, sasaran, risiko, dan kriteria penyelesaian (*definition of done*).
 - [HOLDING_API_INTEGRATION_GUIDE.md](HOLDING_API_INTEGRATION_GUIDE.md) – **Panduan Integrasi API Holding & Konsolidasi**: Spesifikasi endpoint RESTful API laporan keuangan (Neraca, Laba Rugi, Arus Kas, CALK, Perubahan Ekuitas, Paket 5-in-1, dan Konsolidasi Multi-Tenant) untuk integrasi dengan aplikasi holding / enterprise luar.
+- [CONTROL_API.md](CONTROL_API.md) – **Kontrak Control API v1**: Autentikasi service token, tenant/langganan/lisensi, perpanjangan lisensi, invoice pembelian, pembayaran idempoten, pembatalan, serta keputusan kapabilitas kerja sama.
 - [DATABASE_STRUCTURE.md](DATABASE_STRUCTURE.md) – Struktur detail skema platform dan database shard multi-tenant, pemetaan tabel legacy, pembentukan identitas ganda (`row_id` vs `id`), hierarki supervisi, dan portabilitas MySQL/SQLite.
 - [RBAC_MATRIX.md](RBAC_MATRIX.md) – Matriks hak akses (*Role-Based Access Control*) dan 36 permission katalog tenant pada `PermissionCatalogService`, termasuk modul supervisor provinsi/kabupaten, operator desa, dan platform superadmin.
 - [BILLING_PAYMENT_AUTOMATION.md](BILLING_PAYMENT_AUTOMATION.md) – Spesifikasi integrasi Multi-Payment Gateway (Tripay, Duitku, Xendit) (QRIS & Virtual Accounts), callback webhook, dan middleware pembatasan tenant overdue.

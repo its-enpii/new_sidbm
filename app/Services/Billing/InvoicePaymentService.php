@@ -7,9 +7,11 @@ namespace App\Services\Billing;
 use App\Models\Platform\Invoice;
 use App\Models\Platform\InvoicePayment;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final readonly class InvoicePaymentService
 {
@@ -20,42 +22,92 @@ final readonly class InvoicePaymentService
         private ?XenditClient $xendit = null,
     ) {}
 
-    public function recordManual(Invoice $invoice, array $data, User $actor): InvoicePayment
+    public function recordManual(
+        Invoice $invoice,
+        array $data,
+        ?User $actor = null,
+        bool $idempotentReference = false,
+    ): InvoicePayment
     {
-        if (! $invoice->isOpen() || $invoice->status === 'draft') {
-            throw new RuntimeException('Invoice tidak menerima pembayaran.');
-        }
+        $amount = bcadd((string) ($data['amount'] ?? '0'), '0', 2);
+        $reference = $idempotentReference
+            ? $this->normalizeReference($data['reference'] ?? null)
+            : ($data['reference'] ?? null);
+        $paidAtProvided = array_key_exists('paid_at', $data)
+            && $data['paid_at'] !== null
+            && $data['paid_at'] !== '';
+        $paidAt = $paidAtProvided ? $data['paid_at'] : now();
+        $notes = isset($data['notes']) ? (string) $data['notes'] : null;
 
-        $amount = (string) $data['amount'];
-        if (bccomp($amount, '0', 2) !== 1) {
-            throw new RuntimeException('Nominal pembayaran harus lebih dari 0.');
-        }
+        return DB::connection('platform')->transaction(function () use (
+            $invoice,
+            $actor,
+            $amount,
+            $reference,
+            $paidAtProvided,
+            $paidAt,
+            $notes,
+            $idempotentReference,
+        ): InvoicePayment {
+            $lockedInvoice = Invoice::query()->lockForUpdate()->find($invoice->row_id);
+            if ($lockedInvoice === null) {
+                throw new RuntimeException('Invoice tidak ditemukan.', 409);
+            }
 
-        $remaining = $invoice->remainingAmount();
-        if (bccomp($amount, $remaining, 2) === 1) {
-            throw new RuntimeException('Nominal melebihi sisa tagihan.');
-        }
+            if ($idempotentReference && $reference !== null) {
+                $existing = InvoicePayment::query()
+                    ->where('invoice_id', (int) $lockedInvoice->row_id)
+                    ->where('method', 'manual')
+                    ->where('reference', $reference)
+                    ->lockForUpdate()
+                    ->first();
 
-        return DB::connection('platform')->transaction(function () use ($invoice, $data, $actor, $amount): InvoicePayment {
+                if ($existing !== null) {
+                    if (! $this->sameManualPayment(
+                        $existing,
+                        $amount,
+                        $paidAtProvided ? $paidAt : null,
+                        $notes,
+                    )) {
+                        throw new ConflictHttpException('Referensi pembayaran sudah digunakan dengan data berbeda.');
+                    }
+
+                    return $existing;
+                }
+            }
+
+            if (! $lockedInvoice->isOpen() || $lockedInvoice->status === 'draft') {
+                throw new RuntimeException('Invoice tidak menerima pembayaran.', 409);
+            }
+
+            if (bccomp($amount, '0', 2) !== 1) {
+                throw new RuntimeException('Nominal pembayaran harus lebih dari 0.', 422);
+            }
+
+            $remaining = $lockedInvoice->remainingAmount();
+            if (bccomp($amount, $remaining, 2) === 1) {
+                throw new RuntimeException('Nominal melebihi sisa tagihan.', 422);
+            }
+
             $payment = InvoicePayment::query()->create([
                 'public_id' => (string) Str::ulid(),
-                'invoice_id' => $invoice->row_id,
-                'tenant_id' => $invoice->tenant_id,
+                'invoice_id' => $lockedInvoice->row_id,
+                'tenant_id' => $lockedInvoice->tenant_id,
                 'method' => 'manual',
                 'status' => 'paid',
                 'amount' => $amount,
-                'paid_at' => $data['paid_at'] ?? now(),
-                'reference' => $data['reference'] ?? null,
-                'recorded_by' => $actor->row_id,
-                'notes' => $data['notes'] ?? null,
+                'paid_at' => $paidAt,
+                'reference' => $reference,
+                'recorded_by' => $actor?->row_id,
+                'notes' => $notes,
             ]);
 
-            $invoice->forceFill([
-                'amount_paid' => bcadd((string) $invoice->amount_paid, $amount, 2),
+            $lockedInvoice->forceFill([
+                'amount_paid' => bcadd((string) $lockedInvoice->amount_paid, $amount, 2),
             ])->save();
 
             // Hook kanonik: refreshStatus() → InvoiceEntitlementFinalizer saat lunas.
-            $this->invoices->refreshStatus($invoice->fresh());
+            $this->invoices->refreshStatus($lockedInvoice->fresh());
 
             return $payment;
         });
@@ -430,5 +482,45 @@ final readonly class InvoicePaymentService
 
             $this->invoices->refreshStatus($invoice->fresh());
         });
+    }
+
+    private function normalizeReference(mixed $reference): ?string
+    {
+        if (! is_scalar($reference)) {
+            return null;
+        }
+
+        $value = trim((string) $reference);
+
+        return $value === '' ? null : $value;
+    }
+
+    private function sameManualPayment(
+        InvoicePayment $existing,
+        string $amount,
+        mixed $paidAt,
+        ?string $notes,
+    ): bool {
+        if (bccomp((string) $existing->amount, $amount, 2) !== 0) {
+            return false;
+        }
+
+        if ((string) ($existing->notes ?? '') !== (string) ($notes ?? '')) {
+            return false;
+        }
+
+        if ($paidAt === null) {
+            return true;
+        }
+
+        $requested = $paidAt instanceof \DateTimeInterface
+            ? CarbonImmutable::instance($paidAt)
+            : CarbonImmutable::parse((string) $paidAt);
+        $stored = $existing->paid_at instanceof \DateTimeInterface
+            ? CarbonImmutable::instance($existing->paid_at)
+            : null;
+
+        return $stored !== null
+            && $stored->startOfSecond()->equalTo($requested->startOfSecond());
     }
 }
